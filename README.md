@@ -56,6 +56,9 @@ correr en producción.
 
 `docker/Dockerfile` también sirve para producción: `--build-arg CONFIGURATION=production`.
 
+**Producción** está en AWS (S3 y CloudFront) y se publica con `../BACKEND/infra/desplegar.sh web`. La
+web llama a la API en su mismo dominio, así que el build no depende de la dirección.
+
 ## Comandos sin Docker
 
 ```bash

@@ -1,6 +1,9 @@
 import { Injectable, inject } from '@angular/core';
+import { ApiError } from '../../../core/http/api-error';
 import { ApiClient } from '../../../core/http/http-api';
 import { Page } from '../../../core/http/page';
+import { addDays, toDayKey } from '../../../shared/utils/time';
+import { QueueBooking, buildQueue } from '../models/queue';
 import { Task, TaskDraft, TaskMove, TaskQueue, TaskStatus } from '../models/task.model';
 
 export interface Assignable {
@@ -63,8 +66,18 @@ export class HttpItineraryApi extends ItineraryApi {
   generateFromReservations(from: string, to: string): Promise<{ created: number }> {
     return this.http.post<{ created: number }>('/tasks/generate-from-reservations', { from, to });
   }
-  queue(date: string): Promise<TaskQueue> {
-    return this.http.get<TaskQueue>('/tasks/queue', { date });
+  /** Se arma aquí hasta que Persona B publique `GET /tasks/queue` (fase07.md §4.5). */
+  async queue(date: string): Promise<TaskQueue> {
+    const day = new Date(`${date}T12:00:00`);
+    const [tasks, bookings] = await Promise.all([
+      this.list(date, date),
+      this.http.get<Page<QueueBooking>>('/reservations', { from: toDayKey(addDays(day, -1)), to: toDayKey(addDays(day, 1)), limit: 500 }).catch((e: unknown) => {
+        // Sin el módulo o el permiso de reservas, la cola sale solo con las tareas.
+        if (e instanceof ApiError && e.status === 403) return { items: [] as readonly QueueBooking[] };
+        throw e;
+      }),
+    ]);
+    return buildQueue(date, tasks.items, bookings.items);
   }
   ready(id: string): Promise<Task> {
     return this.http.post<Task>(`/tasks/${id}/ready`);

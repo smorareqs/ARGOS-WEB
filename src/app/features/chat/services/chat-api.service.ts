@@ -1,8 +1,9 @@
 import { Injectable, inject } from '@angular/core';
+import { ApiError } from '../../../core/http/api-error';
 import { ApiClient } from '../../../core/http/http-api';
 import { Page } from '../../../core/http/page';
 import { FilesApi } from '../../../core/http/files-api';
-import { ChatMessage, ChatPerson, Conversation, ConversationKind, NewConversation } from '../models/chat.model';
+import { ChatAttachment, ChatMessage, ChatPerson, Conversation, ConversationKind, NewConversation } from '../models/chat.model';
 
 /**
  * Chat interno y con huéspedes (W-M1). Contrato que la web espera de
@@ -23,26 +24,43 @@ export abstract class ChatApi {
   abstract people(): Promise<readonly ChatPerson[]>;
 }
 
+/** Mensaje como lo manda hoy la API: una foto por mensaje, en `file_url`. */
+export type WireMessage = Omit<ChatMessage, 'attachments'> & { readonly attachments?: readonly ChatAttachment[]; readonly file_url?: string | null };
+type WireConversation = Omit<Conversation, 'last_message'> & { readonly last_message: WireMessage | null };
+
+/** Lleva el mensaje al contrato de la fase 7 (`attachments`), que la API aún no tiene. */
+export function toMessage({ file_url, ...m }: WireMessage): ChatMessage {
+  const photo: ChatAttachment[] = file_url ? [{ file_id: m.id, kind: 'image', content_type: 'image/jpeg', url: file_url, size_bytes: 0, name: 'Foto' }] : [];
+  return { ...m, attachments: m.attachments ?? photo };
+}
+const toConversation = (c: WireConversation): Conversation => ({ ...c, last_message: c.last_message && toMessage(c.last_message) });
+
 @Injectable()
 export class HttpChatApi extends ChatApi {
   private readonly http = inject(ApiClient);
   private readonly files = inject(FilesApi);
 
   async conversations(kind: ConversationKind): Promise<readonly Conversation[]> {
-    return (await this.http.get<Page<Conversation>>('/chat/conversations', { kind })).items;
+    return (await this.http.get<Page<WireConversation>>('/chat/conversations', { kind })).items.map(toConversation);
   }
-  messages(id: string, before?: string): Promise<Page<ChatMessage>> {
-    return this.http.get(`/chat/conversations/${id}/messages`, before ? { before, limit: '50' } : { limit: '50' });
+  async messages(id: string, before?: string): Promise<Page<ChatMessage>> {
+    const page = await this.http.get<Page<WireMessage>>(`/chat/conversations/${id}/messages`, before ? { before, limit: '50' } : { limit: '50' });
+    return { ...page, items: page.items.map(toMessage) };
   }
+  /** La API acepta una foto por mensaje y no videos: varias fotos salen en mensajes seguidos. */
   async send(id: string, body: string, files: readonly File[] = []): Promise<ChatMessage> {
-    const file_ids = await Promise.all(files.map((f) => this.files.upload(f, { module: 'chat', kind: f.type.startsWith('video/') ? 'video' : 'photo' })));
-    return this.http.post(`/chat/conversations/${id}/messages`, { ...(body ? { body } : {}), ...(file_ids.length ? { file_ids } : {}) });
+    if (files.some((f) => f.type.startsWith('video/'))) throw new ApiError(422, 'Los videos todavía no se pueden enviar. Quita el video y manda las fotos.');
+    const fileIds = await Promise.all(files.map((f) => this.files.upload(f, { module: 'chat', kind: 'image' })));
+    const post = (b: object) => this.http.post<WireMessage>(`/chat/conversations/${id}/messages`, b);
+    let last = await post({ ...(body ? { body } : {}), ...(fileIds[0] ? { file_id: fileIds[0] } : {}) });
+    for (const file_id of fileIds.slice(1)) last = await post({ file_id });
+    return toMessage(last);
   }
   async read(id: string): Promise<void> {
     await this.http.post(`/chat/conversations/${id}/read`);
   }
-  create(c: NewConversation): Promise<Conversation> {
-    return this.http.post('/chat/conversations', { kind: 'internal', ...c });
+  async create(c: NewConversation): Promise<Conversation> {
+    return toConversation(await this.http.post<WireConversation>('/chat/conversations', { kind: 'internal', ...c }));
   }
   async people(): Promise<readonly ChatPerson[]> {
     const page = await this.http.get<Page<{ user_id: string | null; full_name: string; position: string | null; termination_date: string | null }>>('/employees', { limit: '500' });
