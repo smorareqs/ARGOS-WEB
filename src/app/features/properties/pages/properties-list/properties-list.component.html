@@ -1,121 +1,153 @@
 @let s = store.summary();
-<app-page-header title="Propiedades" eyebrow="Operación" [subtitle]="subtitle()">
+<app-page-header title="Propiedades" [facts]="facts()">
   @if (tab() === 'propiedades') {
-    <app-segmented [options]="viewOptions" [value]="view()" (valueChange)="setView($event)" [iconOnly]="true" ariaLabel="Vista" />
+    <app-button *argosCan="'properties.manage'" variant="secondary" (pressed)="buildingDrawer()?.openCreate()" ariaLabel="Nuevo edificio">
+      <app-icon name="building" [size]="17" /> <span class="sm:hidden">Edificio</span><span class="hidden sm:inline">Nuevo edificio</span>
+    </app-button>
     <app-button *argosCan="'properties.manage'" variant="primary" (pressed)="openCreate()">
       <app-icon name="plus" [size]="17" /> Nueva propiedad
-    </app-button>
-  } @else if (tab() === 'edificios') {
-    <app-button *argosCan="'properties.manage'" variant="primary" (pressed)="buildingsPanel()?.openCreate()">
-      <app-icon name="plus" [size]="17" /> Nuevo edificio
     </app-button>
   } @else {
     <app-button *argosCan="'properties.manage'" variant="primary" (pressed)="templatesPanel()?.openCreate()">
       <app-icon name="plus" [size]="17" /> Nueva plantilla
     </app-button>
   }
+  <app-tabs headerTabs [options]="tabOptions()" [value]="tab()" (valueChange)="setTab($event)" ariaLabel="Secciones de propiedades" />
 </app-page-header>
 
-<app-tabs class="mt-5 block" [options]="tabOptions()" [value]="tab()" (valueChange)="setTab($event)" ariaLabel="Secciones de propiedades" />
-
-@switch (tab()) {
-  @case ('edificios') {
-    <app-buildings-panel class="mt-6 block" [buildings]="store.buildings()" [loading]="store.loading()" (changed)="store.load()" />
-  }
-  @case ('checklists') {
-    <app-templates-panel class="mt-6 block" (changed)="store.load()" />
-  }
-  @default {
-    <!-- Barra de filtros: fija bajo la topbar mientras se recorre la lista -->
-    <div class="toolbar-glass reveal sticky top-16 z-20 -mx-2 mt-5 rounded-card px-2 py-2.5" style="--i: 1">
-      <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <app-input
-          class="min-w-0 flex-1"
-          type="search"
-          icon="search"
-          [compact]="true"
-          placeholder="Buscar propiedad, código, zona o persona"
-          ariaLabel="Buscar propiedades"
-          [(value)]="search"
-        />
+@if (tab() === 'checklists') {
+  <app-templates-panel class="block" (changed)="store.load()" />
+} @else {
+  <!-- Barra de filtros: fija bajo la topbar mientras se recorre la lista -->
+  <div class="toolbar-glass reveal sticky top-16 z-20 -mx-2 rounded-card px-2 py-2.5" style="--i: 1">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+      <app-input
+        class="min-w-0 flex-1"
+        type="search"
+        icon="search"
+        [compact]="true"
+        placeholder="Buscar unidad, código, edificio o persona…"
+        ariaLabel="Buscar propiedades"
+        [(value)]="search"
+      />
+      <div class="flex items-center gap-2.5">
         @if (store.buildings().length) {
-          <app-select class="w-full sm:w-[230px]" [compact]="true" [options]="buildingOptions()" [value]="filters().building" (changed)="setBuilding($event)" ariaLabel="Edificio" />
+          <app-select class="min-w-0 flex-1 sm:w-[230px] sm:flex-none" [compact]="true" [options]="buildingOptions()" [value]="filters().building" (changed)="setBuilding($event)" ariaLabel="Edificio" />
         }
+        <app-segmented class="ml-auto shrink-0" [options]="viewOptions" [value]="view()" (valueChange)="setView($event)" [iconOnly]="true" [compact]="true" ariaLabel="Vista" />
       </div>
-      <app-filter-chips class="mt-3 block" [options]="chips()" [value]="filters().status" (valueChange)="setStatus($event)" ariaLabel="Estado" />
     </div>
+    <app-filter-chips class="mt-3 block" [options]="chips()" [value]="filters().status" (valueChange)="setStatus($event)" ariaLabel="Estado" />
+  </div>
 
-    <div class="mt-5">
-      @if (store.error(); as err) {
-        <div class="rounded-card border border-border-card bg-surface shadow-e1">
-          <app-empty-state kind="error" title="No pudimos cargar las propiedades" [message]="err">
-            <app-button variant="secondary" (pressed)="store.load()"><app-icon name="refresh" [size]="16" /> Reintentar</app-button>
-          </app-empty-state>
-        </div>
-      } @else if (view() === 'tabla' && (store.loading() || results().length)) {
-        <app-data-table [columns]="columns" [rows]="results()" [rowKey]="rowKey" [loading]="store.loading()" [activeKey]="ver() ?? null" (rowClick)="openProperty($event)">
-          <ng-template appCell="name" let-p>
-            <div class="flex items-center gap-3">
-              <div class="h-9 w-12 shrink-0 overflow-hidden rounded-xs"><app-property-cover class="h-full" [property]="p" /></div>
-              <div class="min-w-0">
-                <div class="truncate text-[13px] font-bold text-primary">{{ p.name }}</div>
-                <div class="font-mono text-[11px] text-text-secondary">{{ p.code }} · {{ typeName(p) }}</div>
+  <div class="mt-5">
+    @if (store.error(); as err) {
+      <div class="rounded-card border border-border-card bg-surface shadow-e1">
+        <app-empty-state kind="error" title="No pudimos cargar las propiedades" [message]="err">
+          <app-button variant="secondary" (pressed)="store.load()"><app-icon name="refresh" [size]="16" /> Reintentar</app-button>
+        </app-empty-state>
+      </div>
+    } @else if (store.loading()) {
+      @switch (view()) {
+        @case ('tabla') {
+          <app-data-table [columns]="columns" [rows]="[]" [rowKey]="rowKey" [loading]="true" />
+        }
+        @case ('fotos') {
+          <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+            @for (i of [0, 1, 2, 3, 4, 5]; track i) {
+              <div class="rounded-card border border-border-card bg-surface p-2.5">
+                <div class="skeleton !rounded-tile" style="aspect-ratio: 4 / 3"></div>
+                <div class="skeleton mx-1.5 mt-4 h-3 w-24"></div>
+                <div class="skeleton mx-1.5 mt-3 h-4 w-44"></div>
+                <div class="skeleton mx-1.5 mb-2 mt-5 h-6 w-full"></div>
+              </div>
+            }
+          </div>
+        }
+        @default {
+          @for (g of [0, 1]; track g) {
+            <div class="mb-8">
+              <div class="flex items-center gap-3.5">
+                <div class="skeleton h-[52px] w-[52px] !rounded-tile"></div>
+                <div><div class="skeleton h-4 w-40"></div><div class="skeleton mt-2 h-3 w-56"></div></div>
+              </div>
+              <div class="mt-3.5 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
+                @for (i of [0, 1, 2, 3]; track i) {
+                  <div class="skeleton h-[116px] !rounded-tile"></div>
+                }
               </div>
             </div>
-          </ng-template>
-          <ng-template appCell="building" let-p>{{ place(p) }}</ng-template>
-          <ng-template appCell="assigned" let-p><app-avatar-stack [people]="stack(p)" [size]="26" /></ng-template>
-          <ng-template appCell="checklist" let-p>
-            <span [class]="p.checklist_template_name ? 'text-text-body' : 'text-warning'">{{ p.checklist_template_name ?? 'Sin checklist' }}</span>
-          </ng-template>
-          <ng-template appCell="access" let-p>
-            @if (p.has_access_info) {
-              <app-icon name="lock" [size]="15" class="text-teal-muted" label="Tiene acceso cargado" />
-            } @else {
-              <span class="text-text-muted">—</span>
-            }
-          </ng-template>
-          <ng-template appCell="status" let-p>
-            <app-badge [tone]="statusOf(p).tone" [icon]="statusOf(p).icon" size="sm">{{ statusOf(p).label }}</app-badge>
-          </ng-template>
-        </app-data-table>
-      } @else if (store.loading()) {
-        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-          @for (i of [0, 1, 2, 3, 4, 5]; track i) {
-            <div class="rounded-card border border-border-card bg-surface p-2.5">
-              <div class="skeleton !rounded-tile" style="aspect-ratio: 4 / 3"></div>
-              <div class="skeleton mx-1.5 mt-4 h-3 w-24"></div>
-              <div class="skeleton mx-1.5 mt-3 h-4 w-44"></div>
-              <div class="skeleton mx-1.5 mb-2 mt-5 h-6 w-full"></div>
-            </div>
           }
-        </div>
+        }
       }
-
-      @if (!store.loading() && !store.error()) {
-        @if (store.items().length === 0) {
-          <div class="rounded-card border border-border-card bg-surface shadow-e1">
-            <app-empty-state kind="properties" title="Aún no hay propiedades" [message]="emptyMessage()">
-              <app-button *argosCan="'properties.manage'" variant="primary" (pressed)="openCreate()"><app-icon name="plus" [size]="16" /> Nueva propiedad</app-button>
-            </app-empty-state>
-          </div>
-        } @else if (results().length === 0) {
-          <div class="rounded-card border border-border-card bg-surface shadow-e1">
-            <app-empty-state kind="search" title="Nada coincide con tu búsqueda" message="Prueba con otro nombre o código, o quita algún filtro.">
-              <app-button variant="tertiary" (pressed)="clearFilters()">Limpiar filtros</app-button>
-            </app-empty-state>
-          </div>
-        } @else if (view() === 'tarjetas') {
-          <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+    } @else if (store.items().length === 0 && (view() !== 'edificios' || !store.buildings().length)) {
+      <div class="rounded-card border border-border-card bg-surface shadow-e1">
+        <app-empty-state kind="properties" title="Aún no hay propiedades" [message]="emptyMessage()">
+          <app-button *argosCan="'properties.manage'" variant="primary" (pressed)="openCreate()"><app-icon name="plus" [size]="16" /> Nueva propiedad</app-button>
+        </app-empty-state>
+      </div>
+    } @else if (results().length === 0 && (filtered() || view() !== 'edificios')) {
+      <div class="rounded-card border border-border-card bg-surface shadow-e1">
+        <app-empty-state kind="search" title="Nada coincide con tu búsqueda" message="Prueba con otro nombre o código, o quita algún filtro.">
+          <app-button variant="tertiary" (pressed)="clearFilters()">Limpiar filtros</app-button>
+        </app-empty-state>
+      </div>
+    } @else {
+      @switch (view()) {
+        @case ('tabla') {
+          <app-data-table [columns]="columns" [rows]="results()" [rowKey]="rowKey" [activeKey]="ver() ?? null" (rowClick)="openProperty($event)">
+            <ng-template appCell="name" let-p>
+              <div class="flex items-center gap-3">
+                <div class="h-9 w-12 shrink-0 overflow-hidden rounded-xs"><app-property-cover class="h-full" [property]="p" /></div>
+                <div class="min-w-0">
+                  <div class="truncate text-[13px] font-bold text-primary">{{ p.name }}</div>
+                  <div class="font-mono text-[11px] text-text-secondary">{{ p.code }} · {{ typeName(p) }}</div>
+                </div>
+              </div>
+            </ng-template>
+            <ng-template appCell="building" let-p>{{ place(p) }}</ng-template>
+            <ng-template appCell="assigned" let-p><app-avatar-stack [people]="stack(p)" [size]="26" /></ng-template>
+            <ng-template appCell="checklist" let-p>
+              <span [class]="p.checklist_template_name ? 'text-text-body' : 'text-warning'">{{ p.checklist_template_name ?? 'Sin checklist' }}</span>
+            </ng-template>
+            <ng-template appCell="access" let-p>
+              @if (p.has_access_info) {
+                <app-icon name="lock" [size]="15" class="text-teal-muted" label="Tiene acceso cargado" />
+              } @else {
+                <span class="text-text-muted">—</span>
+              }
+            </ng-template>
+            <ng-template appCell="status" let-p>
+              <app-badge [tone]="statusOf(p).tone" [icon]="statusOf(p).icon" size="sm">{{ statusOf(p).label }}</app-badge>
+            </ng-template>
+          </app-data-table>
+        }
+        @case ('fotos') {
+          <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             @for (p of results(); track p.id; let i = $index) {
               <app-property-card class="reveal" [style.--i]="i" [property]="p" [highlight]="store.justCreated() === p.id" (open)="openProperty($event)" />
             }
           </div>
           <p class="mt-6 text-center text-[12px] text-text-secondary">{{ results().length }} de {{ s.total }} propiedades</p>
         }
+        @default {
+          <app-property-groups
+            [properties]="results()"
+            [all]="store.items()"
+            [buildings]="store.buildings()"
+            [filtered]="filtered()"
+            [onlyBuilding]="edificio() ?? null"
+            [canManage]="store.canManage()"
+            [activeCode]="ver() ?? null"
+            [justCreated]="store.justCreated()"
+            (open)="openProperty($event)"
+            (addUnit)="openCreate($event)"
+            (editBuilding)="buildingDrawer()?.openEdit($event)"
+          />
+        }
       }
-    </div>
-  }
+    }
+  </div>
 }
 
 <!-- Resumen -->
@@ -144,6 +176,7 @@
     <app-property-form
       [buildings]="store.buildings()"
       [templates]="store.templates()"
+      [preset]="preset()"
       [saving]="store.saving()"
       [serverError]="store.saveError()"
       (submitted)="create($event)"
@@ -151,3 +184,6 @@
     />
   }
 </app-drawer>
+
+<!-- Edificios: alta y edición -->
+<app-building-drawer (changed)="store.load()" />

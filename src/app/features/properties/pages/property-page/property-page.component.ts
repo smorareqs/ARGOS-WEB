@@ -13,7 +13,8 @@ import { DrawerComponent } from '../../../../shared/organisms/drawer/drawer.comp
 import { AvatarComponent } from '../../../../shared/atoms/avatar/avatar.component';
 import { BadgeComponent } from '../../../../shared/atoms/badge/badge.component';
 import { ButtonComponent } from '../../../../shared/atoms/button/button.component';
-import { IconComponent, IconName } from '../../../../shared/atoms/icon/icon.component';
+import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
+import { HeaderFact, PageHeaderComponent } from '../../../../shared/molecules/page-header/page-header.component';
 import { SelectComponent } from '../../../../shared/atoms/select/select.component';
 import { SpinnerComponent } from '../../../../shared/atoms/spinner/spinner.component';
 import { SpotIconComponent } from '../../../../shared/atoms/spot-icon/spot-icon.component';
@@ -25,7 +26,6 @@ import { PropertyCoverComponent } from '../../components/property-cover/property
 import { PropertyFormComponent } from '../../components/property-form/property-form.component';
 import { AccessPanelComponent } from '../../components/access-panel/access-panel.component';
 import { placeOf } from '../../components/property-card/property-card.component';
-import { DimIconComponent } from '../../../../shared/atoms/dim-icon/dim-icon.component';
 
 type Tab = 'datos' | 'acceso' | 'checklist' | 'asignados' | 'propietarios' | 'historial';
 
@@ -56,7 +56,7 @@ const FIELD_LABEL: Record<string, string> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     DatePipe,
-    DimIconComponent,
+    PageHeaderComponent,
     NgTemplateOutlet,
     RouterLink,
     TabsComponent,
@@ -80,9 +80,16 @@ const FIELD_LABEL: Record<string, string> = {
   templateUrl: './property-page.component.html',
   styles: `
     :host { display: block; }
-    .hero { height: clamp(180px, 26vw, 300px); }
-    .back { color: var(--color-teal-muted); }
-    .back:hover, .link:hover { color: var(--color-primary); }
+    .crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-bottom: 8px; font-size: 12.5px; font-weight: 600; color: var(--color-text-muted); }
+    .crumbs a { border-radius: 4px; color: var(--color-teal-muted); transition: color var(--dur-fast); }
+    .crumbs a:hover { color: var(--color-primary); }
+    .crumbs a:focus-visible, .thumb-btn:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+    .thumb { position: relative; flex-shrink: 0; width: 72px; height: 56px; overflow: hidden; border-radius: var(--radius-tile); box-shadow: var(--shadow-e1); }
+    @media (min-width: 640px) { .thumb { width: 104px; height: 76px; } }
+    .thumb-btn { position: absolute; right: 4px; bottom: 4px; display: grid; place-items: center; width: 28px; height: 28px;
+      border-radius: var(--radius-sm); background: rgba(255,255,255,.92); color: var(--color-primary); box-shadow: var(--shadow-e1); transition: transform var(--dur-fast); }
+    .thumb-btn:hover { transform: scale(1.06); }
+    .link:hover { color: var(--color-primary); }
     .link { color: var(--color-teal-muted); }
     .timeline li::before { content: ''; position: absolute; left: 19px; top: 34px; bottom: 2px; width: 2px; background: var(--color-divider); }
     .timeline li:last-child::before { display: none; }
@@ -143,15 +150,14 @@ export class PropertyPageComponent {
   protected readonly typeLabel = computed(() => TYPE_LABEL[this.store.property()!.type]);
   protected readonly place = computed(() => placeOf(this.store.property()!));
 
-  protected readonly facts = computed<{ label: string; value: string; icon: IconName }[]>(() => {
+  /** Cifras cortas de la cabecera: tipo, lugar y capacidad. */
+  protected readonly headerFacts = computed<HeaderFact[]>(() => {
     const p = this.store.property()!;
-    const n = (v: number | null) => (v === null ? '—' : String(v));
-    return [
-      { label: 'Habitaciones', value: n(p.bedrooms), icon: 'bed' },
-      { label: 'Baños', value: n(p.bathrooms), icon: 'bath' },
-      { label: 'Huéspedes', value: n(p.max_guests), icon: 'guests' },
-      { label: 'Checklist', value: p.checklist_template_name ?? 'Sin elegir', icon: 'checklist' },
-    ];
+    const facts: HeaderFact[] = [{ label: this.typeLabel() }, { label: p.zone ?? p.building_zone ?? p.address ?? 'Sin ubicación' }];
+    if (p.bedrooms !== null) facts.push({ value: p.bedrooms, label: p.bedrooms === 1 ? 'habitación' : 'habitaciones' });
+    if (p.bathrooms !== null) facts.push({ value: p.bathrooms, label: p.bathrooms === 1 ? 'baño' : 'baños' });
+    if (p.max_guests !== null) facts.push({ value: p.max_guests, label: p.max_guests === 1 ? 'huésped' : 'huéspedes' });
+    return facts;
   });
 
   protected readonly switchOptions = computed(() =>
@@ -309,6 +315,7 @@ export class PropertyPageComponent {
   }
 
   protected removePhoto(): void {
+    this.menu.set(false);
     void this.store.update({ cover_file_id: null }, 'foto', 'Foto quitada. Se muestra la ilustración.');
   }
 

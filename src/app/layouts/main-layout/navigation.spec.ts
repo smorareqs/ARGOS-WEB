@@ -20,11 +20,20 @@ describe('buildNav (menú por permisos y banderas, ux-ui.md §4.2)', () => {
     expect(nav).not.toContain('Áreas comunes');
   });
 
-  it('supervisor no ve Configuración ni RRHH', () => {
+  it('supervisor no ve Configuración; ve RRHH para aprobar solicitudes (fase 7)', () => {
     const nav = labels('supervisor', { reservations: true });
     expect(nav).toContain('Colaboradores');
     expect(nav).not.toContain('Configuración');
-    expect(nav).not.toContain('RRHH');
+    expect(nav).toContain('RRHH');
+  });
+
+  it('ama de llaves y jefe de mantenimiento ven RRHH (solicitudes de su área) pero no Configuración (fase 7)', () => {
+    for (const role of ['housekeeper', 'maintenance_lead'] as const) {
+      const nav = labels(role, { reservations: true });
+      expect(nav).toContain('RRHH');
+      expect(nav).toContain('Itinerario');
+      expect(nav).not.toContain('Configuración');
+    }
   });
 
   it('colaborador de limpieza no ve Colaboradores, Bitácora ni Alertas', () => {

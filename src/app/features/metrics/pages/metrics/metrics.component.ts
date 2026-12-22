@@ -52,6 +52,7 @@ import { dayKey, gtq } from '../../../../shared/utils/time';
           <app-button variant="tertiary" (pressed)="exportCsv()"><app-icon name="arrow-up-right" [size]="16" /> Exportar</app-button>
         }
       }
+      <app-tabs headerTabs [options]="tabs()" [value]="tab()" (valueChange)="go({ tab: $event === 'tablero' ? null : $event })" ariaLabel="Secciones de métricas" />
     </app-page-header>
     <app-demo-data-note module="metrics" label="Métricas" />
 
@@ -62,8 +63,7 @@ import { dayKey, gtq } from '../../../../shared/utils/time';
         </app-empty-state>
       </div>
     } @else {
-      <app-tabs [options]="tabs()" [value]="tab()" (valueChange)="go({ tab: $event === 'tablero' ? null : $event })" ariaLabel="Secciones de métricas" />
-      <div class="mt-5">
+      <div>
         @if (store.loading()) {
           <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">@for (i of [0, 1, 2, 3]; track i) { <div class="skeleton h-[130px] !rounded-card"></div> }</div>
           <div class="skeleton mt-5 h-[300px] !rounded-card"></div>

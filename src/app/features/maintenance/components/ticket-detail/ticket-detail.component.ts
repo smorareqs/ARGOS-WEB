@@ -332,6 +332,8 @@ export class TicketDetailComponent {
         return 'reportó la incidencia';
       case 'assigned':
         return 'asignó la incidencia';
+      case 'scheduled':
+        return e.data['scheduled_for'] ? 'la programó para' : 'la quitó del cronograma';
       case 'started':
         return 'la inició';
       case 'resolved':
@@ -352,6 +354,7 @@ export class TicketDetailComponent {
   protected detailOf(e: TicketEvent): string | null {
     const d = e.data;
     if (e.type === 'assigned') return [d['assignee_name'], d['vendor_name']].filter(Boolean).join(' y ') + (d['note'] ? ` · "${d['note']}"` : '') || null;
+    if (e.type === 'scheduled' && d['scheduled_for']) return longDay(String(d['scheduled_for'])) + (d['note'] ? ` · "${d['note']}"` : '');
     if (e.type === 'resolved') return [d['resolution'], d['cost'] !== undefined ? gtq(Number(d['cost'])) : null].filter(Boolean).join(' · ') || null;
     if (e.type === 'rejected' || e.type === 'reopened' || e.type === 'closed') return (d['reason'] as string | undefined) ?? null;
     if (e.type === 'updated' && d['urgency']) return `Urgencia ${URGENCY_META[d['urgency'] as keyof typeof URGENCY_META]?.label.toLowerCase() ?? ''}`;
@@ -360,9 +363,14 @@ export class TicketDetailComponent {
 
   protected dotOf(e: TicketEvent): string {
     const color: Partial<Record<TicketEvent['type'], string>> = {
-      created: 'var(--color-danger)', assigned: 'var(--color-teal-muted)', started: 'var(--color-secondary)',
+      created: 'var(--color-danger)', assigned: 'var(--color-teal-muted)', scheduled: 'var(--color-teal-muted)', started: 'var(--color-secondary)',
       resolved: 'var(--color-success)', closed: 'var(--color-text-muted)', rejected: 'var(--color-text-muted)',
     };
     return color[e.type] ?? 'var(--color-border-card)';
   }
+}
+
+/** "miércoles 9 de diciembre" a partir de AAAA-MM-DD. */
+function longDay(key: string): string {
+  return new Date(`${key}T12:00:00`).toLocaleDateString('es-GT', { weekday: 'long', day: 'numeric', month: 'long' });
 }

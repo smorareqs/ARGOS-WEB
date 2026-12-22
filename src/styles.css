@@ -10,11 +10,22 @@
 @import 'tailwindcss';
 @import './app/shared/tokens/argos-tokens.css';
 @import './app/shared/atoms/dim-icon/dim-icon.css';
+@import './app/shared/atoms/ink-icon/ink-icon.css';
 
 @layer base {
   /* ── Base ─────────────────────────────────────────────────────────── */
   * {
     box-sizing: border-box;
+  }
+
+  /* Toque sin la espera del doble toque y sin el destello gris de iOS:
+     cada control ya tiene su estado :active. */
+  a,
+  button,
+  [role='button'],
+  label {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
   }
 
   html,
@@ -381,4 +392,9 @@
     opacity: 1 !important;
     transform: none !important;
   }
+}
+
+/* Con el aviso de facturación arriba, la cabecera de página no sube sobre él. */
+app-billing-banner:has(> div) ~ * app-page-header {
+  margin-top: 0;
 }

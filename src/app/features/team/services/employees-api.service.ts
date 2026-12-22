@@ -49,7 +49,7 @@ export class MockEmployeesApi extends EmployeesApi {
   private readonly session = inject(SessionStore);
 
   private table(): MockTable<Employee> {
-    return new MockTable<Employee>(`employees_${mockTenantKey(this.session.tenant())}`, () => []);
+    return new MockTable<Employee>(`employees_v2_${mockTenantKey(this.session.tenant())}`, () => []);
   }
 
   async byUser(userId: string): Promise<Employee | null> {
@@ -67,6 +67,7 @@ export class MockEmployeesApi extends EmployeesApi {
     const now = new Date().toISOString();
     const e: Employee = {
       ...d,
+      area: d.area ?? (person?.role === 'maintenance' || person?.role === 'maintenance_lead' ? 'maintenance' : person?.role === 'admin' || person?.role === 'supervisor' ? 'admin' : 'housekeeping'),
       id: uid('em'),
       user_id: d.user_id ?? '',
       full_name: person?.name ?? '',
@@ -83,7 +84,7 @@ export class MockEmployeesApi extends EmployeesApi {
   async update(id: string, d: EmployeeDraft): Promise<Employee> {
     await latency(400, 700);
     this.table().update((list) =>
-      list.map((e) => (e.id === id ? { ...e, ...d, user_id: e.user_id, employee_code: d.employee_code || e.employee_code, updated_at: new Date().toISOString() } : e)),
+      list.map((e) => (e.id === id ? { ...e, ...d, area: d.area ?? e.area, user_id: e.user_id, employee_code: d.employee_code || e.employee_code, updated_at: new Date().toISOString() } : e)),
     );
     return this.table().all().find((e) => e.id === id)!;
   }

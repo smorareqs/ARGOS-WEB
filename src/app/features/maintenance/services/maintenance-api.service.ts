@@ -3,7 +3,7 @@ import { ApiClient } from '../../../core/http/http-api';
 import { FilesApi } from '../../../core/http/files-api';
 import {
   AssetDetail, Asset, AssetDocument, AssetDraft, AssetPatch, AssignDraft, Assignable, Metrics, Plan, PlanDraft, PlanPatch,
-  ResolveDraft, Ticket, TicketDetail, TicketDraft, TicketPatch, TicketQuery, Vendor, VendorDraft, VendorPatch,
+  ResolveDraft, Schedule, ScheduleDraft, Ticket, TicketDetail, TicketDraft, TicketPatch, TicketQuery, Vendor, VendorDraft, VendorPatch,
 } from '../models/maintenance.model';
 
 interface Page<T> {
@@ -28,6 +28,9 @@ export abstract class MaintenanceApi {
   abstract resolve(id: string, d: ResolveDraft): Promise<TicketDetail>;
   abstract act(id: string, action: TicketAction, reason?: string): Promise<TicketDetail>;
   abstract assignables(): Promise<readonly Assignable[]>;
+  /** Cronograma de hasta 62 días. */
+  abstract schedule(from: string, to: string): Promise<Schedule>;
+  abstract scheduleTicket(id: string, d: ScheduleDraft): Promise<TicketDetail>;
 
   abstract assets(q?: { property_id?: string; building_id?: string; vendor_id?: string }): Promise<readonly Asset[]>;
   abstract asset(id: string): Promise<AssetDetail>;
@@ -80,6 +83,12 @@ export class HttpMaintenanceApi extends MaintenanceApi {
   }
   assignables(): Promise<readonly Assignable[]> {
     return this.http.get<Page<Assignable>>('/maintenance/assignables').then((p) => p.items);
+  }
+  schedule(from: string, to: string): Promise<Schedule> {
+    return this.http.get<Schedule>('/maintenance/schedule', { from, to });
+  }
+  scheduleTicket(id: string, d: ScheduleDraft): Promise<TicketDetail> {
+    return this.http.post<TicketDetail>(`/tickets/${id}/schedule`, { date: d.date, ...compact({ assignee_id: d.assignee_id, vendor_id: d.vendor_id, note: d.note }) });
   }
 
   assets(q: { property_id?: string; building_id?: string; vendor_id?: string } = {}): Promise<readonly Asset[]> {

@@ -2,31 +2,29 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, input, un
 import { DatePipe } from '@angular/common';
 import { Router } from '@angular/router';
 import { ItineraryStore } from '../../store/itinerary.store';
-import { STATUS_META, TYPE_META, Task, TaskDraft, TaskMove, TaskType, isLate, progress } from '../../models/task.model';
+import { QueueTask, STATUS_META, TYPE_META, Task, TaskDraft, TaskMove, TaskQueue, TaskType, isLate } from '../../models/task.model';
 import { WeekBoardComponent, WeekDay, WeekDrop, WeekRow } from '../../components/week-board/week-board.component';
 import { TaskDetailComponent } from '../../components/task-detail/task-detail.component';
 import { TaskFormComponent } from '../../components/task-form/task-form.component';
+import { QueueBoardComponent } from '../../components/queue-board/queue-board.component';
 import { ConfirmService } from '../../../../core/services/confirm.service';
 import { CanDirective } from '../../../../core/auth/can.directive';
 import { PageHeaderComponent } from '../../../../shared/molecules/page-header/page-header.component';
 import { DemoDataNoteComponent } from '../../../../shared/molecules/demo-data-note/demo-data-note.component';
 import { SegmentedComponent } from '../../../../shared/molecules/segmented/segmented.component';
 import { EmptyStateComponent } from '../../../../shared/molecules/empty-state/empty-state.component';
-import { BoardCardDirective, BoardComponent, BoardMove } from '../../../../shared/organisms/board/board.component';
 import { DrawerComponent } from '../../../../shared/organisms/drawer/drawer.component';
 import { ButtonComponent } from '../../../../shared/atoms/button/button.component';
 import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
 import { SelectComponent } from '../../../../shared/atoms/select/select.component';
-import { AvatarComponent } from '../../../../shared/atoms/avatar/avatar.component';
-import { BadgeComponent } from '../../../../shared/atoms/badge/badge.component';
 import { addDays, mondayOf, toDayKey } from '../../../../shared/utils/time';
 
 const WEEKDAYS = ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'];
 const MOVE_REASONS = ['Cambio de turno', 'Huésped salió tarde', 'Llegada adelantada', 'Balancear carga'];
 
 /**
- * Screen · Itinerario (W-E1 calendario semanal, W-E2 tablero del día, W-E3
- * ficha de tarea, W-E4 nueva tarea). Todo el estado de vista vive en la URL:
+ * Screen · Itinerario (W-E1 calendario semanal, W-E2 cola de hoy por orden
+ * de salida (fase 7), W-E3 ficha de tarea, W-E4 nueva tarea). Todo el estado de vista vive en la URL:
  * `?vista=hoy&por=propiedad&semana=AAAA-MM-DD&tarea=ID`.
  */
 @Component({
@@ -42,14 +40,11 @@ const MOVE_REASONS = ['Cambio de turno', 'Huésped salió tarde', 'Llegada adela
     DemoDataNoteComponent,
     SegmentedComponent,
     EmptyStateComponent,
-    BoardComponent,
-    BoardCardDirective,
+    QueueBoardComponent,
     DrawerComponent,
     ButtonComponent,
     IconComponent,
     SelectComponent,
-    AvatarComponent,
-    BadgeComponent,
   ],
   providers: [ItineraryStore],
   template: `
@@ -80,7 +75,7 @@ const MOVE_REASONS = ['Cambio de turno', 'Huésped salió tarde', 'Llegada adela
         <app-segmented [options]="byOptions" [value]="by()" (valueChange)="set('por', $event === 'property' ? 'propiedad' : null)" [compact]="true" ariaLabel="Agrupar por" />
       }
       <div class="ml-auto flex w-full gap-2.5 sm:w-auto">
-        <app-select class="flex-1 sm:w-[190px]" [compact]="true" [options]="typeOptions" [value]="tipo() ?? 'all'" (changed)="set('tipo', $event === 'all' ? null : $event)" ariaLabel="Tipo" />
+        <app-select class="flex-1 sm:w-[190px]" [compact]="true" [options]="typeOptions()" [value]="tipo() ?? 'all'" (changed)="set('tipo', $event === 'all' ? null : $event)" ariaLabel="Tipo" />
         @if (buildingOptions().length > 2) {
           <app-select class="flex-1 sm:w-[200px]" [compact]="true" [options]="buildingOptions()" [value]="edificio() ?? 'all'" (changed)="set('edificio', $event === 'all' ? null : $event)" ariaLabel="Edificio" />
         }
@@ -104,6 +99,7 @@ const MOVE_REASONS = ['Cambio de turno', 'Huésped salió tarde', 'Llegada adela
           [rows]="rows()"
           [tasks]="weekTasks()"
           [by]="by()"
+          [legendTypes]="store.types()"
           [canDrag]="store.canAssign()"
           [flash]="store.flash()"
           (open)="openTask($event)"
@@ -119,51 +115,11 @@ const MOVE_REASONS = ['Cambio de turno', 'Huésped salió tarde', 'Llegada adela
           }
         </div>
       } @else {
-        <app-board
-          class="reveal"
-          style="--i: 2"
-          [columns]="dayColumns"
-          [items]="todayTasks()"
-          [columnOf]="columnOf"
-          [keyOf]="keyOf"
-          [canDrag]="canValidateDrag"
-          (moved)="onBoardMove($event)"
-        >
-          <ng-template appBoardCard let-t>
-            @let late = isLate(t);
-            <button type="button" class="tcard w-full overflow-hidden rounded-tile border border-border-card bg-surface text-left shadow-e1" [class.is-late]="late" (click)="openTask(t)">
-              @if (late) {
-                <span class="flex items-center gap-1.5 bg-warning-soft px-3 py-1 text-[11px] font-bold text-warning"><app-icon name="clock" [size]="12" /> Retrasada · ventana hasta {{ t.end }}</span>
-              }
-              <span class="block px-3.5 pb-3 pt-3">
-                <span class="flex items-center justify-between gap-2">
-                  <span class="font-mono text-[11px] font-bold text-teal-muted">{{ t.property_code }}</span>
-                  <span class="tabular text-[11.5px] text-text-secondary">{{ t.start }}–{{ t.end }}</span>
-                </span>
-                <span class="mt-1 block truncate text-[13.5px] font-bold text-primary">{{ t.property_name }}</span>
-                <span class="block text-[12px] text-text-secondary">{{ typeLabel(t) }}</span>
-                @if (t.status === 'in_progress') {
-                  <span class="mt-2.5 block h-[4px] overflow-hidden rounded-pill bg-track"><span class="block h-full rounded-pill bg-secondary" [style.width.%]="progress(t)"></span></span>
-                }
-                <span class="mt-3 flex items-center gap-2">
-                  @if (t.assignee_name) {
-                    <app-avatar [initials]="t.assignee_name.slice(0, 1)" [name]="t.assignee_name" [size]="22" />
-                    <span class="truncate text-[12px] text-text-body">{{ t.assignee_name }}</span>
-                  } @else {
-                    <span class="text-[12px] font-bold text-warning">Sin asignar</span>
-                  }
-                  @if (t.status === 'returned') {
-                    <app-badge class="ml-auto" tone="warning" size="sm">Devuelta</app-badge>
-                  } @else if (t.photos) {
-                    <span class="ml-auto flex items-center gap-1 text-[11.5px] text-text-secondary"><app-icon name="eye" [size]="13" />{{ t.photos }}</span>
-                  }
-                </span>
-              </span>
-            </button>
-          </ng-template>
-        </app-board>
-        @if (store.canValidate()) {
-          <p class="mt-3 text-[12px] text-text-secondary">Arrastra una tarea finalizada a "Validadas" para aprobarla, o ábrela para revisar las evidencias antes.</p>
+        @if (queueView(); as q) {
+          <app-queue-board class="reveal" style="--i: 2" [queue]="q" (open)="openTask($event)" (out)="store.checkOut($event)" (ready)="store.markReady($event)" (assign)="store.quickAssign($event.task, $event.person)" />
+          <p class="mt-3 text-[12px] text-text-secondary">No hay orden fijo: cada habitación entra a "Listas para limpiar" cuando sale su huésped y se limpia en ese orden. "Ya salió" la adelanta si el huésped se fue antes de su hora.</p>
+        } @else {
+          <div class="skeleton h-[420px] w-full !rounded-card"></div>
         }
       }
     </div>
@@ -228,7 +184,6 @@ export class ItineraryComponent {
   protected readonly status = STATUS_META;
   protected readonly types = TYPE_META;
   protected readonly isLate = isLate;
-  protected readonly progress = progress;
   protected readonly typeLabel = (t: Task) => TYPE_META[t.type].label;
   protected readonly legend = ['pending', 'in_progress', 'done', 'validated'] as const;
   protected readonly viewOptions = [
@@ -239,19 +194,11 @@ export class ItineraryComponent {
     { value: 'person', label: 'Personas' },
     { value: 'property', label: 'Propiedades' },
   ];
-  protected readonly typeOptions = [
+  /** Solo los tipos de las áreas del rol (fase 7). */
+  protected readonly typeOptions = computed(() => [
     { value: 'all', label: 'Todos los tipos' },
-    ...(Object.keys(TYPE_META) as TaskType[]).map((t) => ({ value: t, label: TYPE_META[t].label })),
-  ];
-  protected readonly dayColumns = [
-    { key: 'pending', label: 'Pendientes', color: STATUS_META.pending.color, empty: 'Nada pendiente para hoy' },
-    { key: 'in_progress', label: 'En progreso', color: STATUS_META.in_progress.color, empty: 'Nadie trabajando ahora' },
-    { key: 'done', label: 'Por validar', color: STATUS_META.done.color, empty: 'Todo lo finalizado ya se validó' },
-    { key: 'validated', label: 'Validadas', color: STATUS_META.validated.color, empty: 'Aún no hay validadas hoy' },
-  ];
-  protected readonly columnOf = (t: Task) => (t.status === 'returned' ? 'pending' : t.status);
-  protected readonly keyOf = (t: Task) => t.id;
-  protected readonly canValidateDrag = (t: Task) => t.status === 'done' && this.store.canValidate();
+    ...this.store.types().map((t: TaskType) => ({ value: t, label: TYPE_META[t].label })),
+  ]);
 
   protected readonly view = computed(() => (this.vista() === 'hoy' ? 'hoy' : 'semana'));
   protected readonly by = computed<'person' | 'property'>(() => (this.por() === 'propiedad' ? 'property' : 'person'));
@@ -270,21 +217,24 @@ export class ItineraryComponent {
     });
   });
 
-  private readonly filtered = computed(() => {
+  private readonly keep = computed(() => {
     const type = this.tipo();
     const b = this.edificio();
-    return this.store.tasks().filter((t) => (!type || t.type === type) && (!b || t.building_id === b));
+    const allowed = new Set(this.store.types());
+    return (t: Task) => allowed.has(t.type) && (!type || t.type === type) && (!b || t.building_id === b);
+  });
+  private readonly filtered = computed(() => this.store.tasks().filter(this.keep()));
+  protected readonly queueView = computed<TaskQueue | null>(() => {
+    const q = this.store.queue();
+    if (!q) return null;
+    const keep = this.keep();
+    const f = (list: readonly QueueTask[]) => list.filter(keep);
+    return { date: q.date, waiting: f(q.waiting), ready: f(q.ready), in_progress: f(q.in_progress), done: f(q.done) };
   });
   protected readonly weekTasks = computed(() => {
     const from = toDayKey(this.monday());
     const to = toDayKey(this.sunday());
     return this.filtered().filter((t) => t.date >= from && t.date <= to);
-  });
-  protected readonly todayTasks = computed(() => {
-    const k = toDayKey(new Date());
-    return this.filtered()
-      .filter((t) => t.date === k && t.status !== 'cancelled')
-      .sort((a, b) => Number(isLate(b)) - Number(isLate(a)) || a.start.localeCompare(b.start));
   });
 
   protected readonly rows = computed<WeekRow[]>(() => {
@@ -330,6 +280,9 @@ export class ItineraryComponent {
       if (key === lastWeek) return;
       lastWeek = key;
       untracked(() => void this.store.load(this.monday()));
+    });
+    effect(() => {
+      if (this.view() === 'hoy') untracked(() => void this.store.loadQueue());
     });
   }
 
@@ -380,10 +333,6 @@ export class ItineraryComponent {
       reasons: MOVE_REASONS,
     });
     if (reason) await this.store.move(t, { ...m, reason });
-  }
-
-  protected async onBoardMove(m: BoardMove<Task>): Promise<void> {
-    if (m.to === 'validated' && m.item.status === 'done') await this.store.setStatus(m.item, 'validated');
   }
 
   protected async returnTask(t: Task): Promise<void> {

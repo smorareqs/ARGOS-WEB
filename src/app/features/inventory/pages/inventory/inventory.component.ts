@@ -79,6 +79,7 @@ type Tab = 'articulos' | 'existencias' | 'movimientos' | 'custodias' | 'discrepa
     >
       <app-button *argosCan="'inventory.manage'" variant="tertiary" (pressed)="set('nuevo', 'articulo')"><app-icon name="plus" [size]="16" /> Nuevo artículo</app-button>
       <app-button *argosCan="'inventory.manage'" variant="primary" (pressed)="openStock('entry')"><app-icon name="inventory" [size]="17" /> Registrar entrada</app-button>
+      <app-tabs headerTabs [options]="tabs()" [value]="tab()" (valueChange)="set('tab', $event === 'articulos' ? null : $event)" ariaLabel="Secciones de inventario" />
     </app-page-header>
     <app-demo-data-note module="inventory" label="Inventario" />
 
@@ -96,9 +97,7 @@ type Tab = 'articulos' | 'existencias' | 'movimientos' | 'custodias' | 'discrepa
         <app-stat-tile class="reveal" style="--i: 4" label="En custodia" [value]="store.custodyUnits()" icon="employees" tone="primary" [note]="store.custody().length + ' personas con artículos'" />
       </div>
 
-      <app-tabs class="mt-7" [options]="tabs()" [value]="tab()" (valueChange)="set('tab', $event === 'articulos' ? null : $event)" ariaLabel="Secciones de inventario" />
-
-      <div class="mt-5">
+      <div class="mt-6">
         @switch (tab()) {
           @case ('articulos') {
             <div class="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center">

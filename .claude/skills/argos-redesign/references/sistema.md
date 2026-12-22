@@ -46,15 +46,23 @@ elemento, máx. 8). Siempre `@media (prefers-reduced-motion: reduce)`.
 | `app-icon` | `name` (~100 íconos de línea; nuevos en fase 2: pencil, grip, camera, checklist, chevron-up; en fase 3: droplet, wrench, bolt, wind, plug, brush, sofa, file, upload; en fase 4: arrow-down, arrow-up, wallet), `size` | Controles, navegación, metadatos |
 | `app-spot-icon` | `name`, `size`, `tint` | Ilustración que representa un concepto o tipo de tarea. Hay 21: offline, evidence, companies, alerts, compliance, map, isolated, roles, switch, features, two-step, retention, logbook, sessions, cleaning, maintenance, arrivals, inventory, parking, pool, payroll |
 | `app-dim-icon` (incluye objetos de inventario: `linens`, `amenities`, `kitchen`, `key`) | `name`, `size`, `animate` | Ícono con volumen (ref. Airbnb 2025) cuando un ícono representa algo: indicadores (`app-stat-tile` lo usa solo vía `DIM_FROM_LINE`), tipos de propiedad, alertas, estados vacíos, pines. Hay 19: house, apartment, room, building, other, cleaning, clock, incident, arrivals, warning, balance, box, team, chart, calendar, done, lock, blocked, search. `animate=false` en listas largas y pines |
+| `app-ink-icon` | `name`, `size` (32) | Dibujo a tinta con mancha de color corrida y gesto al pasar el cursor (con `.group`). Se usa en el menú y en Inicio (cifras del día, filas de Pendiente, vacíos). Hay 20: sun, house, clipboard, box, wrench, suitcase, umbrella, car, chat, people, badge, chart, bell, notebook, gear, building, clock, broom, ticket, card; el color de cada uno está en `INK_COLORS`. Se genera, no se edita (ver abajo) |
 | `app-avatar` | `initials`, `name`, `size`, `photo`, `ring` | Personas (foto o Notionists; iniciales solo si falla) |
 | `app-tenant-mark` | `name`, `logo`, `size` | Empresas (logo o marca generada) |
 | `app-photo` | `photo` (de `PHOTOS`), `sizes`, `eager` | Fotos con srcset y fundido |
 | `app-logo` | `size`, `tone`, `wordmark`, `intro` | Logo (trazo animado con `intro`) |
 | `app-badge`, `app-checkbox`, `app-input`, `app-select`, `app-spinner`, `app-count-up` | — | Formularios y estados |
 
-**Moléculas:** `app-page-header` (eyebrow, title, subtitle), `app-stat-tile` (label, value,
+**Moléculas:** `app-page-header` (banda blanca a todo el ancho desde 2026-12-07: `title`, `facts`
+o `subtitle` con " · " que se parte en cifras, acciones como contenido, y las ranuras
+`[headerTabs]` para las pestañas, `[headerCrumbs]` para la ruta de una ficha, `[headerLead]` para
+miniatura o avatar y `[headerMeta]` para insignias; `eyebrow` ya no se muestra; un `HeaderFact`
+con `sample: true` lo quitan las capturas de producto), `app-stat-tile` (label, value,
 total, icon, tone, note), `app-card`, `app-empty-state`, `app-filter-chips`, `app-segmented`,
-`app-tabs` (subpantallas con subrayado y contador; `attention` lo pinta ámbar),
+`app-tabs` (subpantallas con subrayado y contador; `attention` lo pinta terracota; flechas,
+Inicio y Fin para moverse; dentro de la cabecera con `headerTabs`),
+`app-unit-tile` (ficha de unidad: `label` corto con `unitLabel(nombre, edificio)`, `code`, `meta`,
+`state` con punto y texto, `people`, `incidents`),
 `app-form-sheet` (formulario en drawer: cabecera con ilustración, campos y pie fijo),
 `app-bar-chart` (una serie, vertical u horizontal, `highlight` en dorado) y
 `app-line-chart` (una serie en el tiempo, guía y tooltip),
@@ -64,12 +72,25 @@ total, icon, tone, note), `app-card`, `app-empty-state`, `app-filter-chips`, `ap
 `app-demo-data-note` (aviso "Simulado"), `app-photo-picker` (`[(files)]`, `label`, `max`: elegir fotos
 con miniaturas y quitar; reporte y solución de incidencias).
 
-**Organismos:** `app-nav-bar` (barra de secciones bajo la topbar con íconos con volumen y color por sección; usa `dim` y `tint` de `navigation.ts`), `app-sidebar` (ahora cuadrícula clara de mosaicos) (panel flotante de navegación que sale del botón de menú de la topbar;
-lo abre y cierra `main-layout`: vistazo al pasar el cursor, fijo con clic), `app-topbar` (a todo el
+**Organismos:** `app-sidebar` (la única navegación desde 2026-12-06; ya no hay barra de secciones
+arriba): panel flotante que sale del botón de menú de la topbar, con una fila por sección y su
+`app-ink-icon` (campo `ink` de `navigation.ts`); la activa lleva un trazo de marcador de su color.
+Lo abre y cierra `main-layout`: vistazo al pasar el cursor, fijo con clic, `app-topbar` (a todo el
 ancho, con botón de menú y logo), `app-data-table` (+ `ng-template[appCell]`),
 `app-drawer`, `app-board` (columnas por estado con `ng-template[appBoardCard]` y arrastre
 opcional entre columnas), `app-notification-tray` (bandeja de la campana: `[(open)]`, lee
 `NotificationsStore`, sin leer y antes, navega a `data.route`).
+
+**Piezas de módulo que se pueden reusar** (fase 7, viven en su feature):
+
+* `itinerary/components/queue-board`: cola del día en carriles con orden de llegada. Es el
+  patrón para cualquier trabajo que se hace "en el orden en que se libera".
+* `maintenance/components/schedule-panel`: semana corrida o mes, con una bandeja "Sin programar"
+  al lado. Se arrastra con HTML5 (`text/argos-ticket`), y los días pasados no aceptan nada.
+* `chat/components/chat-media` (`app-chat-media` y `app-media-viewer`): cuadrícula de fotos y
+  videos con "+N", y visor a pantalla completa con flechas y Esc.
+* `hr/components/rotation-editor` y `shift-form`: formularios en drawer, con vista previa de 14
+  días y muestras de color tipo radio.
 
 **Servicios y utilidades:** `ConfirmService.ask` y `askReason` (pide motivo con chips; úsalo
 al mover, corregir, ajustar o rechazar), `ApiClient` (`core/http/http-api.ts`, base de los
@@ -108,6 +129,26 @@ componente, su CSS y los degradados `#dg-*` de index.html). Lienzo 48×48:
   `di-hop`, `di-swing` con su `transform-origin`, etc., ver `css.mjs`).
 * Revísalo con `node scripts/dim-icons/board.mjs <html>` y `shot.mjs` a 96, 56, 40 y 24 px:
   debe leerse a 24.
+
+## Cómo dibujar un ícono a tinta (`app-ink-icon`)
+
+Tampoco se edita el componente. Se dibuja en `scripts/ink-icons/`:
+
+1. Agrega la forma en `shapes.mjs`, en el lienzo 40×40, con líneas, polígonos, elipses y curvas
+   simples. Lleva pocos detalles y una o dos zonas de color.
+2. Si lo necesitas, ajusta `ink.mjs`. Ahí está el trazo de pincel, con grosor variable y más fino
+   en las puntas, y la mancha de color, desplazada y de borde irregular. Todo sale de una semilla
+   fija, así el dibujo no cambia entre corridas.
+3. Revísalo con `board.mjs` y `shot.mjs` a 24, 32, 48 y 72 px. Tiene que leerse a 24.
+4. Corre `node emit.mjs`, que escribe el componente y `ink-icon.css`, global e importado desde
+   `styles.css`.
+
+El color va en `INK_COLORS`. Se usa en la navegación y en Inicio. En el resto de pantallas
+siguen `app-dim-icon` y `app-spot-icon`, aunque el usuario llamó "AI slop" a los dim-icons de
+Inicio (ronda 9). Antes de ponerlos en una pantalla nueva, prefiere la tinta.
+
+Las elipses con `close: true` empiezan en un ángulo al azar. Para cúpulas u orejas parciales,
+usa `curve`.
 
 ## Cómo dibujar una ilustración nueva (`app-spot-icon`)
 

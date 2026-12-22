@@ -27,6 +27,33 @@ export interface ChatReservation {
   readonly guests_count: number;
 }
 
+/** Foto o video de un mensaje (fase07.md §4.6); la URL viene firmada (15 min). */
+export interface ChatAttachment {
+  readonly file_id: string;
+  readonly kind: 'image' | 'video';
+  readonly content_type: string;
+  readonly url: string;
+  readonly size_bytes: number;
+  readonly name: string;
+}
+
+/** Límites de adjuntos (los mismos del módulo de archivos: `chat/photo` y `chat/video`). */
+export const CHAT_FILES = {
+  max: 10,
+  image: { types: ['image/png', 'image/jpeg', 'image/webp'], maxBytes: 15 * 1024 * 1024 },
+  video: { types: ['video/mp4', 'video/quicktime', 'video/webm'], maxBytes: 100 * 1024 * 1024 },
+} as const;
+
+/** Por qué no se puede adjuntar un archivo, o null si se puede. */
+export function attachmentProblem(f: File): string | null {
+  const image = (CHAT_FILES.image.types as readonly string[]).includes(f.type);
+  const video = (CHAT_FILES.video.types as readonly string[]).includes(f.type);
+  if (!image && !video) return `${f.name}: solo fotos (PNG, JPG, WebP) o videos (MP4, MOV, WebM).`;
+  if (image && f.size > CHAT_FILES.image.maxBytes) return `${f.name}: las fotos pueden pesar hasta 15 MB.`;
+  if (video && f.size > CHAT_FILES.video.maxBytes) return `${f.name}: los videos pueden pesar hasta 100 MB.`;
+  return null;
+}
+
 export interface ChatMessage {
   readonly id: string;
   readonly conversation_id: string;
@@ -34,7 +61,7 @@ export interface ChatMessage {
   readonly sender_id: string;
   readonly sender_name: string;
   readonly body: string | null;
-  readonly file_url: string | null;
+  readonly attachments: readonly ChatAttachment[];
   readonly created_at: string;
   /** true: lo mandó quien tiene la sesión. */
   readonly mine: boolean;

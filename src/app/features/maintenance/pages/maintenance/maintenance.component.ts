@@ -13,6 +13,8 @@ import { PlanFormComponent } from '../../components/plan-form/plan-form.componen
 import { VendorDetailComponent, VendorsPanelComponent } from '../../components/vendors-panel/vendors-panel.component';
 import { VendorFormComponent } from '../../components/vendor-form/vendor-form.component';
 import { MetricsPanelComponent } from '../../components/metrics-panel/metrics-panel.component';
+import { SchedulePanelComponent } from '../../components/schedule-panel/schedule-panel.component';
+import { ScheduleFormComponent } from '../../components/schedule-form/schedule-form.component';
 import { PageHeaderComponent } from '../../../../shared/molecules/page-header/page-header.component';
 import { DemoDataNoteComponent } from '../../../../shared/molecules/demo-data-note/demo-data-note.component';
 import { TabsComponent } from '../../../../shared/molecules/tabs/tabs.component';
@@ -23,14 +25,15 @@ import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
 import { SpinnerComponent } from '../../../../shared/atoms/spinner/spinner.component';
 import { plural } from '../../../../shared/utils/plural';
 
-type Tab = 'incidencias' | 'activos' | 'preventivos' | 'proveedores' | 'indicadores';
+type Tab = 'incidencias' | 'cronograma' | 'activos' | 'preventivos' | 'proveedores' | 'indicadores';
 type Form = { kind: 'asset'; asset: Asset | null } | { kind: 'plan'; plan: Plan | null; assetId: string | null } | { kind: 'vendor'; vendor: Vendor | null };
 
 /**
  * Screen · Mantenimiento (fase 3, API real): W-G1 incidencias (tablero o
- * tabla), W-G2 activos, W-G3 preventivos, W-G4 proveedores, W-G5
- * indicadores. Pestaña y fichas van en la URL (?tab=, ?ver=, ?activo=,
- * ?proveedor=, ?nueva=1) para enlazarlas desde alertas e Inicio.
+ * tabla), cronograma (fase 7), W-G2 activos, W-G3 preventivos, W-G4
+ * proveedores, W-G5 indicadores. Pestaña y fichas van en la URL (?tab=,
+ * ?ver=, ?activo=, ?proveedor=, ?nueva=1, ?programar=&dia=) para enlazarlas
+ * desde alertas e Inicio.
  */
 @Component({
   selector: 'app-maintenance-page',
@@ -38,6 +41,7 @@ type Form = { kind: 'asset'; asset: Asset | null } | { kind: 'plan'; plan: Plan 
   imports: [
     TicketsPanelComponent, TicketDetailComponent, TicketFormComponent, AssetsPanelComponent, AssetDetailComponent, AssetFormComponent,
     PlansPanelComponent, PlanFormComponent, VendorsPanelComponent, VendorDetailComponent, VendorFormComponent, MetricsPanelComponent,
+    SchedulePanelComponent, ScheduleFormComponent,
     PageHeaderComponent, DemoDataNoteComponent, TabsComponent, EmptyStateComponent, DrawerComponent, ButtonComponent, IconComponent, SpinnerComponent,
   ],
   providers: [MaintenanceStore],
@@ -49,6 +53,7 @@ type Form = { kind: 'asset'; asset: Asset | null } | { kind: 'plan'; plan: Plan 
         @case ('proveedores') { @if (store.canManage()) { <app-button variant="primary" (pressed)="form.set({ kind: 'vendor', vendor: null })"><app-icon name="plus" [size]="17" /> Nuevo proveedor</app-button> } }
         @default { @if (store.canReport()) { <app-button variant="primary" (pressed)="set({ nueva: '1' })"><app-icon name="plus" [size]="17" /> Reportar incidencia</app-button> } }
       }
+      <app-tabs headerTabs [options]="tabs()" [value]="tab()" (valueChange)="set({ tab: $event === 'incidencias' ? null : $event })" ariaLabel="Secciones de mantenimiento" />
     </app-page-header>
     <app-demo-data-note module="maintenance" label="Mantenimiento" />
 
@@ -59,9 +64,9 @@ type Form = { kind: 'asset'; asset: Asset | null } | { kind: 'plan'; plan: Plan 
         </app-empty-state>
       </div>
     } @else {
-      <app-tabs [options]="tabs()" [value]="tab()" (valueChange)="set({ tab: $event === 'incidencias' ? null : $event })" ariaLabel="Secciones de mantenimiento" />
-      <div class="mt-5">
+      <div>
         @switch (tab()) {
+          @case ('cronograma') { <app-schedule-panel (opened)="set({ ver: $event })" (planOpened)="openPlanId($event)" (program)="set({ programar: $event.id, dia: $event.date })" /> }
           @case ('activos') { <app-assets-panel [active]="activo() ?? null" (opened)="set({ activo: $event })" /> }
           @case ('preventivos') { <app-plans-panel (opened)="openPlan($event)" /> }
           @case ('proveedores') { <app-vendors-panel (opened)="set({ proveedor: $event })" /> }
@@ -77,6 +82,10 @@ type Form = { kind: 'asset'; asset: Asset | null } | { kind: 'plan'; plan: Plan 
       } @else if (ver()) {
         <div class="flex justify-center py-16"><app-spinner /></div>
       }
+    </app-drawer>
+
+    <app-drawer [open]="!!scheduling()" (openChange)="!$event && set({ programar: null, dia: null })" label="Programar incidencia" [width]="480">
+      @if (scheduling(); as t) { <app-schedule-form [ticket]="t" [initialDate]="dia() ?? null" (closed)="set({ programar: null, dia: null })" /> }
     </app-drawer>
 
     <app-drawer [open]="!!activo()" (openChange)="!$event && set({ activo: null })" label="Activo" [width]="540">
@@ -116,18 +125,21 @@ export class MaintenanceComponent {
   protected readonly store = inject(MaintenanceStore);
   private readonly router = inject(Router);
 
-  readonly tab = input<Tab, string | undefined>('incidencias', { transform: (v) => (['activos', 'preventivos', 'proveedores', 'indicadores'].includes(v ?? '') ? (v as Tab) : 'incidencias') });
+  readonly tab = input<Tab, string | undefined>('incidencias', { transform: (v) => (['cronograma', 'activos', 'preventivos', 'proveedores', 'indicadores'].includes(v ?? '') ? (v as Tab) : 'incidencias') });
   readonly vista = input<string | undefined>();
   readonly ver = input<string | undefined>();
   readonly activo = input<string | undefined>();
   readonly proveedor = input<string | undefined>();
   readonly nueva = input<string | undefined>();
+  readonly programar = input<string | undefined>();
+  readonly dia = input<string | undefined>();
 
   protected readonly form = signal<Form | null>(null);
   protected readonly preset = signal<{ property: string | null; asset: string | null }>({ property: null, asset: null });
 
   constructor() {
     void this.store.load();
+    void this.store.loadSchedule();
     effect(() => {
       const id = this.ver();
       untracked(() => (id ? void this.store.openTicket(id) : this.store.closeTicket()));
@@ -142,12 +154,18 @@ export class MaintenanceComponent {
   }
 
   protected readonly vendor = computed(() => this.store.vendors().find((v) => v.id === this.proveedor()) ?? null);
+  protected readonly scheduling = computed(() => {
+    const id = this.programar();
+    if (!id || !this.store.canAssign()) return null;
+    return this.store.tickets().find((t) => t.id === id) ?? this.store.schedule()?.unscheduled.find((t) => t.id === id) ?? null;
+  });
 
   protected readonly tabs = computed(() => {
     const failing = this.store.assets().filter((a) => a.is_active && a.status !== 'operational').length;
     const unassigned = this.store.open().filter((t) => !t.assigned_to && !t.vendor_id).length;
     return [
       { value: 'incidencias', label: 'Incidencias', count: this.store.open().length, attention: unassigned > 0 },
+      { value: 'cronograma', label: 'Cronograma', count: this.store.schedule()?.unscheduled.length || null, attention: true },
       { value: 'activos', label: 'Activos', count: failing || null, attention: failing > 0 },
       { value: 'preventivos', label: 'Preventivos', count: this.store.overduePlans().length || null, attention: this.store.overduePlans().length > 0 },
       { value: 'proveedores', label: 'Proveedores' },
@@ -177,6 +195,11 @@ export class MaintenanceComponent {
   protected openPlan(p: Plan): void {
     if (this.store.canManage()) this.form.set({ kind: 'plan', plan: p, assetId: p.asset_id });
     else this.set({ activo: p.asset_id });
+  }
+
+  protected openPlanId(id: string): void {
+    const p = this.store.plans().find((x) => x.id === id);
+    if (p) this.openPlan(p);
   }
 
   protected reportFrom(a: Asset): void {

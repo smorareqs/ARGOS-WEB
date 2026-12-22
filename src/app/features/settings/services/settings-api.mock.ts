@@ -25,7 +25,7 @@ export class MockSettingsApi extends SettingsApi {
   }
   private roleTable(): MockTable<RoleDef> {
     const t = this.tenant;
-    return new MockTable<RoleDef>(`roles_v2_${t}`, () => seedRoles(t));
+    return new MockTable<RoleDef>(`roles_v3_${t}`, () => seedRoles(t));
   }
 
   async company(): Promise<CompanySettings> {
@@ -141,7 +141,7 @@ function seedCompany(tenant: string, name: string, features?: Readonly<Record<st
 
 function seedRoles(tenant: string): RoleDef[] {
   const people = opsPeople(tenant);
-  const keys: RoleKey[] = ['admin', 'supervisor', 'cleaner', 'maintenance', 'security', 'owner'];
+  const keys: RoleKey[] = ['admin', 'supervisor', 'housekeeper', 'maintenance_lead', 'cleaner', 'maintenance', 'security', 'owner'];
   return [
     ...keys.map((k) => ({
       id: `role_${k}`,

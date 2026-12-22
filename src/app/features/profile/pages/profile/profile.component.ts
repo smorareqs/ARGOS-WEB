@@ -44,9 +44,9 @@ type Tab = 'datos' | 'seguridad' | 'sesiones';
   ],
   template: `
     @if (user(); as u) {
-      <app-page-header eyebrow="Tu cuenta" [title]="u.nombre" [subtitle]="u.email" />
-
-      <app-tabs class="mb-6" [options]="tabs()" [value]="current()" (valueChange)="go($event)" ariaLabel="Secciones del perfil" />
+      <app-page-header [title]="u.nombre" [subtitle]="u.email">
+        <app-tabs headerTabs [options]="tabs()" [value]="current()" (valueChange)="go($event)" ariaLabel="Secciones del perfil" />
+      </app-page-header>
 
       @switch (current()) {
         @case ('datos') {

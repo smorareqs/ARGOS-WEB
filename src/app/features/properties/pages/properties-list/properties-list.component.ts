@@ -1,17 +1,18 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { PropertiesStore, PropertyFilters, StatusFilter } from '../../store/properties.store';
-import { Property, PropertyDraft, TYPE_LABEL } from '../../models/property.model';
+import { Building, Property, PropertyDraft, PropertyPreset, TYPE_LABEL } from '../../models/property.model';
 import { STATUS_META, statusOf } from '../../models/property-status';
 import { PropertyCardComponent, placeOf } from '../../components/property-card/property-card.component';
 import { PropertyDetailComponent } from '../../components/property-detail/property-detail.component';
 import { PropertyFormComponent } from '../../components/property-form/property-form.component';
 import { PropertyCoverComponent } from '../../components/property-cover/property-cover.component';
-import { BuildingsPanelComponent } from '../../components/buildings-panel/buildings-panel.component';
+import { BuildingDrawerComponent } from '../../components/building-drawer/building-drawer.component';
+import { PropertyGroupsComponent } from '../../components/property-groups/property-groups.component';
 import { TemplatesPanelComponent } from '../../components/templates-panel/templates-panel.component';
 import { CanDirective } from '../../../../core/auth/can.directive';
 import { initials } from '../../../../core/store/session.store';
-import { PageHeaderComponent } from '../../../../shared/molecules/page-header/page-header.component';
+import { HeaderFact, PageHeaderComponent } from '../../../../shared/molecules/page-header/page-header.component';
 import { FilterChipsComponent, ChipOption } from '../../../../shared/molecules/filter-chips/filter-chips.component';
 import { SegmentedComponent } from '../../../../shared/molecules/segmented/segmented.component';
 import { TabOption, TabsComponent } from '../../../../shared/molecules/tabs/tabs.component';
@@ -25,13 +26,16 @@ import { InputComponent } from '../../../../shared/atoms/input/input.component';
 import { SelectComponent } from '../../../../shared/atoms/select/select.component';
 import { BadgeComponent } from '../../../../shared/atoms/badge/badge.component';
 
-type Tab = 'propiedades' | 'edificios' | 'checklists';
+type Tab = 'propiedades' | 'checklists';
+type View = 'edificios' | 'fotos' | 'tabla';
 
 /**
- * Screen · Propiedades (W-C1) con sus subpantallas como pestañas: Edificios
- * (W-C3) y Checklists (W-C4). list-page: filtros con estado en la URL,
- * cuadrícula guiada por imagen o tabla, drawer de resumen que mantiene la
- * lista detrás (`?ver=CODIGO`) y "Abrir ficha" (W-C2, /propiedades/CODIGO).
+ * Screen · Propiedades (W-C1) y Checklists (W-C4) como pestañas. list-page:
+ * filtros con estado en la URL, tres vistas (`?vista=`): por edificio (la de
+ * inicio desde 2026-12-07: cada edificio con sus unidades, W-C3), fotos y
+ * tabla. Drawer de resumen que mantiene la lista detrás (`?ver=CODIGO`) y
+ * "Abrir ficha" (W-C2, /propiedades/CODIGO). `?seccion=edificios` (la
+ * pestaña de antes) cae en la vista por edificio.
  */
 @Component({
   selector: 'app-properties-list-page',
@@ -41,7 +45,8 @@ type Tab = 'propiedades' | 'edificios' | 'checklists';
     PropertyDetailComponent,
     PropertyFormComponent,
     PropertyCoverComponent,
-    BuildingsPanelComponent,
+    BuildingDrawerComponent,
+    PropertyGroupsComponent,
     TemplatesPanelComponent,
     CanDirective,
     PageHeaderComponent,
@@ -74,28 +79,28 @@ export class PropertiesListComponent {
   readonly ver = input<string | undefined>();
   readonly seccion = input<string | undefined>();
 
-  protected readonly buildingsPanel = viewChild(BuildingsPanelComponent);
+  protected readonly buildingDrawer = viewChild(BuildingDrawerComponent);
   protected readonly templatesPanel = viewChild(TemplatesPanelComponent);
 
   protected readonly search = signal('');
   protected readonly creating = signal(false);
+  protected readonly preset = signal<PropertyPreset | null>(null);
 
-  protected readonly tab = computed<Tab>(() => {
-    const s = this.seccion();
-    return s === 'edificios' || s === 'checklists' ? s : 'propiedades';
-  });
+  protected readonly tab = computed<Tab>(() => (this.seccion() === 'checklists' ? 'checklists' : 'propiedades'));
   protected readonly tabOptions = computed<TabOption[]>(() => [
     { value: 'propiedades', label: 'Propiedades', count: this.store.loading() ? null : this.store.items().length },
-    { value: 'edificios', label: 'Edificios', count: this.store.loading() ? null : this.store.buildings().length },
     { value: 'checklists', label: 'Checklists', count: this.store.loading() ? null : this.store.templates().length },
   ]);
 
-  protected readonly subtitle = computed(() => {
-    if (this.store.loading()) return 'Cargando tus propiedades…';
+  protected readonly facts = computed<HeaderFact[]>(() => {
+    if (this.store.loading()) return [{ label: 'Cargando tus propiedades…' }];
     const s = this.store.summary();
-    const parts = [`${s.active} activas`, `${s.buildings} ${s.buildings === 1 ? 'edificio' : 'edificios'}`];
-    if (s.unassigned) parts.push(`${s.unassigned} sin asignados`);
-    return parts.join(' · ');
+    const facts: HeaderFact[] = [
+      { value: s.active, label: s.active === 1 ? 'activa' : 'activas' },
+      { value: s.buildings, label: s.buildings === 1 ? 'edificio' : 'edificios' },
+    ];
+    if (s.unassigned) facts.push({ value: s.unassigned, label: 'sin asignar', tone: 'warn' });
+    return facts;
   });
 
   protected readonly emptyMessage = computed(() =>
@@ -109,7 +114,12 @@ export class PropertiesListComponent {
     status: (this.estado() as StatusFilter) ?? 'all',
     building: this.edificio() ?? 'all',
   }));
-  protected readonly view = computed(() => (this.vista() === 'tabla' ? 'tabla' : 'tarjetas'));
+  protected readonly view = computed<View>(() => {
+    const v = this.vista();
+    return v === 'tabla' ? 'tabla' : v === 'fotos' || v === 'tarjetas' ? 'fotos' : 'edificios';
+  });
+  /** Búsqueda o estado (el edificio no cuenta: en la vista por edificio enfoca un grupo). */
+  protected readonly filtered = computed(() => !!this.q()?.trim() || (this.estado() ?? 'all') !== 'all');
   protected readonly results = computed(() => this.store.apply(this.filters()));
 
   protected readonly chips = computed<ChipOption[]>(() => {
@@ -142,7 +152,8 @@ export class PropertiesListComponent {
   ]);
 
   protected readonly viewOptions = [
-    { value: 'tarjetas', label: 'Tarjetas', icon: 'grid' as const },
+    { value: 'edificios', label: 'Por edificio', icon: 'building' as const },
+    { value: 'fotos', label: 'Fotos', icon: 'grid' as const },
     { value: 'tabla', label: 'Tabla', icon: 'list' as const },
   ];
 
@@ -203,7 +214,7 @@ export class PropertiesListComponent {
   }
 
   protected setView(v: string): void {
-    this.setParam('vista', v === 'tabla' ? 'tabla' : null);
+    this.setParam('vista', v === 'edificios' ? null : v);
   }
 
   protected clearFilters(): void {
@@ -223,9 +234,21 @@ export class PropertiesListComponent {
     if (!open) this.setParam('ver', null);
   }
 
-  protected openCreate(): void {
+  /** Alta; desde un edificio arranca con su edificio, el tipo más común y el prefijo de código de sus unidades. */
+  protected openCreate(building?: Building | null): void {
     this.store.clearSaveError();
+    this.preset.set(building ? this.presetFor(building) : null);
     this.creating.set(true);
+  }
+
+  private presetFor(b: Building): PropertyPreset {
+    const units = this.store.items().filter((p) => p.building_id === b.id);
+    const tally = new Map<Property['type'], number>();
+    for (const p of units) tally.set(p.type, (tally.get(p.type) ?? 0) + 1);
+    const type = [...tally].sort((x, y) => y[1] - x[1])[0]?.[0] ?? 'apartment';
+    const prefixes = new Set(units.map((p) => (p.code.includes('-') ? p.code.slice(0, p.code.lastIndexOf('-') + 1) : '')));
+    const code = prefixes.size === 1 ? [...prefixes][0] : '';
+    return { building_id: b.id, type, code: code || undefined };
   }
 
   protected async create(draft: PropertyDraft): Promise<void> {

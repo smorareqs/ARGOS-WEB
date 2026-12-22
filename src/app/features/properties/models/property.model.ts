@@ -139,6 +139,13 @@ export interface TemplateDraft {
   readonly items: readonly Omit<ChecklistItem, 'id' | 'position'>[];
 }
 
+/** Datos con los que arranca el alta cuando se agrega una unidad a un edificio. */
+export interface PropertyPreset {
+  readonly building_id?: string | null;
+  readonly type?: PropertyType;
+  readonly code?: string;
+}
+
 export const TYPE_LABEL: Record<PropertyType, string> = {
   apartment: 'Apartamento',
   house: 'Casa',

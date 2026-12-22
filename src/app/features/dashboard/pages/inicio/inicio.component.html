@@ -1,45 +1,27 @@
 <app-demo-data-note module="dashboard" label="El inicio" />
-<!-- Área de lectura: saludo con el sol o la luna según la hora -->
-<div class="reveal mb-4 flex flex-wrap items-center justify-between gap-4">
-  <div class="flex items-center gap-4">
-    <app-dim-icon [name]="night() ? 'moon' : 'sun'" [size]="84" class="greet-icon -my-3 shrink-0" />
-    <div>
-      <div class="mb-1 flex items-center gap-2 text-[11px] uppercase tracking-[1.6px] text-secondary">
-        {{ today() }}
-        @if (store.data()?.simulated?.tasks) {
-          <span class="sim" [title]="sampleNote()">Muestra</span>
-        }
-      </div>
-      <h1 class="font-display text-[36px] font-semibold leading-[1.04] tracking-display text-primary sm:text-[44px]">
-        {{ store.greeting() }}
-      </h1>
-    </div>
-  </div>
-  @if (store.data(); as d) {
-    <span class="inline-flex items-center gap-2.5 rounded-field border border-border-card bg-surface px-4 py-2 shadow-e1">
-      <span class="relative flex h-2 w-2">
-        <span class="pulse-ring h-2 w-2 rounded-pill text-success"></span>
-        <span class="live absolute inset-0 rounded-pill bg-success"></span>
-      </span>
-      <span class="text-[12.5px] text-text-body"><b class="text-primary">{{ d.teamsInField }}</b> equipos en campo · {{ d.simulated?.tasks ? 'muestra' : 'en vivo' }}</span>
-    </span>
-  }
-</div>
+
+<app-page-header [title]="store.greeting()" [facts]="facts()">
+  <app-button *argosCan="'maintenance.report'" variant="secondary" (pressed)="go('/mantenimiento', { nueva: '1' })">
+    <app-icon name="maintenance" [size]="17" /> Reportar incidencia
+  </app-button>
+  <app-button *argosCan="'tasks.manage'" variant="primary" (pressed)="go('/itinerario', { nueva: '1' })">
+    <app-icon name="plus" [size]="17" /> Nueva tarea
+  </app-button>
+</app-page-header>
 
 @if (store.loading() && !store.data()) {
-  <!-- Esqueleto con la silueta de los bloques (ux-ui.md §3.1) -->
-  <div class="skeleton h-[184px] !rounded-hero"></div>
-  <div class="mt-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
-    @for (i of [0, 1, 2, 3]; track i) {
-      <div class="skeleton h-[136px] !rounded-card"></div>
-    }
-  </div>
-  <div class="mt-5 grid gap-5 lg:grid-cols-12">
-    <div class="skeleton h-[420px] !rounded-card lg:col-span-5"></div>
-    <div class="skeleton h-[420px] !rounded-card lg:col-span-7"></div>
+  <!-- Esqueleto con la silueta de la página (ux-ui.md §3.1) -->
+  <div class="layout">
+    <div class="main">
+      <div class="skeleton h-[170px] !rounded-hero"></div>
+      <div class="skeleton mt-9 h-[220px] !rounded-hero"></div>
+    </div>
+    <div class="rail hidden lg:block">
+      <div class="skeleton h-[320px] !rounded-hero"></div>
+    </div>
   </div>
 } @else if (store.error(); as err) {
-  <div class="rounded-card border border-border-card bg-surface shadow-e1">
+  <div class="rounded-hero bg-surface">
     <app-empty-state kind="error" title="No pudimos cargar el inicio" [message]="err">
       <app-button variant="secondary" (pressed)="store.load()">
         <app-icon name="refresh" [size]="16" /> Reintentar
@@ -47,119 +29,82 @@
     </app-empty-state>
   </div>
 } @else if (store.data(); as d) {
-  <app-priority-hero
-    [alerts]="d.alerts"
-    [total]="d.totalAlerts"
-    [high]="d.highAlerts ?? null"
-    [canManage]="store.canManageAlerts()"
-    (ack)="store.acknowledge($event)"
-    (act)="onAlertAction($event)"
-    (viewAll)="soon('alertas')"
-  />
+  <!-- Nivel 1: el día y lo que pide acción. Nivel 2: las propiedades.
+       Nivel 3 (columna lateral, más chica y sin tarjetas): actividad, mantenimientos y equipo. -->
+  <div class="layout">
+    <div class="main">
+      <app-today-summary [data]="d.stats" [compliance]="d.compliance" [teams]="d.teamsInField" />
 
-  <!-- Indicadores del día -->
-  <div class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-    <app-stat-tile
-      class="reveal"
-      style="--i: 1"
-      label="Limpiezas hoy"
-      icon="broom"
-      tone="gold"
-      [value]="d.stats.cleaningsDone"
-      [total]="d.stats.cleaningsTotal"
-      [note]="d.stats.cleaningsTotal - d.stats.cleaningsDone + ' por terminar antes de las 15:00'"
-    />
-    <app-stat-tile
-      class="reveal"
-      style="--i: 2"
-      label="Retrasadas"
-      icon="clock"
-      tone="warning"
-      [value]="d.stats.late"
-      [note]="d.stats.late ? 'Fuera de su ventana de horario' : 'Todo a tiempo por ahora'"
-    />
-    <app-stat-tile
-      class="reveal"
-      style="--i: 3"
-      label="Incidencias abiertas"
-      icon="maintenance"
-      tone="danger"
-      [value]="d.stats.incidentsOpen"
-      [note]="d.stats.incidentsUnassigned === undefined ? '2 sin asignar a un responsable' : d.stats.incidentsUnassigned ? d.stats.incidentsUnassigned + ' sin responsable' : 'Todas tienen responsable'"
-    />
-    <app-stat-tile
-      class="reveal"
-      style="--i: 4"
-      label="Llegadas hoy"
-      icon="door"
-      tone="primary"
-      [value]="d.stats.arrivals"
-      [note]="plural(d.stats.departures, 'salida', 'salidas') + (d.stats.inHouse !== undefined ? ' · ' + d.stats.inHouse + ' en casa' : '') + ' · check-in desde las ' + (d.stats.checkinTime ?? '15:00')"
-    />
-  </div>
+      <section class="sec" aria-labelledby="hoy-pendiente">
+        <div class="sec-head">
+          <h2 id="hoy-pendiente" class="sec-title">
+            Pendiente
+            @if (d.totalAlerts) {
+              <span class="count tabular">{{ d.totalAlerts }}</span>
+            }
+          </h2>
+          <a routerLink="/alertas" class="more">Ver todas</a>
+        </div>
+        <app-attention-list
+          [alerts]="d.alerts"
+          [canManage]="store.canManageAlerts()"
+          (ack)="store.acknowledge($event)"
+          (act)="onAlertAction($event)"
+        />
+      </section>
 
-  <!-- Mapa a todo el ancho: real (Google 3D) si hay clave; si no, ilustrado -->
-  <section class="reveal mt-6 rounded-card border border-border-card bg-surface p-3 shadow-e1 sm:p-4" style="--i: 5">
-    <div class="mb-2 flex items-center justify-between px-1">
-      <h2 class="flex items-center gap-2.5 font-display text-[22px] font-semibold text-primary">
-        <app-dim-icon name="house" [size]="44" class="-my-2" /> Propiedades de hoy
-      </h2>
-      <a routerLink="/propiedades" class="card-link flex items-center gap-1 rounded-xs text-[12px] font-bold text-action">
-        Ver todas <app-icon name="arrow-right" [size]="14" />
-      </a>
+      <section class="sec" aria-labelledby="hoy-propiedades">
+        <div class="sec-head">
+          <h2 id="hoy-propiedades" class="sec-title">Tus propiedades hoy</h2>
+          <app-segmented [options]="placeViews" [value]="placeView()" (valueChange)="setPlaceView($event)" [compact]="true" ariaLabel="Ver propiedades como" />
+          <a routerLink="/propiedades" class="more">Ver todas</a>
+        </div>
+        @if (placeView() === 'mapa') {
+          @if (realMap()) {
+            <app-real-map [pins]="d.pins" (pinClick)="onPin($event)" (failed)="mapFailed.set(true)" />
+          } @else {
+            <app-properties-map [pins]="d.pins" (pinClick)="onPin($event)" />
+          }
+        } @else if (d.pins.length) {
+          <app-place-postcards [pins]="d.pins" (open)="onPin($event)" />
+        } @else {
+          <p class="quiet">Todavía no hay propiedades activas.</p>
+        }
+      </section>
     </div>
-    @if (realMap()) {
-      <app-real-map [pins]="d.pins" (pinClick)="onPin($event)" (failed)="mapFailed.set(true)" />
-    } @else {
-      <app-properties-map [pins]="d.pins" (pinClick)="onPin($event)" />
-    }
-  </section>
 
-  <div class="mt-5 grid gap-5 lg:grid-cols-12">
-    <!-- Columna izquierda -->
-    <div class="flex min-w-0 flex-col gap-5 lg:col-span-5">
-      <section class="reveal rounded-card border border-border-card bg-surface p-5 shadow-e1 sm:p-6" style="--i: 5">
-        <div class="mb-5 flex items-center justify-between">
-          <h2 class="flex items-center gap-2 font-display text-[20px] font-semibold text-primary">Cumplimiento del día @if (d.simulated?.tasks) { <span class="sim">Muestra</span> }</h2>
-          <a routerLink="/itinerario" class="card-link flex items-center gap-1 rounded-xs text-[12px] font-bold text-action">
-            Itinerario <app-icon name="arrow-right" [size]="14" />
-          </a>
+    <aside class="rail" aria-label="Contexto del día">
+      <section class="side" aria-labelledby="hoy-actividad">
+        <div class="side-head">
+          <h2 id="hoy-actividad" class="side-title">Actividad</h2>
+          <a routerLink="/bitacora" class="more">Bitácora</a>
         </div>
-        <app-compliance-donut [data]="d.compliance" />
+        @if (d.activity.length) {
+          <app-activity-feed [items]="d.activity" />
+        } @else {
+          <p class="quiet">Todavía no hay cambios hoy.</p>
+        }
       </section>
 
-      <section class="reveal rounded-card border border-border-card bg-surface p-5 shadow-e1 sm:p-6" style="--i: 6">
-        <div class="mb-5 flex items-center justify-between">
-          <h2 class="flex items-center gap-2 font-display text-[20px] font-semibold text-primary">Ranking del equipo @if (d.simulated?.tasks) { <span class="sim">Muestra</span> }</h2>
-          <span class="text-[11.5px] text-text-secondary">esta semana</span>
-        </div>
-        <app-team-ranking [rows]="d.ranking" />
-      </section>
-
-      <section class="reveal rounded-card border border-border-card bg-surface p-5 shadow-e1 sm:p-6" style="--i: 7">
-        <div class="mb-2 flex items-center justify-between">
-          <h2 class="font-display text-[19px] font-semibold text-primary">Mantenimientos</h2>
-          <a routerLink="/mantenimiento" class="card-link rounded-xs text-[12px] font-bold text-action">Tablero</a>
+      <section class="side" aria-labelledby="hoy-mantenimiento">
+        <div class="side-head">
+          <h2 id="hoy-mantenimiento" class="side-title">Próximos mantenimientos</h2>
+          <a routerLink="/mantenimiento" [queryParams]="{ tab: 'cronograma' }" class="more">Cronograma</a>
         </div>
         @if (d.upcoming.length) {
           <app-upcoming-maintenance [items]="d.upcoming" />
         } @else {
-          <p class="py-4 text-[12.5px] text-text-secondary">Sin preventivos en los próximos 30 días.</p>
+          <p class="quiet">Nada programado en los próximos 30 días.</p>
         }
       </section>
-    </div>
 
-    <!-- Columna derecha -->
-    <div class="flex min-w-0 flex-col gap-5 lg:col-span-7">
-
-      <section class="reveal rounded-card border border-border-card bg-surface p-5 shadow-e1" style="--i: 6">
-        <h2 class="mb-4 font-display text-[19px] font-semibold text-primary">Hoy en tu operación</h2>
-        @if (d.activity.length) {
-          <app-activity-feed [items]="d.activity" />
-        } @else {
-          <p class="py-4 text-[12.5px] text-text-secondary">Todavía no hay cambios hoy.</p>
-        }
+      <section class="side" aria-labelledby="hoy-equipo">
+        <div class="side-head">
+          <h2 id="hoy-equipo" class="side-title">Equipo esta semana</h2>
+          <a routerLink="/colaboradores" class="more">Colaboradores</a>
+        </div>
+        <app-team-ranking [rows]="d.ranking" />
       </section>
-    </div>
+    </aside>
   </div>
 }

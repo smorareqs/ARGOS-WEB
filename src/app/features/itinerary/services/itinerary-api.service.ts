@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { ApiClient } from '../../../core/http/http-api';
 import { Page } from '../../../core/http/page';
-import { Task, TaskDraft, TaskMove, TaskStatus } from '../models/task.model';
+import { Task, TaskDraft, TaskMove, TaskQueue, TaskStatus } from '../models/task.model';
 
 export interface Assignable {
   readonly id: string;
@@ -29,6 +29,12 @@ export abstract class ItineraryApi {
   abstract setStatus(id: string, status: TaskStatus, note?: string): Promise<Task>;
   /** Crea limpiezas de salida para las reservas que aún no tienen una. */
   abstract generateFromReservations(from: string, to: string): Promise<{ created: number }>;
+  /** Cola del día por orden de salida (fase07.md §4.5). */
+  abstract queue(date: string): Promise<TaskQueue>;
+  /** Pone lista para limpiar una tarea sin reserva. */
+  abstract ready(id: string): Promise<Task>;
+  /** "Ya salió": check-out de la reserva (API de Persona A); su limpieza entra a la cola. */
+  abstract checkOut(reservationId: string): Promise<void>;
 }
 
 @Injectable()
@@ -56,5 +62,14 @@ export class HttpItineraryApi extends ItineraryApi {
   }
   generateFromReservations(from: string, to: string): Promise<{ created: number }> {
     return this.http.post<{ created: number }>('/tasks/generate-from-reservations', { from, to });
+  }
+  queue(date: string): Promise<TaskQueue> {
+    return this.http.get<TaskQueue>('/tasks/queue', { date });
+  }
+  ready(id: string): Promise<Task> {
+    return this.http.post<Task>(`/tasks/${id}/ready`);
+  }
+  checkOut(reservationId: string): Promise<void> {
+    return this.http.post<unknown>(`/reservations/${reservationId}/check-out`).then(() => undefined);
   }
 }

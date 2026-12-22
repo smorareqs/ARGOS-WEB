@@ -22,6 +22,8 @@ export const DEMO_PEOPLE: readonly DemoPerson[] = [
   { id: 'us_carlos', tenantId: 'tn_garrent', name: 'Carlos Ruiz', email: 'carlos.ruiz@argos.gt', role: 'admin', status: 'active', phone: '+502 4421 7730', lastSeenDays: 1, lastSeenHour: 17 },
   { id: 'us_marta', tenantId: 'tn_garrent', name: 'Marta Díaz', email: 'marta.diaz@garrent.gt', role: 'admin', status: 'active', phone: '+502 5590 1122', lastSeenDays: 3, lastSeenHour: 10 },
   { id: 'us_jorge', tenantId: 'tn_garrent', name: 'Jorge Peña', email: 'jorge.pena@garrent.gt', role: 'supervisor', status: 'active', phone: '+502 3318 4402', lastSeenDays: 0, lastSeenHour: 7 },
+  { id: 'us_elena', tenantId: 'tn_garrent', name: 'Elena Cux', email: 'elena.cux@garrent.gt', role: 'housekeeper', status: 'active', phone: '+502 4580 2217', lastSeenDays: 0, lastSeenHour: 7 },
+  { id: 'us_mario', tenantId: 'tn_garrent', name: 'Mario Estrada', email: 'mario.estrada@garrent.gt', role: 'maintenance_lead', status: 'active', phone: '+502 3391 6045', lastSeenDays: 0, lastSeenHour: 8 },
   { id: 'us_maria', tenantId: 'tn_garrent', name: 'María Ramos', email: 'maria.ramos@garrent.gt', role: 'cleaner', status: 'active', phone: '+502 4107 2290', lastSeenDays: 0, lastSeenHour: 9 },
   { id: 'us_luis', tenantId: 'tn_garrent', name: 'Luis Torres', email: 'luis.torres@garrent.gt', role: 'cleaner', status: 'active', phone: '+502 3022 8191', lastSeenDays: 0, lastSeenHour: 8 },
   { id: 'us_sofia', tenantId: 'tn_garrent', name: 'Sofía Méndez', email: 'sofia.mendez@garrent.gt', role: 'cleaner', status: 'active', phone: '+502 5788 3014', lastSeenDays: 0, lastSeenHour: 10 },

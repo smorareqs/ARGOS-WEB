@@ -39,6 +39,9 @@ la web lo incluye). La primera vez tarda unos minutos en construir las imágenes
 | `jorge.pena@garrent.gt` | Garrent · Supervisor (menú reducido) |
 | `carlos.ruiz@argos.gt` | Garrent (Supervisor) y Costa Limpia (Administrador): elige empresa al entrar |
 | `maria.ramos@garrent.gt`, `luis.torres@garrent.gt`, `sofia.mendez@garrent.gt`, `ricardo.castillo@garrent.gt` | Limpieza, Mantenimiento, Seguridad y Propietario (roles de la app) |
+| `elena.cux@garrent.gt` | Garrent · Ama de llaves: limpieza del día, y solicitudes y turnos del área de limpieza (fase 7) |
+| `mario.estrada@garrent.gt` | Garrent · Jefe de mantenimiento: órdenes, cronograma, y solicitudes y turnos de su área (fase 7) |
+| `carmen.ajanel@garrent.gt` | Garrent · Limpieza, en el área de Elena (para probar solicitudes desde la app) |
 
 Todas usan la contraseña de `ARGOS_SEED_PASSWORD` en `BACKEND/docker-compose.yml` (la
 misma de las cuentas del "Modo demo" del mock). Solo para desarrollo: `seed` se niega a

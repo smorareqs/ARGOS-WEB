@@ -5,6 +5,7 @@ import { ToastService } from '../../../../core/services/toast.service';
 import { ApiError, toApiError } from '../../../../core/http/api-error';
 import { RoleKey } from '../../../../core/auth/permissions';
 import { TabOption, TabsComponent } from '../../../../shared/molecules/tabs/tabs.component';
+import { HeaderFact, PageHeaderComponent } from '../../../../shared/molecules/page-header/page-header.component';
 import { EmptyStateComponent } from '../../../../shared/molecules/empty-state/empty-state.component';
 import { PickerPerson, UserPickerComponent } from '../../../../shared/molecules/user-picker/user-picker.component';
 import { AvatarComponent } from '../../../../shared/atoms/avatar/avatar.component';
@@ -39,6 +40,7 @@ type Tab = 'perfil' | 'laboral' | 'horario' | 'propiedades' | 'nomina' | 'discip
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     RouterLink,
+    PageHeaderComponent,
     TabsComponent,
     EmptyStateComponent,
     UserPickerComponent,
@@ -58,8 +60,10 @@ type Tab = 'perfil' | 'laboral' | 'horario' | 'propiedades' | 'nomina' | 'discip
   templateUrl: './member-page.component.html',
   styles: `
     :host { display: block; }
-    .head { background: radial-gradient(120% 140% at 100% 0%, #0a4954 0%, #003841 62%); }
-    .glow { background: radial-gradient(circle, rgba(197,135,60,.26), transparent 70%); }
+    .crumbs { display: flex; margin-bottom: 8px; font-size: 12.5px; font-weight: 600; }
+    .crumbs a { border-radius: 4px; color: var(--color-teal-muted); transition: color var(--dur-fast); }
+    .crumbs a:hover { color: var(--color-primary); }
+    .crumbs a:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
     .back { color: var(--color-teal-muted); }
     .back:hover { color: var(--color-primary); }
     .prop { transition: box-shadow var(--dur-base), transform var(--spring-standard-dur) var(--spring-standard); }
@@ -98,6 +102,18 @@ export class MemberPageComponent {
   protected readonly canDisciplineTab = computed(() => this.session.can('hr.disciplinary.manage'));
 
   protected readonly member = computed<Member | null>(() => this.store.members().find((m) => m.id === this.id()) ?? null);
+  /** Cargo, código, correo y teléfono como cifras cortas de la cabecera. */
+  protected readonly headerFacts = computed<HeaderFact[]>(() => {
+    const m = this.member();
+    if (!m) return [];
+    const e = this.employee();
+    const facts: HeaderFact[] = [];
+    if (e?.position) facts.push({ label: e.position });
+    if (e?.employee_code) facts.push({ label: e.employee_code });
+    facts.push({ label: m.email });
+    if (m.phone) facts.push({ label: m.phone });
+    return facts;
+  });
   protected readonly isMe = computed(() => this.member()?.user_id === this.store.meId());
   protected readonly isOwner = computed(() => this.member()?.role_key === 'owner');
   protected readonly ini = initials;

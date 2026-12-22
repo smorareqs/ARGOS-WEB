@@ -68,6 +68,8 @@ export interface ActivityItem {
   readonly time: string;
   readonly title: string;
   readonly meta: string;
+  /** Quién lo hizo (null = el sistema); Inicio muestra su avatar. */
+  readonly actor?: string | null;
   readonly icon: IconName;
   readonly tone: 'primary' | 'gold' | 'success' | 'danger';
 }

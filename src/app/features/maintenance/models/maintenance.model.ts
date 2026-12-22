@@ -15,7 +15,7 @@ export type AssetCategory =
   | 'elevator' | 'camera' | 'water' | 'paint' | 'appliance' | 'plumbing'
   | 'electrical' | 'hvac' | 'hospitality' | 'furniture' | 'other';
 export type DueState = 'ok' | 'upcoming' | 'overdue' | 'inactive';
-export type TicketEventType = 'created' | 'updated' | 'assigned' | 'started' | 'resolved' | 'closed' | 'rejected' | 'reopened';
+export type TicketEventType = 'created' | 'updated' | 'assigned' | 'scheduled' | 'started' | 'resolved' | 'closed' | 'rejected' | 'reopened';
 
 export interface Ticket {
   readonly id: string;
@@ -41,6 +41,8 @@ export interface Ticket {
   readonly vendor_id: string | null;
   readonly vendor_name: string | null;
   readonly task_id: string | null;
+  /** Día en que va la persona o el proveedor (cronograma, fase 7). */
+  readonly scheduled_for?: string | null;
   readonly resolution: string | null;
   readonly cost: number | null;
   readonly photos_count: number;
@@ -107,6 +109,49 @@ export interface TicketQuery {
   readonly asset_id?: string;
   readonly vendor_id?: string;
   readonly q?: string;
+}
+
+/** Cronograma (fase07.md §4.2): preventivos proyectados y órdenes con día. */
+export interface ScheduleRef {
+  readonly id: string;
+  readonly name: string;
+}
+
+export interface ScheduleItem {
+  readonly kind: 'plan' | 'ticket';
+  /** Id del plan o del ticket. */
+  readonly id: string;
+  readonly date: string;
+  readonly title: string;
+  /** Plan: ok, upcoming u overdue. Ticket: su estado. */
+  readonly status: string;
+  readonly overdue: boolean;
+  readonly urgency: Urgency | null;
+  readonly asset: { readonly id: string; readonly name: string; readonly category: AssetCategory } | null;
+  readonly property_code: string | null;
+  readonly building_name: string | null;
+  readonly assignee: ScheduleRef | null;
+  readonly vendor: ScheduleRef | null;
+  readonly plan_id: string | null;
+  readonly ticket_number: number | null;
+  readonly frequency_days: number | null;
+}
+
+export interface Schedule {
+  readonly from: string;
+  readonly to: string;
+  readonly today: string;
+  readonly items: readonly ScheduleItem[];
+  /** Incidencias abiertas o asignadas sin día (las más urgentes primero). */
+  readonly unscheduled: readonly Ticket[];
+}
+
+export interface ScheduleDraft {
+  /** null la saca del cronograma. */
+  readonly date: string | null;
+  readonly assignee_id?: string;
+  readonly vendor_id?: string;
+  readonly note?: string;
 }
 
 export interface Assignable {

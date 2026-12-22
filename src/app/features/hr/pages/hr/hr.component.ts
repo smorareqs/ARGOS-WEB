@@ -9,6 +9,13 @@ import { DisciplineListComponent } from '../../components/discipline-list/discip
 import { ActionFormComponent } from '../../components/action-form/action-form.component';
 import { PayrollSettingsComponent } from '../../components/payroll-settings/payroll-settings.component';
 import { PeriodFormComponent } from '../../components/period-form/period-form.component';
+import { PlanStore } from '../../store/plan.store';
+import { RequestsPanelComponent } from '../../components/requests-panel/requests-panel.component';
+import { RequestDetailComponent } from '../../components/request-detail/request-detail.component';
+import { RosterPanelComponent } from '../../components/roster-panel/roster-panel.component';
+import { RotationEditorComponent } from '../../components/rotation-editor/rotation-editor.component';
+import { ShiftFormComponent } from '../../components/shift-form/shift-form.component';
+import { DayEditorComponent } from '../../components/day-editor/day-editor.component';
 import { ConfirmService } from '../../../../core/services/confirm.service';
 import { PageHeaderComponent } from '../../../../shared/molecules/page-header/page-header.component';
 import { DemoDataNoteComponent } from '../../../../shared/molecules/demo-data-note/demo-data-note.component';
@@ -29,9 +36,10 @@ import { plural } from '../../../../shared/utils/plural';
 const WD = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
 
 /**
- * Pantalla · RRHH: W-J1 asistencia del mes (simulada hasta la API de B),
- * W-J2/W-J3 nómina por períodos con planilla, W-J4 disciplina y W-J5
- * configuración de nómina (API real de Persona A).
+ * Pantalla · RRHH: solicitudes del equipo (vacaciones, permisos y cambios de
+ * turno) y cuadro de turnos con rotaciones (fase 7), W-J1 asistencia del mes
+ * (simulada hasta la API de B), W-J2/W-J3 nómina por períodos con planilla,
+ * W-J4 disciplina y W-J5 configuración de nómina (API real de Persona A).
  */
 @Component({
   selector: 'app-hr-page',
@@ -40,11 +48,15 @@ const WD = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
     DatePipe, PayrollGridComponent, LinePanelComponent, DisciplineListComponent, ActionFormComponent, PayrollSettingsComponent,
     PeriodFormComponent, PageHeaderComponent, DemoDataNoteComponent, TabsComponent, EmptyStateComponent, FormSheetComponent,
     FormFieldComponent, DrawerComponent, ButtonComponent, IconComponent, SelectComponent, BadgeComponent, AvatarComponent, SpotIconComponent,
+    RequestsPanelComponent, RequestDetailComponent, RosterPanelComponent, RotationEditorComponent, ShiftFormComponent, DayEditorComponent,
   ],
-  providers: [HrStore],
+  providers: [HrStore, PlanStore],
   template: `
     <app-page-header title="RRHH" eyebrow="Equipo" [subtitle]="subtitle()">
       @switch (tab()) {
+        @case ('turnos') {
+          @if (plan.canSchedules()) { <app-button variant="primary" (pressed)="go({ turno: 'nuevo' })"><app-icon name="plus" [size]="17" /> Nuevo turno</app-button> }
+        }
         @case ('asistencia') {
           @if (store.canAttendance()) { <app-button variant="primary" (pressed)="openManual()"><app-icon name="clock" [size]="17" /> Marcaje manual</app-button> }
         }
@@ -55,19 +67,30 @@ const WD = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
           @if (store.canDiscipline()) { <app-button variant="primary" (pressed)="go({ accion: '1' })"><app-icon name="plus" [size]="17" /> Nueva acción</app-button> }
         }
       }
+      @if (tabs().length) {
+        <app-tabs headerTabs [options]="tabs()" [value]="tab()" (valueChange)="go({ tab: $event, periodo: null, linea: null })" ariaLabel="Secciones de RRHH" />
+      }
     </app-page-header>
 
     @if (!tabs().length) {
       <div class="rounded-card border border-border-card bg-surface shadow-e1">
-        <app-empty-state kind="soon" title="Sin acceso a RRHH" message="Tu rol no tiene asistencia, nómina ni disciplina en esta empresa." />
+        <app-empty-state kind="soon" title="Sin acceso a RRHH" message="Tu rol no tiene solicitudes, turnos, asistencia, nómina ni disciplina en esta empresa." />
       </div>
     } @else {
       @if (store.error(); as err) {
         <p class="mb-4 rounded-field border border-danger/30 bg-danger-soft px-4 py-3 text-[12.5px] text-danger">{{ err }} <button type="button" class="font-bold underline" (click)="store.load()">Reintentar</button></p>
       }
-      <app-tabs [options]="tabs()" [value]="tab()" (valueChange)="go({ tab: $event, periodo: null, linea: null })" ariaLabel="Secciones de RRHH" />
-      <div class="mt-5">
+      @if (plan.error(); as err) {
+        <p class="mb-4 rounded-field border border-danger/30 bg-danger-soft px-4 py-3 text-[12.5px] text-danger">{{ err }} <button type="button" class="font-bold underline" (click)="reloadPlan()">Reintentar</button></p>
+      }
+      <div>
         @switch (tab()) {
+          @case ('solicitudes') {
+            <app-requests-panel (opened)="go({ solicitud: $event })" />
+          }
+          @case ('turnos') {
+            <app-roster-panel (person)="go({ rotacion: $event })" (shift)="go({ turno: $event })" (day)="go({ dia: $event })" />
+          }
           @case ('asistencia') {
             <app-demo-data-note module="attendance" label="La asistencia" />
             @if (!store.attendance()) {
@@ -272,6 +295,22 @@ const WD = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
     <app-drawer [open]="acting()" (openChange)="!$event && go({ accion: null })" label="Nueva acción disciplinaria" [width]="480">
       @if (acting()) { <app-action-form (saved)="go({ accion: null })" (cancel)="go({ accion: null })" /> }
     </app-drawer>
+
+    <app-drawer [open]="!!requestView()" (openChange)="!$event && go({ solicitud: null })" label="Solicitud" [width]="480">
+      @if (requestView(); as r) { <app-request-detail [request]="r" (done)="go({ solicitud: null })" /> }
+    </app-drawer>
+
+    <app-drawer [open]="!!rotationView()" (openChange)="!$event && go({ rotacion: null })" label="Rotación de turnos" [width]="520">
+      @if (rotationView(); as o) { <app-rotation-editor [owner]="o" [shifts]="plan.shifts()" (closed)="go({ rotacion: null })" /> }
+    </app-drawer>
+
+    <app-drawer [open]="!!dayView()" (openChange)="!$event && go({ dia: null })" label="Día del cuadro" [width]="480">
+      @if (dayView(); as v) { <app-day-editor [person]="v.person" [day]="v.day" (closed)="go({ dia: null })" /> }
+    </app-drawer>
+
+    <app-drawer [open]="shiftView() !== undefined" (openChange)="!$event && go({ turno: null })" label="Turno" [width]="460">
+      @if (shiftView() !== undefined) { <app-shift-form [shift]="shiftView() ?? null" (closed)="go({ turno: null })" /> }
+    </app-drawer>
   `,
   styles: `
     .att th.is-today, .att td.is-today { background: color-mix(in srgb, var(--color-teal-washed) 60%, white); }
@@ -290,6 +329,7 @@ const WD = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
 })
 export class HrComponent {
   protected readonly store = inject(HrStore);
+  protected readonly plan = inject(PlanStore);
   private readonly router = inject(Router);
   private readonly confirm = inject(ConfirmService);
 
@@ -300,6 +340,10 @@ export class HrComponent {
   readonly manualParam = input<string | undefined>(undefined, { alias: 'manual' });
   readonly accion = input<string | undefined>();
   readonly nuevo = input<string | undefined>();
+  readonly solicitud = input<string | undefined>();
+  readonly rotacion = input<string | undefined>();
+  readonly turno = input<string | undefined>();
+  readonly dia = input<string | undefined>();
 
   protected readonly today = dayKey();
   protected readonly plural = plural;
@@ -314,6 +358,8 @@ export class HrComponent {
   })();
 
   protected readonly tabs = computed(() => [
+    ...(this.plan.canDecide() ? [{ value: 'solicitudes', label: 'Solicitudes', count: this.plan.pending().length || null, attention: true }] : []),
+    ...(this.plan.canRoster() ? [{ value: 'turnos', label: 'Turnos' }] : []),
     ...(this.store.canAttendance() ? [{ value: 'asistencia', label: 'Asistencia', count: this.store.flags().length || null, attention: true }] : []),
     ...(this.store.canSeePayroll() ? [{ value: 'nomina', label: 'Nómina', count: this.store.current() ? 1 : null, attention: true }] : []),
     ...(this.store.canDiscipline() ? [{ value: 'disciplina', label: 'Disciplina', count: this.store.pendingAck() || null }] : []),
@@ -327,12 +373,14 @@ export class HrComponent {
 
   protected readonly subtitle = computed(() => {
     const parts: string[] = [];
+    const pending = this.plan.pending().length;
+    if (pending) parts.push(plural(pending, 'solicitud por decidir', 'solicitudes por decidir'));
     const p = this.store.current();
     if (p) parts.push(`Nómina de ${p.name.toLowerCase()} ${p.status === 'review' ? 'en revisión' : 'abierta'}`);
     if (this.store.pendingAck()) parts.push(plural(this.store.pendingAck(), 'acción esperando acuse', 'acciones esperando acuse'));
     const noOut = this.store.flags().filter((f) => f.flag === 'no_out').length;
     if (this.store.canAttendance() && noOut) parts.push(plural(noOut, 'día sin salida', 'días sin salida') + ' este mes');
-    return parts.join(' · ') || 'Asistencia, nómina y disciplina del equipo.';
+    return parts.join(' · ') || (this.store.canSeePayroll() ? 'Solicitudes, turnos, asistencia, nómina y disciplina del equipo.' : 'Solicitudes y turnos de tu equipo.');
   });
 
   private readonly att = computed(() => {
@@ -351,6 +399,23 @@ export class HrComponent {
   protected readonly manual = computed(() => this.manualParam() !== undefined);
   protected readonly acting = computed(() => this.accion() !== undefined && this.store.canDiscipline());
   protected readonly creating = computed(() => this.nuevo() !== undefined && this.store.canPayroll());
+  protected readonly requestView = computed(() => (this.plan.requests() ?? []).find((r) => r.id === this.solicitud()) ?? null);
+  protected readonly rotationView = computed(() => (this.plan.canSchedules() ? (this.plan.people().find((p) => p.id === this.rotacion()) ?? null) : null));
+  /** Día del cuadro que se arma (`empleado|fecha`), si quien mira puede armar a esa persona. */
+  protected readonly dayView = computed(() => {
+    const key = this.dia();
+    if (!key) return null;
+    const [employee, date] = key.split('|');
+    const person = this.plan.roster()?.people.find((p) => p.employee_id === employee && p.can_plan);
+    const day = person?.days.find((d) => d.date === date);
+    return person && day ? { person, day } : null;
+  });
+  /** undefined = cerrado; null = turno nuevo. */
+  protected readonly shiftView = computed(() => {
+    const id = this.turno();
+    if (!id || !this.plan.canSchedules() || !this.plan.shiftsReady()) return undefined;
+    return id === 'nuevo' ? null : this.plan.shifts().find((s) => s.id === id);
+  });
   protected readonly lineView = computed(() => {
     const p = this.store.detail();
     const l = p?.entries.find((x) => x.id === this.linea());
@@ -363,8 +428,20 @@ export class HrComponent {
   protected readonly mDate = signal(dayKey());
   protected readonly fixError = computed(() => (this.fOut() <= this.fIn() ? 'Debe ser después de la entrada.' : (this.store.saveError()?.errors.find((e) => e.location === 'body.out')?.message ?? null)));
 
+  private rosterLoaded = false;
+
   constructor() {
     void this.store.load();
+    void this.plan.loadRequests();
+    effect(() => {
+      const wants = this.tab() === 'turnos' || !!this.rotacion() || !!this.turno() || !!this.dia();
+      untracked(() => {
+        if (wants && !this.rosterLoaded) {
+          this.rosterLoaded = true;
+          void this.plan.loadRoster();
+        }
+      });
+    });
     effect(() => {
       const id = this.periodo();
       untracked(() => {
@@ -388,12 +465,16 @@ export class HrComponent {
   }
 
   protected go(params: Record<string, string | null>): void {
-    const modal = ['marca', 'manual', 'linea', 'accion', 'periodo', 'nuevo'].some((k) => k in params && params[k]);
+    const modal = ['marca', 'manual', 'linea', 'accion', 'periodo', 'nuevo', 'solicitud', 'rotacion', 'turno', 'dia'].some((k) => k in params && params[k]);
     void this.router.navigate([], { queryParams: params, queryParamsHandling: 'merge', replaceUrl: !modal });
   }
 
   protected asDate(k: string): Date {
     return new Date(`${k}T12:00:00`);
+  }
+  protected reloadPlan(): void {
+    void this.plan.loadRequests();
+    if (this.rosterLoaded) void this.plan.loadRoster();
   }
   protected status(p: PayrollPeriod) {
     return PERIOD_STATUS[p.status];

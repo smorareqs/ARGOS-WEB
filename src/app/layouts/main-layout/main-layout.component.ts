@@ -19,7 +19,6 @@ import { PLATFORM_NAME, SessionStore } from '../../core/store/session.store';
 import { ToastService } from '../../core/services/toast.service';
 import { buildNav } from './navigation';
 import { BillingBannerComponent } from '../../shared/molecules/billing-banner/billing-banner.component';
-import { NavBarComponent } from '../../shared/organisms/nav-bar/nav-bar.component';
 
 /** closed · peek (abierto por pasar el cursor) · open (abierto con clic). */
 type NavMode = 'closed' | 'peek' | 'open';
@@ -27,7 +26,8 @@ type NavMode = 'closed' | 'peek' | 'open';
 /**
  * Layout principal: topbar a todo el ancho + contenido al 100 % del ancho.
  * - La navegación (construida desde permisos y banderas, fase01.md §5) es un
- *   panel flotante que sale del botón de menú de la topbar. En escritorio se
+ *   panel flotante que sale del botón de menú de la topbar; no hay otra barra
+ *   de secciones (el cliente la pidió fuera tras la demo del 2026-12-04). En escritorio se
  *   asoma al pasar el cursor por el botón y se queda abierto con un clic; se
  *   cierra al navegar, con Escape o al hacer clic fuera. En móvil, con velo.
  * - El documento hace scroll (no un contenedor interno) para que la topbar
@@ -38,7 +38,7 @@ type NavMode = 'closed' | 'peek' | 'open';
 @Component({
   selector: 'app-main-layout',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterOutlet, SidebarComponent, TopbarComponent, NotificationTrayComponent, BillingBannerComponent, NavBarComponent],
+  imports: [RouterOutlet, SidebarComponent, TopbarComponent, NotificationTrayComponent, BillingBannerComponent],
   template: `
     <a href="#contenido" class="skip">Saltar al contenido</a>
     <div class="min-h-dvh bg-background font-sans">
@@ -60,7 +60,6 @@ type NavMode = 'closed' | 'peek' | 'open';
         (profile)="router.navigateByUrl('/perfil')"
         (sessions)="router.navigateByUrl('/perfil?tab=sesiones')"
       />
-      <app-nav-bar [sections]="nav()" [compact]="scrolled()" />
       @if (navMode() === 'open') {
         <div class="scrim fixed inset-0 z-40 md:hidden" (click)="closeNav()" animate.enter="fade-in" animate.leave="fade-out"></div>
       }
@@ -73,7 +72,7 @@ type NavMode = 'closed' | 'peek' | 'open';
         (navigate)="closeNav()"
       />
       <app-notification-tray [(open)]="trayOpen" />
-      <main id="contenido" tabindex="-1" class="w-full px-4 pb-20 pt-6 outline-none sm:px-6 lg:px-8 lg:pt-8">
+      <main id="contenido" tabindex="-1" class="page w-full pb-20 outline-none">
         <app-billing-banner />
         @for (view of [outletView()]; track view.key) {
           <router-outlet />
@@ -86,6 +85,10 @@ type NavMode = 'closed' | 'peek' | 'open';
       background: var(--color-primary); color: #fff; font-size: 13px; font-weight: 700; transition: top var(--dur-fast); }
     .skip:focus { top: 12px; }
     .scrim { background: var(--overlay); }
+    /* Márgenes de página como variables: la cabecera (banda blanca) los usa para llegar de borde a borde. */
+    .page { --page-px: 16px; --page-pt: 24px; padding: var(--page-pt) var(--page-px) 80px; }
+    @media (min-width: 640px) { .page { --page-px: 24px; } }
+    @media (min-width: 1024px) { .page { --page-px: 32px; --page-pt: 32px; } }
     .fade-in { animation: argos-fade var(--dur-base) both; }
     .fade-out { animation: argos-fade 180ms reverse both; }
   `,

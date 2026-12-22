@@ -49,25 +49,25 @@ const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', '
         <app-button variant="tertiary" [loading]="store.busy() === 'sync'" (pressed)="store.sync()"><app-icon name="refresh" [size]="16" /> Sincronizar iCal</app-button>
         <app-button variant="primary" (pressed)="openCreate(null)"><app-icon name="plus" [size]="17" /> Nueva reserva</app-button>
       }
+      <app-tabs headerTabs [options]="tabs()" [value]="tab()" (valueChange)="go({ tab: $event === 'calendario' ? null : $event, estado: null })" ariaLabel="Secciones de reservas" />
     </app-page-header>
     <app-demo-data-note module="reservations" label="Reservas" />
 
     @if (store.error(); as err) {
-      <div class="mt-6 rounded-card border border-border-card bg-surface shadow-e1">
+      <div class="rounded-card border border-border-card bg-surface shadow-e1">
         <app-empty-state kind="error" title="No pudimos cargar las reservas" [message]="err">
           <app-button variant="secondary" (pressed)="store.load()"><app-icon name="refresh" [size]="16" /> Reintentar</app-button>
         </app-empty-state>
       </div>
     } @else {
       @if ((store.today()?.incomplete ?? 0) > 0 && tab() !== 'lista') {
-        <button type="button" class="reveal mt-6 flex w-full items-center gap-3 rounded-card border border-warning/30 bg-warning-soft px-4 py-3 text-left text-[13px] text-warning" (click)="go({ tab: 'lista', estado: 'incomplete' })">
+        <button type="button" class="reveal mb-5 flex w-full items-center gap-3 rounded-card border border-warning/30 bg-warning-soft px-4 py-3 text-left text-[13px] text-warning" (click)="go({ tab: 'lista', estado: 'incomplete' })">
           <app-icon name="alert-triangle" [size]="17" />
           <span><b>{{ plural(store.today()!.incomplete, 'reserva importada', 'reservas importadas') }} sin datos del huésped.</b> Complétalas para confirmarlas y mandar las instrucciones.</span>
           <app-icon name="arrow-right" [size]="16" class="ml-auto" />
         </button>
       }
-      <app-tabs class="mt-4 block" [options]="tabs()" [value]="tab()" (valueChange)="go({ tab: $event === 'calendario' ? null : $event, estado: null })" ariaLabel="Secciones de reservas" />
-      <div class="mt-5">
+      <div>
         @switch (tab()) {
           @case ('calendario') {
             <div class="mb-4 flex flex-wrap items-center gap-3">

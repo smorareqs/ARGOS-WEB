@@ -11,14 +11,19 @@ tomadas: no se vuelven a proponer alternativas salvo que lo pida.
 | 2 (21-11-2026) | EB Garamond + Verdana, fondos blancos planos ("demasiado blanco"), íconos de línea genéricos ("demasiado AI"), avatares con iniciales. | **Login aprobado por completo** (formulario a la izquierda, fotos reales que rotan a la derecha). Landing con Plus Jakarta, fondos crema/blanco/teal con curvas de nivel, foto en arco, ilustraciones propias. |
 | 3 (21-11-2026) | Íconos de stock dentro de tarjetas, letras (G/C/L) como marca de empresa, cabecera crema sobre crema "que casi no se mira". | Plus Jakarta en toda la web; DiceBear Notionists para personas; logos de empresa (`app-tenant-mark`); ilustraciones también en tarjetas; cabecera blanca con filete. "Ahora sí me gusta." |
 | 4 (22-11-2026) | Sidebar fijo que se come ancho de pantalla. | Navegación como panel flotante que sale del botón de menú de la topbar; el contenido usa siempre el 100 % del ancho. |
+| 9 (07-12-2026) | Inicio de la primera vuelta del rediseño: "demasiado texto", "no se ve tan suave" y los íconos "demasiado AI slop" (los `app-dim-icon` 3D con brillo, seis tarjetas iguales con borde, código y estado en cada ficha, notas bajo cada número). | Segunda vuelta: cifras sueltas con dibujos a tinta, postales de edificio con unidades teñidas, filas suaves, actividad con caras y equipo como fila de caras. Luego dijo "le falta jerarquía a la información" (todas las secciones pesaban igual). Tercera vuelta: tres niveles, con el resumen del día y Pendiente arriba, las propiedades después y una columna lateral más chica para el contexto. Falta su veredicto. |
+| 8 (04-12-2026, demo con el cliente) | La barra de secciones con íconos bajo la topbar (ronda 6): "no quiero los íconos arriba, para eso es el sidebar". El cliente y Persona A coincidieron. | Íconos del menú dibujados a tinta (`app-ink-icon`), con trazo de pluma y mancha de color corrida. La activa lleva un trazo de marcador. Hecho el 2026-12-06; falta verlo con el cliente. |
+
+Las rondas 5 a 7 (íconos con volumen, mapa 3D, listas visuales) quedaron como propuestas sin veredicto
+explícito; están en `docs/DISENO.md`.
 
 ## Reglas que salen de ahí
 
 1. **Nada de ojos** en ARGOS, en ninguna forma (logo, ilustraciones, fondos, avatares de "anillo").
 2. **Nunca iniciales** para personas ni empresas. Personas → `app-avatar` (foto o Notionists).
    Empresas → `app-tenant-mark` (logo o marca generada).
-3. **Íconos de línea solo en controles y navegación** (botones, menú, campos, metadatos
-   pequeños como reloj o ubicación). Donde un ícono "representa" algo en una tarjeta destacada
+3. **Íconos de línea solo en controles** (botones, campos, metadatos pequeños como reloj o
+   ubicación). El menú usa `app-ink-icon`. Donde un ícono "representa" algo en una tarjeta destacada
    (tipo de tarea, concepto, estado grande) va una ilustración propia (`app-spot-icon`) o una
    foto. Si falta la ilustración, se dibuja una nueva en el mismo estilo.
 4. **Contraste suficiente en la estructura**: barras, cabeceras y bordes deben separarse del
@@ -37,8 +42,8 @@ tomadas: no se vuelven a proponer alternativas salvo que lo pida.
 10. **Animación con propósito**: cada animación cuenta algo del producto (checklist que se
     completa, cambio de empresa, barrido de alertas). Siempre con alternativa para "reducir
     movimiento".
-11. **La navegación flota**: el menú sale de la topbar y no ocupa columna; nada fijo a los lados
-    del contenido.
+11. **La navegación flota y es una sola**: el menú sale de la topbar y no ocupa columna. No hay
+    nada fijo a los lados del contenido ni barras de íconos de secciones arriba.
 
 ## Lo que se lee "hecho con IA" (evitar)
 
@@ -49,6 +54,11 @@ tomadas: no se vuelven a proponer alternativas salvo que lo pida.
 * Iniciales en círculos de color.
 * Fondos de figuras abstractas sin significado.
 * Todo con el mismo peso visual; sin jerarquía; demasiado blanco.
+* Íconos 3D con brillo tipo emoji para representar cifras (ronda 9). Usa la tinta del menú.
+* Una tarjeta blanca con borde idéntica por cada sección; una nota de texto bajo cada número;
+  la misma etiqueta ("Muestra") repetida en cada bloque.
+* Todas las secciones con el mismo título y el mismo peso (ronda 9). Cada pantalla tiene una cifra
+  o bloque que manda, lo accionable va arriba y el contexto se achica (título menor, sin tarjeta).
 
 ## Referencias medidas (estilo computado, 2026-11)
 

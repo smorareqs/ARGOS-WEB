@@ -8,7 +8,7 @@ import { addDays, dayKey, toDayKey } from '../../../shared/utils/time';
 import { MaintenanceApi, TicketAction } from './maintenance-api.service';
 import {
   ACTIVE_STATUSES, Asset, AssetCategory, AssetDetail, AssetDocument, AssetDraft, AssetPatch, AssignDraft, Assignable, Metrics,
-  Plan, PlanDraft, PlanPatch, ResolveDraft, Ticket, TicketDetail, TicketDraft, TicketEvent, TicketPatch, TicketQuery,
+  Plan, PlanDraft, PlanPatch, ResolveDraft, Schedule, ScheduleDraft, ScheduleItem, Ticket, TicketDetail, TicketDraft, TicketEvent, TicketPatch, TicketQuery,
   TicketStatus, Urgency, Vendor, VendorDraft, VendorPatch,
 } from '../models/maintenance.model';
 
@@ -56,7 +56,7 @@ export class MockMaintenanceApi extends MaintenanceApi {
 
   private table(): MockTable<State> {
     const t = this.tenant;
-    return new MockTable<State>(`maintenance_v3_${t}`, () => [seed(t)]);
+    return new MockTable<State>(`maintenance_v4_${t}`, () => [seed(t)]);
   }
 
   private state(): State {
@@ -122,6 +122,53 @@ export class MockMaintenanceApi extends MaintenanceApi {
       'assigned',
       { assignee_name: person?.name ?? null, vendor_name: vendor?.name ?? null, note: d.note || undefined },
     );
+  }
+
+  async schedule(from: string, to: string): Promise<Schedule> {
+    await latency();
+    const s = this.state();
+    const today = dayKey();
+    const items: ScheduleItem[] = [];
+    for (const p of s.plans.filter((x) => x.is_active)) {
+      const freq = Math.max(1, p.frequency_days);
+      for (let d = p.next_due_at.slice(0, 10); d <= to; d = toDayKey(addDays(new Date(`${d}T12:00:00`), freq))) {
+        if (d < from) continue;
+        items.push({
+          kind: 'plan', id: p.id, date: d, title: p.name, status: p.due_state, overdue: d < today && !p.open_ticket_id, urgency: null,
+          asset: { id: p.asset_id, name: p.asset_name, category: p.asset_category }, property_code: p.property_code, building_name: p.building_name,
+          assignee: p.responsible_user_id ? { id: p.responsible_user_id, name: p.responsible_name ?? '' } : null,
+          vendor: p.vendor_id ? { id: p.vendor_id, name: p.vendor_name ?? '' } : null, plan_id: p.id, ticket_number: null, frequency_days: p.frequency_days,
+        });
+      }
+    }
+    for (const t of s.tickets) {
+      const d = t.scheduled_for;
+      if (!d || d < from || d > to || t.status === 'rejected') continue;
+      items.push({
+        kind: 'ticket', id: t.id, date: d, title: t.title, status: t.status, overdue: d < today && ACTIVE_STATUSES.includes(t.status), urgency: t.urgency,
+        asset: t.asset_id ? { id: t.asset_id, name: t.asset_name ?? '', category: t.asset_category ?? 'other' } : null,
+        property_code: t.property_code, building_name: t.building_name,
+        assignee: t.assigned_to ? { id: t.assigned_to, name: t.assignee_name ?? '' } : null,
+        vendor: t.vendor_id ? { id: t.vendor_id, name: t.vendor_name ?? '' } : null, plan_id: t.plan_id, ticket_number: t.number, frequency_days: null,
+      });
+    }
+    const rank: Record<Urgency, number> = { critical: 0, high: 1, medium: 2, low: 3 };
+    items.sort((a, b) => a.date.localeCompare(b.date) || Number(b.overdue) - Number(a.overdue) || (a.kind === 'ticket' ? -1 : 1));
+    const unscheduled = s.tickets
+      .filter((t) => !t.scheduled_for && (t.status === 'open' || t.status === 'assigned'))
+      .sort((a, b) => rank[a.urgency] - rank[b.urgency] || a.created_at.localeCompare(b.created_at));
+    return { from, to, today, items, unscheduled };
+  }
+
+  async scheduleTicket(id: string, d: ScheduleDraft): Promise<TicketDetail> {
+    await latency(240, 420);
+    const t = this.find(id);
+    if (!ACTIVE_STATUSES.includes(t.status)) throw new ApiError(409, 'Solo se programan incidencias abiertas, asignadas o en curso.');
+    if (d.assignee_id || d.vendor_id) {
+      const same = (t.assigned_to ?? undefined) === d.assignee_id && (t.vendor_id ?? undefined) === d.vendor_id;
+      if (!same) await this.assign(id, { assignee_id: d.assignee_id ?? null, vendor_id: d.vendor_id ?? null });
+    }
+    return this.patch(id, (x) => ({ ...x, scheduled_for: d.date }), 'scheduled', { scheduled_for: d.date, note: d.note || undefined });
   }
 
   async start(id: string): Promise<TicketDetail> {
@@ -323,7 +370,9 @@ function seed(tenant: string): State {
     const t = ticketOf(i + 1, p, asset, title, urgency, status, { id: reporter.id, name: reporter.name }, i * 2 + 1);
     const assigned = status !== 'open' ? { assigned_to: fixer.id, assignee_name: fixer.name, vendor_id: asset?.vendor_id ?? null, vendor_name: asset?.vendor_name ?? null } : {};
     const done = status === 'resolved' || status === 'closed' ? { resolution: 'Se cambió la pieza dañada.', cost: 350 + i * 90, resolved_at: isoFromToday(-i, 15) } : {};
-    return { ...t, ...assigned, ...done };
+    // Igual que el seed de la API: dos órdenes ya tienen día en el cronograma.
+    const day = i === 1 ? { scheduled_for: dayKey(1) } : i === 2 ? { scheduled_for: dayKey(2) } : {};
+    return { ...t, ...assigned, ...done, ...day };
   });
   return { vendors, assets, plans, tickets, docs: {}, seq: tickets.length };
 }

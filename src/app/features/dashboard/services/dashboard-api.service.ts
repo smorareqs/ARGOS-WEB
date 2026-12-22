@@ -114,6 +114,7 @@ const ENTITY_ICON: Record<string, IconName> = {
   maintenance_ticket: 'maintenance', asset: 'maintenance', maintenance_plan: 'calendar-check', vendor: 'building', alert: 'alert',
   property: 'apartments', building: 'building', employee: 'employees', membership: 'employees', invitation: 'user-plus',
   reservation: 'door', guest: 'guests', booking_channel: 'calendar-check', ical_feed: 'calendar-check',
+  employee_request: 'calendar-check', shift_template: 'clock',
 };
 
 function toActivity(r: AuditRecord): ActivityItem {
@@ -123,7 +124,7 @@ function toActivity(r: AuditRecord): ActivityItem {
       : r.action.endsWith('.resolved') || r.action.endsWith('.closed') ? 'success'
         : r.action.endsWith('.assigned') || r.action.endsWith('.started') ? 'gold' : 'primary';
   const meta = [r.actor_name ?? 'El sistema', r.property_code].filter(Boolean).join(' · ');
-  return { time, title: auditPhrase(r), meta, icon: ENTITY_ICON[r.entity] ?? 'logbook', tone };
+  return { time, title: auditPhrase(r), meta, actor: r.actor_name ?? null, icon: ENTITY_ICON[r.entity] ?? 'logbook', tone };
 }
 
 function toUpcoming(p: Plan): UpcomingMaintenance {

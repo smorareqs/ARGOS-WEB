@@ -16,6 +16,8 @@ export const PERMISSIONS = [
   'tasks.assign',
   'tasks.execute',
   'tasks.validate',
+  'tasks.housekeeping',
+  'tasks.maintenance',
   'inventory.read',
   'inventory.manage',
   'inventory.checkout',
@@ -28,6 +30,7 @@ export const PERMISSIONS = [
   'reservations.read',
   'reservations.manage',
   'reservations.checkin',
+  'reservations.departure',
   'guests.read',
   'guests.manage',
   'guests.documents',
@@ -45,6 +48,11 @@ export const PERMISSIONS = [
   'hr.payroll.export',
   'hr.disciplinary.manage',
   'hr.disciplinary.own',
+  'hr.schedules.manage',
+  'hr.schedules.team',
+  'hr.requests.own',
+  'hr.requests.team',
+  'hr.requests.manage',
   'metrics.own',
   'metrics.team',
   'metrics.all',
@@ -65,6 +73,8 @@ export type FeatureFlag = 'reservations' | 'parking' | 'shared_areas' | 'guest_c
 export type RoleKey =
   | 'admin'
   | 'supervisor'
+  | 'housekeeper'
+  | 'maintenance_lead'
   | 'cleaner'
   | 'maintenance'
   | 'security'
@@ -74,6 +84,8 @@ export type RoleKey =
 export const ROLE_NAMES: Record<RoleKey, string> = {
   admin: 'Administrador',
   supervisor: 'Supervisor',
+  housekeeper: 'Ama de llaves',
+  maintenance_lead: 'Jefe de mantenimiento',
   cleaner: 'Colaborador de limpieza',
   maintenance: 'Mantenimiento',
   security: 'Seguridad',

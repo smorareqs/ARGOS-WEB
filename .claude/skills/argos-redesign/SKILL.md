@@ -143,26 +143,26 @@ node .claude/skills/argos-redesign/scripts/panel.mjs --routes /inicio --clip "ap
 
 ## Pantallas internas
 
-Todas existen. Con la API real: acceso, perfil, Colaboradores (con su ficha), Configuración y Plataforma (fase 1), Propiedades (con edificios, checklists y su ficha) y Bitácora (fase 2), Mantenimiento, Alertas e Inicio (fase 3; en Inicio, lo que depende de tareas lleva "Muestra"), Reservas con huéspedes, depósito, inspecciones, canales e iCal (fase 4), RRHH: nómina, disciplina y configuración (fase 5), y Facturación, Integraciones, Planes y Suscripciones (fase 6). Itinerario, Inventario, Parqueos, Áreas comunes, Asistencia, Métricas y Chat usan mocks hasta que Persona B publique su API (bandera `MOCK_MODULES`; la bandeja de la campana es `notifications`). Cada una vive en `src/app/features/…` con
+Todas existen. Con la API real: acceso, perfil, Colaboradores (con su ficha), Configuración y Plataforma (fase 1), Propiedades (con edificios, checklists y su ficha) y Bitácora (fase 2), Mantenimiento, Alertas e Inicio (fase 3; en Inicio, lo que depende de tareas lleva "Muestra"), Reservas con huéspedes, depósito, inspecciones, canales e iCal (fase 4), RRHH: nómina, disciplina y configuración (fase 5), Facturación, Integraciones, Planes y Suscripciones (fase 6), y las solicitudes, turnos y rotaciones de RRHH y el cronograma de Mantenimiento (fase 7). Itinerario, Inventario, Parqueos, Áreas comunes, Asistencia, Métricas y Chat usan mocks hasta que Persona B publique su API (bandera `MOCK_MODULES`; la bandeja de la campana es `notifications`). Cada una vive en `src/app/features/…` con
 `models/`, `services/` (contrato HTTP + mock), `store/` y `pages/`. Las subpantallas son
 pestañas por query param (`?tab=`), y fichas y altas son drawers (`?ver=`, `?nueva=`).
 
 | Pantalla | Ruta | Carpeta | Especificación |
 | --- | --- | --- | --- |
-| Inicio | `/inicio` | `dashboard/` | W-B1, W-B2 |
-| Propiedades | `/propiedades` (`?seccion=edificios` o `checklists`), `/propiedades/CODIGO` | `properties/` (property-cover, checklist-editor, buildings-panel, templates-panel) | W-C1 a W-C4 |
+| Inicio | `/inicio` | `dashboard/` (today-summary, place-postcards, attention-list, mapas, activity-feed, team-ranking) | W-B1, W-B2 |
+| Propiedades | `/propiedades` (`?vista=` vacío = por edificio, `fotos` o `tabla`; `?seccion=checklists`), `/propiedades/CODIGO` | `properties/` (property-groups, building-drawer, property-cover, checklist-editor, templates-panel) | W-C1 a W-C4 |
 | Acceso por enlace | `/restablecer`, `/invitacion` | `auth/` (auth-shell, password-meter) | W-A4, W-A5 |
 | Mi perfil | `/perfil` | `profile/` | Datos, contraseña, 2FA con QR, sesiones |
 | Colaboradores | `/colaboradores`, `/colaboradores/:id` | `team/` (employee-form, schedule-editor) | W-D1, W-D2 (con pestañas Nómina y Disciplina) |
-| Itinerario | `/itinerario` | `itinerary/` (week-board, task-detail, task-form) | W-E1–E4 |
+| Itinerario | `/itinerario` (Hoy = cola por orden de salida) | `itinerary/` (queue-board, week-board, task-detail, task-form) | W-E1–E4 |
 | Inventario | `/inventario` | `inventory/` (stock-form, item-form) | W-F1–F6 |
-| Mantenimiento | `/mantenimiento` | `maintenance/` (tickets-panel, ticket-detail, ticket-form, assets-panel, asset-detail, plans-panel, vendors-panel, metrics-panel y formularios) | W-G1–G5 |
+| Mantenimiento | `/mantenimiento` | `maintenance/` (tickets-panel, ticket-detail, ticket-form, assets-panel, asset-detail, plans-panel, vendors-panel, metrics-panel, schedule-panel y schedule-form para `?tab=cronograma`, y formularios) | W-G1–G5 |
 | Reservas | `/reservas` | `reservations/` (occupancy-calendar, reservation-detail, reservation-guests, deposit-panel, inspections-panel, reservation-form, guests-panel, channels-panel, channel-forms) | W-H1–H6 |
 | Áreas comunes | `/areas-comunes` | `shared-areas/` | W-I2 |
 | Parqueos | `/parqueos` | `parking/` | W-I1 |
-| RRHH | `/rrhh` | `hr/` (payroll-grid, line-panel, discipline-list, action-form, payroll-settings, period-form, employee-hr) | W-J1–J5 |
+| RRHH | `/rrhh` (`?tab=solicitudes`, `turnos`) | `hr/` (requests-panel, request-detail, roster-panel, rotation-editor, shift-form, payroll-grid, line-panel, discipline-list, action-form, payroll-settings, period-form, employee-hr) | W-J1–J5 y fase07.md |
 | Métricas | `/metricas` | `metrics/` | W-K1–K2 |
-| Chat | `/chat` | `chat/` | W-M1 |
+| Chat | `/chat` | `chat/` (chat-media: fotos, videos y visor) | W-M1 |
 | Alertas | `/alertas` | `alerts/` | W-L1 |
 | Bitácora | `/bitacora` | `audit/` | W-N1 |
 | Configuración | `/configuracion` (`?tab=integraciones`, `facturacion`) | `settings/`, `billing/` (billing-panel, api-keys-panel) | W-O1, W-O3, W-O4 (W-O2 = Colaboradores) |

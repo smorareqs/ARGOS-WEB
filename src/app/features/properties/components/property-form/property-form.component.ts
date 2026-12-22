@@ -10,6 +10,7 @@ import {
   ChecklistTemplate,
   Property,
   PropertyDraft,
+  PropertyPreset,
   PropertyType,
   TYPE_LABEL,
   coordsText,
@@ -169,6 +170,8 @@ export class PropertyFormComponent {
   readonly templates = input<readonly ChecklistTemplate[]>([]);
   /** Propiedad a editar; null = alta. */
   readonly initial = input<Property | null>(null);
+  /** Alta desde un edificio ("Agregar unidad"): edificio, tipo y prefijo del código ya puestos. */
+  readonly preset = input<PropertyPreset | null>(null);
   readonly saving = input<boolean>(false);
   readonly serverError = input<ApiError | null>(null);
 
@@ -196,6 +199,16 @@ export class PropertyFormComponent {
     effect(() => {
       this.serverError();
       untracked(() => this.dismissed.set(false));
+    });
+    // Alta desde un edificio: arranca con lo que comparten sus unidades.
+    effect(() => {
+      const pre = this.preset();
+      if (!pre || this.initial()) return;
+      untracked(() => {
+        if (pre.building_id) this.building.set(pre.building_id);
+        if (pre.type) this.type.set(pre.type);
+        if (pre.code) this.code.set(pre.code);
+      });
     });
     // Al editar, el formulario arranca con los datos actuales.
     effect(() => {

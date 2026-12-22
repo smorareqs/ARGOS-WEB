@@ -154,6 +154,18 @@ const VERBS: Record<string, string> = {
   'payroll.settings_updated': 'Cambió la',
   'disciplinary.created': 'Registró una acción disciplinaria a',
   'disciplinary.acknowledged': 'Dio acuse de su acción disciplinaria:',
+  'ticket.scheduled': 'Programó la incidencia',
+  'hr_request.created': 'Registró una solicitud de',
+  'hr_request.approved': 'Aprobó la solicitud de',
+  'hr_request.rejected': 'Rechazó la solicitud de',
+  'hr_request.cancelled': 'Canceló la solicitud de',
+  'hr_request.peer_accepted': 'Aceptó cubrir el turno de',
+  'hr_request.peer_rejected': 'No aceptó cubrir el turno de',
+  'shift_template.created': 'Creó el turno',
+  'shift_template.updated': 'Editó el turno',
+  'employee.rotation_changed': 'Cambió la rotación de',
+  'employee.rotation_removed': 'Quitó la rotación de',
+  'reservation.requested': 'Recibió la solicitud de reserva',
 };
 
 /** Las acciones sobre personas cuando el cambio de asignaciones es por persona. */
@@ -168,6 +180,8 @@ export function auditPhrase(r: AuditRecord): string {
   if (!verb) return r.action;
   if (r.action === 'invitation.accepted' || r.action === 'tenant.settings_updated') return verb;
   const label = r.entity_label ?? r.property_code;
+  // "Diego registró una solicitud de Diego" → "Diego registró una solicitud".
+  if (label && label === r.actor_name && verb.endsWith(' de')) return verb.slice(0, -3);
   return label ? `${verb} ${label}` : verb;
 }
 

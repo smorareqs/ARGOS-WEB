@@ -54,6 +54,42 @@ export interface Task {
   readonly timeline: readonly TaskEvent[];
 }
 
+/** Cola del día por orden de salida (fase07.md §4.5, `GET /tasks/queue`, Persona B). */
+export interface QueueReservation {
+  readonly id: string;
+  readonly code: string;
+  readonly guest_name: string;
+  /** Hora de salida prevista `HH:MM`. */
+  readonly check_out_time: string;
+  /** Cuándo salió de verdad (null = sigue en casa). */
+  readonly checked_out_at: string | null;
+}
+
+export interface QueueTask extends Task {
+  /** Desde cuándo se puede limpiar (al salir el huésped). */
+  readonly ready_at: string | null;
+  /** Cuándo tiene que estar lista: el check-in siguiente o el fin del día. */
+  readonly due_at: string | null;
+  readonly reservation: QueueReservation | null;
+  readonly next_arrival: { readonly code: string; readonly check_in_time: string } | null;
+}
+
+export interface TaskQueue {
+  readonly date: string;
+  /** Salidas del día con el huésped aún en casa, por hora de salida prevista. */
+  readonly waiting: readonly QueueTask[];
+  /** Listas para limpiar, primero la que salió primero. */
+  readonly ready: readonly QueueTask[];
+  readonly in_progress: readonly QueueTask[];
+  readonly done: readonly QueueTask[];
+}
+
+/** Tipos de tarea de cada área (permisos `tasks.housekeeping` y `tasks.maintenance`, fase 7). */
+export const AREA_TYPES: { readonly housekeeping: readonly TaskType[]; readonly maintenance: readonly TaskType[] } = {
+  housekeeping: ['checkout_cleaning', 'deep_cleaning', 'touch_up', 'inspection'],
+  maintenance: ['maintenance'],
+};
+
 export interface TaskDraft {
   readonly type: TaskType;
   readonly property_id: string;

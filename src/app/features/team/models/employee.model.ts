@@ -1,3 +1,4 @@
+import { AREA_LABEL, Area } from '../../hr/models/plan.model';
 /**
  * Ficha laboral (fase02.md §2 `employees`, contrato `/employees`). La lee y
  * escribe quien tiene `users.manage`. Los datos de RRHH (asistencia, nómina,
@@ -16,6 +17,8 @@ export interface ScheduleBlock {
 
 export interface Employee {
   readonly id: string;
+  /** Área de trabajo (fase 7): decide quién aprueba sus vacaciones, permisos y cambios de turno. */
+  readonly area: Area;
   readonly user_id: string;
   readonly full_name: string;
   readonly email: string;
@@ -42,6 +45,8 @@ export interface Employee {
 /** Cuerpo de alta (user_id) y de edición (sin user_id; null borra). */
 export interface EmployeeDraft {
   readonly user_id?: string;
+  /** Al crear, null = la del rol de la persona. */
+  readonly area?: Area | null;
   readonly employee_code?: string | null;
   readonly position: string;
   readonly hire_date: string;
@@ -90,3 +95,6 @@ export function weeklyHours(blocks: readonly ScheduleBlock[]): number {
   const min = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
   return blocks.reduce((sum, b) => sum + (min(b.ends_at) - min(b.starts_at)) / 60, 0);
 }
+
+export { AREA_LABEL };
+export type { Area };

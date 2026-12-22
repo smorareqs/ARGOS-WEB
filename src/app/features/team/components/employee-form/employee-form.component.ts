@@ -6,7 +6,7 @@ import { InputComponent } from '../../../../shared/atoms/input/input.component';
 import { SelectComponent } from '../../../../shared/atoms/select/select.component';
 import { CheckboxComponent } from '../../../../shared/atoms/checkbox/checkbox.component';
 import { ButtonComponent } from '../../../../shared/atoms/button/button.component';
-import { DocumentType, Employee, EmployeeDraft, PAY_TYPE_LABEL, PAY_UNIT, PayType } from '../../models/employee.model';
+import { AREA_LABEL, Area, DocumentType, Employee, EmployeeDraft, PAY_TYPE_LABEL, PAY_UNIT, PayType } from '../../models/employee.model';
 
 /**
  * Formulario de la ficha laboral (W-D2 · Laboral): puesto y fechas,
@@ -28,7 +28,9 @@ import { DocumentType, Employee, EmployeeDraft, PAY_TYPE_LABEL, PAY_UNIT, PayTyp
           <app-form-field label="Código" for="ef-code" [optional]="true" [error]="err('employee_code')" [hint]="initial() ? null : 'Vacío = EMP-0001…'">
             <app-input inputId="ef-code" [compact]="true" [mono]="true" [uppercase]="true" placeholder="EMP-0007" [(value)]="code" />
           </app-form-field>
-          <div></div>
+          <app-form-field label="Área" for="ef-area" [error]="err('area')" hint="Decide quién aprueba sus vacaciones y permisos.">
+            <app-select selectId="ef-area" [compact]="true" [options]="areas()" [(value)]="area" />
+          </app-form-field>
           <app-form-field label="Ingreso" for="ef-hire" [required]="true" [error]="err('hire_date')">
             <input id="ef-hire" type="date" class="field-native" [value]="hireDate()" (change)="hireDate.set($any($event.target).value)" />
           </app-form-field>
@@ -111,6 +113,7 @@ export class EmployeeFormComponent {
   readonly submitted = output<EmployeeDraft>();
 
   protected readonly position = signal('');
+  protected readonly area = signal<string>('');
   protected readonly code = signal('');
   protected readonly hireDate = signal(new Date().toISOString().slice(0, 10));
   protected readonly endDate = signal('');
@@ -132,6 +135,11 @@ export class EmployeeFormComponent {
     { value: 'dpi', label: 'DPI' },
     { value: 'passport', label: 'Pasaporte' },
   ];
+  /** Al crear, vacío = la del rol (ama de llaves → limpieza, jefe de mantenimiento → mantenimiento…). */
+  protected readonly areas = computed(() => [
+    ...(this.initial() ? [] : [{ value: '', label: 'Según su rol' }]),
+    ...(Object.keys(AREA_LABEL) as Area[]).map((a) => ({ value: a, label: AREA_LABEL[a] })),
+  ]);
   protected readonly payTypes = (Object.keys(PAY_TYPE_LABEL) as PayType[]).map((v) => ({ value: v, label: PAY_TYPE_LABEL[v] }));
   protected readonly unit = computed(() => PAY_UNIT[this.payType() as PayType]);
 
@@ -144,7 +152,7 @@ export class EmployeeFormComponent {
   protected readonly generalError = computed(() => {
     const e = this.serverError();
     if (!e) return null;
-    const known = ['position', 'employee_code', 'hire_date', 'termination_date', 'document_type', 'document_number', 'nit', 'pay_rate', 'emergency_phone'];
+    const known = ['position', 'area', 'employee_code', 'hire_date', 'termination_date', 'document_type', 'document_number', 'nit', 'pay_rate', 'emergency_phone'];
     return known.some((f) => e.field(f)) ? null : (e.errors[0]?.message ?? e.detail);
   });
 
@@ -162,6 +170,7 @@ export class EmployeeFormComponent {
   reset(): void {
     const e = this.initial();
     this.position.set(e?.position ?? '');
+    this.area.set(e?.area ?? '');
     this.code.set(e?.employee_code ?? '');
     this.hireDate.set(e?.hire_date ?? new Date().toISOString().slice(0, 10));
     this.endDate.set(e?.termination_date ?? '');
@@ -188,6 +197,7 @@ export class EmployeeFormComponent {
       user_id: this.initial() ? undefined : this.userId(),
       employee_code: text(this.code()),
       position: this.position().trim(),
+      ...(this.area() ? { area: this.area() as Area } : this.initial() ? {} : { area: null }),
       hire_date: this.hireDate(),
       termination_date: this.endDate() || null,
       document_type: number ? ((this.docType() || null) as DocumentType | null) : null,

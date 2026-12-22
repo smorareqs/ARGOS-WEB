@@ -6,7 +6,8 @@ import { opsPeople, opsProperties } from '../../../core/mocks/demo-ops';
 import { ApiError } from '../../../core/http/api-error';
 import { Page } from '../../../core/http/page';
 import { dayKey } from '../../../shared/utils/time';
-import { ChatMessage, ChatPerson, Conversation, ConversationKind, NewConversation } from '../models/chat.model';
+import { ChatAttachment, ChatMessage, ChatPerson, Conversation, ConversationKind, NewConversation } from '../models/chat.model';
+import { PHOTOS } from '../../../shared/media/photos';
 import { ChatApi } from './chat-api.service';
 
 interface Stored {
@@ -27,6 +28,12 @@ const INTERNAL = [
   { title: 'Mantenimiento', lines: ['El A/C de la sala ya quedó, cambié el filtro.'] },
 ];
 
+/** Fase 7: una foto de ejemplo en la conversación de supervisión ("así quedó"). */
+const SAMPLE_PHOTO: ChatAttachment = {
+  file_id: 'fl_demo_room', kind: 'image', content_type: 'image/jpeg', url: PHOTOS.brightRoom.src.replace('w=1600', 'w=1080'),
+  size_bytes: 412_000, name: 'habitacion-lista.jpg',
+};
+
 function minutesAgo(m: number): string {
   return new Date(Date.now() - m * 60_000).toISOString();
 }
@@ -39,11 +46,11 @@ function seed(tenant: string): Stored[] {
     const p = props[i % Math.max(1, props.length)];
     const id = `conv_g${i}`;
     const msgs: ChatMessage[] = g.lines.map((body, j) => ({
-      id: `${id}_m${j}`, conversation_id: id, sender_type: 'guest' as const, sender_id: `guest_${i}`, sender_name: g.name, body, file_url: null,
+      id: `${id}_m${j}`, conversation_id: id, sender_type: 'guest' as const, sender_id: `guest_${i}`, sender_name: g.name, body, attachments: [],
       created_at: minutesAgo(30 + i * 95 - j * 4), mine: false,
     }));
     if (i === 2) {
-      msgs.push({ id: `${id}_r`, conversation_id: id, sender_type: 'user', sender_id: ME, sender_name: 'Tú', body: 'La red es «Huéspedes» y la clave está en la tarjeta del refri.', file_url: null, created_at: minutesAgo(30 + i * 95 - 2), mine: true });
+      msgs.push({ id: `${id}_r`, conversation_id: id, sender_type: 'user', sender_id: ME, sender_name: 'Tú', body: 'La red es «Huéspedes» y la clave está en la tarjeta del refri.', attachments: [], created_at: minutesAgo(30 + i * 95 - 2), mine: true });
       msgs.sort((a, b) => a.created_at.localeCompare(b.created_at));
     }
     out.push({
@@ -67,7 +74,8 @@ function seed(tenant: string): Stored[] {
       readAt: i === 0 ? null : minutesAgo(0),
       messages: c.lines.map((body, j) => {
         const who = people[j % Math.max(1, people.length)];
-        return { id: `${id}_m${j}`, conversation_id: id, sender_type: 'user' as const, sender_id: who?.id ?? ME, sender_name: who?.name ?? 'Equipo', body, file_url: null, created_at: minutesAgo(60 + i * 240 - j * 12), mine: false };
+        const photo = i === 0 && j === c.lines.length - 1 ? [SAMPLE_PHOTO] : [];
+        return { id: `${id}_m${j}`, conversation_id: id, sender_type: 'user' as const, sender_id: who?.id ?? ME, sender_name: who?.name ?? 'Equipo', body, attachments: photo, created_at: minutesAgo(60 + i * 240 - j * 12), mine: false };
       }),
       conv: {
         id, kind: 'internal', title: c.title, reservation: null, is_archived: false,
@@ -83,7 +91,7 @@ function seed(tenant: string): Stored[] {
 export class MockChatApi extends ChatApi {
   private readonly session = inject(SessionStore);
   private readonly tenant = mockTenantKey(this.session.tenant());
-  private readonly table = new MockTable<Stored>(`chat_${this.tenant}`, () => seed(this.tenant));
+  private readonly table = new MockTable<Stored>(`chat_v2_${this.tenant}`, () => seed(this.tenant));
 
   private view(s: Stored): Conversation {
     const last = s.messages[s.messages.length - 1] ?? null;
@@ -104,12 +112,13 @@ export class MockChatApi extends ChatApi {
     return { items: s.messages, next_cursor: null };
   }
 
-  async send(id: string, body: string): Promise<ChatMessage> {
+  async send(id: string, body: string, files: readonly File[] = []): Promise<ChatMessage> {
     await latency(150, 300);
+    if (!body.trim() && !files.length) throw new ApiError(422, 'Escribe un mensaje o adjunta una foto o un video.');
     const me = this.session.user();
     const msg: ChatMessage = {
       id: uid('msg'), conversation_id: id, sender_type: 'user', sender_id: me?.id ?? ME, sender_name: me?.nombre ?? 'Tú',
-      body: body.trim(), file_url: null, created_at: new Date().toISOString(), mine: true,
+      body: body.trim() || null, attachments: await Promise.all(files.map(mockAttachment)), created_at: new Date().toISOString(), mine: true,
     };
     this.push(id, msg, true);
     const conv = this.table.all().find((x) => x.conv.id === id)?.conv;
@@ -117,7 +126,7 @@ export class MockChatApi extends ChatApi {
       const guest = conv.participants[0];
       setTimeout(() => this.push(id, {
         id: uid('msg'), conversation_id: id, sender_type: 'guest', sender_id: guest.id, sender_name: guest.name,
-        body: '¡Perfecto, muchas gracias!', file_url: null, created_at: new Date().toISOString(), mine: false,
+        body: '¡Perfecto, muchas gracias!', attachments: [], created_at: new Date().toISOString(), mine: false,
       }, false), 4000);
     }
     return msg;
@@ -150,4 +159,25 @@ export class MockChatApi extends ChatApi {
     await latency(150, 300);
     return opsPeople(this.tenant).map((p) => ({ id: p.id, name: p.name, role: p.role }));
   }
+}
+
+/**
+ * Adjunto del mock: las fotos se guardan reducidas (JPEG de hasta 1280 px) para
+ * que sigan al recargar; los videos viven solo mientras la pestaña está abierta.
+ */
+async function mockAttachment(f: File): Promise<ChatAttachment> {
+  const video = f.type.startsWith('video/');
+  const url = video ? URL.createObjectURL(f) : await shrink(f);
+  return { file_id: uid('fl'), kind: video ? 'video' : 'image', content_type: f.type, url, size_bytes: f.size, name: f.name };
+}
+
+async function shrink(f: File): Promise<string> {
+  const bmp = await createImageBitmap(f);
+  const scale = Math.min(1, 1280 / Math.max(bmp.width, bmp.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(bmp.width * scale);
+  canvas.height = Math.round(bmp.height * scale);
+  canvas.getContext('2d')?.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+  bmp.close();
+  return canvas.toDataURL('image/jpeg', 0.8);
 }

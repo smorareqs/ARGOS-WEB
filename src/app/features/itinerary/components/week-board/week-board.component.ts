@@ -44,7 +44,7 @@ type Badge = 'late' | 'validated' | 'done' | 'progress' | 'returned' | 'none';
   template: `
     <!-- Leyenda: cada tipo con su ícono y su color -->
     <div class="mb-3 flex flex-wrap items-center gap-2">
-      @for (k of typeKeys; track k) {
+      @for (k of legendTypes(); track k) {
         <span class="legend" [style.--bg]="types[k].bg" [style.--ink]="types[k].ink">
           <app-dim-icon [name]="types[k].dim" [size]="22" [animate]="false" />{{ types[k].short }}
         </span>
@@ -194,12 +194,13 @@ export class WeekBoardComponent {
   readonly by = input<'person' | 'property'>('person');
   readonly canDrag = input<boolean>(false);
   readonly flash = input<string | null>(null);
+  /** Tipos que ve la sesión (el ama de llaves no ve mantenimiento); la leyenda solo muestra esos. */
+  readonly legendTypes = input<readonly TaskType[]>(Object.keys(TYPE_META) as TaskType[]);
   readonly open = output<Task>();
   readonly dropped = output<WeekDrop>();
 
   protected readonly meta = STATUS_META;
   protected readonly types = TYPE_META;
-  protected readonly typeKeys = Object.keys(TYPE_META) as TaskType[];
   protected readonly isLate = isLate;
   protected readonly pct = progress;
   protected readonly over = signal<string | null>(null);

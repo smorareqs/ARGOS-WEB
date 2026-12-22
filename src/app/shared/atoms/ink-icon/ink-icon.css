@@ -1,0 +1,27 @@
+/* Generado por scripts/ink-icons/emit.mjs (global: lo importa styles.css). */
+.ink { display: inline-block; flex: none; line-height: 0; }
+.ink svg { overflow: visible; }
+.ink :is(.ink-color, .ink-line g) { transition: transform var(--spring-snappy-dur, 245ms) var(--spring-snappy, ease-out), fill var(--dur-fast, 150ms); }
+.ink .ink-line g { transform-box: fill-box; transform-origin: center; }
+:is(.ink:hover, .group:hover .ink, .group:focus-visible .ink) .ink-color { transform: translate(-0.9px, -0.8px); }
+:is(.ink:hover, .group:hover .ink, .group:focus-visible .ink) .ink-spin { transform: rotate(45deg); }
+.ink .ink-line .ink-spin { transform-box: view-box; transform-origin: 20px 20px; }
+:is(.ink:hover, .group:hover .ink) .ink-glow path[fill='#fff'] { fill: #f2c46b; }
+:is(.ink:hover, .group:hover .ink) .ink-tick { transform: scale(1.18); }
+:is(.ink:hover, .group:hover .ink) .ink-tape { transform: translate(1px, .4px); }
+:is(.ink:hover, .group:hover .ink) .ink-swing { transform: rotate(-14deg); }
+:is(.ink:hover, .group:hover .ink) .ink-hop { transform: translateY(-1.6px); }
+.ink .ink-line .ink-sway { transform-origin: 50% 100%; }
+:is(.ink:hover, .group:hover .ink) .ink-sway { transform: rotate(-7deg); }
+:is(.ink:hover, .group:hover .ink) .ink-roll { transform: rotate(200deg); }
+:is(.ink:hover, .group:hover .ink) .ink-pop { transform: translate(.8px, -1.6px); }
+:is(.ink:hover, .group:hover .ink) .ink-nod { transform: translateY(-1.2px); }
+.ink .ink-line .ink-grow { transform-origin: 50% 100%; }
+:is(.ink:hover, .group:hover .ink) .ink-grow { transform: scaleY(1.14); }
+.ink .ink-line .ink-ring { transform-origin: 50% 0; }
+:is(.ink:hover, .group:hover .ink) .ink-ring { animation: ink-ring 620ms ease-in-out; }
+@keyframes ink-ring { 20% { transform: rotate(12deg); } 45% { transform: rotate(-10deg); } 70% { transform: rotate(5deg); } }
+:is(.ink:hover, .group:hover .ink) .ink-write { transform: translate(-1.4px, 1.2px) rotate(-6deg); }
+@media (prefers-reduced-motion: reduce) {
+  .ink * { transition: none !important; animation: none !important; transform: none !important; }
+}

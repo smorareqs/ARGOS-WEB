@@ -457,6 +457,237 @@ La primera vuelta se sintió "monótona, apagada y con mucho texto". Cambios:
   *Proveedores*: cada tarjeta con el objeto de su especialidad (la categoría más común de sus
   activos o, si no tiene, la que sugiere su tipo de servicio).
 
+## Menú dibujado a tinta (2026-12-06)
+
+Lo pidió el cliente tras la demo del 4 de diciembre, y Persona A estuvo de acuerdo: "no quiero los
+íconos arriba, para eso es el sidebar" y "íconos más dibujados, como con tinta o dibujo".
+
+* **Sin barra de secciones.** Se quitó `app-nav-bar` (la fila de íconos bajo la topbar). La
+  navegación vive solo en el panel flotante (`app-sidebar`), y el contenido gana esa altura.
+* **Íconos a tinta** (`app-ink-icon`, 18 dibujos: sol para Inicio, casa, portapapeles, caja, llave
+  inglesa, maleta, sombrilla, carro, globo de chat, personas, gafete, gráfica, campana, libreta,
+  engrane, edificio, boleto y tarjeta). Cada uno es un trazo de pluma de grosor variable
+  con una mancha de color corrida debajo, como una impresión riso. La sección activa lleva además un
+  trazo de marcador de su color. Al pasar el cursor, el dibujo hace un gesto corto (se apaga con
+  `prefers-reduced-motion`).
+* **Referencias:** el estilo hand-drawn de Streamline (trazo con variaciones naturales, como tinta
+  real), las ilustraciones de Mailchimp y la guía hand-drawn UI de daisyUI. El trazo y la mancha se calculan con una semilla fija en
+  vez de un filtro SVG en vivo, así pesan poco y no cambian entre corridas. Reglas en común:
+  1. Un solo grosor base con variaciones, nunca línea mecánica.
+  2. Color en mancha desplazada, no relleno exacto.
+  3. Pocos detalles, para que se lea a 24 px.
+  4. La misma mano en todo el juego.
+* **Tablero de opciones:** tinta y color, marcador y lápiz, cada una sobre los mosaicos reales a
+  24, 32, 48 y 72 px. Se eligió *tinta y color*, porque el marcador perdía detalle a 24 px y el
+  lápiz se leía débil sobre crema.
+* **Cómo se hace:** el generador vive en `.claude/skills/argos-redesign/scripts/ink-icons/`.
+  * `shapes.mjs`: las formas.
+  * `ink.mjs`: el trazo y la mancha.
+  * `render.mjs` y `board.mjs`: el tablero.
+  * `emit.mjs`: escribe `shared/atoms/ink-icon`.
+  
+  Para un ícono nuevo, se dibuja en `shapes.mjs` y se corre `node emit.mjs`. El archivo del átomo no
+  se edita a mano.
+
+## Fase 7: lo que pidió el cliente en la demo (2026-12-06)
+
+Las seis peticiones de la demo, en la web y con la API real salvo Itinerario y Chat, que siguen con
+mock hasta que Persona B publique su API.
+
+### RRHH · Solicitudes y Turnos
+
+Referencias: BambooHR (saldo en la solicitud y FAQ de tiempo libre), When I Work y Homebase. Reglas
+en común que se adaptaron:
+
+1. **El saldo antes y después de aprobar.** Cada solicitud de vacaciones dice "Tiene N días · si
+   apruebas, le quedan M".
+2. **Quién más falta esos días.** La tarjeta avisa "También fuera: …" con los compañeros del área
+   ausentes esas fechas, y la ficha los lista bajo "También fuera esos días".
+3. **Decidir desde la bandeja.** "Aprobar" y "Rechazar" van en la tarjeta. Al rechazar se pide el
+   motivo (con motivos frecuentes a un toque), que la persona ve en la app. La ficha completa
+   queda en un drawer (`?solicitud=`).
+4. **El tiempo libre dentro de la cuadrícula de turnos.** Turnos es una tabla de personas × días con
+   el código del turno de cada día. Las vacaciones, los permisos de día completo y los de horas se
+   pintan en la misma celda, con su leyenda.
+
+Detalles:
+
+* **Solicitudes va primero.** Lleva la cuenta de pendientes, y el subtítulo dice "N solicitudes por
+  decidir".
+* **Rotación** (`?rotacion=`): un drawer con "Día 1 del ciclo", los días del ciclo y una vista
+  previa de 14 días ("Así queda"). Trae plantillas de uso común en Guatemala (5×2, 2-2-2,
+  4 noches · 4 libres, 24×48), que solo se ofrecen si existen esos turnos. "Volver a su horario
+  semanal" quita la rotación.
+* **Turno nuevo o editado** (`?turno=`): nombre, código de hasta 3 letras, hora de entrada y de
+  salida con la duración en texto, y color. El color elige solo el primero que no esté en uso.
+* **Por área:** el ama de llaves y el jefe de mantenimiento solo ven y aprueban a su área. El filtro
+  de área se oculta cuando solo hay una visible.
+* En celular, las tarjetas de solicitud pasan los botones abajo a todo el ancho.
+
+### Mantenimiento · Cronograma
+
+Referencias: la vista Workload de MaintainX, los preventivos de UpKeep y el calendario de Limble.
+Reglas en común:
+
+1. **Lo que falta programar al lado del calendario.** La bandeja "Sin programar" está ordenada por
+   urgencia.
+2. **Soltar una orden en un día le pone fecha y responsable.** Se arrastra desde la bandeja o se
+   usa el botón "Programar", que abre `?programar=`. Ahí se elige el día (con atajos Hoy, Mañana,
+   Pasado mañana y En una semana), quién va (con su carga abierta), el proveedor y una nota.
+3. **Mover reprograma.** Una orden arrastrada a otro día cambia de fecha. Si se arrastra de vuelta a
+   la bandeja, sale del cronograma. Los días pasados no aceptan nada.
+4. **Los preventivos se proyectan y se distinguen.** Cada plan activo aparece cada `frequency_days`
+   con borde punteado y la palabra "Preventivo". Lo atrasado lleva un filete rojo.
+
+Detalles:
+
+* **Semana:** siete días corridos desde hoy, no de lunes a domingo, porque un domingo la semana se
+  veía vacía. En celular es una sola columna, y los días vacíos dicen "Libre" en compacto.
+* **Mes:** fichas por día con "+N más". Al tocar un día se abre su semana.
+* **Bitácora de la orden:** muestra "la programó para el martes 8 de diciembre" o "la quitó del
+  cronograma".
+
+### Itinerario · Hoy en orden de salida
+
+El cliente explicó que no se puede fijar "primero la 101": se limpia en el orden en que salen los
+huéspedes. La vista Hoy dejó de ser un tablero por estado y pasó a una **cola de cuatro carriles**:
+
+1. **Por salir:** "Sale a las 11:00" o, si ya pasó la hora, "Debía salir a las 11:00", con el botón
+   "Ya salió".
+2. **Listas para limpiar:** numeradas en el orden en que salieron ("Salió a las 9:40").
+3. **En limpieza:** "Desde las 10:05".
+4. **Terminadas:** con la validación de quien supervisa.
+
+En cada tarjeta, el límite dice "Llega otro a las 15:00" o "Antes de las 14:00", en rojo si ya
+venció. Desde la tarjeta se asigna a alguien sin abrir la ficha. La lista de tipos del filtro
+depende del rol: el ama de llaves ve limpieza e inspección, y el jefe de mantenimiento ve
+mantenimiento.
+
+### Chat · Fotos y videos
+
+* El clip (ícono de cámara), pegar del portapapeles o elegir archivos: hasta 10 por mensaje, fotos
+  de hasta 15 MB y videos de hasta 100 MB. Antes de enviar se ven en una tira con miniaturas y "×"
+  para quitar.
+* **En el mensaje:** una foto sola va en 4:3 (así el chat no salta al cargar). Varias van en una
+  cuadrícula con "+N" en la última.
+* **Visor a pantalla completa:** se maneja con flechas y Esc, y trae "Abrir original".
+* La vista previa de la conversación dice "Foto", "N fotos" o "Video".
+
+## Rediseño de experiencia: cabeceras, pestañas, Propiedades e Inicio (2026-12-07)
+
+El usuario pidió más experiencia de uso: cabeceras con mucho espacio y poco que leer, pestañas
+mejores, Propiedades jerárquica ("edificio XXXX con habitaciones X1, X2, X3") y un Inicio
+rediseñado. Antes de diseñar se revisaron sistemas de diseño y productos del rubro.
+
+**Fuentes consultadas.**
+
+* Cabeceras: Shopify Polaris (Page), Atlassian Design (Page header), GitHub Primer (PageHeader y
+  UnderlineNav).
+* Pestañas: NN/g "Tabs, Used Right" y Material 3 (tabs).
+* Indicadores: NN/g "Dashboards: Making Charts and Graphs Easier to Understand" (atención
+  preatentiva).
+* Inicio y operación: anuncios de Airbnb para anfitriones (mayo 2025: la pestaña Hoy) y
+  comentarios de anfitriones sobre Hoy en su comunidad; Breezeway.
+* Edificios con unidades: Guesty (multi-units y sus artículos de ayuda), Hostaway (listings
+  multi-unit), Mews (reporte de estado de espacios por piso) y Cloudbeds (housekeeping).
+* Skills instaladas y aplicadas: `frontend-design` (Anthropic) y `web-design-guidelines` (Vercel).
+
+**Reglas en común que se adoptaron.**
+
+1. **Cabecera de una línea.** Va un título corto, las acciones a la derecha y, debajo, cifras
+   cortas en lugar de una frase. La etiqueta en mayúsculas sobre el título ya no se muestra.
+   `app-page-header` es una banda blanca a todo el ancho de unos 100 px (antes ~230). Las cifras
+   llegan en `facts` o se sacan del subtítulo con " · ". Lo que pide atención va en ámbar con un
+   punto; en móvil solo queda la primera cifra y las de alerta.
+2. **Pestañas dentro de la banda**, como el UnderlineNav de Primer: `<app-tabs headerTabs>`.
+   Se manejan con las flechas, Inicio y Fin (tabindex itinerante); el contador es texto discreto
+   y el de atención va en terracota. En móvil se desplazan con un difuminado en el borde.
+3. **Fichas anidadas** (propiedad, colaborador) usan la misma banda con ruta arriba
+   (`headerCrumbs`), miniatura o avatar a la izquierda (`headerLead`) y estado en `headerMeta`.
+   Se quitaron la portada de 300 px, el bloque oscuro y las cuatro tarjetas de datos: las
+   pestañas pasaron de ~740 px a ~230 px desde arriba.
+4. **Propiedades por edificio.** Es la vista de inicio (`?vista=` vacío; `fotos` y `tabla` siguen
+   disponibles). Cada edificio muestra su miniatura, dirección y cifras (unidades, sin acceso,
+   inactivas). Debajo va una grilla de fichas de unidad (`app-unit-tile`): el número grande
+   ("1102", "Hab. 3", "8C"), el código y lo que falta. Las casas sin edificio van al final.
+   Una ficha punteada "Agregar unidad" abre el alta con el edificio, el tipo más común y el
+   prefijo del código ya puestos. La pestaña Edificios desapareció: el alta y la edición de
+   edificios se hacen desde aquí (`app-building-drawer`), y `?seccion=edificios` cae en esta
+   vista.
+5. **Inicio como "Hoy".** Así quedó la página:
+   * La cabecera lleva el saludo, la fecha, los equipos en campo y "Nueva tarea" / "Reportar
+     incidencia".
+   * Los cuatro indicadores van en una sola franja enlazada, con un color solo cuando algo pide
+     atención.
+   * "Requiere tu atención" es una lista corta con su acción. Reemplaza al hero oscuro con
+     radar, que ocupaba media pantalla para tres filas.
+   * "Hoy en tus propiedades" muestra cada edificio con sus unidades teñidas por estado. Solo se
+     tiñe lo que importa (incidencia en rojo, en limpieza en ámbar, ocupada en teal); las listas
+     quedan en blanco. El mapa pasó a ser una vista alternativa que se recuerda por navegador.
+   * Siguen la actividad, mantenimientos, cumplimiento y ranking.
+   * En móvil el orden es por prioridad: atención, propiedades, actividad y lo demás.
+   * La página bajó de ~2 400 px a ~1 800 px en escritorio y de ~4 100 px a ~3 400 px en móvil.
+6. **Densidad.** Las fotos grandes quedan solo en la vista Fotos de Propiedades (ahora en cuatro
+   columnas a 1280 px). Lo demás usa miniaturas.
+
+**Señales de "hecho con IA" según `frontend-design`, que siguen en el sistema** (pendientes de
+decisión del usuario; no se cambiaron por cuenta propia):
+
+* El fondo crema con acento terracota es justo la combinación que la skill marca como genérica.
+* Los textos con varias partes unidas por " · " siguen en algunas filas (metadatos de alertas,
+  mantenimientos, actividad). Las cabeceras ya no los usan.
+
+## Segunda vuelta de Inicio: menos texto y más suave (2026-12-07)
+
+El usuario vio la primera vuelta y dijo que Inicio tenía "demasiado texto", que "no se ve tan
+suave" y que los íconos eran "demasiado AI slop". Con `frontend-design` se encontraron las causas:
+
+* seis tarjetas blancas iguales con borde (el kit de tarjetas de cualquier SaaS);
+* íconos 3D con brillo tipo emoji (`app-dim-icon`: balde, despertador, caja de herramientas);
+* un código y un texto de estado en cada ficha de unidad, y una nota bajo cada número;
+* la etiqueta "Muestra" repetida en cada sección y entradas escalonadas en todos los bloques.
+
+**Lo que se hizo.** Un solo elemento con fuerza y lo demás en silencio:
+
+* **Cifras del día sueltas sobre el fondo**, sin caja ni notas. Cada una lleva su dibujo a tinta,
+  del mismo juego que el menú (se dibujaron `broom` y `clock`). Limpiezas lleva una barra con lo
+  terminado y lo que está en curso, que reemplaza a la dona de cumplimiento.
+* **Postales de edificio** como protagonista: la ilustración a acuarela y tinta, el nombre y las
+  unidades como fichas teñidas por estado (lista en blanco, ocupada en teal, en limpieza en ámbar,
+  incidencia en rojo). Una leyenda arriba dice cuántas hay en cada estado; en cada ficha va solo
+  el número. En móvil van una debajo de otra, con el dibujo de lado.
+* **Pendiente** en filas blancas suaves, con el dibujo a tinta, la primera parte del aviso en
+  negrita, la acción y un check para reconocer.
+* **Actividad con caras**: "María Ramos empezó la limpieza de…". Lo que hace el sistema lleva
+  el cuaderno de la bitácora. Se muestran seis; el resto está en la Bitácora.
+* **Mantenimientos** como hojas de calendario; solo lo vencido o lo que toca pronto lleva una
+  palabra de color.
+* **Equipo** como fila de caras con nombre corto y puntaje; quien va primero lleva un aro dorado.
+* Los títulos de sección van sobre el fondo, sin tarjeta. "Muestra" queda solo en la cabecera, y
+  se quitaron las entradas escalonadas.
+* Se borraron `today-rack` y `compliance-donut`, y la variante `rack` de `app-unit-tile`.
+* La bitácora ya no dice "Diego registró una solicitud de Diego".
+
+**Tercera vuelta, el mismo día: "le falta jerarquía a la información".** En la segunda vuelta
+todas las secciones pesaban lo mismo: el mismo título, el mismo tratamiento y ninguna entrada
+clara. Se ordenó en tres niveles, como recomienda NN/g para dashboards (lo importante arriba a
+la izquierda y agrupado por prioridad) y como hacen el Hoy de Airbnb y Breezeway:
+
+1. **El día y lo que pide acción** (columna principal, arriba). `app-today-summary` es la única
+   tarjeta grande. La cifra que manda son las limpiezas terminadas, a 48 px, con la barra del día
+   partida en terminadas, en curso y retrasadas (en terracota). Al lado y más chicas van
+   incidencias, llegadas y equipos en campo. Debajo va Pendiente, con títulos de 21 px y el
+   contador en terracota.
+2. **Las propiedades**: las postales, cuatro por fila en escritorio.
+3. **El contexto** (columna lateral de 320 a 360 px; en móvil va al final): Actividad,
+   Próximos mantenimientos y Equipo. Los títulos son de 14,5 px, sin tarjeta, separados por un
+   filete, y los enlaces van en gris.
+
+Los equipos en campo salieron de la cabecera, porque ya están en el resumen. La página bajó de
+~1 500 a ~1 200 px en escritorio.
+
+**Pendiente:** el veredicto del usuario sobre esta vuelta.
+
 ## Pendiente de decidir
 
 * **Tipografía de la app:** la web ya usa Plus Jakarta Sans; la app sigue en EB Garamond +
@@ -466,4 +697,9 @@ La primera vuelta se sintió "monótona, apagada y con mucho texto". Cambios:
   propiedades; falta la confirmación del usuario para pasarla a reglas-visuales.md.
 * **Mapa con teselas reales**: si se quiere calle por calle, Google Maps (permitido por el proyecto)
   con estilo apagado y los mismos marcadores; requiere clave y facturación de Google.
+* **Menú a tinta** (2026-12-06): aplicado porque lo pidió el cliente; falta ver si gusta en la siguiente demo.
+* **Permisos de trabajo:** se interpretó como permiso para ausentarse (día completo u horas). Si el cliente
+  se refería a permisos de trabajo de riesgo (altura, eléctrico), es otra pantalla.
+* **Paleta crema y terracota** (2026-12-07): `frontend-design` la marca como señal de diseño
+  genérico. Cambiarla es decisión del usuario; ver "Rediseño de experiencia".
 * **Modo oscuro** fuera de esta versión (ux-ui.md §2.2); los tokens ya son semánticos.

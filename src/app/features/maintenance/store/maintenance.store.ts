@@ -5,10 +5,13 @@ import { ApiError, toApiError } from '../../../core/http/api-error';
 import { MaintenanceApi, TicketAction } from '../services/maintenance-api.service';
 import { PropertiesApi } from '../../properties/services/properties-api.service';
 import { Building, Property } from '../../properties/models/property.model';
+import { addDays, dayKey, mondayOf, toDayKey } from '../../../shared/utils/time';
 import {
   ACTIVE_STATUSES, Asset, AssetDetail, AssetDraft, AssetPatch, AssignDraft, Assignable, Metrics, Plan, PlanDraft, PlanPatch,
-  ResolveDraft, Ticket, TicketDetail, TicketDraft, TicketPatch, Vendor, VendorDraft, VendorPatch,
+  ResolveDraft, Schedule, ScheduleDraft, Ticket, TicketDetail, TicketDraft, TicketPatch, Vendor, VendorDraft, VendorPatch,
 } from '../models/maintenance.model';
+
+export type ScheduleMode = 'week' | 'month';
 
 /**
  * Tienda de Mantenimiento (W-G1–W-G5). Vive con la pantalla: carga
@@ -33,6 +36,12 @@ export class MaintenanceStore {
 
   readonly ticket = signal<TicketDetail | null>(null);
   readonly asset = signal<AssetDetail | null>(null);
+
+  /** Cronograma (fase 7): semana o mes alrededor de `scheduleAnchor`. */
+  readonly schedule = signal<Schedule | null>(null);
+  readonly scheduleMode = signal<ScheduleMode>('week');
+  readonly scheduleAnchor = signal(dayKey());
+  readonly scheduleRange = computed(() => rangeOf(this.scheduleMode(), this.scheduleAnchor()));
 
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
@@ -71,6 +80,44 @@ export class MaintenanceStore {
     } finally {
       this.loading.set(false);
     }
+  }
+
+  async loadSchedule(): Promise<void> {
+    const { from, to } = this.scheduleRange();
+    try {
+      const s = await this.api.schedule(from, to);
+      if (s.from === this.scheduleRange().from) this.schedule.set(s);
+    } catch (err) {
+      this.toast.error(toApiError(err).detail);
+    }
+  }
+
+  setScheduleMode(m: ScheduleMode): void {
+    this.scheduleMode.set(m);
+    void this.loadSchedule();
+  }
+
+  /** Avanza o retrocede una semana o un mes; 0 vuelve a hoy. */
+  stepSchedule(n: number): void {
+    if (n === 0) this.scheduleAnchor.set(dayKey());
+    else {
+      const d = new Date(`${this.scheduleAnchor()}T12:00:00`);
+      if (this.scheduleMode() === 'week') d.setDate(d.getDate() + 7 * n);
+      else d.setMonth(d.getMonth() + n, 1);
+      this.scheduleAnchor.set(toDayKey(d));
+    }
+    void this.loadSchedule();
+  }
+
+  /** Pone (o quita, con date null) el día de una incidencia; también puede asignarla. */
+  async scheduleTicket(id: string, d: ScheduleDraft): Promise<boolean> {
+    const t = await this.save(id, () => this.api.scheduleTicket(id, d));
+    if (!t) return false;
+    this.upsertTicket(t);
+    if (this.ticket()?.id === id) this.ticket.set(t);
+    this.toast.success(d.date ? `#${t.number} quedó para el ${new Date(`${d.date}T12:00:00`).toLocaleDateString('es-GT', { weekday: 'long', day: 'numeric', month: 'short' })}.` : `#${t.number} volvió a "Sin programar".`);
+    void this.loadSchedule();
+    return true;
   }
 
   async loadMetrics(): Promise<void> {
@@ -245,4 +292,18 @@ export class MaintenanceStore {
       this.busy.set(null);
     }
   }
+}
+
+/**
+ * Semana: siete días desde el ancla (hoy, al abrir), para despachar sin ver
+ * días ya pasados. Mes: el mes completo en semanas enteras (máximo 42 días).
+ */
+function rangeOf(mode: ScheduleMode, anchor: string): { from: string; to: string } {
+  const a = new Date(`${anchor}T12:00:00`);
+  if (mode === 'week') return { from: anchor, to: toDayKey(addDays(a, 6)) };
+  const first = new Date(a.getFullYear(), a.getMonth(), 1, 12);
+  const last = new Date(a.getFullYear(), a.getMonth() + 1, 0, 12);
+  const from = mondayOf(first);
+  const to = addDays(mondayOf(last), 6);
+  return { from: toDayKey(from), to: toDayKey(to) };
 }

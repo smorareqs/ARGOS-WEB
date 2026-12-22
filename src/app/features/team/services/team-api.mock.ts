@@ -30,7 +30,7 @@ export class MockTeamApi extends TeamApi {
 
   private membersTable(): MockTable<Member> {
     const t = this.tenant;
-    return new MockTable<Member>(`members_${t}`, () => seedMembers(t));
+    return new MockTable<Member>(`members_v2_${t}`, () => seedMembers(t));
   }
 
   private invitesTable(): MockTable<Invitation> {

@@ -203,14 +203,15 @@ export class SettingsStore {
   ],
   providers: [SettingsStore],
   template: `
-    <app-page-header title="Configuración" eyebrow="Control" subtitle="Datos de la empresa, qué módulos usa, quién puede hacer qué y tu plan." />
+    <app-page-header title="Configuración" subtitle="Datos de la empresa, qué módulos usa, quién puede hacer qué y tu plan.">
+      <app-tabs headerTabs [options]="tabs" [value]="tab()" (valueChange)="go({ tab: $event === 'empresa' ? null : $event })" ariaLabel="Secciones de configuración" />
+    </app-page-header>
     <app-demo-data-note module="settings" label="Configuración" />
 
     @if (store.error(); as err) {
       <div class="rounded-card border border-border-card bg-surface"><app-empty-state kind="error" title="No pudimos cargar la configuración" [message]="err" /></div>
     } @else {
-      <app-tabs [options]="tabs" [value]="tab()" (valueChange)="go({ tab: $event === 'empresa' ? null : $event })" ariaLabel="Secciones de configuración" />
-      <div class="mt-5">
+      <div>
         @if (store.loading()) {
           <div class="skeleton h-[480px] !rounded-card"></div>
         } @else {

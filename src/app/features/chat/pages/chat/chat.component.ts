@@ -2,7 +2,8 @@ import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, e
 import { DatePipe } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { ChatApi } from '../../services/chat-api.service';
-import { ChatMessage, ChatPerson, Conversation, ConversationKind, DEFAULT_REPLIES, dayLabel } from '../../models/chat.model';
+import { CHAT_FILES, ChatAttachment, ChatMessage, ChatPerson, Conversation, ConversationKind, DEFAULT_REPLIES, attachmentProblem, dayLabel } from '../../models/chat.model';
+import { ChatMediaComponent, MediaViewerComponent } from '../../components/chat-media/chat-media.component';
 import { toApiError } from '../../../../core/http/api-error';
 import { ToastService } from '../../../../core/services/toast.service';
 import { SessionStore } from '../../../../core/store/session.store';
@@ -32,6 +33,8 @@ const STATUS: Record<string, string> = { pending: 'Por confirmar', confirmed: 'C
   imports: [
     DatePipe,
     RouterLink,
+    ChatMediaComponent,
+    MediaViewerComponent,
     AvatarComponent,
     BadgeComponent,
     ButtonComponent,
@@ -110,7 +113,10 @@ const STATUS: Record<string, string> = { pending: 'Por confirmar', confirmed: 'C
                     @if (!m.mine && c.kind === 'internal' && (i === 0 || list[i - 1].sender_id !== m.sender_id)) {
                       <div class="mb-0.5 text-[11px] font-bold text-secondary">{{ m.sender_name }}</div>
                     }
-                    <div class="whitespace-pre-wrap break-words text-[13.5px] leading-[1.45]">{{ m.body }}</div>
+                    @if (m.attachments.length) {
+                      <app-chat-media class="mb-1 block min-w-[200px] max-w-[320px]" [items]="m.attachments" (open)="viewer.set({ items: m.attachments, start: $event })" />
+                    }
+                    @if (m.body) { <div class="whitespace-pre-wrap break-words text-[13.5px] leading-[1.45]">{{ m.body }}</div> }
                     <div class="mt-0.5 text-right text-[10.5px] opacity-70">{{ m.created_at | date: 'HH:mm' }}</div>
                   </div>
                 </div>
@@ -128,10 +134,22 @@ const STATUS: Record<string, string> = { pending: 'Por confirmar', confirmed: 'C
               }
               <button type="button" class="chip shrink-0 !text-text-secondary" (click)="editing.set(true)"><app-icon name="pencil" [size]="12" /> Editar</button>
             </div>
+            @if (pending().length) {
+              <ul class="mb-2 flex gap-2 overflow-x-auto pb-1" aria-label="Adjuntos por enviar">
+                @for (f of pending(); track f.url; let i = $index) {
+                  <li class="thumb">
+                    @if (f.video) { <video [src]="f.url" muted preload="metadata"></video><span class="vtag"><app-icon name="play" [size]="10" /></span> } @else { <img [src]="f.url" [alt]="f.file.name" /> }
+                    <button type="button" class="drop" (click)="unpickFile(i)" [attr.aria-label]="'Quitar ' + f.file.name"><app-icon name="x" [size]="12" /></button>
+                  </li>
+                }
+              </ul>
+            }
             <form class="flex items-end gap-2" (submit)="$event.preventDefault(); send()">
+              <input #picker type="file" class="hidden" multiple [accept]="accept" (change)="pickFiles($any($event.target))" />
+              <app-button variant="ghost" ariaLabel="Adjuntar fotos o videos" [disabled]="pending().length >= maxFiles" (pressed)="picker.click()"><app-icon name="camera" [size]="18" /></app-button>
               <textarea class="composer min-h-[44px] flex-1 resize-none rounded-[10px] border border-border-field bg-surface px-3 py-2.5 text-[13.5px] outline-none" rows="1"
-                [value]="draft()" (input)="draft.set($any($event.target).value)" (keydown.enter)="enter($event)" placeholder="Escribe un mensaje" aria-label="Mensaje"></textarea>
-              <app-button type="submit" [loading]="sending()" [disabled]="!draft().trim()" ariaLabel="Enviar"><app-icon name="send" [size]="16" /></app-button>
+                [value]="draft()" (input)="draft.set($any($event.target).value)" (keydown.enter)="enter($event)" (paste)="paste($event)" placeholder="Escribe un mensaje" aria-label="Mensaje"></textarea>
+              <app-button type="submit" [loading]="sending()" [disabled]="!draft().trim() && !pending().length" ariaLabel="Enviar"><app-icon name="send" [size]="16" /></app-button>
             </form>
           </footer>
         } @else {
@@ -214,6 +232,8 @@ const STATUS: Record<string, string> = { pending: 'Por confirmar', confirmed: 'C
         </form>
       }
     </app-drawer>
+
+    @if (viewer(); as v) { <app-media-viewer [items]="v.items" [start]="v.start" (closed)="viewer.set(null)" /> }
   `,
   styles: `
     .shell { height: calc(100dvh - 300px); min-height: 480px; }
@@ -224,6 +244,10 @@ const STATUS: Record<string, string> = { pending: 'Por confirmar', confirmed: 'C
     .bubble { padding: 8px 12px 6px; border-radius: 14px 14px 14px 4px; background: var(--color-surface); color: var(--color-text-body); box-shadow: 0 1px 2px rgba(0, 56, 65, 0.06); }
     .bubble.mine { border-radius: 14px 14px 4px 14px; background: var(--color-primary); color: #fff; }
     .chip { display: inline-flex; align-items: center; gap: 4px; padding: 5px 10px; border-radius: 999px; background: var(--color-teal-washed); color: var(--color-primary); font-size: 12px; }
+    .thumb { position: relative; width: 64px; height: 64px; flex-shrink: 0; overflow: hidden; border-radius: 10px; background: var(--color-surface-soft); border: 1px solid var(--color-border-card); }
+    .thumb img, .thumb video { width: 100%; height: 100%; object-fit: cover; }
+    .thumb .vtag { position: absolute; left: 4px; bottom: 4px; display: flex; padding: 3px; border-radius: 99px; color: #fff; background: rgba(0, 30, 36, 0.6); }
+    .thumb .drop { position: absolute; top: 3px; right: 3px; display: flex; padding: 3px; border-radius: 99px; color: #fff; background: rgba(0, 30, 36, 0.65); }
     .composer:focus { border-color: var(--color-secondary); box-shadow: 0 0 0 2px rgba(197, 135, 60, 0.18); }
   `,
 })
@@ -251,6 +275,11 @@ export class ChatComponent {
   protected readonly messages = signal<readonly ChatMessage[] | null>(null);
   protected readonly q = signal('');
   protected readonly draft = signal('');
+  /** Fotos y videos elegidos para el próximo mensaje, con su vista previa local. */
+  protected readonly pending = signal<{ file: File; url: string; video: boolean }[]>([]);
+  protected readonly viewer = signal<{ items: readonly ChatAttachment[]; start: number } | null>(null);
+  protected readonly accept = [...CHAT_FILES.image.types, ...CHAT_FILES.video.types].join(',');
+  protected readonly maxFiles = CHAT_FILES.max;
   protected readonly sending = signal(false);
   protected readonly selected = computed(() => this.c() ?? null);
   protected readonly current = computed(() => this.list()?.find((x) => x.id === this.selected()) ?? null);
@@ -341,13 +370,48 @@ export class ChatComponent {
     void this.send();
   }
 
+  protected pickFiles(input: HTMLInputElement): void {
+    this.add([...(input.files ?? [])]);
+    input.value = '';
+  }
+
+  /** Pegar una captura o foto en el mensaje la adjunta. */
+  protected paste(e: ClipboardEvent): void {
+    const files = [...(e.clipboardData?.files ?? [])];
+    if (!files.length) return;
+    e.preventDefault();
+    this.add(files);
+  }
+
+  private add(files: File[]): void {
+    const room = this.maxFiles - this.pending().length;
+    const ok: File[] = [];
+    for (const f of files) {
+      const problem = attachmentProblem(f);
+      if (problem) this.toast.error(problem);
+      else ok.push(f);
+    }
+    if (ok.length > room) this.toast.error(`Puedes mandar hasta ${this.maxFiles} fotos o videos por mensaje.`);
+    this.pending.update((l) => [...l, ...ok.slice(0, Math.max(0, room)).map((file) => ({ file, url: URL.createObjectURL(file), video: file.type.startsWith('video/') }))]);
+  }
+
+  protected unpickFile(i: number): void {
+    this.pending.update((l) => {
+      URL.revokeObjectURL(l[i].url);
+      return l.filter((_, j) => j !== i);
+    });
+  }
+
   protected async send(): Promise<void> {
     const id = this.selected();
     const body = this.draft().trim();
-    if (!id || !body || this.sending()) return;
+    const files = this.pending().map((p) => p.file);
+    if (!id || (!body && !files.length) || this.sending()) return;
     this.sending.set(true);
     try {
-      const m = await this.api.send(id, body);
+      const m = await this.api.send(id, body, files);
+      for (const p of this.pending()) URL.revokeObjectURL(p.url);
+      this.pending.set([]);
       this.messages.update((l) => [...(l ?? []), m]);
       this.list.update((l) => (l ?? []).map((c) => (c.id === id ? { ...c, last_message: m, last_message_at: m.created_at } : c)));
       this.draft.set('');
@@ -362,7 +426,7 @@ export class ChatComponent {
   protected preview(c: Conversation): string {
     const m = c.last_message;
     if (!m) return 'Sin mensajes';
-    return `${m.mine ? 'Tú: ' : c.kind === 'internal' ? m.sender_name.split(' ')[0] + ': ' : ''}${m.body ?? 'Foto'}`;
+    return `${m.mine ? 'Tú: ' : c.kind === 'internal' ? m.sender_name.split(' ')[0] + ': ' : ''}${m.body ?? (m.attachments[0]?.kind === 'video' ? 'Video' : m.attachments.length > 1 ? `${m.attachments.length} fotos` : 'Foto')}`;
   }
   protected names(c: Conversation): string {
     return c.participants.map((p) => p.name.split(' ')[0]).join(', ');

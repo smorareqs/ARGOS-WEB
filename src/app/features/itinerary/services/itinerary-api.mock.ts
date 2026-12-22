@@ -17,7 +17,17 @@ import {
 } from '../../../core/mocks/demo-ops';
 import { ROLE_NAMES } from '../../../core/auth/permissions';
 import { Assignable, ItineraryApi, PropertyOption } from './itinerary-api.service';
-import { ChecklistSection, Task, TaskDraft, TaskMove, TaskStatus, TaskType } from '../models/task.model';
+import { ChecklistSection, QueueTask, Task, TaskDraft, TaskMove, TaskQueue, TaskStatus, TaskType } from '../models/task.model';
+
+/** Estado de la cola de un día en el mock: quién ya salió y qué ya está lista. */
+interface QueueState {
+  readonly date: string;
+  out: Record<string, string>;
+  ready: Record<string, string>;
+}
+
+const GUESTS = ['Familia Rodríguez', 'Ana Lucía Herrera', 'Mark Thompson', 'Familia Pérez Gil', 'Sofía Monterroso', 'Jean Dubois', 'Carlos Ixcot', 'Emily Carter'];
+const CHECK_OUTS = ['10:00', '11:00', '11:00', '11:30', '12:00'];
 
 const SECTIONS: readonly [string, number][] = [
   ['Cocina', 8],
@@ -39,7 +49,7 @@ export class MockItineraryApi extends ItineraryApi {
   private table(): MockTable<Task> {
     const t = this.tenant;
     const week = toDayKey(mondayOf(new Date()));
-    return new MockTable<Task>(`tasks_${t}_${week}`, () => seedTasks(t));
+    return new MockTable<Task>(`tasks_v2_${t}_${week}`, () => seedTasks(t));
   }
 
   async list(from: string, to: string): Promise<Page<Task>> {
@@ -161,6 +171,67 @@ export class MockItineraryApi extends ItineraryApi {
     return { created: created.length };
   }
 
+  async queue(date: string): Promise<TaskQueue> {
+    await latency(300, 550);
+    const st = this.queueState(date);
+    const today = this.table().all().filter((t) => t.date === date && t.status !== 'cancelled');
+    const items: QueueTask[] = today.map((t) => this.queued(t, st));
+    const byTime = (a: string | null, b: string | null) => (a ?? '').localeCompare(b ?? '');
+    return {
+      date,
+      waiting: items.filter((t) => t.status === 'pending' && !t.ready_at).sort((a, b) => byTime(a.reservation?.check_out_time ?? a.start, b.reservation?.check_out_time ?? b.start)),
+      ready: items.filter((t) => (t.status === 'pending' || t.status === 'returned') && t.ready_at).sort((a, b) => byTime(a.ready_at, b.ready_at)),
+      in_progress: items.filter((t) => t.status === 'in_progress').sort((a, b) => byTime(a.started_at, b.started_at)),
+      done: items.filter((t) => t.status === 'done' || t.status === 'validated').sort((a, b) => byTime(b.finished_at, a.finished_at)),
+    };
+  }
+
+  async ready(id: string): Promise<Task> {
+    await latency(200, 380);
+    const t = this.table().all().find((x) => x.id === id);
+    if (!t) throw new ApiError(404, 'La tarea ya no existe.');
+    this.saveQueue(t.date, (s) => (s.ready[id] = new Date().toISOString()));
+    return this.patch(id, (x) => ({ ...x, timeline: [...x.timeline, { at: new Date().toISOString(), text: 'Lista para limpiar', actor: this.me() }] }));
+  }
+
+  async checkOut(reservationId: string): Promise<void> {
+    await latency(250, 450);
+    const id = reservationId.replace(/^rs_/, '');
+    const t = this.table().all().find((x) => x.id === id);
+    if (!t) throw new ApiError(404, 'La reserva no existe.');
+    const now = new Date().toISOString();
+    this.saveQueue(t.date, (s) => {
+      s.out[id] = now;
+      s.ready[id] = now;
+    });
+    this.patch(id, (x) => ({ ...x, timeline: [...x.timeline, { at: now, text: 'El huésped salió: lista para limpiar', actor: this.me() }] }));
+  }
+
+  private queueTable(date: string): MockTable<QueueState> {
+    return new MockTable<QueueState>(`tasks_queue_${this.tenant}_${date}`, () => [seedQueue(this.table().all().filter((t) => t.date === date), date)]);
+  }
+  private queueState(date: string): QueueState {
+    return this.queueTable(date).all()[0];
+  }
+  private saveQueue(date: string, fn: (s: QueueState) => void): void {
+    const table = this.queueTable(date);
+    const s = table.all()[0];
+    fn(s);
+    table.save([s]);
+  }
+
+  /** La tarea con lo que la cola necesita: reserva, salida, llegada siguiente y plazo. */
+  private queued(t: Task, st: QueueState): QueueTask {
+    const rnd = seeded(`q-${t.id}`);
+    const checkout = t.type === 'checkout_cleaning';
+    const arrival = checkout && rnd() < 0.55 ? { code: reservationCode(rnd), check_in_time: pick(rnd, ['14:00', '15:00', '15:00', '16:00']) } : null;
+    const reservation = checkout
+      ? { id: `rs_${t.id}`, code: t.reservation_code ?? reservationCode(rnd), guest_name: pick(rnd, GUESTS), check_out_time: pick(rnd, CHECK_OUTS), checked_out_at: st.out[t.id] ?? null }
+      : null;
+    const due = arrival ? iso(t.date, arrival.check_in_time) : checkout ? iso(t.date, '18:00') : iso(t.date, t.end);
+    return { ...t, ready_at: st.ready[t.id] ?? null, due_at: due, reservation, next_arrival: arrival };
+  }
+
   private patch(id: string, fn: (t: Task) => Task): Task {
     let out: Task | null = null;
     this.table().update((list) => list.map((t) => (t.id === id ? (out = fn(t)) : t)));
@@ -271,6 +342,20 @@ function seedTasks(tenant: string): Task[] {
     const idx = out.indexOf(todays[1]);
     out[idx] = finish({ ...todays[1], start: '06:30', end: '08:30' }, today, nowMin, () => 0.5, 'done');
   }
+  // Fase 7: hoy siempre hay al menos cuatro salidas pendientes, para ver la cola por orden de salida.
+  const pendingOut = out.filter((t) => t.date === today && t.type === 'checkout_cleaning' && t.status === 'pending').length;
+  const busy = new Set(out.filter((t) => t.date === today).map((t) => t.property_id));
+  props
+    .filter((p) => !busy.has(p.id))
+    .slice(0, Math.max(0, 4 - pendingOut))
+    .forEach((p, i) => {
+      const person = i === 1 ? null : pick(rnd, cleaners);
+      out.push({
+        ...baseTask(++n, 'checkout_cleaning', p, person, today, '11:00', '14:00'),
+        reservation_code: reservationCode(rnd),
+        timeline: [{ at: iso(today, '07:00', -60 * 24), text: person ? `Creada y asignada a ${person.name}` : 'Creada sin asignar', actor: 'ARGOS' }],
+      });
+    });
   // Siempre hay algo por asignar en los próximos días (fila "Sin asignar").
   out
     .filter((t) => t.date > today && t.type !== 'maintenance')
@@ -316,4 +401,33 @@ function finish(t: Task, today: string, nowMin: number, rnd: () => number, force
     discrepancy: doneish && cleaning && rnd() < 0.12 ? 'Devolvió 4 de 5 juegos de toallas' : null,
     timeline,
   };
+}
+
+/**
+ * Cola inicial de un día: lo empezado o terminado ya salió; de las salidas
+ * pendientes, dos ya salieron (en distinto orden que su hora prevista) y el
+ * resto sigue en casa; lo que no es salida está listo desde su hora.
+ */
+function seedQueue(tasks: readonly Task[], date: string): QueueState {
+  const out: Record<string, string> = {};
+  const ready: Record<string, string> = {};
+  const now = Date.now();
+  let pendingOut = 0;
+  for (const t of [...tasks].sort((a, b) => a.number - b.number)) {
+    if (t.status === 'cancelled') continue;
+    const checkout = t.type === 'checkout_cleaning';
+    if (t.status !== 'pending') {
+      const at = new Date(new Date(t.started_at ?? iso(date, t.start)).getTime() - 35 * 60000).toISOString();
+      if (checkout) out[t.id] = at;
+      ready[t.id] = at;
+    } else if (!checkout) {
+      ready[t.id] = iso(date, t.start);
+    } else if (pendingOut < 2) {
+      const at = new Date(now - (pendingOut === 0 ? 22 : 64) * 60000).toISOString();
+      out[t.id] = at;
+      ready[t.id] = at;
+      pendingOut++;
+    }
+  }
+  return { date, out, ready };
 }

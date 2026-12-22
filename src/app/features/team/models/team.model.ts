@@ -60,6 +60,8 @@ export interface PropertyOption {
 export const ROLE_ICON: Record<RoleKey, IconName> = {
   admin: 'shield',
   supervisor: 'calendar-check',
+  housekeeper: 'checklist',
+  maintenance_lead: 'wrench',
   cleaner: 'broom',
   maintenance: 'maintenance',
   security: 'key',

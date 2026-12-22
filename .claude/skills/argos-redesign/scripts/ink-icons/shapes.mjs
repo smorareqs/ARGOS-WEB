@@ -1,0 +1,270 @@
+// Dibujos de los íconos a tinta (`app-ink-icon`), lienzo 40×40.
+//
+// Cada ícono tiene un color de mancha (`c`, y `c2` si lleva un segundo color) y
+// una lista de piezas. Cada pieza es una figura (ver ink.mjs) con:
+//   fill: 'c' | 'c2' → mancha de color desplazada · 'w' → hueco blanco exacto
+//   ink:  false para piezas que solo llevan color (por defecto llevan trazo)
+//   w:    grosor máximo del trazo (2.3 por defecto; detalles ~1.6)
+//   move: clase de la pieza que se mueve al pasar el cursor (ver emit.mjs)
+//
+// Reglas: objetos reconocibles de la operación, pocos trazos (debe leerse a
+// 24 px), nada de caras ni ojos (regla 1 de reglas-visuales.md).
+
+const ray = (cx, cy, a, r0, r1) => {
+  const t = (a * Math.PI) / 180;
+  return { t: 'line', pts: [[cx + Math.cos(t) * r0, cy + Math.sin(t) * r0], [cx + Math.cos(t) * r1, cy + Math.sin(t) * r1]], w: 1.9 };
+};
+
+function gear(cx, cy, ro, ri, teeth) {
+  const pts = [];
+  for (let i = 0; i < teeth; i++) {
+    const a = (i / teeth) * Math.PI * 2;
+    const s = (Math.PI * 2) / teeth;
+    for (const [da, r] of [[-0.26, ri], [-0.16, ro], [0.16, ro], [0.26, ri]]) {
+      pts.push([cx + Math.cos(a + da * s * 2.2) * r, cy + Math.sin(a + da * s * 2.2) * r]);
+    }
+  }
+  return pts;
+}
+
+export const PALETTE = {
+  gold: '#F2C46B',
+  terracotta: '#EE9F7A',
+  sky: '#9CCBD6',
+  kraft: '#E6BE86',
+  coral: '#F09C8C',
+  apricot: '#F6B37F',
+  aqua: '#8FCFCB',
+  mint: '#A8D5C2',
+  sage: '#B9D59B',
+  sand: '#EBCB9A',
+  blue: '#93BCD6',
+  stone: '#C5D3CF',
+};
+
+export const ICONS = {
+  // Inicio · el día de hoy.
+  sun: {
+    c: PALETTE.gold,
+    parts: [
+      { t: 'ellipse', cx: 20, cy: 20, rx: 7.6, fill: 'c' },
+      ...[0, 45, 90, 135, 180, 225, 270, 315].map((a) => ({ ...ray(20, 20, a, 11.2, 15.4), move: 'spin' })),
+    ],
+  },
+  house: {
+    c: PALETTE.terracotta,
+    parts: [
+      { t: 'poly', pts: [[9.5, 19], [20, 9.5], [30.5, 19], [30.5, 33], [9.5, 33]], close: true, fill: 'c', ink: false },
+      { t: 'poly', pts: [[5.5, 20.5], [20, 7.5], [34.5, 20.5]] },
+      { t: 'poly', pts: [[9.5, 18], [9.5, 33], [30.5, 33], [30.5, 18]] },
+      { t: 'rect', r: [17, 24.5, 6, 8.5], fill: 'w', w: 1.9 },
+      { t: 'line', pts: [[26, 11], [26, 15.5]], w: 1.9 },
+      { t: 'rect', r: [12.5, 22, 3.2, 3.2], fill: 'w', w: 1.4, move: 'glow' },
+    ],
+  },
+  // Itinerario · tabla con la lista del día.
+  clipboard: {
+    c: PALETTE.sky,
+    parts: [
+      { t: 'rect', r: [9, 8, 22, 27], fill: 'c' },
+      { t: 'rect', r: [15, 5.5, 10, 5], fill: 'w', w: 1.9 },
+      { t: 'poly', pts: [[13, 17], [14.8, 19], [17.8, 15.2]], w: 1.8, move: 'tick' },
+      { t: 'line', pts: [[20.5, 17.5], [27, 17.5]], w: 1.6 },
+      { t: 'poly', pts: [[13, 24], [14.8, 26], [17.8, 22.2]], w: 1.8, move: 'tick' },
+      { t: 'line', pts: [[20.5, 24.5], [26, 24.5]], w: 1.6 },
+      { t: 'line', pts: [[13.5, 30.5], [17, 30.5]], w: 1.6 },
+      { t: 'line', pts: [[20.5, 30.5], [25, 30.5]], w: 1.6 },
+    ],
+  },
+  box: {
+    c: PALETTE.kraft,
+    parts: [
+      { t: 'poly', pts: [[6.5, 13], [20, 7.5], [33.5, 13], [33.5, 28.5], [20, 34], [6.5, 28.5]], close: true, fill: 'c', ink: false },
+      { t: 'poly', pts: [[6.5, 13], [20, 7.5], [33.5, 13], [20, 18.5]], close: true },
+      { t: 'poly', pts: [[6.5, 13], [6.5, 28.5], [20, 34], [33.5, 28.5], [33.5, 13]] },
+      { t: 'line', pts: [[20, 18.5], [20, 34]] },
+      { t: 'line', pts: [[13, 10.4], [26.5, 15.8]], w: 1.6, move: 'tape' },
+    ],
+  },
+  // Mantenimiento · llave inglesa.
+  wrench: {
+    c: PALETTE.coral,
+    parts: [
+      { t: 'ellipse', cx: 12.5, cy: 12.5, rx: 7, fill: 'c', ink: false },
+      { t: 'poly', pts: [[14.6, 18.2], [18.2, 14.6], [33.2, 29.4], [29.4, 33.2]], close: true, fill: 'c', ink: false },
+      { t: 'ellipse', cx: 12.5, cy: 12.5, rx: 7, from: 72, to: 198, close: false },
+      { t: 'ellipse', cx: 12.5, cy: 12.5, rx: 7, from: 252, to: 378, close: false },
+      { t: 'poly', pts: [[5.9, 10.3], [10, 11.7], [11.7, 10], [10.3, 5.9]], w: 1.9 },
+      { t: 'line', pts: [[14.6, 18.9], [29, 33.2]] },
+      { t: 'line', pts: [[18.9, 14.6], [33.2, 29]] },
+      { t: 'curve', pts: [[29, 33.2], [32.6, 32.6], [33.2, 29]], w: 2 },
+      { t: 'ellipse', cx: 29.3, cy: 29.3, rx: 1.1, w: 1.3, move: 'glow' },
+    ],
+  },
+  // Reservas · maleta de la llegada.
+  suitcase: {
+    c: PALETTE.apricot,
+    parts: [
+      { t: 'rect', r: [7, 14, 26, 18], fill: 'c' },
+      { t: 'poly', pts: [[15, 14], [15, 9], [25, 9], [25, 14]], w: 2 },
+      { t: 'line', pts: [[13, 14.5], [13, 31.5]], w: 1.7 },
+      { t: 'line', pts: [[27, 14.5], [27, 31.5]], w: 1.7 },
+      { t: 'ellipse', cx: 12, cy: 34.2, rx: 1.6, w: 1.5 },
+      { t: 'ellipse', cx: 28, cy: 34.2, rx: 1.6, w: 1.5 },
+      { t: 'line', pts: [[18, 21], [22, 21]], w: 1.6, move: 'hop' },
+    ],
+  },
+  // Áreas comunes · sombrilla junto al agua.
+  umbrella: {
+    c: PALETTE.aqua,
+    c2: PALETTE.gold,
+    parts: [
+      { t: 'curve', close: true, fill: 'c2', ink: false, pts: [[6, 19], [11, 10.5], [20, 7], [29, 10.5], [34, 19]] },
+      { t: 'curve', pts: [[6, 19.5], [9, 11.5], [20, 6.5], [31, 11.5], [34, 19.5]], move: 'sway' },
+      { t: 'curve', pts: [[6, 19.5], [9.6, 17.6], [13, 19.5], [16.5, 17.6], [20, 19.5], [23.5, 17.6], [27, 19.5], [30.4, 17.6], [34, 19.5]], w: 1.8 },
+      { t: 'line', pts: [[20, 7], [22.6, 31]], w: 2 },
+      { t: 'curve', close: true, fill: 'c', ink: false, pts: [[4, 31], [12, 29], [20, 31], [28, 29], [36, 31], [36, 35.5], [4, 35.5]] },
+      { t: 'curve', pts: [[4, 31.5], [8, 29.4], [12, 31.5], [16, 29.4], [20, 31.5], [24, 29.4], [28, 31.5], [32, 29.4], [36, 31.5]], w: 1.8 },
+    ],
+  },
+  car: {
+    c: PALETTE.coral,
+    parts: [
+      { t: 'poly', close: true, fill: 'c', pts: [[4.5, 27.5], [5, 21], [10.5, 19], [14.5, 12.5], [26, 12.5], [30.5, 19], [35.5, 21], [35.5, 27.5]] },
+      { t: 'poly', pts: [[13, 19], [16, 15], [19.5, 15], [19.5, 19]], close: true, fill: 'w', w: 1.6 },
+      { t: 'poly', pts: [[22.5, 15], [25, 15], [28, 19], [22.5, 19]], close: true, fill: 'w', w: 1.6 },
+      { t: 'ellipse', cx: 12, cy: 28, rx: 3.6, fill: 'w', move: 'roll' },
+      { t: 'ellipse', cx: 28, cy: 28, rx: 3.6, fill: 'w', move: 'roll' },
+    ],
+  },
+  chat: {
+    c: PALETTE.mint,
+    c2: PALETTE.gold,
+    parts: [
+      { t: 'curve', close: true, fill: 'c', pts: [[6, 9], [25, 8], [26.5, 21], [14, 22], [8.5, 26.5], [9.5, 22], [5.5, 21]] },
+      { t: 'curve', close: true, fill: 'c2', move: 'pop', pts: [[20.5, 18.5], [33.5, 18], [34.5, 29.5], [32, 33.5], [31.8, 30.2], [21, 30.5]] },
+      { t: 'line', pts: [[10.5, 13.5], [21, 13.2]], w: 1.6 },
+      { t: 'line', pts: [[10.5, 17.2], [16.5, 17]], w: 1.6 },
+    ],
+  },
+  people: {
+    c: PALETTE.sage,
+    c2: PALETTE.gold,
+    parts: [
+      { t: 'ellipse', cx: 26, cy: 14, rx: 4.2, fill: 'c2' },
+      { t: 'curve', pts: [[19, 32], [20, 24.5], [26, 21.5], [32, 24.5], [34, 32]], fill: 'c2', move: 'nod' },
+      { t: 'ellipse', cx: 14.5, cy: 13, rx: 4.8, fill: 'c' },
+      { t: 'curve', pts: [[5.5, 33], [6.5, 23.5], [14.5, 20.5], [22.5, 23.5], [23.5, 33]], fill: 'c' },
+    ],
+  },
+  // RRHH · gafete.
+  badge: {
+    c: PALETTE.sand,
+    c2: PALETTE.sky,
+    parts: [
+      { t: 'rect', r: [9.5, 10, 21, 25], fill: 'c' },
+      { t: 'rect', r: [16.5, 6, 7, 6], fill: 'w', w: 1.8 },
+      { t: 'ellipse', cx: 20, cy: 19.5, rx: 3.8, fill: 'c2', w: 1.8 },
+      { t: 'line', pts: [[14, 27], [26, 27]], w: 1.7 },
+      { t: 'line', pts: [[16, 30.8], [24, 30.8]], w: 1.5 },
+    ],
+  },
+  chart: {
+    c: PALETTE.blue,
+    c2: PALETTE.gold,
+    parts: [
+      { t: 'rect', r: [7, 23, 6, 10], fill: 'c', w: 1.9 },
+      { t: 'rect', r: [16, 18, 6, 15], fill: 'c', w: 1.9 },
+      { t: 'rect', r: [25, 12, 6, 21], fill: 'c2', w: 1.9, move: 'grow' },
+      { t: 'line', pts: [[4.5, 33.5], [35.5, 33.5]] },
+      { t: 'curve', pts: [[6, 17], [13, 11.5], [19, 12.5], [29, 5]], w: 1.7 },
+      { t: 'poly', pts: [[25, 4.6], [29.6, 4.6], [29, 9]], w: 1.7 },
+    ],
+  },
+  bell: {
+    c: PALETTE.gold,
+    parts: [
+      { t: 'curve', close: true, fill: 'c', ink: false, pts: [[10.5, 27], [11.5, 16], [20, 9], [28.5, 16], [29.5, 27], [33, 29.5], [7, 29.5]] },
+      { t: 'curve', pts: [[7, 29.5], [10.5, 26.5], [11.5, 16], [20, 9], [28.5, 16], [29.5, 26.5], [33, 29.5], [7, 29.5]], move: 'ring' },
+      { t: 'ellipse', cx: 20, cy: 32.6, rx: 2.6, from: 0, to: 180, close: false, w: 1.9 },
+      { t: 'line', pts: [[20, 6], [20, 9]], w: 1.9 },
+      { t: 'curve', pts: [[4.8, 15], [5.6, 11.5], [7.8, 9]], w: 1.5 },
+      { t: 'curve', pts: [[35.2, 15], [34.4, 11.5], [32.2, 9]], w: 1.5 },
+    ],
+  },
+  // Bitácora · cuaderno con su lápiz.
+  notebook: {
+    c: PALETTE.sky,
+    c2: PALETTE.gold,
+    parts: [
+      { t: 'rect', r: [9, 6, 19, 28], fill: 'c' },
+      ...[10.5, 16, 21.5, 27].map((y) => ({ t: 'line', pts: [[6.5, y], [11, y]], w: 1.5 })),
+      { t: 'line', pts: [[14.5, 13], [23, 13]], w: 1.5 },
+      { t: 'line', pts: [[14.5, 17.5], [21, 17.5]], w: 1.5 },
+      { t: 'poly', close: true, fill: 'c2', move: 'write', pts: [[25, 30], [33.5, 17.5], [36, 19.2], [27.5, 31.7], [24.6, 33.2]] },
+    ],
+  },
+  gear: {
+    c: PALETTE.stone,
+    c2: PALETTE.gold,
+    parts: [
+      { t: 'poly', close: true, fill: 'c', pts: gear(20, 20, 14, 10.6, 8), move: 'spin' },
+      { t: 'ellipse', cx: 20, cy: 20, rx: 4.4, fill: 'c2', w: 1.9 },
+    ],
+  },
+  // Plataforma · empresas.
+  building: {
+    c: PALETTE.kraft,
+    parts: [
+      { t: 'rect', r: [10, 6, 20, 28], fill: 'c' },
+      ...[[14, 10.5], [22, 10.5], [14, 16.5], [22, 16.5], [14, 22.5], [22, 22.5]].map(([x, y]) => ({ t: 'rect', r: [x, y, 4, 3.4], fill: 'w', w: 1.3, move: 'glow' })),
+      { t: 'rect', r: [17.5, 28, 5, 6], w: 1.6 },
+      { t: 'line', pts: [[5, 34.5], [35, 34.5]] },
+    ],
+  },
+  // Inicio · tareas retrasadas: despertador.
+  clock: {
+    c: PALETTE.sky,
+    c2: PALETTE.gold,
+    parts: [
+      { t: 'curve', close: true, fill: 'c2', w: 1.8, pts: [[4.5, 13.5], [4.8, 8.2], [8.8, 4.8], [14, 5.4]] },
+      { t: 'curve', close: true, fill: 'c2', w: 1.8, pts: [[35.5, 13.5], [35.2, 8.2], [31.2, 4.8], [26, 5.4]] },
+      { t: 'ellipse', cx: 20, cy: 20, rx: 12.2, fill: 'c' },
+      { t: 'line', pts: [[20, 20], [20, 12.4]], w: 2, move: 'spin' },
+      { t: 'line', pts: [[20, 20], [25.4, 23]], w: 2 },
+      { t: 'line', pts: [[12.2, 31.4], [9.8, 34.6]], w: 1.8 },
+      { t: 'line', pts: [[27.8, 31.4], [30.2, 34.6]], w: 1.8 },
+    ],
+  },
+  // Inicio · limpiezas: escoba.
+  broom: {
+    c: PALETTE.gold,
+    c2: PALETTE.terracotta,
+    parts: [
+      { t: 'line', pts: [[30.5, 4.5], [19.5, 21]], w: 2.2, move: 'sway' },
+      { t: 'poly', close: true, fill: 'c2', pts: [[17.5, 19], [23.5, 23], [22, 25.5], [15.8, 21.6]], w: 1.8 },
+      { t: 'poly', close: true, fill: 'c', pts: [[15.8, 21.6], [22, 25.5], [18.5, 35.5], [5, 27.5]] },
+      { t: 'line', pts: [[11, 27.5], [8.6, 30.6]], w: 1.4 },
+      { t: 'line', pts: [[15, 29.6], [12.8, 33]], w: 1.4 },
+    ],
+  },
+  ticket: {
+    c: PALETTE.mint,
+    parts: [
+      { t: 'poly', close: true, fill: 'c', pts: [[5, 19.5], [17, 7.5], [32.5, 7.5], [32.5, 23], [20.5, 35]] },
+      { t: 'ellipse', cx: 27, cy: 13, rx: 2.2, fill: 'w', w: 1.6, move: 'swing' },
+      { t: 'line', pts: [[14.5, 22], [20.5, 16]], w: 1.6 },
+      { t: 'line', pts: [[17.5, 25], [23.5, 19]], w: 1.6 },
+    ],
+  },
+  card: {
+    c: PALETTE.sage,
+    c2: PALETTE.gold,
+    parts: [
+      { t: 'rect', r: [5, 10, 30, 20], fill: 'c' },
+      { t: 'line', pts: [[5.5, 16], [34.5, 16]], w: 2.6 },
+      { t: 'rect', r: [9, 21, 6, 4.5], fill: 'c2', w: 1.5 },
+      { t: 'line', pts: [[22, 25], [30, 25]], w: 1.5 },
+    ],
+  },
+};

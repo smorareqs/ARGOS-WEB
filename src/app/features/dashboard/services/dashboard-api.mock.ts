@@ -52,11 +52,11 @@ const GARRENT: DashboardData = {
     { id: 'p8', code: 'MT-PLY', name: 'Casa Playa Monterrico', type: 'house', zone: 'Monterrico, Santa Rosa', lat: 13.8946, lng: -90.4836, status: 'cleaning' },
   ]),
   activity: [
-    { time: '11:24', title: 'Check-in completado', meta: 'Villa Vista al Lago · 6 huéspedes', icon: 'key', tone: 'primary' },
-    { time: '11:02', title: 'Custodia conciliada', meta: 'Sofía Méndez devolvió 5 de 5 llaves', icon: 'inventory', tone: 'success' },
-    { time: '10:48', title: 'Incidencia reportada', meta: 'Casa San Sebastián · fuga en baño', icon: 'alert', tone: 'danger' },
-    { time: '10:31', title: 'Limpieza validada', meta: 'Penthouse Cayalá · por Jorge Peña', icon: 'check-double', tone: 'success' },
-    { time: '09:42', title: 'Limpieza iniciada', meta: 'Torre Botánica 504 · María Ramos', icon: 'play', tone: 'gold' },
+    { time: '11:24', title: 'Registró el check-in de Villa Vista al Lago', meta: 'AT-VIS', actor: 'Jorge Peña', icon: 'key', tone: 'primary' },
+    { time: '11:02', title: 'Devolvió 5 de 5 llaves', meta: 'Inventario', actor: 'Sofía Méndez', icon: 'inventory', tone: 'success' },
+    { time: '10:48', title: 'Reportó una fuga en el baño de Casa San Sebastián', meta: 'AN-SEB', actor: 'María Ramos', icon: 'alert', tone: 'danger' },
+    { time: '10:31', title: 'Validó la limpieza de Penthouse Cayalá', meta: 'CY-PH1', actor: 'Jorge Peña', icon: 'check-double', tone: 'success' },
+    { time: '09:42', title: 'Empezó la limpieza de Torre Botánica 504', meta: 'TB-504', actor: 'María Ramos', icon: 'play', tone: 'gold' },
   ],
   upcoming: [
     { id: 'm1', date: '2026-11-20', property: 'Cayalá 12A', system: 'Aire acondicionado', tone: 'danger', label: 'Vencido' },
@@ -91,8 +91,8 @@ const COSTA: DashboardData = {
     { id: 'c3', code: 'MT-SOL', name: 'Casa Sol · Monterrico', type: 'house', zone: 'Monterrico, Santa Rosa', lat: 13.8961, lng: -90.4772, status: 'occupied' },
   ]),
   activity: [
-    { time: '10:12', title: 'Limpieza finalizada', meta: 'Marbella 5A · Andrea Cifuentes', icon: 'check-circle', tone: 'success' },
-    { time: '09:30', title: 'Limpieza iniciada', meta: 'Marbella 3B · Pedro Ajú', icon: 'play', tone: 'gold' },
+    { time: '10:12', title: 'Terminó la limpieza de Marbella 5A', meta: 'MB-5A', actor: 'Andrea Cifuentes', icon: 'check-circle', tone: 'success' },
+    { time: '09:30', title: 'Empezó la limpieza de Marbella 3B', meta: 'MB-3B', actor: 'Pedro Ajú', icon: 'play', tone: 'gold' },
   ],
   upcoming: [
     { id: 'mc1', date: '2026-11-22', property: 'Marbella', system: 'Piscina · tratamiento', tone: 'info', label: 'Programado' },
