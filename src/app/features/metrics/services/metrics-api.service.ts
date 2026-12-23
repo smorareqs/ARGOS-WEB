@@ -15,6 +15,10 @@ export interface PersonMetrics {
   readonly avg_minutes: number;
   readonly late: number;
   readonly returned: number;
+  /** De esas limpiezas, cuántas fueron en equipo. */
+  readonly team_cleanings?: number;
+  /** Minutos corrigiendo lo que le devolvieron. */
+  readonly rework_minutes?: number;
 }
 
 export interface PropertyMetrics {
@@ -29,6 +33,8 @@ export interface MetricsBoard {
   readonly per_day: readonly { readonly date: string; readonly count: number }[];
   readonly people: readonly PersonMetrics[];
   readonly properties: readonly PropertyMetrics[];
+  /** Una limpieza en equipo cuenta para cada integrante, pero aquí una sola vez. */
+  readonly totals?: { readonly cleanings: number; readonly on_time: number; readonly avg_minutes: number; readonly late: number };
 }
 
 export interface Goal {

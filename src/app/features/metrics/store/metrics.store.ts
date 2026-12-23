@@ -31,6 +31,7 @@ export class MetricsStore {
   readonly totals = computed(() => {
     const b = this._board();
     if (!b) return { cleanings: 0, onTime: 0, avg: 0, late: 0 };
+    if (b.totals) return { cleanings: b.totals.cleanings, onTime: b.totals.on_time, avg: b.totals.avg_minutes, late: b.totals.late };
     const cleanings = b.people.reduce((a, p) => a + p.cleanings, 0);
     const late = b.people.reduce((a, p) => a + p.late, 0);
     const avg = cleanings ? Math.round(b.people.reduce((a, p) => a + p.avg_minutes * p.cleanings, 0) / cleanings) : 0;
