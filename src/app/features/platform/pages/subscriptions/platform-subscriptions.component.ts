@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { BillingApi } from '../../../billing/services/billing-api.service';
-import { INVOICE_LABEL, Invoice, Plan, STATUS_LABEL, STATUS_TONE, Subscription, SubscriptionStatus } from '../../../billing/models/billing.model';
+import { INVOICE_LABEL, Invoice, Plan, STATUS_LABEL, STATUS_TONE, Subscription, SubscriptionStatus, priceLabel } from '../../../billing/models/billing.model';
 import { toApiError } from '../../../../core/http/api-error';
 import { ToastService } from '../../../../core/services/toast.service';
 import { ConfirmService } from '../../../../core/services/confirm.service';
@@ -77,7 +77,7 @@ import { DrawerComponent } from '../../../../shared/organisms/drawer/drawer.comp
                   <td class="px-4 py-3">
                     <div class="flex items-center gap-2.5"><app-tenant-mark [name]="s.tenant_name" [logo]="null" [size]="30" /><div><div class="font-bold text-primary">{{ s.tenant_name }}</div><div class="font-mono text-[11px] text-text-secondary">{{ s.tenant_slug }}</div></div></div>
                   </td>
-                  <td class="px-3 py-3"><div class="text-primary">{{ s.plan_name }}</div><div class="text-[11.5px] text-text-secondary">{{ money(s.price) }}/{{ s.cycle === 'yearly' ? 'año' : 'mes' }}</div></td>
+                  <td class="px-3 py-3"><div class="text-primary">{{ s.plan_name }}</div><div class="text-[11.5px] text-text-secondary">{{ s.price === null ? 'Precio —' : money(s.price) + (s.cycle === 'yearly' ? '/año' : '/mes') }}</div></td>
                   <td class="px-3 py-3">
                     <app-badge size="sm" [tone]="tone(s.status)">{{ label(s.status) }}</app-badge>
                     @if (s.cancel_at_period_end) { <div class="mt-1 text-[11px] text-text-secondary">Cancela al terminar</div> }
@@ -115,7 +115,7 @@ import { DrawerComponent } from '../../../../shared/organisms/drawer/drawer.comp
         <form class="flex h-full flex-col" novalidate (submit)="$event.preventDefault(); trial(s)">
           <div class="border-b border-divider px-6 py-5">
             <h2 class="font-display text-[20px] font-semibold text-primary">Prueba para {{ s.tenant_name }}</h2>
-            <p class="mt-1 text-[12.5px] text-text-secondary">Anula lo pendiente y la empresa opera sin pagar hasta que termine. Después se factura el plan.</p>
+            <p class="mt-1 text-[12.5px] text-text-secondary">Anula lo pendiente y la empresa opera sin pagar hasta que termine. Después se factura el plan, si ya tiene precio.</p>
           </div>
           <div class="flex-1 space-y-4 px-6 py-5">
             <app-form-field label="Días de prueba" for="tr-days" hint="De 1 a 90."><app-input inputId="tr-days" type="number" [value]="tDays()" (valueChange)="tDays.set($event)" /></app-form-field>
@@ -167,7 +167,7 @@ export class PlatformSubscriptionsComponent {
   protected readonly tPlan = signal('');
   protected readonly invoicesFor = signal<Subscription | null>(null);
   protected readonly invoices = signal<readonly Invoice[] | null>(null);
-  protected readonly money = (v: number) => gtq(v, 0);
+  protected readonly money = (v: number) => priceLabel(v);
   protected readonly filters = [
     { value: '', label: 'Todas' },
     { value: 'suspended', label: 'Suspendidas' },
@@ -181,8 +181,9 @@ export class PlatformSubscriptionsComponent {
   protected readonly subtitle = computed(() => {
     const l = this.all();
     if (!l) return 'Estado de pago de cada empresa';
-    const mrr = l.filter((s) => s.status === 'active' || s.status === 'past_due').reduce((a, s) => a + (s.cycle === 'yearly' ? s.price / 12 : s.price), 0);
-    return `${plural(l.length, 'empresa', 'empresas')} · ${gtq(mrr, 0)} al mes en planes activos`;
+    const priced = l.filter((s) => s.price !== null);
+    const mrr = priced.filter((s) => s.status === 'active' || s.status === 'past_due').reduce((a, s) => a + (s.price ?? 0) / (s.cycle === 'yearly' ? 12 : 1), 0);
+    return `${plural(l.length, 'empresa', 'empresas')} · ${priced.length ? `${gtq(mrr, 0)} al mes en planes activos` : 'precios por definir'}`;
   });
 
   constructor() {

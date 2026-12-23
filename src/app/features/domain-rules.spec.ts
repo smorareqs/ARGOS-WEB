@@ -2,7 +2,11 @@ import { nightsBetween, overlaps } from './reservations/models/reservation.model
 import { PayrollLine, PayrollPeriod, baseFor, nextRange, settle } from './hr/models/hr.model';
 import { Task, isLate, progress } from './itinerary/models/task.model';
 import { plural } from '../shared/utils/plural';
-import { Plan, overLimits, priceOf, yearlySaving } from './billing/models/billing.model';
+import { Plan, overLimits, priceLabel, priceOf, yearlySaving } from './billing/models/billing.model';
+import { changedFields, durationLabel, fillMessage, stayLine } from './settings/models/company';
+import { roleSummary } from './settings/models/permission-labels';
+import { CompanySettings } from './settings/services/settings-api.service';
+import { PERMISSIONS } from '../core/auth/permissions';
 import { addDays, mondayOf, toDayKey } from '../shared/utils/time';
 
 /** Reglas de negocio de los módulos de operación (las usan pantallas y mocks). */
@@ -62,6 +66,58 @@ describe('reglas de dominio', () => {
     expect(overLimits({ ...plan, limits: { max_properties: null, max_users: null, features: [] } }, { properties: 999, users: 999, storage_bytes: 0 })).toEqual([]);
     expect(priceOf(plan, 'yearly')).toBe(14500);
     expect(yearlySaving(plan)).toBe(2900);
+  });
+
+  it('un plan sin precio se muestra con una raya y no ahorra nada', () => {
+    const plan = { price_monthly: null, price_yearly: null } as unknown as Plan;
+    expect(priceOf(plan, 'monthly')).toBeNull();
+    expect(priceLabel(priceOf(plan, 'yearly'))).toBe('—');
+    expect(priceLabel(0)).toBe('Q 0');
+    expect(yearlySaving(plan)).toBe(0);
+  });
+
+  it('el horario dice cuánto queda para limpiar y cuándo avisa a seguridad', () => {
+    const l = stayLine('11:00', '15:00', 30);
+    expect(l.gap).toBe(240);
+    expect(l.alarm).toBe('10:30');
+    expect(l.alarmAt < l.out && l.out < l.in && l.in < 100 && l.alarmAt > 0).toBe(true);
+    expect(stayLine('11:00', '15:00', 0).alarm).toBeNull();
+    expect(stayLine('15:00', '11:00', 30).gap).toBeLessThan(0);
+    // En los extremos del día nada se sale del eje.
+    for (const x of [stayLine('00:20', '23:59', 120), stayLine('23:30', '23:45', 15)]) {
+      expect([x.out, x.in, x.alarmAt].every((v) => v >= 0 && v <= 100)).toBe(true);
+    }
+    expect([durationLabel(240), durationLabel(210), durationLabel(45)]).toEqual(['4 h', '3 h 30 min', '45 min']);
+  });
+
+  it('el mensaje al huésped llena sus variables y deja lo que no conoce', () => {
+    const sample = { huesped: 'Ana', propiedad: 'Casa', fecha_entrada: 'sábado', hora_entrada: '15:00' };
+    const parts = fillMessage('Hola, {{huesped}}: {{otra}}', sample);
+    expect(parts.map((p) => p.text).join('')).toBe('Hola, Ana: {{otra}}');
+    expect(parts.filter((p) => p.filled).map((p) => p.text)).toEqual(['Ana']);
+    expect(fillMessage('', sample)).toEqual([]);
+  });
+
+  it('al guardar solo viaja lo que cambió', () => {
+    const c = { name: 'Garrent', nit: '' } as CompanySettings;
+    expect(changedFields(c, { name: 'Garrent', nit: '123' })).toEqual({ nit: '123' });
+    expect(changedFields(c, { name: 'Garrent' })).toEqual({});
+  });
+
+  it('un rol se lee como lo que puede hacer', () => {
+    // Al administrador del backend le falta ver "sus propias acciones": aun así RRHH está completo.
+    const admin = roleSummary(PERMISSIONS.filter((p) => p !== 'hr.disciplinary.own'));
+    expect(admin.can).toEqual([]);
+    expect(admin.cannot).toBe('');
+    expect(admin.full).toContain('RRHH');
+    expect(roleSummary(PERMISSIONS, true).can.length).toBeGreaterThan(8);
+    const door = roleSummary(['properties.read', 'reservations.read', 'reservations.departure']);
+    expect(door.full).toBe('');
+    expect(door.can).toEqual([
+      { module: 'Propiedades', text: 'Ver propiedades.' },
+      { module: 'Reservas', text: 'Ver reservas; marcar que el huésped ya salió.' },
+    ]);
+    expect(door.cannot).toMatch(/^Empresa, .+ y Chat$/);
   });
 
   it('el número y la palabra concuerdan', () => {

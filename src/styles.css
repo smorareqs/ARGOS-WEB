@@ -119,6 +119,25 @@
   .field-native:focus { outline: 2px solid var(--color-secondary); outline-offset: 1px; }
   .field-native[aria-invalid='true'] { border-color: var(--color-danger); }
 
+  /* Enlace de acción junto a un dato: "Editar", "Cambiar", "Revocar". */
+  .link-action {
+    flex: none;
+    border-radius: var(--radius-xs);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--color-action);
+  }
+  .link-action.is-quiet { color: var(--color-text-body); }
+  .link-action:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .link-action:disabled { opacity: 0.55; }
+
+  /* El bloque que manda en una pantalla: uno por vista. */
+  .surface-lead {
+    border-radius: var(--radius-hero);
+    background: var(--color-surface);
+    box-shadow: 0 1px 2px rgb(var(--primary-rgb) / 0.05), 0 10px 30px -14px rgb(var(--primary-rgb) / 0.14);
+  }
+
   /* Barra de filtros fija bajo la topbar (listas del panel). */
   .toolbar-glass {
     background: var(--glass-bg);
