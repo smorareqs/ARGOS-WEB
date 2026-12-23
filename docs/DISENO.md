@@ -726,6 +726,33 @@ Configuración → Marca; si no lo hace, todo queda con el aspecto de ARGOS.
   `#709AA4` de acento y fondo `#F4F3F2`, sacado de su Silver Sand. Se probó un botón `#4D7480` (Weldon
   Blue oscurecido) y se descartó: no es un color de la guía y contrasta menos.
 
+## Configuración: leer primero, editar por partes (2026-12-22)
+
+El usuario rechazó Configuración ("no me gusta") y aprobó la pestaña de suscripción. Las cuatro pestañas
+eran formularios siempre abiertos en tarjetas iguales y una matriz de permisos.
+
+**Referencias.** De la guía de ajustes de Shopify (Polaris), la descripción a la izquierda y el contenido a
+la derecha. De las guías sobre roles consultadas, un resumen de solo lectura para entender el rol y las
+casillas, agrupadas por área, solo para editarlo.
+
+* **Se lee, y se edita una cosa a la vez.** Cada dato es una fila con "Editar"; se abre en su lugar, con su
+  propio Guardar. Al guardar solo viaja lo que cambió (`changedFields`).
+* **Empresa abre con el horario de la estancia** (`company-stay`), porque es lo que mueve la operación:
+  una línea del día con la salida, el tiempo para limpiar, la entrada y el aviso a seguridad. Se mueve al
+  escribir. Si las horas quedan muy juntas se separan para no encimarse, y en una franja angosta queda solo
+  la duración.
+* **El mensaje al huésped se ve como le llega**, con las variables llenas y resaltadas. Se insertan con un
+  botón, sin escribir llaves a mano.
+* **Roles se lee en frases**: qué puede y qué no puede hacer, por área (`roleSummary`). El detalle está en "Ver cada
+  permiso" y las casillas salen solo al editar un rol propio. Van por jerarquía, no por orden alfabético.
+* **Marca** junta la vista previa y los colores en un bloque; los logos van debajo.
+* **Integraciones** dice por dónde entran reservas (tu sitio web; Airbnb, Booking y otros). El ejemplo
+  técnico va cerrado, bajo "Para quien programa tu sitio".
+* **Secciones sin tarjeta** (`app-setting-section`): filete, título y ayuda a la izquierda. La tarjeta
+  blanca (`.surface-lead`) queda para el único bloque que manda en cada pestaña.
+* **Precio "—"** donde aún no hay precio, con una sola nota al pie: "Los precios están por definirse: por
+  ahora no se cobra nada."
+
 ## Pendiente de decidir
 
 * **Tipografía de la app:** la web ya usa Plus Jakarta Sans; la app sigue en EB Garamond +

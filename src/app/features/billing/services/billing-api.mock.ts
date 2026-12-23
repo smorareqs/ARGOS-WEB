@@ -23,16 +23,17 @@ import { BillingApi } from './billing-api.service';
 const DAY = 86_400_000;
 const iso = (offsetDays: number) => new Date(Date.now() + offsetDays * DAY).toISOString();
 
+/** Los precios están por definir: null se muestra "—" y no genera facturas. */
 function seedPlans(): Plan[] {
-  const p = (key: string, name: string, description: string, m: number, props: number | null, users: number | null, features: string[], sort: number): Plan => ({
-    id: `plan_${key}`, key, name, description, price_monthly: m, price_yearly: m * 10, currency: 'GTQ',
+  const p = (key: string, name: string, description: string, props: number | null, users: number | null, features: string[], sort: number): Plan => ({
+    id: `plan_${key}`, key, name, description, price_monthly: null, price_yearly: null, currency: 'GTQ',
     limits: { max_properties: props, max_users: users, features }, is_active: true, sort_order: sort, subscribers: 1,
     created_at: iso(-200), updated_at: iso(-200),
   });
   return [
-    p('inicio', 'Inicio', 'Para empezar a ordenar la operación de pocas propiedades.', 690, 8, 10, ['reservations'], 1),
-    p('operacion', 'Operación', 'Reservas, parqueos, áreas comunes y nómina para una operación mediana.', 1450, 25, 30, ['reservations', 'parking', 'shared_areas', 'payroll'], 2),
-    p('completo', 'Completo', 'Todo ARGOS, sin límites de propiedades ni de personas.', 2900, null, null, ['reservations', 'parking', 'shared_areas', 'guest_chat', 'payroll', 'smart_locks'], 3),
+    p('inicio', 'Inicio', 'Para empezar a ordenar la operación de pocas propiedades.', 8, 10, ['reservations'], 1),
+    p('operacion', 'Operación', 'Reservas, parqueos, áreas comunes y nómina para una operación mediana.', 25, 30, ['reservations', 'parking', 'shared_areas', 'payroll'], 2),
+    p('completo', 'Completo', 'Todo ARGOS, sin límites de propiedades ni de personas.', null, null, ['reservations', 'parking', 'shared_areas', 'guest_chat', 'payroll', 'smart_locks'], 3),
   ];
 }
 
@@ -51,7 +52,7 @@ function invoice(tenant: string, plan: Plan, n: number, monthsAgo: number, statu
   const start = new Date();
   start.setDate(1);
   start.setMonth(start.getMonth() - monthsAgo);
-  const total = plan.price_monthly;
+  const total = plan.price_monthly ?? 0;
   const subtotal = Math.round((total / 1.12) * 100) / 100;
   return {
     id: uid('inv'), tenant_id: tenant, number: `ARG-${start.getFullYear()}-${String(n).padStart(6, '0')}`,
@@ -68,11 +69,9 @@ function seedTenants(): TenantBilling[] {
   const plans = seedPlans();
   return DEMO_TENANTS.map((t, i) => {
     const plan = plans[i === 0 ? 2 : 1];
-    const overdue = i > 0;
     return {
-      tenant: t.id, name: t.name, planKey: plan.key, cycle: 'monthly' as const, status: overdue ? 'past_due' as const : 'active' as const,
-      cancelAtEnd: false, keys: [],
-      invoices: [0, 1, 2, 3].map((m) => invoice(t.id, plan, 40 - i * 10 - m, m, m === 0 && overdue ? 'open' : 'paid')),
+      tenant: t.id, name: t.name, planKey: plan.key, cycle: 'monthly' as const, status: i === 0 ? 'trialing' as const : 'active' as const,
+      cancelAtEnd: false, keys: [], invoices: [],
     };
   });
 }
@@ -81,8 +80,8 @@ function seedTenants(): TenantBilling[] {
 @Injectable()
 export class MockBillingApi extends BillingApi {
   private readonly session = inject(SessionStore);
-  private readonly planTable = new MockTable<Plan>('billing_plans', seedPlans);
-  private readonly tenants = new MockTable<TenantBilling>('billing_tenants', seedTenants);
+  private readonly planTable = new MockTable<Plan>('billing_plans_v2', seedPlans);
+  private readonly tenants = new MockTable<TenantBilling>('billing_tenants_v2', seedTenants);
 
   private key(): string {
     return mockTenantKey(this.session.tenant());
@@ -105,8 +104,8 @@ export class MockBillingApi extends BillingApi {
       limits: plan.limits, status: t.status, status_label: '', read_only: t.status === 'suspended' || t.status === 'cancelled',
       current_period_start: start.toISOString(),
       current_period_end: new Date(start.getFullYear(), start.getMonth() + (t.cycle === 'yearly' ? 12 : 1), 1).toISOString(),
-      trial_ends_at: null, grace_days: 7, cancel_at_period_end: t.cancelAtEnd, provider: 'fake',
-      payment_method: 'Tarjeta de prueba terminada en 4242', status_changed_at: iso(-3), open_invoice: open,
+      trial_ends_at: t.status === 'trialing' ? iso(90) : null, grace_days: 7, cancel_at_period_end: t.cancelAtEnd, provider: 'fake',
+      payment_method: t.invoices.some((i) => i.paid_at) ? 'Tarjeta de prueba terminada en 4242' : null, status_changed_at: iso(-3), open_invoice: open,
       suspends_at: open ? new Date(new Date(open.due_at).getTime() + 7 * DAY).toISOString() : null,
       failed_payments: t.invoices.filter((i) => i.last_error).length, last_payment_at: t.invoices.find((i) => i.paid_at)?.paid_at ?? null,
     };
@@ -141,8 +140,14 @@ export class MockBillingApi extends BillingApi {
       if (!plan) throw new ApiError(404, 'El plan no existe.');
       const over = overLimits(plan, this.view(t).usage);
       if (over.length) throw new ApiError(422, `El plan ${plan.name} no alcanza: tienes ${over.join(' y ')}.`);
+      const price = priceOf(plan, cycle);
+      if (price === null) {
+        t = { ...t, planKey, cycle, cancelAtEnd: false, status: t.status === 'cancelled' ? 'active' : t.status };
+        this.save(t);
+        return { status: 'succeeded', message: `Listo: tu plan ahora es ${plan.name}.`, redirect_url: null, overview: this.view(t) };
+      }
       const voided = t.invoices.map((i) => (i.status === 'open' ? { ...i, status: 'void' as const } : i));
-      const fresh = { ...invoice(t.tenant, plan, 99, 0, 'open'), description: `Plan ${plan.name} · ${cycle === 'yearly' ? 'anual' : 'mensual'}`, total: priceOf(plan, cycle), last_error: null };
+      const fresh = { ...invoice(t.tenant, plan, 99, 0, 'open'), description: `Plan ${plan.name} · ${cycle === 'yearly' ? 'anual' : 'mensual'}`, total: price, last_error: null };
       t = { ...t, planKey, cycle, cancelAtEnd: false, invoices: [fresh, ...voided] };
     }
     const open = t.invoices.find((i) => i.status === 'open');
@@ -197,13 +202,14 @@ export class MockBillingApi extends BillingApi {
   async createPlan(draft: PlanDraft & { readonly key: string }): Promise<Plan> {
     await latency();
     if (this.planTable.all().some((p) => p.key === draft.key)) throw new ApiError(409, 'Ya hay un plan con esa clave.');
-    const plan: Plan = { ...draft, id: uid('plan'), currency: 'GTQ', is_active: true, sort_order: draft.sort_order ?? 9, subscribers: 0, created_at: iso(0), updated_at: iso(0) };
+    const plan: Plan = { ...draft, price_monthly: draft.price_monthly ?? null, price_yearly: draft.price_yearly ?? null, id: uid('plan'), currency: 'GTQ', is_active: true, sort_order: draft.sort_order ?? 9, subscribers: 0, created_at: iso(0), updated_at: iso(0) };
     this.planTable.update((rows) => [...rows, plan]);
     return plan;
   }
-  async updatePlan(id: string, draft: Partial<PlanDraft>): Promise<Plan> {
+  async updatePlan(id: string, { remove_prices, ...draft }: Partial<PlanDraft>): Promise<Plan> {
     await latency();
-    const rows = this.planTable.update((all) => all.map((p) => (p.id === id ? { ...p, ...draft, updated_at: iso(0) } : p)));
+    const none = remove_prices ? { price_monthly: null, price_yearly: null } : {};
+    const rows = this.planTable.update((all) => all.map((p) => (p.id === id ? { ...p, ...draft, ...none, updated_at: iso(0) } : p)));
     const p = rows.find((x) => x.id === id);
     if (!p) throw new ApiError(404, 'El plan no existe.');
     return p;

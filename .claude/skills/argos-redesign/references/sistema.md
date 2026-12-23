@@ -58,7 +58,7 @@ pantalla la respete:
 | `app-icon` | `name` (~100 íconos de línea; nuevos en fase 2: pencil, grip, camera, checklist, chevron-up; en fase 3: droplet, wrench, bolt, wind, plug, brush, sofa, file, upload; en fase 4: arrow-down, arrow-up, wallet), `size` | Controles, navegación, metadatos |
 | `app-spot-icon` | `name`, `size`, `tint` | Ilustración que representa un concepto o tipo de tarea. Hay 21: offline, evidence, companies, alerts, compliance, map, isolated, roles, switch, features, two-step, retention, logbook, sessions, cleaning, maintenance, arrivals, inventory, parking, pool, payroll |
 | `app-dim-icon` (incluye objetos de inventario: `linens`, `amenities`, `kitchen`, `key`) | `name`, `size`, `animate` | Ícono con volumen (ref. Airbnb 2025) cuando un ícono representa algo: indicadores (`app-stat-tile` lo usa solo vía `DIM_FROM_LINE`), tipos de propiedad, alertas, estados vacíos, pines. Hay 19: house, apartment, room, building, other, cleaning, clock, incident, arrivals, warning, balance, box, team, chart, calendar, done, lock, blocked, search. `animate=false` en listas largas y pines |
-| `app-ink-icon` | `name`, `size` (32) | Dibujo a tinta con mancha de color corrida y gesto al pasar el cursor (con `.group`). Se usa en el menú y en Inicio (cifras del día, filas de Pendiente, vacíos). Hay 20: sun, house, clipboard, box, wrench, suitcase, umbrella, car, chat, people, badge, chart, bell, notebook, gear, building, clock, broom, ticket, card; el color de cada uno está en `INK_COLORS`. Se genera, no se edita (ver abajo) |
+| `app-ink-icon` | `name`, `size` (32) | Dibujo a tinta con mancha de color corrida y gesto al pasar el cursor (con `.group`). Se usa en el menú y en Inicio (cifras del día, filas de Pendiente, vacíos). Hay 21: sun, house, clipboard, box, wrench, suitcase, umbrella, car, chat, people, badge, chart, bell, notebook, gear, building, clock, broom, ticket, card, key; el color de cada uno está en `INK_COLORS`. Se genera, no se edita (ver abajo) |
 | `app-avatar` | `initials`, `name`, `size`, `photo`, `ring` | Personas (foto o Notionists; iniciales solo si falla) |
 | `app-tenant-mark` | `name`, `logo`, `size` | Empresas (logo o marca generada) |
 | `app-photo` | `photo` (de `PHOTOS`), `sizes`, `eager` | Fotos con srcset y fundido |
@@ -84,6 +84,11 @@ Inicio y Fin para moverse; dentro de la cabecera con `headerTabs`),
 (buscar y elegir personas con avatar, o cosas con etiqueta corta como el código de una propiedad),
 `app-demo-data-note` (aviso "Simulado"), `app-photo-picker` (`[(files)]`, `label`, `max`: elegir fotos
 con miniaturas y quitar; reporte y solución de incidencias).
+
+**Ajustes** (Configuración, 2026-12-22): `app-setting-section` (`title`, `hint`, ranura `[sectionAside]`) es
+una sección sin tarjeta, con filete arriba y el título a la izquierda. Dos utilidades de `styles.css` la
+acompañan: `.link-action` (acción de fila, "Editar"; con `.is-quiet` para quitar o revocar) y `.surface-lead`
+(tarjeta blanca del bloque que manda; una por pantalla). Los datos se leen como texto y se editan por fila.
 
 **Organismos:** `app-sidebar` (la única navegación desde 2026-12-06; ya no hay barra de secciones
 arriba): panel flotante que sale del botón de menú de la topbar, con una fila por sección y su

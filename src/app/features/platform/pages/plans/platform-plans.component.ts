@@ -1,9 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { BillingApi } from '../../../billing/services/billing-api.service';
-import { ALL_FEATURES, FEATURE_LABEL, Plan, PlanDraft } from '../../../billing/models/billing.model';
+import { ALL_FEATURES, FEATURE_LABEL, Plan, PlanDraft, priceLabel } from '../../../billing/models/billing.model';
 import { toApiError } from '../../../../core/http/api-error';
 import { ToastService } from '../../../../core/services/toast.service';
-import { gtq } from '../../../../shared/utils/time';
 import { plural } from '../../../../shared/utils/plural';
 import { BadgeComponent } from '../../../../shared/atoms/badge/badge.component';
 import { ButtonComponent } from '../../../../shared/atoms/button/button.component';
@@ -55,7 +54,7 @@ import { DrawerComponent } from '../../../../shared/organisms/drawer/drawer.comp
             <p class="mt-2 text-[12.5px] text-text-secondary">{{ p.description }}</p>
             <div class="mt-4 flex items-baseline gap-2">
               <span class="tabular font-display text-[24px] font-semibold text-primary">{{ money(p.price_monthly) }}</span>
-              <span class="text-[12px] text-text-secondary">/mes · {{ money(p.price_yearly) }}/año</span>
+              <span class="text-[12px] text-text-secondary">{{ p.price_monthly === null && p.price_yearly === null ? 'Precio por definir' : '/mes · ' + money(p.price_yearly) + '/año' }}</span>
             </div>
             <div class="mt-3 grid grid-cols-2 gap-2 text-[12px]">
               <div class="rounded-[8px] bg-surface-soft px-3 py-2"><div class="text-text-secondary">Propiedades</div><b class="text-primary">{{ limit(p.limits.max_properties) }}</b></div>
@@ -91,9 +90,9 @@ import { DrawerComponent } from '../../../../shared/organisms/drawer/drawer.comp
             <app-form-field label="Descripción" for="pl-desc" [optional]="true">
               <app-input inputId="pl-desc" placeholder="Para quién es, en una línea" [value]="fDesc()" (valueChange)="fDesc.set($event)" />
             </app-form-field>
-            <div class="grid grid-cols-2 gap-3">
-              <app-form-field label="Precio mensual (Q)" for="pl-m" [error]="field('price_monthly')"><app-input inputId="pl-m" type="number" [value]="fMonthly()" (valueChange)="fMonthly.set($event)" /></app-form-field>
-              <app-form-field label="Precio anual (Q)" for="pl-y" [error]="field('price_yearly')"><app-input inputId="pl-y" type="number" [value]="fYearly()" (valueChange)="fYearly.set($event)" /></app-form-field>
+            <div class="grid grid-cols-2 items-start gap-3">
+              <app-form-field label="Precio mensual (Q)" for="pl-m" hint="Vacío = por definir" [error]="field('price_monthly')"><app-input inputId="pl-m" type="number" [value]="fMonthly()" (valueChange)="fMonthly.set($event)" /></app-form-field>
+              <app-form-field label="Precio anual (Q)" for="pl-y" hint="Vacío = por definir" [error]="field('price_yearly')"><app-input inputId="pl-y" type="number" [value]="fYearly()" (valueChange)="fYearly.set($event)" /></app-form-field>
             </div>
             <div class="grid grid-cols-2 gap-3">
               <app-form-field label="Máx. propiedades" for="pl-p" hint="Vacío = sin límite"><app-input inputId="pl-p" type="number" [value]="fProps()" (valueChange)="fProps.set($event)" /></app-form-field>
@@ -147,13 +146,15 @@ export class PlatformPlansComponent {
   protected readonly fFeatures = signal<string[]>([]);
   protected readonly fActive = signal(true);
   protected readonly features = ALL_FEATURES;
-  protected readonly money = (v: number) => gtq(v, 0);
+  protected readonly money = (v: number | null) => priceLabel(v);
   protected readonly featureLabel = (f: string) => FEATURE_LABEL[f] ?? f;
   protected readonly limit = (n: number | null) => (n === null ? 'Sin límite' : String(n));
   protected readonly companies = (n: number) => (n ? plural(n, 'empresa lo usa', 'empresas lo usan') : 'Ninguna empresa lo usa');
   protected readonly subtitle = computed(() => {
     const l = this.plans();
-    return l ? `${plural(l.filter((p) => p.is_active).length, 'plan a la venta', 'planes a la venta')} · precios con IVA incluido` : 'Precios, límites y funcionalidades';
+    if (!l) return 'Precios, límites y funcionalidades';
+    const pending = l.filter((p) => p.is_active && p.price_monthly === null).length;
+    return `${plural(l.filter((p) => p.is_active).length, 'plan a la venta', 'planes a la venta')} · ${pending ? `${pending} sin precio: no se factura` : 'precios con IVA incluido'}`;
   });
 
   constructor() {
@@ -178,8 +179,8 @@ export class PlatformPlansComponent {
     this.fKey.set('');
     this.fName.set(p?.name ?? '');
     this.fDesc.set(p?.description ?? '');
-    this.fMonthly.set(p ? String(p.price_monthly) : '');
-    this.fYearly.set(p ? String(p.price_yearly) : '');
+    this.fMonthly.set(String(p?.price_monthly ?? ''));
+    this.fYearly.set(String(p?.price_yearly ?? ''));
     this.fProps.set(p?.limits.max_properties === null || !p ? '' : String(p.limits.max_properties));
     this.fUsers.set(p?.limits.max_users === null || !p ? '' : String(p.limits.max_users));
     this.fFeatures.set([...(p?.limits.features ?? ['reservations'])]);
@@ -194,17 +195,18 @@ export class PlatformPlansComponent {
   protected async save(): Promise<void> {
     const errors: Record<string, string> = {};
     const p = this.editing();
-    const monthly = Number(this.fMonthly());
-    const yearly = Number(this.fYearly());
+    const [m, y] = [this.fMonthly().trim(), this.fYearly().trim()];
+    const unpriced = !m && !y;
     if (!p && !/^[a-z0-9_]{2,32}$/.test(this.fKey().trim())) errors['key'] = 'Minúsculas, números y guion bajo (2 a 32).';
     if (this.fName().trim().length < 2) errors['name'] = 'Ponle un nombre.';
-    if (this.fMonthly() === '' || !(monthly >= 0)) errors['price_monthly'] = 'Escribe el precio.';
-    if (this.fYearly() === '' || !(yearly >= 0)) errors['price_yearly'] = 'Escribe el precio.';
+    if (!unpriced && (!m || !(Number(m) >= 0))) errors['price_monthly'] = 'Escribe los dos precios o deja los dos vacíos.';
+    if (!unpriced && (!y || !(Number(y) >= 0))) errors['price_yearly'] = 'Escribe los dos precios o deja los dos vacíos.';
     this.fields.set(errors);
     if (Object.keys(errors).length) return;
     const num = (v: string) => (v.trim() === '' ? null : Math.max(0, Math.round(Number(v))));
     const draft: PlanDraft = {
-      name: this.fName().trim(), description: this.fDesc().trim(), price_monthly: monthly, price_yearly: yearly,
+      name: this.fName().trim(), description: this.fDesc().trim(),
+      ...(unpriced ? (p ? { remove_prices: true } : {}) : { price_monthly: Number(m), price_yearly: Number(y) }),
       limits: { max_properties: num(this.fProps()), max_users: num(this.fUsers()), features: this.fFeatures() },
       ...(p ? { is_active: this.fActive() } : {}),
     };
