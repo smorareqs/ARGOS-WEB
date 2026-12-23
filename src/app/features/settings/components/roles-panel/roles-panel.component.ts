@@ -86,7 +86,7 @@ const ABOUT: Partial<Record<RoleKey, string>> = {
               } @else {
                 <h2 class="font-display text-[24px] font-semibold leading-tight tracking-display text-primary">{{ r.name }}</h2>
                 <p class="mt-1.5 max-w-[60ch] text-[14px] leading-relaxed text-text-body">
-                  {{ about(r) }}@if (r.scoped) { Solo ve sus propiedades asignadas o propias.}@if (r.customized) { <b class="text-primary">Permisos ajustados por tu empresa.</b>}
+                  {{ about(r) }}@if (r.scoped) { Solo ve sus propiedades asignadas o propias.}@if (r.customized) {&ngsp;<b class="text-primary">Permisos ajustados por tu empresa.</b>}
                 </p>
                 @if (r.members) {
                   <a routerLink="/colaboradores" [queryParams]="{ rol: r.key }" class="link-action mt-2 inline-block">{{ r.members === 1 ? 'Ver a la persona' : 'Ver a las ' + r.members + ' personas' }} con este rol</a>
