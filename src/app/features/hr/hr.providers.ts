@@ -8,10 +8,12 @@ import { AttendanceApi, HttpAttendanceApi } from './services/attendance-api.serv
 import { MockAttendanceApi } from './services/attendance-api.mock';
 import { HttpPlanApi, PlanApi } from './services/plan-api.service';
 import { MockPlanApi } from './services/plan-api.mock';
+import { EvaluationsApi, HttpEvaluationsApi } from './services/evaluations-api.service';
+import { MockEvaluationsApi } from './services/evaluations-api.mock';
 
 /**
  * Servicios de RRHH para las rutas que los usan (RRHH y la ficha del
- * colaborador): nómina, disciplina, turnos y solicitudes con la bandera `hr`,
+ * colaborador): nómina, disciplina, turnos, solicitudes y evaluaciones con la bandera `hr`,
  * asistencia con `attendance` (Persona B).
  */
 export function hrProviders(): Provider[] {
@@ -20,5 +22,6 @@ export function hrProviders(): Provider[] {
     { provide: DisciplinaryApi, useFactory: () => (inject(MOCK_MODULES).hr ? new MockDisciplinaryApi() : new HttpDisciplinaryApi()) },
     { provide: AttendanceApi, useFactory: () => (inject(MOCK_MODULES).attendance ? new MockAttendanceApi() : new HttpAttendanceApi()) },
     { provide: PlanApi, useFactory: () => (inject(MOCK_MODULES).hr ? new MockPlanApi() : new HttpPlanApi()) },
+    { provide: EvaluationsApi, useFactory: () => (inject(MOCK_MODULES).hr ? new MockEvaluationsApi() : new HttpEvaluationsApi()) },
   ];
 }

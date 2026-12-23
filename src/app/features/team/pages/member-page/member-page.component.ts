@@ -26,8 +26,9 @@ import { Property } from '../../../properties/models/property.model';
 import { PropertyCoverComponent } from '../../../properties/components/property-cover/property-cover.component';
 import { placeOf } from '../../../properties/components/property-card/property-card.component';
 import { EmployeeHrComponent } from '../../../hr/components/employee-hr/employee-hr.component';
+import { EmployeeEvaluationsComponent } from '../../../hr/components/employee-evaluations/employee-evaluations.component';
 
-type Tab = 'perfil' | 'laboral' | 'horario' | 'propiedades' | 'nomina' | 'disciplina';
+type Tab = 'perfil' | 'laboral' | 'horario' | 'propiedades' | 'nomina' | 'disciplina' | 'evaluaciones';
 
 /**
  * Screen · Ficha de colaborador (W-D2, /colaboradores/:id). Cabecera con la
@@ -55,6 +56,7 @@ type Tab = 'perfil' | 'laboral' | 'horario' | 'propiedades' | 'nomina' | 'discip
     ScheduleEditorComponent,
     PropertyCoverComponent,
     EmployeeHrComponent,
+    EmployeeEvaluationsComponent,
   ],
   providers: [TeamStore],
   templateUrl: './member-page.component.html',
@@ -97,9 +99,10 @@ export class MemberPageComponent {
   protected readonly canLabor = computed(() => this.session.can('users.manage'));
   protected readonly canAssign = computed(() => this.session.can('properties.manage'));
   protected readonly canSeeProps = computed(() => this.session.can('properties.read'));
-  /** RRHH en la ficha (W-D2): nómina con la bandera payroll y disciplina. */
+  /** RRHH en la ficha (W-D2): nómina con la bandera payroll, disciplina y evaluaciones. */
   protected readonly canPayrollTab = computed(() => this.session.hasFeature('payroll') && this.session.canAny(['hr.payroll.manage', 'hr.payroll.export']));
   protected readonly canDisciplineTab = computed(() => this.session.can('hr.disciplinary.manage'));
+  protected readonly canEvaluationsTab = computed(() => this.session.canAny(['hr.evaluations.team', 'hr.evaluations.manage']) && !this.isMe());
 
   protected readonly member = computed<Member | null>(() => this.store.members().find((m) => m.id === this.id()) ?? null);
   /** Cargo, código, correo y teléfono como cifras cortas de la cabecera. */
@@ -129,6 +132,7 @@ export class MemberPageComponent {
     ...(this.canSeeProps() ? [{ value: 'propiedades', label: 'Propiedades', count: this.member()?.properties_count ?? null }] : []),
     ...(this.employee() && this.canPayrollTab() ? [{ value: 'nomina', label: 'Nómina' }] : []),
     ...(this.employee() && this.canDisciplineTab() ? [{ value: 'disciplina', label: 'Disciplina' }] : []),
+    ...(this.employee() && this.canEvaluationsTab() ? [{ value: 'evaluaciones', label: 'Evaluaciones' }] : []),
   ]);
 
   protected readonly pay = computed(() => {
@@ -155,7 +159,7 @@ export class MemberPageComponent {
   }
 
   private async loadEmployee(userId: string): Promise<void> {
-    if (!this.canLabor() && !this.canPayrollTab() && !this.canDisciplineTab()) return;
+    if (!this.canLabor() && !this.canPayrollTab() && !this.canDisciplineTab() && !this.canEvaluationsTab()) return;
     this.employeeLoading.set(true);
     try {
       this.employee.set(await this.employees.byUser(userId));

@@ -8,7 +8,7 @@ import { ChangeDetectionStrategy, Component, input, model } from '@angular/core'
   selector: 'app-checkbox',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <label class="group inline-flex cursor-pointer select-none items-center gap-2.5">
+    <label class="group relative inline-flex cursor-pointer select-none items-center gap-2.5">
       <input
         type="checkbox"
         class="peer sr-only"
