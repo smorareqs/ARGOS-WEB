@@ -71,7 +71,7 @@ export interface UnitState {
     .tile.is-off { background: var(--color-surface-soft); box-shadow: none; }
     .tile.is-off .label, .tile.is-off .code { color: var(--color-text-muted); }
     .tile.is-new { border-color: var(--color-secondary); animation: flash 2.4s var(--ease-standard); }
-    @keyframes flash { 0%, 40% { box-shadow: 0 0 0 5px rgba(197,135,60,.22), var(--shadow-e2); } }
+    @keyframes flash { 0%, 40% { box-shadow: 0 0 0 5px rgb(var(--secondary-rgb) / 0.22), var(--shadow-e2); } }
     .top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
     .label { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-width: 0;
       font-family: var(--font-display); font-size: 21px; font-weight: 700; line-height: 1.15; letter-spacing: -0.4px;

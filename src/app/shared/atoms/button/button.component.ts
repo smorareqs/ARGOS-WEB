@@ -65,7 +65,7 @@ export class ButtonComponent {
   private static readonly VARIANTS: Record<ButtonVariant, string> = {
     primary:
       'bg-action text-on-action shadow-[var(--shadow-edge),var(--shadow-cta)] hover:brightness-[1.07] active:brightness-95',
-    secondary: 'bg-teal-washed text-primary shadow-[inset_0_0_0_1px_rgba(0,56,65,0.08)] hover:brightness-[0.96] active:brightness-[0.93]',
+    secondary: 'bg-teal-washed text-primary shadow-[inset_0_0_0_1px_rgb(var(--primary-rgb)/0.08)] hover:brightness-[0.96] active:brightness-[0.93]',
     tertiary: 'border border-border-field bg-surface text-primary shadow-e1 hover:bg-surface-soft hover:border-disabled/60',
     ghost: 'text-primary hover:bg-primary/[0.06]',
     danger: 'bg-danger text-white shadow-[var(--shadow-edge)] hover:brightness-110',

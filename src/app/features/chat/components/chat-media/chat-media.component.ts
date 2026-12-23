@@ -27,7 +27,7 @@ import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
     </div>
   `,
   styles: `
-    .tile { position: relative; display: block; overflow: hidden; aspect-ratio: 1; border-radius: 10px; background: rgba(0, 56, 65, 0.08); }
+    .tile { position: relative; display: block; overflow: hidden; aspect-ratio: 1; border-radius: 10px; background: rgb(var(--primary-rgb) / 0.08); }
     .tile.is-solo { aspect-ratio: 4 / 3; max-height: 320px; }
     .tile img, .tile video { display: block; width: 100%; height: 100%; object-fit: cover; }
     .tile.is-solo img, .tile.is-solo video { max-height: 320px; }

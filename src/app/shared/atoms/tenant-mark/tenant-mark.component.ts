@@ -28,7 +28,7 @@ import { companyArt } from '../../media/generated-art';
   `,
   styles: `
     :host { display: inline-flex; }
-    .mark { background: var(--color-teal-washed, #e3eeea); box-shadow: inset 0 0 0 1px rgba(0, 56, 65, 0.08); }
+    .mark { background: var(--color-teal-washed, #e3eeea); box-shadow: inset 0 0 0 1px rgb(var(--primary-rgb) / 0.08); }
     .mark img { animation: mark-in 240ms var(--ease-enter) both; }
     @keyframes mark-in { from { opacity: 0; } }
     @media (prefers-reduced-motion: reduce) { .mark img { animation: none; } }

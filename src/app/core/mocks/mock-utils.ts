@@ -38,6 +38,15 @@ export class MockTable<T> {
     return rows;
   }
 
+  /** Lo guardado, sin sembrar si aún no hay nada. */
+  peek(): T[] {
+    try {
+      return JSON.parse(localStorage.getItem(this.key) ?? '[]') as T[];
+    } catch {
+      return [];
+    }
+  }
+
   save(rows: T[]): void {
     try {
       localStorage.setItem(this.key, JSON.stringify(rows));

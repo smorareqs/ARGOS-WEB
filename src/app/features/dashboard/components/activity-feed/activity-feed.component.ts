@@ -38,7 +38,7 @@ import { ActivityItem } from '../../models/dashboard.model';
   styles: `
     :host { display: block; }
     .row { display: flex; align-items: center; gap: 12px; padding: 9px 0; }
-    .row + .row { border-top: 1px solid rgba(0, 56, 65, 0.07); }
+    .row + .row { border-top: 1px solid rgb(var(--primary-rgb) / 0.07); }
     .sys { display: grid; flex-shrink: 0; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--color-surface); }
     .text { flex: 1; min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
       font-size: 13px; line-height: 1.4; color: var(--color-text-body); }

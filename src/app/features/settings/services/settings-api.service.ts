@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { ApiClient } from '../../../core/http/http-api';
 import { FilesApi } from '../../../core/http/files-api';
 import { Page } from '../../../core/http/page';
+import { BrandPalette } from '../../../core/brand/brand';
 import { FeatureFlag, Permission } from '../../../core/auth/permissions';
 import { SessionStore } from '../../../core/store/session.store';
 
@@ -15,6 +16,10 @@ export interface CompanySettings {
   readonly legal_name: string;
   readonly nit: string;
   readonly logo_url: string | null;
+  /** Logo horizontal para la barra superior. */
+  readonly wordmark_url: string | null;
+  /** Colores de la empresa; null = los de ARGOS. */
+  readonly brand: BrandPalette | null;
   readonly timezone: string;
   readonly currency: string;
   readonly checkin_time: string;
@@ -26,10 +31,17 @@ export interface CompanySettings {
 }
 
 /** Campos que la empresa puede cambiar (los omitidos no cambian). */
-export type CompanyChanges = Partial<Omit<CompanySettings, 'logo_url' | 'features'>> & {
+export type CompanyChanges = Partial<Omit<CompanySettings, 'logo_url' | 'wordmark_url' | 'brand' | 'features'>> & {
   readonly logo_file_id?: string;
   readonly remove_logo?: boolean;
+  readonly wordmark_file_id?: string;
+  readonly remove_wordmark?: boolean;
+  readonly brand?: BrandPalette;
+  readonly remove_brand?: boolean;
 };
+
+/** `logo` es el cuadrado (selector de empresa, app); `wordmark`, el horizontal. */
+export type LogoKind = 'logo' | 'wordmark';
 
 export interface RoleDef {
   readonly id: string;
@@ -55,8 +67,8 @@ export interface RoleDraft {
 export abstract class SettingsApi {
   abstract company(): Promise<CompanySettings>;
   abstract saveCompany(changes: CompanyChanges): Promise<CompanySettings>;
-  abstract uploadLogo(file: File, onProgress?: (pct: number) => void): Promise<CompanySettings>;
-  abstract removeLogo(): Promise<CompanySettings>;
+  abstract uploadLogo(kind: LogoKind, file: File, onProgress?: (pct: number) => void): Promise<CompanySettings>;
+  abstract removeLogo(kind: LogoKind): Promise<CompanySettings>;
   abstract roles(): Promise<readonly RoleDef[]>;
   abstract createRole(draft: RoleDraft): Promise<RoleDef>;
   abstract updateRole(id: string, changes: Partial<RoleDraft>): Promise<RoleDef>;
@@ -79,12 +91,12 @@ export class HttpSettingsApi extends SettingsApi {
   saveCompany(changes: CompanyChanges): Promise<CompanySettings> {
     return this.http.patch<CompanySettings>(`${this.base}/settings`, changes);
   }
-  async uploadLogo(file: File, onProgress?: (pct: number) => void): Promise<CompanySettings> {
-    const id = await this.files.upload(file, { module: 'tenant', kind: 'logo' }, onProgress);
-    return this.saveCompany({ logo_file_id: id });
+  async uploadLogo(kind: LogoKind, file: File, onProgress?: (pct: number) => void): Promise<CompanySettings> {
+    const id = await this.files.upload(file, { module: 'tenant', kind }, onProgress);
+    return this.saveCompany({ [`${kind}_file_id`]: id });
   }
-  removeLogo(): Promise<CompanySettings> {
-    return this.saveCompany({ remove_logo: true });
+  removeLogo(kind: LogoKind): Promise<CompanySettings> {
+    return this.saveCompany({ [`remove_${kind}`]: true });
   }
   async roles(): Promise<readonly RoleDef[]> {
     return (await this.http.get<Page<RoleDef>>(`${this.base}/roles`)).items;

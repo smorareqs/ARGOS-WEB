@@ -62,7 +62,7 @@ export interface TabOption {
     .tab.is-on::after { transform: scaleX(1); }
     .count { font-size: 12px; font-weight: 600; color: var(--color-text-muted); }
     .tab.is-on .count { color: var(--color-text-secondary); }
-    .count.is-attn, .tab.is-on .count.is-attn { color: var(--color-action); font-weight: 700; }
+    .count.is-attn, .tab.is-on .count.is-attn { color: var(--color-attention); font-weight: 700; }
     @media (prefers-reduced-motion: reduce) { .tab::after { transition: none; } }
   `,
 })

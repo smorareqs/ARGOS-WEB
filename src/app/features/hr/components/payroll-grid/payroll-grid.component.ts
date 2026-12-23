@@ -98,7 +98,7 @@ const COLS: readonly Col[] = [
     :host { display: block; }
     .row { cursor: pointer; background: var(--color-surface); transition: background-color var(--dur-fast); }
     .row:hover { background: var(--color-surface-soft); }
-    .row.is-active { background: rgba(197, 135, 60, 0.08); }
+    .row.is-active { background: rgb(var(--secondary-rgb) / 0.08); }
     .foot td { background: var(--color-teal-washed); }
     .manual { text-decoration: underline dotted var(--color-action); text-underline-offset: 3px; }
     .cell-in { width: 78px; height: 30px; border-radius: 6px; border: 1px solid var(--color-border-field); background: #fffdf8; padding: 0 7px; text-align: right; color: var(--color-primary); font-weight: 700; }

@@ -156,16 +156,16 @@ type Badge = 'late' | 'validated' | 'done' | 'progress' | 'returned' | 'none';
     .late-chip { padding-left: 11px; background: repeating-linear-gradient(135deg, var(--color-warning-soft) 0 6px, #fff8ec 6px 12px); color: var(--color-danger); }
     .wk { grid-template-columns: 196px repeat(7, minmax(128px, 1fr)); min-width: 1100px; }
     @media (max-width: 639px) { .wk { grid-template-columns: 132px repeat(7, 124px); min-width: 1000px; } }
-    .head.is-today, .cell.is-today { background: color-mix(in srgb, #fdecc8 45%, transparent); }
+    .head.is-today, .cell.is-today { background: var(--today-tint); }
     .today { border-radius: var(--radius-pill); background: var(--color-secondary); color: #fff; padding: 1px 7px; font-size: 9.5px; letter-spacing: .6px; }
     .rowhead.is-unassigned, .cell.is-unassigned { background: color-mix(in srgb, var(--color-warning-soft) 28%, white); }
-    .cell.is-over { background: rgba(197, 135, 60, .12); box-shadow: inset 0 0 0 2px var(--color-secondary); }
+    .cell.is-over { background: rgb(var(--secondary-rgb) / 0.12); box-shadow: inset 0 0 0 2px var(--color-secondary); }
     .block-t { position: relative; width: 100%; border-radius: 10px; padding: 6px 8px 7px; background: var(--bg);
-      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 14%, transparent), 0 1px 2px rgba(0,56,65,.06);
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 14%, transparent), 0 1px 2px rgb(var(--primary-rgb) / 0.06);
       animation: blk-in 380ms var(--spring-standard) backwards; animation-delay: calc(min(var(--i), 20) * 18ms);
       transition: transform var(--spring-snappy-dur) var(--spring-snappy), box-shadow var(--dur-fast), opacity var(--dur-fast); }
     @keyframes blk-in { from { opacity: 0; transform: translateY(6px) scale(.97); } }
-    .block-t:hover { transform: translateY(-2px); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 30%, transparent), 0 8px 18px -6px rgba(0,56,65,.28); }
+    .block-t:hover { transform: translateY(-2px); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 30%, transparent), 0 8px 18px -6px rgb(var(--primary-rgb) / 0.28); }
     .block-t[draggable='true'] { cursor: grab; }
     .block-t.is-closed { opacity: .6; }
     .block-t.is-closed:hover { opacity: 1; }
@@ -173,7 +173,7 @@ type Badge = 'late' | 'validated' | 'done' | 'progress' | 'returned' | 'none';
       box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--color-danger) 45%, white); }
     .block-t.is-muted { opacity: .45; text-decoration: line-through; }
     .block-t.is-flash { animation: flash 1.6s var(--ease-standard); }
-    @keyframes flash { 0%, 40% { box-shadow: 0 0 0 3px rgba(197,135,60,.55); } }
+    @keyframes flash { 0%, 40% { box-shadow: 0 0 0 3px rgb(var(--secondary-rgb) / 0.55); } }
     .badge { margin-left: auto; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; color: #fff; }
     .badge.done { background: var(--color-success); }
     .badge.validated { background: var(--color-primary); }

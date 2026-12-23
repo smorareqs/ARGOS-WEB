@@ -77,12 +77,12 @@ import { dayKey, gtq } from '../../../../shared/utils/time';
           <div class="mt-5 grid grid-cols-1 gap-5 xl:grid-cols-[1.4fr_1fr]">
             <section class="rounded-card border border-border-card bg-surface p-5 shadow-e1">
               <h2 class="text-[13px] font-bold text-primary">Limpiezas por día</h2>
-              <p class="mb-4 text-[12px] text-text-secondary">El día de hoy va en dorado.</p>
+              <p class="mb-4 text-[12px] text-text-secondary">El día de hoy va resaltado.</p>
               <app-bar-chart [data]="perDay()" [height]="230" [showHighlightValue]="true" ariaLabel="Limpiezas por día" />
             </section>
             <section class="rounded-card border border-border-card bg-surface p-5 shadow-e1">
               <h2 class="text-[13px] font-bold text-primary">Duración media por propiedad</h2>
-              <p class="mb-4 text-[12px] text-text-secondary">Minutos; la más lenta en dorado.</p>
+              <p class="mb-4 text-[12px] text-text-secondary">Minutos; la más lenta va resaltada.</p>
               <app-bar-chart [data]="byProperty()" [horizontal]="true" [format]="mins" ariaLabel="Minutos promedio por propiedad" />
             </section>
           </div>

@@ -1,11 +1,12 @@
-import { ChangeDetectionStrategy, Component, Injectable, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { Permission } from '../../../../core/auth/permissions';
-import { ApiError, toApiError } from '../../../../core/http/api-error';
-import { ToastService } from '../../../../core/services/toast.service';
+import { ApiError } from '../../../../core/http/api-error';
 import { ConfirmService } from '../../../../core/services/confirm.service';
 import { SessionStore } from '../../../../core/store/session.store';
-import { CompanyChanges, CompanySettings, RoleDef, RoleDraft, SettingsApi } from '../../services/settings-api.service';
+import { CompanyChanges, CompanySettings, RoleDef } from '../../services/settings-api.service';
+import { SettingsStore } from '../../store/settings.store';
+import { CompanyBrandComponent } from '../../components/company-brand/company-brand.component';
 import { PERMISSION_GROUPS } from '../../models/permission-labels';
 import { PageHeaderComponent } from '../../../../shared/molecules/page-header/page-header.component';
 import { DemoDataNoteComponent } from '../../../../shared/molecules/demo-data-note/demo-data-note.component';
@@ -36,141 +37,6 @@ const MODULES: readonly { key: keyof CompanySettings['features']; label: string;
   { key: 'smart_locks', label: 'Cerraduras inteligentes', hint: 'Códigos de acceso por estancia.' },
 ];
 
-const LOGO_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
-const LOGO_MAX = 2 * 1024 * 1024;
-
-/** Tienda de Configuración (W-O1, W-O3, W-O4). Vive con la pantalla. */
-@Injectable()
-export class SettingsStore {
-  private readonly api = inject(SettingsApi);
-  private readonly toast = inject(ToastService);
-  private readonly session = inject(SessionStore);
-  private readonly _company = signal<CompanySettings | null>(null);
-  private readonly _roles = signal<readonly RoleDef[]>([]);
-  private readonly _loading = signal(true);
-  private readonly _error = signal<string | null>(null);
-  private readonly _busy = signal<string | null>(null);
-  private readonly _saveError = signal<ApiError | null>(null);
-  private readonly _progress = signal<number | null>(null);
-  readonly company = this._company.asReadonly();
-  readonly roles = this._roles.asReadonly();
-  readonly loading = this._loading.asReadonly();
-  readonly error = this._error.asReadonly();
-  readonly busy = this._busy.asReadonly();
-  readonly saveError = this._saveError.asReadonly();
-  /** Avance de la subida del logo (0–100) o null. */
-  readonly progress = this._progress.asReadonly();
-
-  async load(): Promise<void> {
-    this._loading.set(true);
-    this._error.set(null);
-    try {
-      const [c, r] = await Promise.all([this.api.company(), this.api.roles()]);
-      this._company.set(c);
-      this._roles.set(r);
-    } catch (err) {
-      this._error.set(toApiError(err).detail);
-    } finally {
-      this._loading.set(false);
-    }
-  }
-
-  async saveCompany(changes: CompanyChanges): Promise<boolean> {
-    this._busy.set('company');
-    this._saveError.set(null);
-    try {
-      const before = this._company();
-      this._company.set(await this.api.saveCompany(changes));
-      this.toast.success('Datos de la empresa guardados.');
-      if (before?.name !== this._company()?.name) void this.session.reload();
-      return true;
-    } catch (err) {
-      const e = toApiError(err);
-      this._saveError.set(e);
-      if (!e.errors.length) this.toast.error(e.detail);
-      return false;
-    } finally {
-      this._busy.set(null);
-    }
-  }
-
-  async uploadLogo(file: File): Promise<void> {
-    this._busy.set('logo');
-    this._progress.set(0);
-    try {
-      this._company.set(await this.api.uploadLogo(file, (p) => this._progress.set(p)));
-      this.toast.success('Logo actualizado. Se ve en el portal, la app y los correos.');
-      void this.session.reload();
-    } catch (err) {
-      this.toast.error(toApiError(err).detail);
-    } finally {
-      this._busy.set(null);
-      this._progress.set(null);
-    }
-  }
-
-  async removeLogo(): Promise<void> {
-    this._busy.set('logo');
-    try {
-      this._company.set(await this.api.removeLogo());
-      this.toast.show('Quitamos el logo.');
-      void this.session.reload();
-    } catch (err) {
-      this.toast.error(toApiError(err).detail);
-    } finally {
-      this._busy.set(null);
-    }
-  }
-
-  async createRole(draft: RoleDraft): Promise<RoleDef | ApiError> {
-    this._busy.set('create-role');
-    try {
-      const r = await this.api.createRole(draft);
-      this._roles.update((l) => [...l, r]);
-      this.toast.success(`Creaste el rol ${r.name}. Asígnalo desde Colaboradores.`);
-      return r;
-    } catch (err) {
-      return toApiError(err);
-    } finally {
-      this._busy.set(null);
-    }
-  }
-
-  async updateRole(role: RoleDef, changes: Partial<RoleDraft>): Promise<boolean> {
-    this._busy.set('role');
-    try {
-      const r = await this.api.updateRole(role.id, changes);
-      this._roles.update((l) => l.map((x) => (x.id === r.id ? r : x)));
-      this.toast.success(
-        r.members
-          ? `Guardamos ${r.name}. ${plural(r.members, 'persona verá', 'personas verán')} el cambio en su próxima acción.`
-          : `Guardamos ${r.name}.`,
-      );
-      return true;
-    } catch (err) {
-      this.toast.error(toApiError(err).detail);
-      return false;
-    } finally {
-      this._busy.set(null);
-    }
-  }
-
-  async deleteRole(role: RoleDef): Promise<boolean> {
-    this._busy.set('delete-role');
-    try {
-      await this.api.deleteRole(role.id);
-      this._roles.update((l) => l.filter((x) => x.id !== role.id));
-      this.toast.show(`Borraste el rol ${role.name}.`);
-      return true;
-    } catch (err) {
-      this.toast.error(toApiError(err).detail);
-      return false;
-    } finally {
-      this._busy.set(null);
-    }
-  }
-}
-
 /**
  * Screen · Configuración (W-O1 empresa y módulos, W-O2 usuarios → enlaza a
  * Colaboradores, W-O3 roles con matriz de permisos, W-O4 facturación).
@@ -200,6 +66,7 @@ export class SettingsStore {
     TenantMarkComponent,
     BillingPanelComponent,
     ApiKeysPanelComponent,
+    CompanyBrandComponent,
   ],
   providers: [SettingsStore],
   template: `
@@ -221,24 +88,12 @@ export class SettingsStore {
                 <form class="grid grid-cols-1 gap-5 xl:grid-cols-[1fr_380px]" novalidate (submit)="$event.preventDefault(); saveCompany()">
                   <section class="space-y-5 rounded-card border border-border-card bg-surface p-6 shadow-e1">
                     <div class="flex items-center gap-4">
-                      <div class="relative">
-                        <app-tenant-mark [name]="c.name" [logo]="c.logo_url" [size]="72" />
-                        @if (store.progress() !== null) {
-                          <div class="absolute inset-0 flex items-center justify-center rounded-tile bg-white/80 text-[12px] font-bold text-primary tabular">{{ store.progress() }}%</div>
-                        }
-                      </div>
+                      <app-tenant-mark [name]="c.name" [logo]="c.logo_url" [size]="72" />
                       <div class="min-w-0">
                         <div class="font-display text-[20px] font-semibold text-primary">{{ c.name }}</div>
-                        <div class="mt-1 flex flex-wrap items-center gap-3">
-                          <label class="inline-flex cursor-pointer items-center gap-1.5 text-[12.5px] font-bold text-teal-muted hover:text-primary" [class.pointer-events-none]="store.busy() === 'logo'">
-                            <app-icon name="arrow-up-right" [size]="14" /> {{ c.logo_url ? 'Cambiar logo' : 'Subir logo' }}
-                            <input type="file" accept="image/png,image/jpeg,image/webp" class="sr-only" (change)="pickLogo($event)" />
-                          </label>
-                          @if (c.logo_url) {
-                            <button type="button" class="text-[12.5px] font-bold text-text-secondary hover:text-danger" [disabled]="store.busy() === 'logo'" (click)="removeLogo()">Quitar</button>
-                          }
-                        </div>
-                        <p class="text-[11.5px] text-text-secondary">PNG, JPG o WebP cuadrado, hasta 2 MB. Se ve en el portal, la app y los correos.</p>
+                        @if (canBrand) {
+                          <button type="button" class="mt-1 text-[12.5px] font-bold text-action hover:opacity-80" (click)="go({ tab: 'marca' })">Cambiar logo y colores</button>
+                        }
                       </div>
                     </div>
                     <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -404,6 +259,9 @@ export class SettingsStore {
                 }
               </app-drawer>
             }
+            @case ('marca') {
+              @if (store.company(); as c) { <app-company-brand [company]="c" /> }
+            }
             @case ('integraciones') {
               <app-api-keys-panel />
             }
@@ -419,7 +277,7 @@ export class SettingsStore {
     .role { transition: background-color var(--dur-fast); }
     .role:hover { background: var(--color-surface-soft); }
     .role.is-on { background: var(--color-teal-washed); box-shadow: inset 3px 0 0 var(--color-primary); }
-    .is-changed { background: rgba(197, 135, 60, 0.1); }
+    .is-changed { background: rgb(var(--secondary-rgb) / 0.1); }
     .name-input { width: 100%; max-width: 420px; border-radius: 8px; padding: 0 6px; margin-left: -6px; background: transparent; outline: none;
       transition: background-color var(--dur-fast), box-shadow var(--dur-fast); }
     .name-input:hover { background: var(--color-surface-soft); }
@@ -429,7 +287,6 @@ export class SettingsStore {
 export class SettingsComponent {
   protected readonly store = inject(SettingsStore);
   private readonly router = inject(Router);
-  private readonly toast = inject(ToastService);
   private readonly confirm = inject(ConfirmService);
   private readonly session = inject(SessionStore);
   private readonly billingApi = inject(BillingApi);
@@ -442,9 +299,12 @@ export class SettingsComponent {
   protected readonly groups = PERMISSION_GROUPS;
   protected readonly money = (v: number) => gtq(v, 0);
   protected readonly people = (n: number) => plural(n, 'persona', 'personas');
+  /** Logo y colores: quien puede cambiar la configuración. */
+  protected readonly canBrand = this.session.can('tenant.settings');
   /** Facturación con tenant.billing e Integraciones (claves API) con tenant.settings. */
   protected readonly tabs = [
     { value: 'empresa', label: 'Empresa' },
+    ...(this.canBrand ? [{ value: 'marca', label: 'Marca' }] : []),
     { value: 'roles', label: 'Roles y permisos' },
     ...(this.session.can('tenant.settings') ? [{ value: 'integraciones', label: 'Integraciones' }] : []),
     ...(this.session.can('tenant.billing') ? [{ value: 'facturacion', label: 'Facturación' }] : []),
@@ -559,26 +419,6 @@ export class SettingsComponent {
 
   protected fieldError(field: string): string | null {
     return this.store.saveError()?.field(field) ?? null;
-  }
-
-  protected pickLogo(e: Event): void {
-    const input = e.target as HTMLInputElement;
-    const file = input.files?.[0];
-    input.value = '';
-    if (!file) return;
-    if (!LOGO_TYPES.includes(file.type)) {
-      this.toast.error('Sube el logo en PNG, JPG o WebP.');
-      return;
-    }
-    if (file.size > LOGO_MAX) {
-      this.toast.error('El logo debe pesar menos de 2 MB.');
-      return;
-    }
-    void this.store.uploadLogo(file);
-  }
-
-  protected removeLogo(): void {
-    void this.store.removeLogo();
   }
 
   protected saveCompany(): void {

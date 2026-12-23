@@ -241,14 +241,14 @@ const STATUS: Record<string, string> = { pending: 'Por confirmar', confirmed: 'C
     .conv:hover { background: var(--color-surface-soft); }
     .conv.is-on { background: var(--color-teal-washed); box-shadow: inset 3px 0 0 var(--color-primary); }
     .unread { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--color-action); color: var(--color-on-action); font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
-    .bubble { padding: 8px 12px 6px; border-radius: 14px 14px 14px 4px; background: var(--color-surface); color: var(--color-text-body); box-shadow: 0 1px 2px rgba(0, 56, 65, 0.06); }
+    .bubble { padding: 8px 12px 6px; border-radius: 14px 14px 14px 4px; background: var(--color-surface); color: var(--color-text-body); box-shadow: 0 1px 2px rgb(var(--primary-rgb) / 0.06); }
     .bubble.mine { border-radius: 14px 14px 4px 14px; background: var(--color-primary); color: #fff; }
     .chip { display: inline-flex; align-items: center; gap: 4px; padding: 5px 10px; border-radius: 999px; background: var(--color-teal-washed); color: var(--color-primary); font-size: 12px; }
     .thumb { position: relative; width: 64px; height: 64px; flex-shrink: 0; overflow: hidden; border-radius: 10px; background: var(--color-surface-soft); border: 1px solid var(--color-border-card); }
     .thumb img, .thumb video { width: 100%; height: 100%; object-fit: cover; }
     .thumb .vtag { position: absolute; left: 4px; bottom: 4px; display: flex; padding: 3px; border-radius: 99px; color: #fff; background: rgba(0, 30, 36, 0.6); }
     .thumb .drop { position: absolute; top: 3px; right: 3px; display: flex; padding: 3px; border-radius: 99px; color: #fff; background: rgba(0, 30, 36, 0.65); }
-    .composer:focus { border-color: var(--color-secondary); box-shadow: 0 0 0 2px rgba(197, 135, 60, 0.18); }
+    .composer:focus { border-color: var(--color-secondary); box-shadow: 0 0 0 2px rgb(var(--secondary-rgb) / 0.18); }
   `,
 })
 export class ChatComponent {
