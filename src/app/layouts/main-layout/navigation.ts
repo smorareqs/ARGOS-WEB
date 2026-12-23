@@ -56,7 +56,7 @@ const NAV: readonly NavGroup[] = [
     items: [
       { label: 'Alertas', icon: 'bell', ink: 'bell', route: '/alertas', anyOf: ['alerts.read'] },
       { label: 'Bitácora', icon: 'logbook', ink: 'notebook', route: '/bitacora', anyOf: ['audit.read'] },
-      { label: 'Configuración', icon: 'settings', ink: 'gear', route: '/configuracion', anyOf: ['tenant.settings', 'tenant.billing'] },
+      { label: 'Configuración', icon: 'settings', ink: 'gear', route: '/configuracion', anyOf: ['tenant.settings', 'tenant.billing', 'settings.appearance', 'settings.notifications', 'roles.manage'] },
     ],
   },
 ];

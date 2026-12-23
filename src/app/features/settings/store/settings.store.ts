@@ -1,5 +1,6 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { BrandPalette } from '../../../core/brand/brand';
+import { Permission } from '../../../core/auth/permissions';
 import { ApiError, toApiError } from '../../../core/http/api-error';
 import { ToastService } from '../../../core/services/toast.service';
 import { SessionStore } from '../../../core/store/session.store';
@@ -32,7 +33,11 @@ export class SettingsStore {
     this._loading.set(true);
     this._error.set(null);
     try {
-      const [c, r] = await Promise.all([this.api.company(), this.api.roles()]);
+      // Cada parte tiene su permiso: quien solo ve la facturación no lee el resto.
+      const [c, r] = await Promise.all([
+        this.canRead('tenant.settings', 'settings.appearance', 'settings.notifications') ? this.api.company() : null,
+        this.canRead('users.read', 'roles.manage') ? this.api.roles() : [],
+      ]);
       this._company.set(c);
       this._roles.set(r);
     } catch (err) {
@@ -40,6 +45,10 @@ export class SettingsStore {
     } finally {
       this._loading.set(false);
     }
+  }
+
+  private canRead(...any: readonly Permission[]): boolean {
+    return any.some((p) => this.session.can(p));
   }
 
   /** Al abrir otra sección no debe quedar el error de la anterior. */
@@ -78,7 +87,7 @@ export class SettingsStore {
 
   /** Guarda los colores de la empresa; null vuelve a los de ARGOS. */
   savePalette(palette: BrandPalette | null): Promise<boolean> {
-    return this.saveBrand(palette ? 'Colores guardados. Tu equipo los verá al recargar.' : 'Volviste a los colores de ARGOS.', () =>
+    return this.saveBrand(palette ? 'Colores guardados. Tu equipo los ve en la app al momento y en la web al recargar.' : 'Volviste a los colores de ARGOS.', () =>
       this.api.saveCompany(palette ? { brand: palette } : { remove_brand: true }),
     );
   }
@@ -124,6 +133,21 @@ export class SettingsStore {
           ? `Guardamos ${r.name}. ${plural(r.members, 'persona verá', 'personas verán')} el cambio en su próxima acción.`
           : `Guardamos ${r.name}.`,
       );
+      return true;
+    } catch (err) {
+      this.toast.error(toApiError(err).detail);
+      return false;
+    } finally {
+      this._busy.set(null);
+    }
+  }
+
+  async resetRole(role: RoleDef): Promise<boolean> {
+    this._busy.set('role');
+    try {
+      const r = await this.api.resetRole(role.id);
+      this._roles.update((l) => l.map((x) => (x.id === r.id ? r : x)));
+      this.toast.success(`${r.name} volvió a los permisos de ARGOS.`);
       return true;
     } catch (err) {
       this.toast.error(toApiError(err).detail);

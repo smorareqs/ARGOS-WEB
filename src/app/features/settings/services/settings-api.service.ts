@@ -11,6 +11,9 @@ import { SessionStore } from '../../../core/store/session.store';
  * `/tenants/{id}/settings`, `/tenants/{id}/roles`) · W-O1, W-O3, W-O4.
  */
 
+/** Sonidos de los avisos de la app (backend: internal/core/sound). */
+export type SoundKey = 'argos' | 'brisa' | 'campana' | 'gota' | 'system' | 'silent';
+
 export interface CompanySettings {
   readonly name: string;
   readonly legal_name: string;
@@ -25,6 +28,11 @@ export interface CompanySettings {
   readonly checkin_time: string;
   readonly checkout_time: string;
   readonly checkout_alarm_minutes: number;
+  /** Minutos de tolerancia antes de contar una llegada tarde. */
+  readonly late_grace_minutes: number;
+  readonly notification_sound: SoundKey;
+  /** Cada persona puede elegir otro sonido en la app. */
+  readonly notification_sound_personal: boolean;
   readonly guest_instructions: string;
   /** Solo lectura: las define el plan (las cambia ARGOS). */
   readonly features: Readonly<Partial<Record<FeatureFlag | 'smart_locks', boolean>>>;
@@ -48,11 +56,15 @@ export interface RoleDef {
   readonly key: string;
   readonly name: string;
   readonly description: string | null;
-  /** Los siete de sistema los mantiene ARGOS: solo lectura. */
+  /** De los de sistema solo se ajustan los permisos (fase08 §1). */
   readonly is_system: boolean;
   readonly scoped: boolean;
   readonly members: number;
   readonly permissions: readonly Permission[];
+  /** false solo en Administrador, que siempre tiene todo. */
+  readonly editable: boolean;
+  /** Rol de sistema con permisos ajustados por la empresa. */
+  readonly customized: boolean;
 }
 
 export interface RoleDraft {
@@ -72,6 +84,8 @@ export abstract class SettingsApi {
   abstract roles(): Promise<readonly RoleDef[]>;
   abstract createRole(draft: RoleDraft): Promise<RoleDef>;
   abstract updateRole(id: string, changes: Partial<RoleDraft>): Promise<RoleDef>;
+  /** Vuelve un rol de sistema a los permisos de ARGOS. */
+  abstract resetRole(id: string): Promise<RoleDef>;
   abstract deleteRole(id: string): Promise<void>;
 }
 
@@ -106,6 +120,9 @@ export class HttpSettingsApi extends SettingsApi {
   }
   updateRole(id: string, changes: Partial<RoleDraft>): Promise<RoleDef> {
     return this.http.patch<RoleDef>(`${this.base}/roles/${id}`, changes);
+  }
+  resetRole(id: string): Promise<RoleDef> {
+    return this.http.post<RoleDef>(`${this.base}/roles/${id}/reset`, {});
   }
   deleteRole(id: string): Promise<void> {
     return this.http.delete<void>(`${this.base}/roles/${id}`);

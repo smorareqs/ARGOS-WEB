@@ -32,8 +32,9 @@ const ABOUT: Partial<Record<RoleKey, string>> = {
 
 /**
  * Roles y permisos (W-O3). Un rol se lee como lo que puede hacer, módulo por
- * módulo, y al final a qué no entra. Las casillas solo aparecen al editar un rol
- * propio: los del sistema los mantiene ARGOS y se duplican para ajustarlos.
+ * módulo, y al final a qué no entra. Las casillas solo aparecen al editar. De
+ * los roles del sistema se ajustan los permisos (y se pueden restablecer), no el
+ * nombre ni el alcance; Administrador siempre tiene todo.
  * Nadie puede dar un permiso que no tiene.
  */
 @Component({
@@ -79,13 +80,13 @@ const ABOUT: Partial<Record<RoleKey, string>> = {
         <section class="card surface-lead self-start" [attr.aria-label]="r.name">
           <header class="flex flex-wrap items-start gap-x-6 gap-y-4">
             <div class="min-w-0 flex-1 basis-[300px]">
-              @if (editing()) {
+              @if (editing() && !r.is_system) {
                 <app-form-field class="max-w-[420px]" label="Nombre" for="rp-name"><app-input inputId="rp-name" [compact]="true" [maxlength]="128" [(value)]="dName" /></app-form-field>
                 <div class="mt-4"><app-checkbox [(checked)]="dScoped">Solo ve sus propiedades asignadas o propias</app-checkbox></div>
               } @else {
                 <h2 class="font-display text-[24px] font-semibold leading-tight tracking-display text-primary">{{ r.name }}</h2>
                 <p class="mt-1.5 max-w-[60ch] text-[14px] leading-relaxed text-text-body">
-                  {{ about(r) }}@if (r.scoped) { Solo ve sus propiedades asignadas o propias.}
+                  {{ about(r) }}@if (r.scoped) { Solo ve sus propiedades asignadas o propias.}@if (r.customized) { <b class="text-primary">Permisos ajustados por tu empresa.</b>}
                 </p>
                 @if (r.members) {
                   <a routerLink="/colaboradores" [queryParams]="{ rol: r.key }" class="link-action mt-2 inline-block">{{ r.members === 1 ? 'Ver a la persona' : 'Ver a las ' + r.members + ' personas' }} con este rol</a>
@@ -94,10 +95,15 @@ const ABOUT: Partial<Record<RoleKey, string>> = {
             </div>
             @if (canEdit() && !editing()) {
               <div class="flex flex-wrap gap-2">
+                @if (r.editable) {
+                  <app-button variant="tertiary" size="sm" (pressed)="edit()">{{ r.is_system ? 'Ajustar permisos' : 'Editar rol' }}</app-button>
+                }
                 @if (r.is_system) {
-                  <app-button variant="tertiary" size="sm" (pressed)="openNew(r)"><app-icon name="copy" [size]="15" /> Duplicar y ajustar</app-button>
+                  @if (r.customized) {
+                    <app-button variant="ghost" size="sm" [loading]="store.busy() === 'role'" (pressed)="resetRole(r)">Volver a los de ARGOS</app-button>
+                  }
+                  <app-button variant="ghost" size="sm" (pressed)="openNew(r)"><app-icon name="copy" [size]="15" /> Duplicar</app-button>
                 } @else {
-                  <app-button variant="tertiary" size="sm" (pressed)="edit()">Editar rol</app-button>
                   @if (!r.members) {
                     <app-button variant="ghost" size="sm" [loading]="store.busy() === 'delete-role'" (pressed)="deleteRole(r)">Borrar</app-button>
                   }
@@ -309,6 +315,15 @@ export class RolesPanelComponent {
       permissions: [...this.draft()],
     });
     if (ok) this.editing.set(false);
+  }
+
+  protected async resetRole(r: RoleDef): Promise<void> {
+    const ok = await this.confirm.ask({
+      title: `¿Volver ${r.name} a los permisos de ARGOS?`,
+      message: 'Se pierden los ajustes que hizo tu empresa en este rol.',
+      confirmLabel: 'Restablecer',
+    });
+    if (ok) await this.store.resetRole(r);
   }
 
   protected async deleteRole(r: RoleDef): Promise<void> {

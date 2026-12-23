@@ -4,6 +4,8 @@ import { PERMISSIONS, Permission } from '../../../core/auth/permissions';
 const LABELS: Record<Permission, string> = {
   'tenant.settings': 'Editar datos de la empresa',
   'tenant.billing': 'Ver y pagar la facturación',
+  'settings.appearance': 'Cambiar los colores y el logo',
+  'settings.notifications': 'Cambiar el sonido de los avisos',
   'users.read': 'Ver colaboradores',
   'users.manage': 'Invitar, suspender y cambiar roles',
   'roles.manage': 'Editar roles y permisos',
@@ -17,10 +19,12 @@ const LABELS: Record<Permission, string> = {
   'tasks.validate': 'Validar o devolver tareas',
   'tasks.housekeeping': 'Tareas de limpieza e inspección',
   'tasks.maintenance': 'Tareas de mantenimiento',
+  'tasks.templates': 'Configurar tareas, fotos y plantillas',
   'inventory.read': 'Ver inventario',
   'inventory.manage': 'Entradas, ajustes y artículos',
   'inventory.checkout': 'Sacar artículos a custodia',
   'inventory.reconcile': 'Conciliar discrepancias',
+  'inventory.costs': 'Ver y registrar precios y facturas',
   'maintenance.read': 'Ver incidencias y activos',
   'maintenance.report': 'Reportar incidencias',
   'maintenance.manage': 'Gestionar activos y proveedores',
@@ -43,6 +47,7 @@ const LABELS: Record<Permission, string> = {
   'security.dashboard': 'Tablero de seguridad',
   'hr.attendance.own': 'Marcar su propia asistencia',
   'hr.attendance.manage': 'Ver y corregir asistencia',
+  'hr.attendance.review': 'Revisar justificaciones de llegadas tarde',
   'hr.payroll.manage': 'Calcular y cerrar nómina',
   'hr.payroll.export': 'Descargar nómina y boletas',
   'hr.disciplinary.manage': 'Registrar acciones disciplinarias',
@@ -68,6 +73,7 @@ const LABELS: Record<Permission, string> = {
 
 const MODULES: Record<string, string> = {
   tenant: 'Empresa',
+  settings: 'Empresa',
   users: 'Colaboradores',
   roles: 'Colaboradores',
   properties: 'Propiedades',

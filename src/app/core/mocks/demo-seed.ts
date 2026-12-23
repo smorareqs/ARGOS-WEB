@@ -104,6 +104,8 @@ export const ROLE_PERMISSIONS: Record<RoleKey, readonly Permission[]> = {
       ![
         'tenant.settings',
         'tenant.billing',
+        'settings.appearance',
+        'settings.notifications',
         'users.manage',
         'roles.manage',
         'properties.manage',
