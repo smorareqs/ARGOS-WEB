@@ -1,7 +1,17 @@
 /** Contrato de inventario (fase02.md §4 · módulo `inventory`, lo sirve Persona B). */
 
 export type ItemCategory = 'linens' | 'amenities' | 'cleaning' | 'kitchen' | 'keys';
-export type MovementType = 'entry' | 'checkout' | 'return' | 'transfer' | 'adjustment' | 'consumption';
+export type MovementType =
+  | 'entry'
+  | 'checkout'
+  | 'return'
+  | 'transfer'
+  | 'adjustment'
+  | 'consumption'
+  | 'soiled'
+  | 'wash'
+  | 'clean'
+  | 'discard';
 export type DiscrepancyStatus = 'open' | 'justified' | 'closed';
 export type RestockStatus = 'pending' | 'approved' | 'rejected' | 'fulfilled';
 
@@ -116,4 +126,8 @@ export const MOVEMENT_LABEL: Record<MovementType, string> = {
   transfer: 'Traslado',
   adjustment: 'Ajuste',
   consumption: 'Consumo en tarea',
+  soiled: 'Quedó sucio',
+  wash: 'A lavandería',
+  clean: 'Volvió limpio',
+  discard: 'Baja por daño',
 };

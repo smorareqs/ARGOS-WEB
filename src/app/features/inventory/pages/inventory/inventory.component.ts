@@ -347,7 +347,7 @@ export class InventoryComponent {
     const all = this.store.data()?.movements ?? [];
     return [
       { value: 'all', label: 'Todos', count: all.length },
-      ...(['entry', 'consumption', 'checkout', 'return', 'transfer', 'adjustment'] as MovementType[]).map((t) => ({ value: t, label: MOVEMENT_LABEL[t], count: all.filter((m) => m.type === t).length })),
+      ...(['entry', 'consumption', 'checkout', 'return', 'transfer', 'adjustment', 'soiled', 'wash', 'clean', 'discard'] as MovementType[]).map((t) => ({ value: t, label: MOVEMENT_LABEL[t], count: all.filter((m) => m.type === t).length })),
     ];
   });
   protected readonly filteredMoves = computed(() => {
@@ -426,7 +426,7 @@ export class InventoryComponent {
     return MOVEMENT_LABEL[m.type];
   }
   protected moveTone(m: Movement): BadgeTone {
-    return m.type === 'entry' || m.type === 'return' ? 'success' : m.type === 'adjustment' ? 'warning' : m.type === 'transfer' ? 'info' : 'neutral';
+    return m.type === 'entry' || m.type === 'return' || m.type === 'clean' ? 'success' : m.type === 'adjustment' || m.type === 'discard' ? 'warning' : m.type === 'transfer' ? 'info' : 'neutral';
   }
   protected discLabel(d: Discrepancy): string {
     return { open: 'Abierta', justified: 'Justificada', closed: 'Cerrada' }[d.status];
