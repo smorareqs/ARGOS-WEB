@@ -16,6 +16,10 @@ import { RosterPanelComponent } from '../../components/roster-panel/roster-panel
 import { RotationEditorComponent } from '../../components/rotation-editor/rotation-editor.component';
 import { ShiftFormComponent } from '../../components/shift-form/shift-form.component';
 import { DayEditorComponent } from '../../components/day-editor/day-editor.component';
+import { EvaluationsStore } from '../../store/evaluations.store';
+import { EvaluationsPanelComponent } from '../../components/evaluations-panel/evaluations-panel.component';
+import { FormatsPanelComponent } from '../../components/formats-panel/formats-panel.component';
+import { EvaluationDrawersComponent, EvaluationView } from '../../components/evaluation-drawers/evaluation-drawers.component';
 import { ConfirmService } from '../../../../core/services/confirm.service';
 import { PageHeaderComponent } from '../../../../shared/molecules/page-header/page-header.component';
 import { DemoDataNoteComponent } from '../../../../shared/molecules/demo-data-note/demo-data-note.component';
@@ -39,7 +43,8 @@ const WD = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
  * Pantalla · RRHH: solicitudes del equipo (vacaciones, permisos y cambios de
  * turno) y cuadro de turnos con rotaciones (fase 7), W-J1 asistencia del mes
  * (simulada hasta la API de B), W-J2/W-J3 nómina por períodos con planilla,
- * W-J4 disciplina y W-J5 configuración de nómina (API real de Persona A).
+ * W-J4 disciplina, evaluaciones con sus formatos (fase 7) y W-J5 configuración
+ * de nómina (API real de Persona A).
  */
 @Component({
   selector: 'app-hr-page',
@@ -49,8 +54,9 @@ const WD = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
     PeriodFormComponent, PageHeaderComponent, DemoDataNoteComponent, TabsComponent, EmptyStateComponent, FormSheetComponent,
     FormFieldComponent, DrawerComponent, ButtonComponent, IconComponent, SelectComponent, BadgeComponent, AvatarComponent, SpotIconComponent,
     RequestsPanelComponent, RequestDetailComponent, RosterPanelComponent, RotationEditorComponent, ShiftFormComponent, DayEditorComponent,
+    EvaluationsPanelComponent, FormatsPanelComponent, EvaluationDrawersComponent,
   ],
-  providers: [HrStore, PlanStore],
+  providers: [HrStore, PlanStore, EvaluationsStore],
   template: `
     <app-page-header title="RRHH" eyebrow="Equipo" [subtitle]="subtitle()">
       @switch (tab()) {
@@ -66,15 +72,23 @@ const WD = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
         @case ('disciplina') {
           @if (store.canDiscipline()) { <app-button variant="primary" (pressed)="go({ accion: '1' })"><app-icon name="plus" [size]="17" /> Nueva acción</app-button> }
         }
+        @case ('evaluaciones') {
+          @if (formatos()) {
+            <app-button variant="primary" (pressed)="go({ formato: 'nuevo' })"><app-icon name="plus" [size]="17" /> Nuevo formato</app-button>
+          } @else {
+            @if (evals.canManage()) { <app-button variant="tertiary" (pressed)="go({ formatos: '1' })"><app-icon name="checklist" [size]="16" /> Formatos</app-button> }
+            @if (evals.templates()?.length) { <app-button variant="primary" (pressed)="go({ evaluar: '1' })"><app-icon name="plus" [size]="17" /> Evaluar</app-button> }
+          }
+        }
       }
       @if (tabs().length) {
-        <app-tabs headerTabs [options]="tabs()" [value]="tab()" (valueChange)="go({ tab: $event, periodo: null, linea: null })" ariaLabel="Secciones de RRHH" />
+        <app-tabs headerTabs [options]="tabs()" [value]="tab()" (valueChange)="go({ tab: $event, periodo: null, linea: null, formatos: null })" ariaLabel="Secciones de RRHH" />
       }
     </app-page-header>
 
     @if (!tabs().length) {
       <div class="rounded-card border border-border-card bg-surface shadow-e1">
-        <app-empty-state kind="soon" title="Sin acceso a RRHH" message="Tu rol no tiene solicitudes, turnos, asistencia, nómina ni disciplina en esta empresa." />
+        <app-empty-state kind="soon" title="Sin acceso a RRHH" message="Tu rol no tiene solicitudes, turnos, asistencia, nómina, disciplina ni evaluaciones en esta empresa." />
       </div>
     } @else {
       @if (store.error(); as err) {
@@ -233,6 +247,13 @@ const WD = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
               <div class="skeleton h-[320px] w-full !rounded-card"></div>
             }
           }
+          @case ('evaluaciones') {
+            @if (formatos()) {
+              <app-formats-panel [selected]="formato() ?? null" (picked)="go({ formato: $event })" (evaluate)="go({ formatos: null, evaluar: '1', con: $event })" (back)="go({ formatos: null })" />
+            } @else {
+              <app-evaluations-panel (opened)="go({ evaluacion: $event })" (evaluate)="go({ evaluar: $event })" (formats)="go({ formatos: '1' })" />
+            }
+          }
           @default {
             @if (store.settings()) { <app-payroll-settings /> } @else { <div class="skeleton h-[360px] max-w-[880px] !rounded-card"></div> }
           }
@@ -311,6 +332,8 @@ const WD = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
     <app-drawer [open]="shiftView() !== undefined" (openChange)="!$event && go({ turno: null })" label="Turno" [width]="460">
       @if (shiftView() !== undefined) { <app-shift-form [shift]="shiftView() ?? null" (closed)="go({ turno: null })" /> }
     </app-drawer>
+
+    @if (evals.canEvaluate()) { <app-evaluation-drawers [view]="evaluationView()" (viewChange)="showEvaluation($event)" /> }
   `,
   styles: `
     .att th.is-today, .att td.is-today { background: color-mix(in srgb, var(--color-teal-washed) 60%, white); }
@@ -330,6 +353,7 @@ const WD = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
 export class HrComponent {
   protected readonly store = inject(HrStore);
   protected readonly plan = inject(PlanStore);
+  protected readonly evals = inject(EvaluationsStore);
   private readonly router = inject(Router);
   private readonly confirm = inject(ConfirmService);
 
@@ -344,6 +368,13 @@ export class HrComponent {
   readonly rotacion = input<string | undefined>();
   readonly turno = input<string | undefined>();
   readonly dia = input<string | undefined>();
+  /** Evaluaciones: la que se ve, a quién se evalúa (o `1`), con qué formato, la que se corrige y los formatos. */
+  readonly evaluacion = input<string | undefined>();
+  readonly evaluar = input<string | undefined>();
+  readonly con = input<string | undefined>();
+  readonly corregir = input<string | undefined>();
+  readonly formatosParam = input<string | undefined>(undefined, { alias: 'formatos' });
+  readonly formato = input<string | undefined>();
 
   protected readonly today = dayKey();
   protected readonly plural = plural;
@@ -363,6 +394,7 @@ export class HrComponent {
     ...(this.store.canAttendance() ? [{ value: 'asistencia', label: 'Asistencia', count: this.store.flags().length || null, attention: true }] : []),
     ...(this.store.canSeePayroll() ? [{ value: 'nomina', label: 'Nómina', count: this.store.current() ? 1 : null, attention: true }] : []),
     ...(this.store.canDiscipline() ? [{ value: 'disciplina', label: 'Disciplina', count: this.store.pendingAck() || null }] : []),
+    ...(this.evals.canEvaluate() ? [{ value: 'evaluaciones', label: 'Evaluaciones' }] : []),
     ...(this.store.canPayroll() ? [{ value: 'configuracion', label: 'Configuración' }] : []),
   ]);
   protected readonly tab = computed(() => {
@@ -380,7 +412,7 @@ export class HrComponent {
     if (this.store.pendingAck()) parts.push(plural(this.store.pendingAck(), 'acción esperando acuse', 'acciones esperando acuse'));
     const noOut = this.store.flags().filter((f) => f.flag === 'no_out').length;
     if (this.store.canAttendance() && noOut) parts.push(plural(noOut, 'día sin salida', 'días sin salida') + ' este mes');
-    return parts.join(' · ') || (this.store.canSeePayroll() ? 'Solicitudes, turnos, asistencia, nómina y disciplina del equipo.' : 'Solicitudes y turnos de tu equipo.');
+    return parts.join(' · ') || (this.store.canSeePayroll() ? 'Solicitudes, turnos, asistencia, nómina, disciplina y evaluaciones del equipo.' : 'Solicitudes, turnos y evaluaciones de tu equipo.');
   });
 
   private readonly att = computed(() => {
@@ -422,6 +454,14 @@ export class HrComponent {
     return p && l ? { period: p, line: l } : null;
   });
 
+  protected readonly formatos = computed(() => this.formatosParam() !== undefined && this.evals.canManage());
+  protected readonly evaluationView = computed<EvaluationView | null>(() => {
+    if (this.corregir()) return { kind: 'edit', id: this.corregir()! };
+    if (this.evaluacion()) return { kind: 'detail', id: this.evaluacion()! };
+    const who = this.evaluar();
+    return who && this.evals.templates() ? { kind: 'new', id: who === '1' ? null : who, template: this.con() ?? null } : null;
+  });
+
   protected readonly fIn = signal('07:00');
   protected readonly fOut = signal('15:00');
   protected readonly mEmp = signal('');
@@ -429,6 +469,7 @@ export class HrComponent {
   protected readonly fixError = computed(() => (this.fOut() <= this.fIn() ? 'Debe ser después de la entrada.' : (this.store.saveError()?.errors.find((e) => e.location === 'body.out')?.message ?? null)));
 
   private rosterLoaded = false;
+  private evalsLoaded = false;
 
   constructor() {
     void this.store.load();
@@ -439,6 +480,15 @@ export class HrComponent {
         if (wants && !this.rosterLoaded) {
           this.rosterLoaded = true;
           void this.plan.loadRoster();
+        }
+      });
+    });
+    effect(() => {
+      const wants = this.tab() === 'evaluaciones' || !!this.evaluacion() || !!this.evaluar() || !!this.corregir();
+      untracked(() => {
+        if (wants && !this.evalsLoaded) {
+          this.evalsLoaded = true;
+          void this.evals.load();
         }
       });
     });
@@ -465,8 +515,12 @@ export class HrComponent {
   }
 
   protected go(params: Record<string, string | null>): void {
-    const modal = ['marca', 'manual', 'linea', 'accion', 'periodo', 'nuevo', 'solicitud', 'rotacion', 'turno', 'dia'].some((k) => k in params && params[k]);
+    const modal = ['marca', 'manual', 'linea', 'accion', 'periodo', 'nuevo', 'solicitud', 'rotacion', 'turno', 'dia', 'evaluacion', 'evaluar', 'corregir', 'formatos', 'formato'].some((k) => k in params && params[k]);
     void this.router.navigate([], { queryParams: params, queryParamsHandling: 'merge', replaceUrl: !modal });
+  }
+
+  protected showEvaluation(v: EvaluationView | null): void {
+    this.go({ evaluar: null, con: null, evaluacion: v?.kind === 'detail' ? v.id : null, corregir: v?.kind === 'edit' ? v.id : null });
   }
 
   protected asDate(k: string): Date {

@@ -193,6 +193,8 @@ Reservas), valídalos con su `validate_palette.js` y fija el orden.
   operación se derivan de `core/mocks/demo-ops.ts` (mismas propiedades y personas).
 * Un módulo puede mezclar API real y mock por servicio: RRHH usa `hr` para nómina y disciplina y
   `attendance` para asistencia (ver `features/hr/hr.providers.ts`).
+* `app-score-track` (`features/hr/components`): barra de puntaje con el color del nivel y un corte donde
+  empieza cada uno. Úsala para cualquier resultado sobre un máximo.
 * `app-billing-banner` (molécula, en main-layout): aviso de pago vencido o solo lectura según
   `tenant.billing_status` de `/auth/me`. No lo repitas en las pantallas.
 * Descargas autenticadas (Excel, PDF): `ApiClient.blob(path, nombreDeRespaldo)` toma el nombre de

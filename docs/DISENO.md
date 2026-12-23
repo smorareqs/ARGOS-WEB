@@ -524,6 +524,24 @@ Detalles:
   de área se oculta cuando solo hay una visible.
 * En celular, las tarjetas de solicitud pasan los botones abajo a todo el ancho.
 
+### RRHH · Evaluaciones (2026-12-22)
+
+Cuatro formatos en papel del cliente pasados a formularios que arma cada empresa. Decisiones:
+
+* **El resultado manda.** En la lista, el puntaje con su nivel y su barra van a la derecha; "interna" queda
+  en gris en la misma línea y solo "Esperando acuse" lleva color. A un lado, sin tarjeta, quién lleva más
+  tiempo sin evaluación.
+* **El puntaje en vivo** (`app-score-track`): una barra con un corte donde empieza cada nivel, fija en el
+  pie del formulario. Dice cuántas respuestas faltan y, al completar, el nivel.
+* **Dos formas de calificar.** Si cada valor tiene descripción, se lee la rúbrica completa y se toca la que
+  corresponde; si no, una fila de números de menor a mayor. En la ficha, lo que sacó el máximo va en gris
+  y lo que bajó, en negrita.
+* **Plantillas de ARGOS** separadas de los formatos propios, sin tarjeta y con un filete: se prueban antes
+  de copiarlas. "Ya la tienes" reemplaza al botón.
+* **Editor con el formulario al lado** (`?formato=`): lo que se escribe se ve y se puede probar con su
+  puntaje. El error va en el pie, junto al botón. En el celular, la prueba queda debajo.
+* Sin ilustraciones en los vacíos: una frase y el botón que sigue.
+
 ### Mantenimiento · Cronograma
 
 Referencias: la vista Workload de MaintainX, los preventivos de UpKeep y el calendario de Limble.

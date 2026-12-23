@@ -154,6 +154,10 @@
       @case ('disciplina') {
         @if (employee(); as e) { <app-employee-hr class="reveal-soft block" [employeeId]="e.id" section="disciplina" /> }
       }
+
+      @case ('evaluaciones') {
+        @if (employee(); as e) { <app-employee-evaluations class="reveal-soft block" [employeeId]="e.id" /> }
+      }
     }
   </div>
 }
