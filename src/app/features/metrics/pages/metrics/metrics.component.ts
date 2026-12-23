@@ -202,6 +202,7 @@ export class MetricsComponent {
     { key: 'avg', label: 'Duración', sortable: true, align: 'right', priority: 'md', value: (p) => p.avg_minutes },
     { key: 'late', label: 'Retrasos', sortable: true, align: 'right', priority: 'md', value: (p) => p.late },
     { key: 'returned', label: 'Devueltas', sortable: true, align: 'right', priority: 'lg', value: (p) => p.returned },
+    { key: 'rework', label: 'Corrigiendo (min)', sortable: true, align: 'right', priority: 'lg', value: (p) => p.rework_minutes ?? 0 },
   ];
   protected readonly key = (p: PersonMetrics) => p.id;
 
@@ -249,8 +250,8 @@ export class MetricsComponent {
   protected exportCsv(): void {
     downloadCsv(
       `metricas-${this.range()}.csv`,
-      ['Colaborador', 'Rol', 'Limpiezas', 'A tiempo (%)', 'Duración media (min)', 'Retrasos', 'Devueltas'],
-      this.ranking().map((p) => [p.name, p.role, p.cleanings, p.on_time, p.avg_minutes, p.late, p.returned]),
+      ['Colaborador', 'Rol', 'Limpiezas', 'A tiempo (%)', 'Duración media (min)', 'Retrasos', 'Devueltas', 'En equipo', 'Corrigiendo (min)'],
+      this.ranking().map((p) => [p.name, p.role, p.cleanings, p.on_time, p.avg_minutes, p.late, p.returned, p.team_cleanings ?? 0, p.rework_minutes ?? 0]),
     );
   }
 }
