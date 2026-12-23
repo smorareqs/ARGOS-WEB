@@ -12,6 +12,7 @@ import {
   STATUS_TONE,
   bytesLabel,
   overLimits,
+  priceLabel,
   priceOf,
   yearlySaving,
 } from '../../models/billing.model';
@@ -67,11 +68,11 @@ import { SegmentedComponent } from '../../../../shared/molecules/segmented/segme
           </div>
           <div class="mt-1 flex flex-wrap items-baseline gap-2">
             <span class="font-display text-[34px] font-semibold">{{ s.plan_name }}</span>
-            <span class="tabular text-[15px] opacity-80">{{ money(s.price) }}/{{ s.cycle === 'yearly' ? 'año' : 'mes' }}</span>
+            <span class="tabular text-[15px] opacity-80">{{ s.price === null ? 'Precio —' : money(s.price) + (s.cycle === 'yearly' ? '/año' : '/mes') }}</span>
           </div>
           <p class="mt-1 text-[13px] opacity-80">
             @if (s.status === 'trialing' && s.trial_ends_at) {
-              Prueba hasta el {{ s.trial_ends_at | date: "d 'de' MMMM" }}; luego se factura el plan.
+              Prueba hasta el {{ s.trial_ends_at | date: "d 'de' MMMM" }}{{ s.price === null ? '' : '; luego se factura el plan' }}.
             } @else if (s.cancel_at_period_end) {
               Termina el {{ s.current_period_end | date: "d 'de' MMMM" }}: después la empresa queda en solo lectura.
             } @else if (s.status === 'cancelled') {
@@ -121,28 +122,32 @@ import { SegmentedComponent } from '../../../../shared/molecules/segmented/segme
               }
             </ul>
           } @else {
-            <p class="px-5 py-8 text-center text-[13px] text-text-secondary">Todavía no hay facturas. La primera llega al terminar la prueba.</p>
+            <p class="px-5 py-8 text-center text-[13px] text-text-secondary">Todavía no hay facturas.{{ s.price === null ? '' : ' La primera llega al terminar la prueba.' }}</p>
           }
         </section>
       </div>
-      <p class="mt-3 text-[12px] text-text-secondary">Precios con IVA incluido. El cobro se hace con la pasarela de pago; en este entorno es una tarjeta de prueba.</p>
+      <p class="mt-3 text-[12px] text-text-secondary">{{ priced() ? 'Precios con IVA incluido.' : 'Los precios están por definirse: por ahora no se cobra nada.' }}</p>
 
       <app-drawer [open]="picking()" (openChange)="picking.set($event)" label="Cambiar de plan" [width]="560">
         @if (picking()) {
           <div class="flex h-full flex-col">
             <div class="border-b border-divider px-6 py-5">
               <h2 class="font-display text-[20px] font-semibold text-primary">Elige tu plan</h2>
-              <p class="mt-1 text-[12.5px] text-text-secondary">El cambio aplica desde hoy: se anula lo pendiente y se cobra el plan nuevo.</p>
-              <div class="mt-4"><app-segmented [options]="cycles" [(value)]="cycle" ariaLabel="Ciclo de cobro" /></div>
+              @if (priced()) {
+                <p class="mt-1 text-[12.5px] text-text-secondary">El cambio aplica desde hoy: se anula lo pendiente y se cobra el plan nuevo.</p>
+                <div class="mt-4"><app-segmented [options]="cycles" [(value)]="cycle" ariaLabel="Ciclo de cobro" /></div>
+              } @else {
+                <p class="mt-1 text-[12.5px] text-text-secondary">El cambio aplica desde hoy. Los precios están por definirse: no se cobra nada.</p>
+              }
             </div>
             <div class="flex-1 space-y-3 overflow-y-auto px-6 py-5">
               @for (p of d.plans; track p.id) {
                 @let excess = over(p);
-                @let current = p.key === s.plan_key && cycleValue() === s.cycle && s.status !== 'cancelled';
+                @let current = p.key === s.plan_key && (cycleValue() === s.cycle || price(p) === null) && s.status !== 'cancelled';
                 <button type="button" class="plan w-full rounded-card border p-4 text-left" [class.is-on]="chosen() === p.key" [disabled]="current || excess.length > 0" (click)="chosen.set(p.key)">
                   <div class="flex items-baseline justify-between gap-3">
                     <span class="font-display text-[18px] font-semibold text-primary">{{ p.name }}</span>
-                    <span class="tabular text-[15px] font-bold text-primary">{{ money(price(p)) }}<span class="text-[12px] font-normal text-text-secondary">/{{ cycleValue() === 'yearly' ? 'año' : 'mes' }}</span></span>
+                    <span class="tabular text-[15px] font-bold text-primary">{{ price(p) === null ? 'Precio —' : priceText(p) }}@if (price(p) !== null) {<span class="text-[12px] font-normal text-text-secondary">/{{ cycleValue() === 'yearly' ? 'año' : 'mes' }}</span>}</span>
                   </div>
                   <p class="mt-1 text-[12.5px] text-text-secondary">{{ p.description }}</p>
                   <p class="mt-2 text-[12px] text-text-body">
@@ -164,7 +169,7 @@ import { SegmentedComponent } from '../../../../shared/molecules/segmented/segme
             <div class="flex justify-end gap-2.5 border-t border-divider px-6 py-4">
               <app-button variant="tertiary" (pressed)="picking.set(false)">Cancelar</app-button>
               <app-button [disabled]="!chosenPlan()" [loading]="busy() === 'change'" (pressed)="change()">
-                {{ chosenPlan() ? 'Cambiar y pagar ' + money(price(chosenPlan()!)) : 'Elige un plan' }}
+                {{ changeLabel() }}
               </app-button>
             </div>
           </div>
@@ -203,6 +208,13 @@ export class BillingPanelComponent {
   protected readonly featureLabel = (f: string) => FEATURE_LABEL[f] ?? f;
   protected readonly cycleValue = computed(() => this.cycle() as BillingCycle);
   protected readonly chosenPlan = computed(() => this.data()?.plans.find((p) => p.key === this.chosen()) ?? null);
+  /** Algún plan ya tiene precio: se ofrecen los ciclos y se habla de cobro. */
+  protected readonly priced = computed(() => !!this.data()?.plans.some((p) => p.price_monthly !== null || p.price_yearly !== null));
+  protected readonly changeLabel = computed(() => {
+    const p = this.chosenPlan();
+    if (!p) return 'Elige un plan';
+    return this.price(p) === null ? `Cambiar a ${p.name}` : `Cambiar y pagar ${this.priceText(p)}`;
+  });
   /** Banderas activas que el plan elegido no incluye (se apagan). */
   protected readonly dropped = computed(() => {
     const p = this.chosenPlan();
@@ -253,8 +265,11 @@ export class BillingPanelComponent {
   protected overdue(i: Invoice): boolean {
     return new Date(i.due_at).getTime() < Date.now();
   }
-  protected price(p: Plan): number {
+  protected price(p: Plan): number | null {
     return priceOf(p, this.cycleValue());
+  }
+  protected priceText(p: Plan): string {
+    return priceLabel(this.price(p), 2);
   }
   protected saving(p: Plan): number {
     return yearlySaving(p);
@@ -271,10 +286,12 @@ export class BillingPanelComponent {
   protected async change(): Promise<void> {
     const p = this.chosenPlan();
     if (!p) return;
+    const free = this.price(p) === null;
+    const charge = free ? 'Aplica desde hoy y no se cobra nada.' : `Se cobra ${this.priceText(p)} (${this.cycleValue() === 'yearly' ? 'anual' : 'mensual'}) desde hoy y se anula lo pendiente.`;
     const ok = await this.confirm.ask({
       title: `Cambiar a ${p.name}`,
-      message: `Se cobra ${this.money(this.price(p))} (${this.cycleValue() === 'yearly' ? 'anual' : 'mensual'}) desde hoy y se anula lo pendiente.${this.dropped().length ? ` Se apagan ${this.dropped().join(', ')}.` : ''}`,
-      confirmLabel: 'Cambiar y pagar',
+      message: `${charge}${this.dropped().length ? ` Se apagan ${this.dropped().join(', ')}.` : ''}`,
+      confirmLabel: free ? 'Cambiar plan' : 'Cambiar y pagar',
     });
     if (!ok) return;
     if (await this.run('change', () => this.api.checkout({ plan_key: p.key, cycle: this.cycleValue() }))) {

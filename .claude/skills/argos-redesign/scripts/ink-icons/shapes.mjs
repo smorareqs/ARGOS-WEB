@@ -267,4 +267,15 @@ export const ICONS = {
       { t: 'line', pts: [[22, 25], [30, 25]], w: 1.5 },
     ],
   },
+  // Configuración · llave (cerraduras y claves del sitio web). Cabeza recta con
+  // ranura: con aro y agujero redondo parecía un ojo.
+  key: {
+    c: PALETTE.gold,
+    parts: [
+      { t: 'poly', close: true, fill: 'c', move: 'swing', pts: [[11.5, 4.5], [28.5, 4.5], [30.5, 17], [23.5, 20], [16.5, 20], [9.5, 17]] },
+      { t: 'line', pts: [[16, 9.5], [24, 9.5]], w: 2 },
+      { t: 'line', pts: [[17.6, 20], [17.6, 33]], w: 2 },
+      { t: 'poly', w: 2, pts: [[22.4, 20], [22.4, 23.5], [27.5, 23.5], [27.5, 27], [22.6, 27], [22.6, 29.6], [26.2, 29.6], [26.2, 33], [20, 36], [17.6, 33]] },
+    ],
+  },
 };

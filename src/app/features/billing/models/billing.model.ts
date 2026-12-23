@@ -1,3 +1,5 @@
+import { gtq } from '../../../shared/utils/time';
+
 /**
  * Facturación de la empresa y administración de planes (fase06.md §3,
  * contrato en §3.4). W-O4, W-P2, W-P3 y las claves API de §4.1.
@@ -19,8 +21,9 @@ export interface Plan {
   readonly key: string;
   readonly name: string;
   readonly description: string;
-  readonly price_monthly: number;
-  readonly price_yearly: number;
+  /** null = precio por definir: se muestra "—" y no se factura. */
+  readonly price_monthly: number | null;
+  readonly price_yearly: number | null;
   readonly currency: string;
   readonly limits: PlanLimits;
   readonly is_active: boolean;
@@ -58,7 +61,8 @@ export interface Subscription {
   readonly plan_key: string;
   readonly plan_name: string;
   readonly cycle: BillingCycle;
-  readonly price: number;
+  /** null = el plan todavía no tiene precio. */
+  readonly price: number | null;
   readonly currency: string;
   readonly limits: PlanLimits;
   readonly status: SubscriptionStatus;
@@ -101,8 +105,10 @@ export interface PlanDraft {
   readonly key?: string;
   readonly name: string;
   readonly description: string;
-  readonly price_monthly: number;
-  readonly price_yearly: number;
+  readonly price_monthly?: number;
+  readonly price_yearly?: number;
+  /** Deja el plan sin precio (los dos ciclos). */
+  readonly remove_prices?: boolean;
   readonly limits: PlanLimits;
   readonly is_active?: boolean;
   readonly sort_order?: number;
@@ -159,14 +165,20 @@ export const FEATURE_LABEL: Record<string, string> = {
 
 export const ALL_FEATURES = Object.keys(FEATURE_LABEL);
 
-/** Precio del plan en el ciclo, IVA incluido. */
-export function priceOf(p: Plan, cycle: BillingCycle): number {
+/** Precio del plan en el ciclo, IVA incluido; null si está por definir. */
+export function priceOf(p: Pick<Plan, 'price_monthly' | 'price_yearly'>, cycle: BillingCycle): number | null {
   return cycle === 'yearly' ? p.price_yearly : p.price_monthly;
 }
 
 /** "2 meses gratis" cuando el anual sale más barato que 12 mensuales. */
 export function yearlySaving(p: Plan): number {
+  if (p.price_monthly === null || p.price_yearly === null) return 0;
   return Math.max(0, Math.round((p.price_monthly * 12 - p.price_yearly) * 100) / 100);
+}
+
+/** "Q 1,450" o "—" cuando el precio está por definir. */
+export function priceLabel(v: number | null, decimals = 0): string {
+  return v === null ? '—' : gtq(v, decimals);
 }
 
 /** Qué no cabe del uso actual en el plan (vacío = cabe). */

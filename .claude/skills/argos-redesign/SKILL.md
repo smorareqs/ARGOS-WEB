@@ -165,7 +165,7 @@ pestañas por query param (`?tab=`), y fichas y altas son drawers (`?ver=`, `?nu
 | Chat | `/chat` | `chat/` (chat-media: fotos, videos y visor) | W-M1 |
 | Alertas | `/alertas` | `alerts/` | W-L1 |
 | Bitácora | `/bitacora` | `audit/` | W-N1 |
-| Configuración | `/configuracion` (`?tab=integraciones`, `facturacion`) | `settings/`, `billing/` (billing-panel, api-keys-panel) | W-O1, W-O3, W-O4 (W-O2 = Colaboradores) |
+| Configuración | `/configuracion` (`?tab=marca`, `roles` con `&rol=`, `integraciones`, `facturacion`) | `settings/` (company-panel con company-stay, company-details, company-message y company-modules; company-brand; roles-panel), `billing/` (billing-panel, api-keys-panel) | W-O1, W-O3, W-O4 (W-O2 = Colaboradores) |
 | Plataforma | `/plataforma/empresas`, `/planes`, `/suscripciones`, `/bitacora` | `platform/` | W-P1 a W-P4 (solo en modo plataforma) |
 | Estructura | todas | `layouts/main-layout`, `shared/organisms/sidebar`, `topbar` | — |
 

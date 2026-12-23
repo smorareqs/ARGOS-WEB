@@ -12,6 +12,7 @@ tomadas: no se vuelven a proponer alternativas salvo que lo pida.
 | 3 (21-11-2026) | Íconos de stock dentro de tarjetas, letras (G/C/L) como marca de empresa, cabecera crema sobre crema "que casi no se mira". | Plus Jakarta en toda la web; DiceBear Notionists para personas; logos de empresa (`app-tenant-mark`); ilustraciones también en tarjetas; cabecera blanca con filete. "Ahora sí me gusta." |
 | 4 (22-11-2026) | Sidebar fijo que se come ancho de pantalla. | Navegación como panel flotante que sale del botón de menú de la topbar; el contenido usa siempre el 100 % del ancho. |
 | 9 (07-12-2026) | Inicio de la primera vuelta del rediseño: "demasiado texto", "no se ve tan suave" y los íconos "demasiado AI slop" (los `app-dim-icon` 3D con brillo, seis tarjetas iguales con borde, código y estado en cada ficha, notas bajo cada número). | Segunda vuelta: cifras sueltas con dibujos a tinta, postales de edificio con unidades teñidas, filas suaves, actividad con caras y equipo como fila de caras. Luego dijo "le falta jerarquía a la información" (todas las secciones pesaban igual). Tercera vuelta: tres niveles, con el resumen del día y Pendiente arriba, las propiedades después y una columna lateral más chica para el contexto. Falta su veredicto. |
+| 10 (22-12-2026) | Configuración: "no me gusta" (formularios siempre abiertos en tarjetas iguales y matriz de permisos). También los precios de ejemplo de los planes: "no hemos definido nada de eso". | La pestaña de suscripción "está bien": se quedó igual, con el precio en "—". Configuración se rehízo: datos que se leen y se editan por fila, un bloque que manda por pestaña y roles en frases. Falta su veredicto. |
 | 8 (04-12-2026, demo con el cliente) | La barra de secciones con íconos bajo la topbar (ronda 6): "no quiero los íconos arriba, para eso es el sidebar". El cliente y Persona A coincidieron. | Íconos del menú dibujados a tinta (`app-ink-icon`), con trazo de pluma y mancha de color corrida. La activa lleva un trazo de marcador. Hecho el 2026-12-06; falta verlo con el cliente. |
 
 Las rondas 5 a 7 (íconos con volumen, mapa 3D, listas visuales) quedaron como propuestas sin veredicto
@@ -57,6 +58,9 @@ explícito; están en `docs/DISENO.md`.
 * Íconos 3D con brillo tipo emoji para representar cifras (ronda 9). Usa la tinta del menú.
 * Una tarjeta blanca con borde idéntica por cada sección; una nota de texto bajo cada número;
   la misma etiqueta ("Muestra") repetida en cada bloque.
+* Ajustes como formulario siempre abierto, campos deshabilitados para mostrar datos y matrices de casillas
+  (ronda 10). Se lee como texto y se edita por fila.
+* Datos inventados que parecen decididos, como precios. Lo que no está definido se muestra "—".
 * Todas las secciones con el mismo título y el mismo peso (ronda 9). Cada pantalla tiene una cifra
   o bloque que manda, lo accionable va arriba y el contexto se achica (título menor, sin tarjeta).
 

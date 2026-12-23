@@ -42,13 +42,18 @@ export class SettingsStore {
     }
   }
 
+  /** Al abrir otra sección no debe quedar el error de la anterior. */
+  clearErrors(): void {
+    this._saveError.set(null);
+  }
+
   async saveCompany(changes: CompanyChanges): Promise<boolean> {
     this._busy.set('company');
     this._saveError.set(null);
     try {
       const before = this._company();
       this._company.set(await this.api.saveCompany(changes));
-      this.toast.success('Datos de la empresa guardados.');
+      this.toast.success('Cambios guardados.');
       if (before?.name !== this._company()?.name) void this.session.reload();
       return true;
     } catch (err) {
@@ -100,7 +105,7 @@ export class SettingsStore {
     try {
       const r = await this.api.createRole(draft);
       this._roles.update((l) => [...l, r]);
-      this.toast.success(`Creaste el rol ${r.name}. Asígnalo desde Colaboradores.`);
+      this.toast.success(`Creaste el rol ${r.name}. Ajusta sus permisos y asígnalo desde Colaboradores.`);
       return r;
     } catch (err) {
       return toApiError(err);

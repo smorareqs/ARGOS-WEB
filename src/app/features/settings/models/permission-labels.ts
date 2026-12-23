@@ -101,3 +101,37 @@ export const PERMISSION_GROUPS: readonly PermissionGroup[] = (() => {
   }
   return [...out].map(([module, items]) => ({ module, items }));
 })();
+
+export interface RoleSummary {
+  /** Módulos donde puede todo, en una sola línea; '' si no hay ninguno. */
+  readonly full: string;
+  /** Módulos donde puede solo una parte, con esa parte escrita como frase. */
+  readonly can: readonly { readonly module: string; readonly text: string }[];
+  /** Módulos sin ningún permiso, en una sola línea; '' si entra a todos. */
+  readonly cannot: string;
+}
+
+const listed = (names: readonly string[]) => names.join(', ').replace(/, ([^,]+)$/, ' y $1');
+
+/**
+ * Lee un rol como texto en lugar de una matriz de casillas. Un módulo está
+ * completo aunque falten los permisos sobre lo propio (*.own): quien gestiona
+ * todo no los necesita. Con `detail`, también los completos se escriben.
+ */
+export function roleSummary(permissions: readonly Permission[], detail = false): RoleSummary {
+  const has = new Set(permissions);
+  const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+  const rows = PERMISSION_GROUPS.map((g) => ({
+    module: g.module,
+    labels: g.items.filter((p) => has.has(p.key)).map((p) => p.label),
+    full: g.items.every((p) => has.has(p.key) || p.key.endsWith('.own')),
+  }));
+  const names = (keep: (r: (typeof rows)[number]) => boolean) => listed(rows.filter(keep).map((r) => r.module));
+  return {
+    full: names((r) => r.full),
+    can: rows
+      .filter((r) => r.labels.length && (detail || !r.full))
+      .map((r) => ({ module: r.module, text: `${r.labels.map((l, i) => (i ? lower(l) : l)).join('; ')}.` })),
+    cannot: names((r) => !r.labels.length),
+  };
+}
