@@ -18,6 +18,7 @@ import {
   RestockStatus,
   StockChange,
   StockRow,
+  Warehouse,
 } from '../models/inventory.model';
 
 const CATALOG: readonly [string, string, ItemCategory, string, number][] = [
@@ -73,6 +74,16 @@ export class MockInventoryApi extends InventoryApi {
     const item: Item = { id: uid('it'), sku, name: d.name.trim(), category: d.category, unit: d.unit.trim() || 'unidades', min: d.min, total: 0 };
     this.write((s) => ({ ...s, items: [...s.items, item] }));
     return item;
+  }
+
+  async createWarehouse(name: string): Promise<Warehouse> {
+    await latency(300, 500);
+    if (this.read().warehouses.some((w) => w.name.toLowerCase() === name.toLowerCase())) {
+      throw new ApiError(422, 'Revisa los datos marcados.', [{ location: 'body.name', message: 'Ya hay una bodega con ese nombre.' }]);
+    }
+    const warehouse: Warehouse = { id: uid('wh'), name };
+    this.write((s) => ({ ...s, warehouses: [...s.warehouses, warehouse] }));
+    return warehouse;
   }
 
   async changeStock(c: StockChange): Promise<void> {

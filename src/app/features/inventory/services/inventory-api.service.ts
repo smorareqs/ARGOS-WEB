@@ -7,12 +7,15 @@ import {
   ItemDraft,
   RestockStatus,
   StockChange,
+  Warehouse,
 } from '../models/inventory.model';
 
 /** Servicio puro de inventario (fase02.md §4). Sin estado. */
 export abstract class InventoryApi {
   abstract snapshot(): Promise<InventorySnapshot>;
   abstract createItem(draft: ItemDraft): Promise<Item>;
+  /** Bodega central: no es de una propiedad. */
+  abstract createWarehouse(name: string): Promise<Warehouse>;
   abstract changeStock(change: StockChange): Promise<void>;
   abstract returnCustody(personId: string, itemId: string): Promise<void>;
   abstract setDiscrepancy(id: string, status: DiscrepancyStatus, note: string | null): Promise<void>;
@@ -31,6 +34,9 @@ export class HttpInventoryApi extends InventoryApi {
   }
   changeStock(change: StockChange): Promise<void> {
     return this.http.post<void>(`/inventory/movements`, change);
+  }
+  createWarehouse(name: string): Promise<Warehouse> {
+    return this.http.post<Warehouse>('/inventory/warehouses', { name });
   }
   returnCustody(personId: string, itemId: string): Promise<void> {
     return this.http.post<void>(`/inventory/custody/${personId}/return`, { item_id: itemId });

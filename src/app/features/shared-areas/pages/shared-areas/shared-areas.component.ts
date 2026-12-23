@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { Router } from '@angular/router';
 import { SharedAreasStore } from '../../store/shared-areas.store';
-import { AreaBooking, SharedArea } from '../../services/shared-areas-api.service';
+import { placeRef } from '../../../../core/services/places.service';
+import { AreaBooking, AreaPhoto, SharedArea } from '../../services/shared-areas-api.service';
 import { ConfirmService } from '../../../../core/services/confirm.service';
 import { PageHeaderComponent } from '../../../../shared/molecules/page-header/page-header.component';
 import { DemoDataNoteComponent } from '../../../../shared/molecules/demo-data-note/demo-data-note.component';
@@ -47,7 +48,10 @@ const HOUR_W = 64;
   providers: [SharedAreasStore],
   template: `
     <app-page-header title="Áreas comunes" eyebrow="Operación" [subtitle]="store.loading() ? 'Cargando agenda…' : subtitle()">
-      @if (store.canBook()) {
+      @if (store.canManage()) {
+        <app-button variant="tertiary" (pressed)="openNew()"><app-icon name="plus" [size]="16" /> Nueva área</app-button>
+      }
+      @if (store.canBook() && store.areas().length) {
         <app-button variant="primary" (pressed)="openBook(null, null)"><app-icon name="plus" [size]="17" /> Reservar para un huésped</app-button>
       }
     </app-page-header>
@@ -62,6 +66,14 @@ const HOUR_W = 64;
     } @else if (store.loading()) {
       <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
         @for (i of [0, 1, 2, 3]; track i) { <div class="skeleton h-[300px] !rounded-card"></div> }
+      </div>
+    } @else if (!store.areas().length) {
+      <div class="rounded-card border border-border-card bg-surface shadow-e1">
+        <app-empty-state kind="properties" title="Todavía no hay áreas comunes" [message]="store.canManage() ? 'Agrega la piscina, el salón o lo que se aparte por horas. Tú eliges el horario, el cupo y las reglas.' : 'Cuando tu empresa agregue sus áreas, las verás aquí.'">
+          @if (store.canManage()) {
+            <app-button variant="primary" (pressed)="openNew()"><app-icon name="plus" [size]="16" /> Nueva área</app-button>
+          }
+        </app-empty-state>
       </div>
     } @else {
       <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
@@ -152,10 +164,19 @@ const HOUR_W = 64;
       }
     </app-drawer>
 
-    <app-drawer [open]="!!editing()" (openChange)="!$event && go({ area: null })" label="Configurar área" [width]="500">
-      @if (editing(); as a) {
-        <app-form-sheet eyebrow="Configuración" [title]="a.name" [subtitle]="a.building" spot="pool" submitLabel="Guardar" [saving]="store.busy() === 'area'" [error]="generalError()" (submitted)="saveArea(a)" (cancel)="go({ area: null })">
-          <app-form-field label="Nombre" for="ae-name" [required]="true"><app-input inputId="ae-name" [compact]="true" [(value)]="eName" /></app-form-field>
+    <app-drawer [open]="!!editing() || creating()" (openChange)="!$event && closeArea()" [label]="creating() ? 'Nueva área' : 'Configurar área'" [width]="500">
+      @if (editing() || creating()) {
+        @let a = editing();
+        <app-form-sheet eyebrow="Configuración" [title]="a?.name ?? 'Nueva área'" [subtitle]="a?.building ?? 'Una piscina, un salón o cualquier lugar que se aparte por horas.'" spot="pool" [submitLabel]="a ? 'Guardar' : 'Agregar área'" [saving]="store.busy() === 'area'" [error]="generalError()" (submitted)="a ? saveArea(a) : createArea()" (cancel)="closeArea()">
+          @if (!a) {
+            <app-form-field label="Edificio o propiedad" [required]="true" [error]="tried() && !ePlace() ? 'Elige dónde está.' : null" [hint]="store.places()?.length === 0 ? 'Primero crea un edificio o una propiedad en Propiedades.' : ''">
+              <app-select [compact]="true" [placeholder]="store.places() ? 'Elige un lugar' : 'Cargando…'" [options]="placeOptions()" [(value)]="ePlace" ariaLabel="Edificio o propiedad" />
+            </app-form-field>
+            <app-form-field label="Foto">
+              <app-select [compact]="true" [options]="photoOptions" [(value)]="ePhoto" ariaLabel="Foto del área" />
+            </app-form-field>
+          }
+          <app-form-field label="Nombre" for="ae-name" [required]="true" [error]="fieldError('name') ?? (tried() && eName().trim().length < 2 ? 'Escribe un nombre.' : null)"><app-input inputId="ae-name" [compact]="true" [(value)]="eName" /></app-form-field>
           <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <app-form-field label="Abre" for="ae-o"><input id="ae-o" type="time" class="field-native" [value]="eOpens()" (input)="eOpens.set($any($event.target).value)" /></app-form-field>
             <app-form-field label="Cierra" for="ae-c" [error]="fieldError('closes')"><input id="ae-c" type="time" class="field-native" [value]="eCloses()" (input)="eCloses.set($any($event.target).value)" /></app-form-field>
@@ -188,6 +209,7 @@ export class SharedAreasComponent {
   readonly dia = input<string | undefined>();
   readonly reservar = input<string | undefined>();
   readonly area = input<string | undefined>();
+  readonly nueva = input<string | undefined>();
 
   protected readonly today = dayKey();
   protected readonly hourW = HOUR_W;
@@ -257,6 +279,18 @@ export class SharedAreasComponent {
   protected readonly eMax = signal('');
   protected readonly eAdv = signal('');
   protected readonly eRules = signal('');
+
+  // Nueva área: el mismo formulario, más el lugar y la foto
+  protected readonly creating = computed(() => this.nueva() !== undefined && this.store.canManage());
+  protected readonly ePlace = signal('');
+  protected readonly ePhoto = signal('beachPool');
+  protected readonly placeOptions = computed(() => (this.store.places() ?? []).map((p) => ({ value: p.id, label: p.name })));
+  protected readonly photoOptions: readonly { value: AreaPhoto; label: string }[] = [
+    { value: 'beachPool', label: 'Piscina' },
+    { value: 'brightRoom', label: 'Salón' },
+    { value: 'lakeRoom', label: 'Terraza con vista' },
+    { value: 'antiguaArch', label: 'Patio' },
+  ];
   protected readonly generalError = computed(() => {
     const e = this.store.saveError();
     return e && !e.errors.length ? e.detail : null;
@@ -278,6 +312,9 @@ export class SharedAreasComponent {
         this.eRules.set(a.rules);
         this.store.clearSaveError();
       });
+    });
+    effect(() => {
+      if (this.creating()) untracked(() => void this.store.loadPlaces());
     });
     // Si la hora elegida no existe en el área nueva, toma la primera.
     effect(() => {
@@ -333,18 +370,55 @@ export class SharedAreasComponent {
     if (ok) await this.store.cancel(b);
   }
 
+  protected openNew(): void {
+    this.store.clearSaveError();
+    this.tried.set(false);
+    this.ePlace.set('');
+    this.eName.set('');
+    this.eOpens.set('08:00');
+    this.eCloses.set('20:00');
+    this.eCap.set('10');
+    this.eBlock.set('60');
+    this.eMax.set('2');
+    this.eAdv.set('0');
+    this.eRules.set('');
+    this.go({ nueva: '1' });
+  }
+
+  protected closeArea(): void {
+    this.go({ area: null, nueva: null });
+  }
+
+  protected async createArea(): Promise<void> {
+    this.tried.set(true);
+    const place = this.store.places()?.find((p) => p.id === this.ePlace());
+    const name = this.eName().trim();
+    if (!place || name.length < 2) return;
+    const ok = await this.store.createArea({
+      ...placeRef(place),
+      ...this.areaFields({ capacity: 10, block: 60, max_per_day: 2 }),
+      name,
+      photo: this.ePhoto() as AreaPhoto,
+      active: true,
+    });
+    if (ok) this.closeArea();
+  }
+
   protected async saveArea(a: SharedArea): Promise<void> {
-    const ok = await this.store.saveArea({
-      ...a,
-      name: this.eName().trim() || a.name,
+    const ok = await this.store.saveArea({ ...a, ...this.areaFields(a), name: this.eName().trim() || a.name });
+    if (ok) this.closeArea();
+  }
+
+  /** Lo que se escribió; un número vacío se queda con el de `fallback`. */
+  private areaFields(fallback: Pick<SharedArea, 'capacity' | 'block' | 'max_per_day'>) {
+    return {
       opens: this.eOpens(),
       closes: this.eCloses(),
-      capacity: Math.max(1, Number(this.eCap()) || a.capacity),
-      block: Math.max(30, Number(this.eBlock()) || a.block),
-      max_per_day: Math.max(1, Number(this.eMax()) || a.max_per_day),
+      capacity: Math.max(1, Number(this.eCap()) || fallback.capacity),
+      block: Math.max(30, Number(this.eBlock()) || fallback.block),
+      max_per_day: Math.max(1, Number(this.eMax()) || fallback.max_per_day),
       advance_hours: Math.max(0, Number(this.eAdv()) || 0),
       rules: this.eRules().trim(),
-    });
-    if (ok) this.go({ area: null });
+    };
   }
 }

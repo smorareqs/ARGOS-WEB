@@ -77,6 +77,10 @@ export class InventoryStore {
     return this.save('item', () => this.api.createItem(d), `Artículo ${d.sku.toUpperCase()} creado.`);
   }
 
+  async createWarehouse(name: string): Promise<boolean> {
+    return this.save('warehouse', () => this.api.createWarehouse(name), `Bodega ${name} creada.`);
+  }
+
   async changeStock(c: StockChange): Promise<boolean> {
     const verb = c.kind === 'entry' ? 'Entrada registrada' : c.kind === 'transfer' ? 'Traslado registrado' : 'Ajuste registrado';
     return this.save('stock', () => this.api.changeStock(c), `${verb}.`);

@@ -5,7 +5,8 @@ import { MockTable, latency, uid } from '../../../core/mocks/mock-utils';
 import { opsProperties, pick, seeded } from '../../../core/mocks/demo-ops';
 import { ApiError } from '../../../core/http/api-error';
 import { dayKey, hhmm, minutes } from '../../../shared/utils/time';
-import { AreaBooking, BookingDraft, InHouseGuest, SharedArea, SharedAreasApi } from './shared-areas-api.service';
+import { PlacesService } from '../../../core/services/places.service';
+import { AreaBooking, BookingDraft, InHouseGuest, NewArea, SharedArea, SharedAreasApi } from './shared-areas-api.service';
 
 const NAMES = ['Valeria Gómez', 'Emily Carter', 'Lucas Fernández', 'Camila Rojas', 'Thomas Müller', 'Sophie Martin', 'Hannah Lee', 'Martina Silva', 'Daniel Morales'];
 
@@ -13,6 +14,7 @@ const NAMES = ['Valeria Gómez', 'Emily Carter', 'Lucas Fernández', 'Camila Roj
 @Injectable()
 export class MockSharedAreasApi extends SharedAreasApi {
   private readonly session = inject(SessionStore);
+  private readonly places = inject(PlacesService);
 
   private get tenant(): string {
     return mockTenantKey(this.session.tenant());
@@ -66,6 +68,18 @@ export class MockSharedAreasApi extends SharedAreasApi {
   async cancel(id: string): Promise<void> {
     await latency(250, 450);
     this.bookingTable().update((rows) => rows.filter((b) => b.id !== id));
+  }
+
+  async createArea(d: NewArea): Promise<SharedArea> {
+    const placeId = 'building_id' in d ? d.building_id : d.property_id;
+    const building = (await this.places.list()).find((p) => p.id === placeId)?.name ?? '';
+    const area: SharedArea = {
+      id: uid('ar'), building, name: d.name, capacity: d.capacity, opens: d.opens, closes: d.closes, block: d.block,
+      max_per_day: d.max_per_day, advance_hours: d.advance_hours, rules: d.rules, photo: d.photo, active: true,
+    };
+    await this.saveArea(area);
+    this.areaTable().update((rows) => [...rows, area]);
+    return area;
   }
 
   async saveArea(area: SharedArea): Promise<SharedArea> {

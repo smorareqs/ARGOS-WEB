@@ -1,8 +1,9 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { Router } from '@angular/router';
+import { MAX_SPACES, parseSpaceCodes } from '../../models/space-codes';
 import { ParkingStore } from '../../store/parking.store';
-import { ParkingAssignment, ParkingSpace } from '../../services/parking-api.service';
+import { ParkingAssignment, ParkingSpace, SpaceKind } from '../../services/parking-api.service';
 import { ConfirmService } from '../../../../core/services/confirm.service';
 import { PageHeaderComponent } from '../../../../shared/molecules/page-header/page-header.component';
 import { DemoDataNoteComponent } from '../../../../shared/molecules/demo-data-note/demo-data-note.component';
@@ -14,6 +15,7 @@ import { DrawerComponent } from '../../../../shared/organisms/drawer/drawer.comp
 import { ButtonComponent } from '../../../../shared/atoms/button/button.component';
 import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
 import { InputComponent } from '../../../../shared/atoms/input/input.component';
+import { CheckboxComponent } from '../../../../shared/atoms/checkbox/checkbox.component';
 import { SelectComponent } from '../../../../shared/atoms/select/select.component';
 import { BadgeComponent } from '../../../../shared/atoms/badge/badge.component';
 import { SpotIconComponent } from '../../../../shared/atoms/spot-icon/spot-icon.component';
@@ -43,6 +45,7 @@ const COL = 92;
     ButtonComponent,
     IconComponent,
     InputComponent,
+    CheckboxComponent,
     SelectComponent,
     BadgeComponent,
     SpotIconComponent,
@@ -51,7 +54,10 @@ const COL = 92;
   template: `
     <app-page-header title="Parqueos" eyebrow="Operación" [subtitle]="store.loading() ? 'Cargando espacios…' : subtitle()">
       @if (store.canManage()) {
-        <app-button variant="primary" (pressed)="openAssign(null)"><app-icon name="car" [size]="17" /> Asignar espacio</app-button>
+        <app-button variant="tertiary" (pressed)="openNew()"><app-icon name="plus" [size]="16" /> Agregar espacios</app-button>
+        @if (store.spaces().length) {
+          <app-button variant="primary" (pressed)="openAssign(null)"><app-icon name="car" [size]="17" /> Asignar espacio</app-button>
+        }
       }
     </app-page-header>
     <app-demo-data-note module="parking" label="Parqueos" />
@@ -64,6 +70,14 @@ const COL = 92;
       </div>
     } @else if (store.loading()) {
       <div class="skeleton h-[420px] w-full !rounded-card"></div>
+    } @else if (!store.spaces().length) {
+      <div class="rounded-card border border-border-card bg-surface shadow-e1">
+        <app-empty-state kind="properties" title="Todavía no hay espacios" [message]="store.canManage() ? 'Agrega los de cada edificio. Puedes escribir un rango, como E-01 a E-20, y se crean todos de una vez.' : 'Cuando tu empresa agregue sus espacios, los verás aquí.'">
+          @if (store.canManage()) {
+            <app-button variant="primary" (pressed)="openNew()"><app-icon name="plus" [size]="16" /> Agregar espacios</app-button>
+          }
+        </app-empty-state>
+      </div>
     } @else {
       @if (buildings().length > 1) {
         <app-segmented class="mb-4 inline-block" [options]="buildingOptions()" [value]="building()" (valueChange)="go({ edificio: $event })" ariaLabel="Edificio" />
@@ -183,6 +197,9 @@ const COL = 92;
         </div>
         @if (store.canManage()) {
           <div drawer-footer class="material-glass flex justify-end gap-2.5 border-t border-divider px-6 py-4">
+            @if (!spaceAssignments().length) {
+              <app-button variant="ghost" [disabled]="store.busy() === s.id" (pressed)="removeSpace(s)">Quitar</app-button>
+            }
             <app-button variant="ghost" [loading]="store.busy() === s.id" (pressed)="store.toggleBlocked(s)">{{ s.blocked ? 'Desbloquear' : 'Bloquear' }}</app-button>
             @if (!s.blocked) {
               <app-button variant="primary" (pressed)="openAssign(s.id)">Asignar a reserva</app-button>
@@ -204,6 +221,26 @@ const COL = 92;
           <app-form-field label="Placa" for="pk-plate" [required]="true" [error]="fieldError('plate') ?? (tried() && !fPlate().trim() ? 'Escribe la placa.' : null)">
             <app-input inputId="pk-plate" [compact]="true" [mono]="true" [uppercase]="true" placeholder="P123ABC" [maxlength]="9" [(value)]="fPlate" />
           </app-form-field>
+        </app-form-sheet>
+      }
+    </app-drawer>
+
+    <app-drawer [open]="creating()" (openChange)="!$event && go({ nuevo: null })" label="Agregar espacios" [width]="460">
+      @if (creating()) {
+        <app-form-sheet eyebrow="Parqueos" title="Agregar espacios" subtitle="Los que agregues juntos quedan con el mismo nivel y uso." spot="parking" submitLabel="Agregar" [saving]="store.busy() === 'create'" [error]="generalError()" (submitted)="createSpaces()" (cancel)="go({ nuevo: null })">
+          <app-form-field label="Edificio o propiedad" [required]="true" [error]="tried() && !nPlace() ? 'Elige dónde están.' : null" [hint]="noPlaces() ? 'Primero crea un edificio o una propiedad en Propiedades.' : ''">
+            <app-select [compact]="true" [placeholder]="store.places() ? 'Elige un lugar' : 'Cargando…'" [options]="placeOptions()" [(value)]="nPlace" ariaLabel="Edificio o propiedad" />
+          </app-form-field>
+          <app-form-field label="Espacios" for="pk-codes" [required]="true" hint="Uno, varios con coma o un rango: E-01 a E-20." [error]="codesError()">
+            <app-input inputId="pk-codes" [compact]="true" [mono]="true" [uppercase]="true" placeholder="E-01 a E-20" [(value)]="nCodes" />
+          </app-form-field>
+          <app-form-field label="Nivel" for="pk-level" [optional]="true">
+            <app-input inputId="pk-level" [compact]="true" placeholder="Sótano 1" [maxlength]="64" [(value)]="nLevel" />
+          </app-form-field>
+          <app-form-field label="Para">
+            <app-select [compact]="true" [options]="kindOptions" [(value)]="nKind" ariaLabel="Para quién es" />
+          </app-form-field>
+          <app-checkbox [(checked)]="nCovered">Techado</app-checkbox>
         </app-form-sheet>
       }
     </app-drawer>
@@ -237,6 +274,7 @@ export class ParkingComponent {
   readonly edificio = input<string | undefined>();
   readonly espacio = input<string | undefined>();
   readonly asignar = input<string | undefined>();
+  readonly nuevo = input<string | undefined>();
 
   protected readonly col = COL;
   protected readonly buildings = computed(() => [...new Set(this.store.spaces().map((s) => s.building))]);
@@ -292,8 +330,32 @@ export class ParkingComponent {
     return e && !e.errors.length ? e.detail : null;
   });
 
+  // Agregar espacios
+  protected readonly creating = computed(() => this.nuevo() !== undefined && this.store.canManage());
+  protected readonly kindOptions = [
+    { value: 'guest', label: 'Huéspedes' },
+    { value: 'visitor', label: 'Visitas' },
+    { value: 'staff', label: 'Personal' },
+  ];
+  protected readonly nPlace = signal('');
+  protected readonly nCodes = signal('');
+  protected readonly nLevel = signal('');
+  protected readonly nKind = signal('guest');
+  protected readonly nCovered = signal(false);
+  protected readonly placeOptions = computed(() => (this.store.places() ?? []).map((p) => ({ value: p.id, label: p.name })));
+  protected readonly noPlaces = computed(() => this.store.places()?.length === 0);
+  protected readonly codesError = computed(() => {
+    if (!this.tried()) return null;
+    const codes = parseSpaceCodes(this.nCodes());
+    if (!codes) return `Revisa el rango: algo como E-01 a E-20, hasta ${MAX_SPACES} espacios.`;
+    return codes.length ? null : 'Escribe al menos un espacio.';
+  });
+
   constructor() {
     void this.store.load();
+    effect(() => {
+      if (this.creating()) untracked(() => void this.store.loadPlaces());
+    });
   }
 
   protected go(params: Record<string, string | null>): void {
@@ -322,6 +384,27 @@ export class ParkingComponent {
     this.tried.set(true);
     if (!this.fStay() || !this.fPlate().trim() || !this.fSpace()) return;
     if (await this.store.assign({ space_id: this.fSpace(), reservation_code: this.fStay(), plate: this.fPlate() })) this.go({ asignar: null });
+  }
+
+  protected openNew(): void {
+    this.store.clearSaveError();
+    this.tried.set(false);
+    this.nCodes.set('');
+    this.go({ nuevo: '1' });
+  }
+
+  protected async createSpaces(): Promise<void> {
+    this.tried.set(true);
+    const place = this.store.places()?.find((p) => p.id === this.nPlace());
+    const codes = parseSpaceCodes(this.nCodes());
+    if (!place || !codes?.length) return;
+    const ok = await this.store.createSpaces({ place, codes, level: this.nLevel().trim(), kind: this.nKind() as SpaceKind, covered: this.nCovered() });
+    if (ok) this.go({ nuevo: null, edificio: this.store.spaces().at(-1)?.building ?? null });
+  }
+
+  protected async removeSpace(s: ParkingSpace): Promise<void> {
+    const ok = await this.confirm.ask({ title: `¿Quitar el espacio ${s.code}?`, message: 'Deja de aparecer en el plano y ya no se puede asignar. Lo que ya se registró en él se conserva.', confirmLabel: 'Quitar', tone: 'danger' });
+    if (ok && (await this.store.removeSpace(s))) this.go({ espacio: null });
   }
 
   protected async release(a: ParkingAssignment): Promise<void> {

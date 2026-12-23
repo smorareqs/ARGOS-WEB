@@ -5,7 +5,8 @@ import { MockTable, latency, uid } from '../../../core/mocks/mock-utils';
 import { opsProperties, pick, seeded } from '../../../core/mocks/demo-ops';
 import { ApiError } from '../../../core/http/api-error';
 import { dayKey } from '../../../shared/utils/time';
-import { AssignableStay, AssignmentDraft, ParkingApi, ParkingAssignment, ParkingSpace } from './parking-api.service';
+import { PlacesService } from '../../../core/services/places.service';
+import { AssignableStay, AssignmentDraft, ParkingApi, ParkingAssignment, ParkingSpace, SpaceDraft } from './parking-api.service';
 
 const NAMES = ['Valeria Gómez', 'Emily Carter', 'Lucas Fernández', 'Camila Rojas', 'Thomas Müller', 'Sophie Martin', 'Hannah Lee', 'Martina Silva', 'Daniel Morales', 'Roberto Ixcot'];
 
@@ -13,6 +14,7 @@ const NAMES = ['Valeria Gómez', 'Emily Carter', 'Lucas Fernández', 'Camila Roj
 @Injectable()
 export class MockParkingApi extends ParkingApi {
   private readonly session = inject(SessionStore);
+  private readonly places = inject(PlacesService);
 
   private get tenant(): string {
     return mockTenantKey(this.session.tenant());
@@ -68,6 +70,23 @@ export class MockParkingApi extends ParkingApi {
   async setBlocked(spaceId: string, blocked: boolean): Promise<void> {
     await latency(250, 450);
     this.spaceTable().update((rows) => rows.map((s) => (s.id === spaceId ? { ...s, blocked } : s)));
+  }
+
+  async createSpace(d: SpaceDraft): Promise<ParkingSpace> {
+    await latency(60, 120);
+    const placeId = 'building_id' in d ? d.building_id : d.property_id;
+    const building = (await this.places.list()).find((p) => p.id === placeId)?.name ?? '';
+    if (this.spaceTable().all().some((s) => s.building === building && s.code === d.code)) {
+      throw new ApiError(422, 'Revisa los datos marcados.', [{ location: 'body.code', message: 'Ya hay un espacio con ese código en ese lugar.' }]);
+    }
+    const space: ParkingSpace = { id: uid('sp'), code: d.code, building, level: d.level, kind: d.kind, covered: d.covered, blocked: false };
+    this.spaceTable().update((rows) => [...rows, space]);
+    return space;
+  }
+
+  async removeSpace(spaceId: string): Promise<void> {
+    await latency(250, 450);
+    this.spaceTable().update((rows) => rows.filter((s) => s.id !== spaceId));
   }
 }
 

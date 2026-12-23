@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { ApiClient } from '../../../core/http/http-api';
+import { PlaceRef } from '../../../core/services/places.service';
 
 /** Contrato de parqueos (fase04.md §4 · módulo `parking`). */
 
@@ -42,6 +43,13 @@ export interface AssignmentDraft {
   readonly plate: string;
 }
 
+export type SpaceDraft = PlaceRef & {
+  readonly code: string;
+  readonly level: string;
+  readonly kind: SpaceKind;
+  readonly covered: boolean;
+};
+
 /** Servicio puro de parqueos. Sin estado. */
 export abstract class ParkingApi {
   abstract spaces(): Promise<readonly ParkingSpace[]>;
@@ -50,6 +58,9 @@ export abstract class ParkingApi {
   abstract assign(draft: AssignmentDraft): Promise<ParkingAssignment>;
   abstract release(id: string): Promise<void>;
   abstract setBlocked(spaceId: string, blocked: boolean): Promise<void>;
+  abstract createSpace(draft: SpaceDraft): Promise<ParkingSpace>;
+  /** Lo quita del plano; lo que ya pasó en él se conserva. */
+  abstract removeSpace(spaceId: string): Promise<void>;
 }
 
 @Injectable()
@@ -73,5 +84,11 @@ export class HttpParkingApi extends ParkingApi {
   }
   setBlocked(spaceId: string, blocked: boolean): Promise<void> {
     return this.http.patch<void>(`/parking/spaces/${spaceId}`, { blocked });
+  }
+  createSpace(draft: SpaceDraft): Promise<ParkingSpace> {
+    return this.http.post<ParkingSpace>('/parking/spaces', draft);
+  }
+  removeSpace(spaceId: string): Promise<void> {
+    return this.http.patch<void>(`/parking/spaces/${spaceId}`, { active: false });
   }
 }

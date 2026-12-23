@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { ApiClient } from '../../../core/http/http-api';
+import { PlaceRef } from '../../../core/services/places.service';
 
 /** Contrato de áreas comunes (fase04.md §4 · módulo `shared_areas`). */
 
@@ -47,6 +48,8 @@ export interface InHouseGuest {
   readonly property_code: string;
 }
 
+export type NewArea = Omit<SharedArea, 'id' | 'building'> & PlaceRef;
+
 /** Servicio puro de áreas comunes. Sin estado. */
 export abstract class SharedAreasApi {
   abstract areas(): Promise<readonly SharedArea[]>;
@@ -55,6 +58,7 @@ export abstract class SharedAreasApi {
   abstract book(draft: BookingDraft): Promise<AreaBooking>;
   abstract cancel(id: string): Promise<void>;
   abstract saveArea(area: SharedArea): Promise<SharedArea>;
+  abstract createArea(area: NewArea): Promise<SharedArea>;
 }
 
 @Injectable()
@@ -78,5 +82,8 @@ export class HttpSharedAreasApi extends SharedAreasApi {
   }
   saveArea(area: SharedArea): Promise<SharedArea> {
     return this.http.put<SharedArea>(`/shared-areas/${area.id}`, area);
+  }
+  createArea(area: NewArea): Promise<SharedArea> {
+    return this.http.post<SharedArea>('/shared-areas', area);
   }
 }

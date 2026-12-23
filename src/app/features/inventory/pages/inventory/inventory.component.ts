@@ -24,6 +24,8 @@ import { PageHeaderComponent } from '../../../../shared/molecules/page-header/pa
 import { DemoDataNoteComponent } from '../../../../shared/molecules/demo-data-note/demo-data-note.component';
 import { TabsComponent } from '../../../../shared/molecules/tabs/tabs.component';
 import { StatTileComponent } from '../../../../shared/molecules/stat-tile/stat-tile.component';
+import { FormFieldComponent } from '../../../../shared/molecules/form-field/form-field.component';
+import { FormSheetComponent } from '../../../../shared/molecules/form-sheet/form-sheet.component';
 import { FilterChipsComponent } from '../../../../shared/molecules/filter-chips/filter-chips.component';
 import { EmptyStateComponent } from '../../../../shared/molecules/empty-state/empty-state.component';
 import { CellDefDirective, DataTableComponent, TableColumn } from '../../../../shared/organisms/data-table/data-table.component';
@@ -63,6 +65,8 @@ type Tab = 'articulos' | 'existencias' | 'movimientos' | 'custodias' | 'discrepa
     DataTableComponent,
     CellDefDirective,
     DrawerComponent,
+    FormFieldComponent,
+    FormSheetComponent,
     ButtonComponent,
     IconComponent,
     InputComponent,
@@ -111,6 +115,9 @@ type Tab = 'articulos' | 'existencias' | 'movimientos' | 'custodias' | 'discrepa
             <div class="mb-4 flex flex-wrap items-center gap-3">
               <app-select class="w-full sm:w-[280px]" [compact]="true" [options]="whOptions()" [value]="warehouse()" (changed)="set('bodega', $event)" ariaLabel="Bodega" />
               <p class="text-[12.5px] text-text-secondary">Toca una fila para ajustar o trasladar ese artículo.</p>
+              @if (store.canManage()) {
+                <app-button class="sm:ml-auto" variant="ghost" size="sm" (pressed)="openWarehouse()"><app-icon name="plus" [size]="15" /> Nueva bodega</app-button>
+              }
             </div>
             <app-data-table [columns]="stockCols" [rows]="store.items()" [rowKey]="itemKey" [loading]="store.loading()" (rowClick)="openStock('adjustment', $event.id)">
               <ng-template appCell="name" let-i>
@@ -293,6 +300,16 @@ type Tab = 'articulos' | 'existencias' | 'movimientos' | 'custodias' | 'discrepa
         <app-item-form [saving]="store.busy() === 'item'" [serverError]="store.saveError()" (submitted)="saveItem($event)" (cancel)="set('nuevo', null)" />
       }
     </app-drawer>
+
+    <app-drawer [open]="nuevo() === 'bodega'" (openChange)="!$event && set('nuevo', null)" label="Nueva bodega" [width]="440">
+      @if (nuevo() === 'bodega') {
+        <app-form-sheet eyebrow="Inventario" title="Nueva bodega" [subtitle]="store.warehouses().length ? 'Otro lugar donde guardas artículos.' : 'Antes de registrar entradas, dinos dónde guardas los artículos.'" spot="inventory" submitLabel="Crear bodega" [saving]="store.busy() === 'warehouse'" [error]="warehouseError()" (submitted)="saveWarehouse()" (cancel)="set('nuevo', null)">
+          <app-form-field label="Nombre" for="wh-name" [required]="true">
+            <app-input inputId="wh-name" [compact]="true" [maxlength]="128" placeholder="Bodega central" [(value)]="warehouseName" />
+          </app-form-field>
+        </app-form-sheet>
+      }
+    </app-drawer>
   `,
   styles: `
     .pcard { transition: box-shadow var(--dur-fast), transform var(--spring-snappy-dur) var(--spring-snappy); }
@@ -400,6 +417,11 @@ export class InventoryComponent {
 
   protected openStock(kind: StockChange['kind'], item?: string): void {
     if (!this.store.canManage()) return;
+    // Una empresa nueva todavía no tiene dónde guardar.
+    if (!this.store.loading() && !this.store.warehouses().length) {
+      this.openWarehouse();
+      return;
+    }
     this.store.clearSaveError();
     void this.router.navigate([], { queryParams: { mov: kind, articulo: item ?? null }, queryParamsHandling: 'merge' });
   }
@@ -414,6 +436,23 @@ export class InventoryComponent {
 
   protected async saveItem(d: ItemDraft): Promise<void> {
     if (await this.store.createItem(d)) this.set('nuevo', null);
+  }
+
+  protected readonly warehouseName = signal('');
+  protected readonly warehouseError = computed(() => {
+    const e = this.store.saveError();
+    return e ? (e.field('name') ?? e.detail) : null;
+  });
+
+  protected openWarehouse(): void {
+    this.store.clearSaveError();
+    this.warehouseName.set(this.store.warehouses().length ? '' : 'Bodega central');
+    this.set('nuevo', 'bodega');
+  }
+
+  protected async saveWarehouse(): Promise<void> {
+    const name = this.warehouseName().trim();
+    if (name && (await this.store.createWarehouse(name))) this.set('nuevo', null);
   }
 
   protected qtyHere(i: Item): number {

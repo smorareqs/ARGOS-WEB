@@ -3,7 +3,8 @@ import { ToastService } from '../../../core/services/toast.service';
 import { SessionStore } from '../../../core/store/session.store';
 import { ApiError, toApiError } from '../../../core/http/api-error';
 import { dayKey } from '../../../shared/utils/time';
-import { AreaBooking, BookingDraft, InHouseGuest, SharedArea, SharedAreasApi } from '../services/shared-areas-api.service';
+import { Place, PlacesService } from '../../../core/services/places.service';
+import { AreaBooking, BookingDraft, InHouseGuest, NewArea, SharedArea, SharedAreasApi } from '../services/shared-areas-api.service';
 
 /** Tienda de Áreas comunes (W-I2). Vive con la pantalla. */
 @Injectable()
@@ -11,10 +12,12 @@ export class SharedAreasStore {
   private readonly api = inject(SharedAreasApi);
   private readonly toast = inject(ToastService);
   private readonly session = inject(SessionStore);
+  private readonly placesApi = inject(PlacesService);
 
   private readonly _areas = signal<readonly SharedArea[]>([]);
   private readonly _bookings = signal<readonly AreaBooking[]>([]);
   private readonly _guests = signal<readonly InHouseGuest[]>([]);
+  private readonly _places = signal<readonly Place[] | null>(null);
   private readonly _loading = signal(true);
   private readonly _error = signal<string | null>(null);
   private readonly _busy = signal<string | null>(null);
@@ -23,6 +26,8 @@ export class SharedAreasStore {
   readonly areas = this._areas.asReadonly();
   readonly bookings = this._bookings.asReadonly();
   readonly guests = this._guests.asReadonly();
+  /** Dónde puede haber áreas; null mientras carga. */
+  readonly places = this._places.asReadonly();
   readonly loading = this._loading.asReadonly();
   readonly error = this._error.asReadonly();
   readonly busy = this._busy.asReadonly();
@@ -35,7 +40,7 @@ export class SharedAreasStore {
     this._loading.set(true);
     this._error.set(null);
     try {
-      const [areas, bookings, guests] = await Promise.all([this.api.areas(), this.api.bookings(dayKey(), dayKey(6)), this.api.guests()]);
+      const [areas, bookings, guests] = await Promise.all([this.api.areas(), this.api.bookings(dayKey(), dayKey(6)), this.session.can('shared_areas.book') ? this.api.guests() : []]);
       this._areas.set(areas);
       this._bookings.set(bookings);
       this._guests.set(guests);
@@ -74,6 +79,32 @@ export class SharedAreasStore {
       this.toast.success(`Reserva de ${b.guest_name} cancelada.`);
     } catch (err) {
       this.toast.error(toApiError(err).detail);
+    } finally {
+      this._busy.set(null);
+    }
+  }
+
+  async loadPlaces(): Promise<void> {
+    if (this._places()) return;
+    try {
+      this._places.set(await this.placesApi.list());
+    } catch (err) {
+      this._saveError.set(toApiError(err));
+      this._places.set([]);
+    }
+  }
+
+  async createArea(a: NewArea): Promise<boolean> {
+    this._busy.set('area');
+    this._saveError.set(null);
+    try {
+      const saved = await this.api.createArea(a);
+      this._areas.update((l) => [...l, saved]);
+      this.toast.success(`${saved.name} agregada. Los huéspedes ya la pueden reservar.`);
+      return true;
+    } catch (err) {
+      this._saveError.set(toApiError(err));
+      return false;
     } finally {
       this._busy.set(null);
     }

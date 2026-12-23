@@ -15,6 +15,7 @@ import { FormSheetComponent } from '../../../../shared/molecules/form-sheet/form
 import { DrawerComponent } from '../../../../shared/organisms/drawer/drawer.component';
 import { plural } from '../../../../shared/utils/plural';
 import { PERMISSION_GROUPS, PermissionGroup, roleSummary } from '../../models/permission-labels';
+import { ROLE_TEMPLATES } from '../../models/role-templates';
 import { RoleDef } from '../../services/settings-api.service';
 import { SettingsStore } from '../../store/settings.store';
 
@@ -166,7 +167,7 @@ const ABOUT: Partial<Record<RoleKey, string>> = {
         <app-form-sheet
           eyebrow="Roles y permisos"
           title="Nuevo rol"
-          subtitle="Empieza con los permisos de otro y luego ajusta los que quieras."
+          subtitle="Empieza con un puesto común o con los permisos de otro rol, y luego ajusta los que quieras."
           spot="roles"
           submitLabel="Crear rol"
           [saving]="store.busy() === 'create-role'"
@@ -175,13 +176,13 @@ const ABOUT: Partial<Record<RoleKey, string>> = {
           (cancel)="newOpen.set(false)"
         >
           <app-form-field label="Nombre" for="nr-name" [required]="true" [error]="newFields()['name'] ?? (newTried() && nName().trim().length < 2 ? 'Escribe un nombre de al menos 2 letras.' : null)">
-            <app-input inputId="nr-name" placeholder="Ej. Supervisor de noche" [(value)]="nName" />
+            <app-input inputId="nr-name" placeholder="Ej. Encargado de parqueos" [(value)]="nName" />
           </app-form-field>
           <app-form-field label="Descripción" for="nr-desc" [optional]="true">
             <app-input inputId="nr-desc" placeholder="Para qué sirve, en una línea" [(value)]="nDesc" />
           </app-form-field>
           <app-form-field label="Empezar con los permisos de" [error]="newFields()['permissions'] ?? (newTried() && !nBase() ? 'Elige un rol de partida.' : null)">
-            <app-select [options]="roleOptions()" [(value)]="nBase" placeholder="Elige un rol" ariaLabel="Rol de partida" />
+            <app-select [options]="baseOptions()" [(value)]="nBase" placeholder="Elige un puesto o un rol" ariaLabel="Rol de partida" />
           </app-form-field>
           <app-checkbox [(checked)]="nScoped">Solo ve sus propiedades asignadas o propias</app-checkbox>
           <p class="text-[12.5px] text-text-secondary">Solo se copian los permisos que tú también tienes.</p>
@@ -225,6 +226,11 @@ export class RolesPanelComponent {
   });
   protected readonly customRoles = computed(() => this.store.roles().filter((r) => !r.is_system));
   protected readonly roleOptions = computed<SelectOption[]>(() => [...this.systemRoles(), ...this.customRoles()].map((r) => ({ value: r.key, label: r.name })));
+  /** Puestos comunes y luego los roles que ya existen. */
+  protected readonly baseOptions = computed<SelectOption[]>(() => [
+    ...ROLE_TEMPLATES.map((t) => ({ value: t.key, label: `${t.name} (puesto común)` })),
+    ...this.roleOptions(),
+  ]);
   protected readonly roleKey = computed(() => this.rol() ?? 'admin');
   protected readonly role = computed(() => this.store.roles().find((r) => r.key === this.roleKey()) ?? null);
   protected readonly summary = computed(() => roleSummary(this.role()?.permissions ?? [], this.detail()));
@@ -351,7 +357,7 @@ export class RolesPanelComponent {
 
   protected async createRole(): Promise<void> {
     this.newTried.set(true);
-    const base = this.store.roles().find((r) => r.key === this.nBase());
+    const base = [...ROLE_TEMPLATES, ...this.store.roles()].find((r) => r.key === this.nBase());
     if (this.nName().trim().length < 2 || !base) return;
     const res = await this.store.createRole({
       name: this.nName().trim(),

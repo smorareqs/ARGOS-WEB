@@ -3,7 +3,17 @@ import { ToastService } from '../../../core/services/toast.service';
 import { SessionStore } from '../../../core/store/session.store';
 import { ApiError, toApiError } from '../../../core/http/api-error';
 import { dayKey } from '../../../shared/utils/time';
-import { AssignableStay, AssignmentDraft, ParkingApi, ParkingAssignment, ParkingSpace } from '../services/parking-api.service';
+import { Place, PlacesService, placeRef } from '../../../core/services/places.service';
+import { AssignableStay, AssignmentDraft, ParkingApi, ParkingAssignment, ParkingSpace, SpaceKind } from '../services/parking-api.service';
+
+/** Espacios iguales que se agregan de una vez. */
+export interface NewSpaces {
+  readonly place: Place;
+  readonly codes: readonly string[];
+  readonly level: string;
+  readonly kind: SpaceKind;
+  readonly covered: boolean;
+}
 
 /** Tienda de Parqueos (W-I1). Vive con la pantalla. */
 @Injectable()
@@ -11,10 +21,12 @@ export class ParkingStore {
   private readonly api = inject(ParkingApi);
   private readonly toast = inject(ToastService);
   private readonly session = inject(SessionStore);
+  private readonly placesApi = inject(PlacesService);
 
   private readonly _spaces = signal<readonly ParkingSpace[]>([]);
   private readonly _assignments = signal<readonly ParkingAssignment[]>([]);
   private readonly _stays = signal<readonly AssignableStay[]>([]);
+  private readonly _places = signal<readonly Place[] | null>(null);
   private readonly _loading = signal(true);
   private readonly _error = signal<string | null>(null);
   private readonly _busy = signal<string | null>(null);
@@ -23,6 +35,8 @@ export class ParkingStore {
   readonly spaces = this._spaces.asReadonly();
   readonly assignments = this._assignments.asReadonly();
   readonly stays = this._stays.asReadonly();
+  /** Dónde puede haber espacios; null mientras carga. */
+  readonly places = this._places.asReadonly();
   readonly loading = this._loading.asReadonly();
   readonly error = this._error.asReadonly();
   readonly busy = this._busy.asReadonly();
@@ -42,7 +56,7 @@ export class ParkingStore {
     this._loading.set(true);
     this._error.set(null);
     try {
-      const [spaces, assignments, stays] = await Promise.all([this.api.spaces(), this.api.assignments(dayKey(-1), dayKey(8)), this.api.stays()]);
+      const [spaces, assignments, stays] = await Promise.all([this.api.spaces(), this.api.assignments(dayKey(-1), dayKey(8)), this.canManage() ? this.api.stays() : []]);
       this._spaces.set(spaces);
       this._assignments.set(assignments);
       this._stays.set(stays);
@@ -82,6 +96,56 @@ export class ParkingStore {
       this.toast.success(`Espacio liberado (${a.plate}).`);
     } catch (err) {
       this.toast.error(toApiError(err).detail);
+    } finally {
+      this._busy.set(null);
+    }
+  }
+
+  async loadPlaces(): Promise<void> {
+    if (this._places()) return;
+    try {
+      this._places.set(await this.placesApi.list());
+    } catch (err) {
+      this._saveError.set(toApiError(err));
+      this._places.set([]);
+    }
+  }
+
+  /** Los agrega uno por uno. Si uno falla, los anteriores ya quedaron. */
+  async createSpaces(n: NewSpaces): Promise<boolean> {
+    this._busy.set('create');
+    this._saveError.set(null);
+    let last = '';
+    try {
+      const existing = new Set(this._spaces().filter((s) => s.building === n.place.name).map((s) => s.code));
+      for (const code of n.codes) {
+        last = code;
+        // Al reintentar tras un error, no repite los que ya entraron.
+        if (existing.has(code)) continue;
+        const s = await this.api.createSpace({ ...placeRef(n.place), code, level: n.level, kind: n.kind, covered: n.covered });
+        this._spaces.update((l) => [...l, s]);
+      }
+      this.toast.success(n.codes.length === 1 ? `Espacio ${last} agregado.` : `${n.codes.length} espacios agregados.`);
+      return true;
+    } catch (err) {
+      const e = toApiError(err);
+      this._saveError.set(new ApiError(e.status, `${last}: ${e.errors[0]?.message ?? e.detail}`));
+      return false;
+    } finally {
+      this._busy.set(null);
+    }
+  }
+
+  async removeSpace(s: ParkingSpace): Promise<boolean> {
+    this._busy.set(s.id);
+    try {
+      await this.api.removeSpace(s.id);
+      this._spaces.update((l) => l.filter((x) => x.id !== s.id));
+      this.toast.success(`Espacio ${s.code} quitado.`);
+      return true;
+    } catch (err) {
+      this.toast.error(toApiError(err).detail);
+      return false;
     } finally {
       this._busy.set(null);
     }
