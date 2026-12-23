@@ -84,10 +84,10 @@ import { TiltDirective } from '../../../../shared/directives/tilt.directive';
     .card:hover .zoom { transform: scale(1.03); }
     .overlay { box-shadow: 0 1px 2px rgba(0,0,0,.08); }
     .plate { position: absolute; right: 6px; top: -26px; display: grid; place-items: center; width: 50px; height: 50px; border-radius: 50%;
-      background: var(--color-surface); box-shadow: 0 0 0 1px rgba(0,56,65,.06), 0 4px 12px rgba(0,56,65,.14); }
+      background: var(--color-surface); box-shadow: 0 0 0 1px rgb(var(--primary-rgb) / 0.06), 0 4px 12px rgb(var(--primary-rgb) / 0.14); }
     .card.is-inactive .cover { filter: grayscale(0.85) opacity(0.75); }
     .card.is-new { border-color: var(--color-secondary); animation: flash 2.4s var(--ease-standard); }
-    @keyframes flash { 0%, 40% { box-shadow: 0 0 0 6px rgba(197,135,60,.22), var(--shadow-e2); } }
+    @keyframes flash { 0%, 40% { box-shadow: 0 0 0 6px rgb(var(--secondary-rgb) / 0.22), var(--shadow-e2); } }
     @media (prefers-reduced-motion: reduce) { .card, .zoom { transition: none; } .card.is-new { animation: none; } }
   `,
 })

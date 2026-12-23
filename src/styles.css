@@ -81,7 +81,7 @@
   }
 
   ::selection {
-    background: rgba(197, 135, 60, 0.28);
+    background: rgb(var(--secondary-rgb) / 0.28);
     color: var(--color-primary);
   }
 
@@ -91,14 +91,14 @@
   }
 
   ::-webkit-scrollbar-thumb {
-    background: rgba(0, 56, 65, 0.14);
+    background: rgb(var(--primary-rgb) / 0.14);
     border: 3px solid transparent;
     background-clip: padding-box;
     border-radius: 10px;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background-color: rgba(0, 56, 65, 0.26);
+    background-color: rgb(var(--primary-rgb) / 0.26);
   }
 }
 
@@ -177,7 +177,7 @@
   }
   .tilt.is-tilting {
     transition: transform 90ms linear, box-shadow var(--dur-base) var(--ease-standard);
-    box-shadow: 0 18px 40px -12px rgba(0, 56, 65, 0.28);
+    box-shadow: 0 18px 40px -12px rgb(var(--primary-rgb) / 0.28);
   }
   .tilt::after {
     content: '';

@@ -85,7 +85,7 @@ export class BoardCardDirective {
   styles: `
     :host { display: block; }
     .col { transition: background-color var(--dur-fast), border-color var(--dur-fast); }
-    .col.is-over { background: rgba(197, 135, 60, 0.07); border-color: var(--color-secondary); }
+    .col.is-over { background: rgb(var(--secondary-rgb) / 0.07); border-color: var(--color-secondary); }
     .card[draggable='true'] { cursor: grab; }
     .card.is-dragging { opacity: 0.45; }
   `,

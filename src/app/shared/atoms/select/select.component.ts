@@ -48,7 +48,7 @@ export interface SelectOption {
     :host { display: block; }
     .sel { border-color: var(--color-border-field); transition: border-color var(--dur-fast), box-shadow var(--dur-base); }
     .sel:hover { border-color: #d3cec1; }
-    .sel:focus { border-color: var(--color-secondary); box-shadow: 0 0 0 4px rgba(197, 135, 60, 0.14); }
+    .sel:focus { border-color: var(--color-secondary); box-shadow: 0 0 0 4px rgb(var(--secondary-rgb) / 0.14); }
     .sel.is-invalid { border-color: var(--color-danger); }
   `,
 })

@@ -98,7 +98,7 @@ import { dayKey, gtq } from '../../../../shared/utils/time';
     @media (min-width: 640px) { .row { gap: 16px; padding: 12px 20px; } }
     li:last-child .row { border-bottom: 0; }
     .row:hover { background: var(--color-surface-soft); }
-    .row.is-active { background: rgba(197, 135, 60, .07); }
+    .row.is-active { background: rgb(var(--secondary-rgb) / 0.07); }
     .row.bad::before { content: ''; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px; border-radius: 0 3px 3px 0; background: var(--st); }
     .tile { display: grid; place-items: center; width: 46px; height: 46px; flex-shrink: 0; border-radius: 13px; box-shadow: inset 0 -2px 0 rgba(0,0,0,.05);
       transition: transform var(--spring-snappy-dur) var(--spring-snappy); }

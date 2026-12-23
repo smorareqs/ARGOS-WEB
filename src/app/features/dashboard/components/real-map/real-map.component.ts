@@ -89,7 +89,7 @@ const reduced = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-
   `,
   styles: `
     :host { display: block; }
-    .frame { height: clamp(320px, 30vw, 440px); background: #dfeaec; box-shadow: inset 0 0 0 1px rgba(0,56,65,.08); }
+    .frame { height: clamp(320px, 30vw, 440px); background: #dfeaec; box-shadow: inset 0 0 0 1px rgb(var(--primary-rgb) / 0.08); }
     @media (max-width: 639px) { .frame { height: 400px; } }
     .chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: var(--radius-pill);
       border: 1px solid var(--color-border-card); background: var(--color-surface); font-size: 11.5px; color: var(--color-text-body); }

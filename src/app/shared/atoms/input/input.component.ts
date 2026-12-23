@@ -70,7 +70,7 @@ import { IconComponent, IconName } from '../icon/icon.component';
         box-shadow var(--dur-base) var(--ease-standard);
     }
     .field:hover { border-color: #d3cec1; }
-    .field.is-focus { border-color: var(--color-secondary); box-shadow: 0 0 0 4px rgba(197, 135, 60, 0.14); }
+    .field.is-focus { border-color: var(--color-secondary); box-shadow: 0 0 0 4px rgb(var(--secondary-rgb) / 0.14); }
     .field.is-invalid { border-color: var(--color-danger); }
     .field.is-invalid.is-focus { box-shadow: 0 0 0 4px rgba(137, 47, 38, 0.1); }
     .argos-input::-ms-reveal, .argos-input::-ms-clear { display: none; }

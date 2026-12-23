@@ -34,7 +34,7 @@ import { UpcomingMaintenance } from '../../models/dashboard.model';
     :host { display: block; }
     .row { display: flex; align-items: center; gap: 14px; padding: 8px 0; }
     .date { display: flex; flex-direction: column; align-items: center; justify-content: center; flex-shrink: 0; width: 46px; height: 48px;
-      border-radius: 12px; background: var(--color-surface); box-shadow: 0 1px 2px rgba(0, 56, 65, 0.06); }
+      border-radius: 12px; background: var(--color-surface); box-shadow: 0 1px 2px rgb(var(--primary-rgb) / 0.06); }
     .date.is-late { background: var(--color-danger-soft); }
     .day { font-family: var(--font-display); font-size: 18px; font-weight: 700; line-height: 1; color: var(--color-primary); }
     .month { margin-top: 3px; font-size: 11px; color: var(--color-text-secondary); }

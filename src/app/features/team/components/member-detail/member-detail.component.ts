@@ -102,8 +102,8 @@ import { RolePickerComponent } from '../role-picker/role-picker.component';
   `,
   styles: `
     :host { display: block; }
-    .head { background: radial-gradient(120% 120% at 100% 0%, #0a4954 0%, #003841 60%); }
-    .glow { background: radial-gradient(circle, rgba(197,135,60,.28), transparent 70%); }
+    .head { background: radial-gradient(120% 120% at 100% 0%, color-mix(in oklab, var(--color-primary) 92%, #fff) 0%, var(--color-primary) 60%); }
+    .glow { background: radial-gradient(circle, rgb(var(--secondary-rgb) / 0.28), transparent 70%); }
   `,
 })
 export class MemberDetailComponent {

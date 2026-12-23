@@ -36,6 +36,18 @@ resortes `--spring-standard` (440 ms), `--spring-snappy` (245), `--spring-bounce
 rebote), `--spring-gentle` (590); cada uno con su `-dur`. Listas: `.reveal` + `--i` (30 ms por
 elemento, máx. 8). Siempre `@media (prefers-reduced-motion: reduce)`.
 
+**Marca por empresa** (2026-12-22): `BrandService` (`core/brand`) pone en `<html>` los cuatro colores
+de la empresa y `data-brand`; el bloque `:root[data-brand]` de los tokens deriva los demás. Para que una
+pantalla la respete:
+
+* Nada de teal o dorado escritos a mano. Usa los tokens y, con transparencia,
+  `rgb(var(--primary-rgb) / 0.08)` o `rgb(var(--secondary-rgb) / 0.2)`.
+* Un estado nunca usa `--color-action` ni `--color-secondary`: usa `success`, `warning`, `danger` o
+  `--color-attention` (atrasos y contadores por atender). Con otra marca, el botón puede ser azul.
+* La columna de hoy en tableros usa `--today-tint`.
+* Los textos no nombran colores ("va en dorado"): di "va resaltado".
+* Landing, acceso y plataforma no llevan marca de empresa.
+
 ## Componentes compartidos (`src/app/shared`)
 
 **Átomos**
@@ -53,18 +65,19 @@ elemento, máx. 8). Siempre `@media (prefers-reduced-motion: reduce)`.
 | `app-logo` | `size`, `tone`, `wordmark`, `intro` | Logo (trazo animado con `intro`) |
 | `app-badge`, `app-checkbox`, `app-input`, `app-select`, `app-spinner`, `app-count-up` | — | Formularios y estados |
 
-**Moléculas:** `app-page-header` (banda blanca a todo el ancho desde 2026-12-07: `title`, `facts`
+**Moléculas:** `app-company-lockup` (logo de la empresa y "Con tecnología de ARGOS"; `name`, `wordmark`,
+`mark`; la firma se oculta bajo `lg` salvo con `always`), `app-page-header` (banda blanca a todo el ancho desde 2026-12-07: `title`, `facts`
 o `subtitle` con " · " que se parte en cifras, acciones como contenido, y las ranuras
 `[headerTabs]` para las pestañas, `[headerCrumbs]` para la ruta de una ficha, `[headerLead]` para
 miniatura o avatar y `[headerMeta]` para insignias; `eyebrow` ya no se muestra; un `HeaderFact`
 con `sample: true` lo quitan las capturas de producto), `app-stat-tile` (label, value,
 total, icon, tone, note), `app-card`, `app-empty-state`, `app-filter-chips`, `app-segmented`,
-`app-tabs` (subpantallas con subrayado y contador; `attention` lo pinta terracota; flechas,
+`app-tabs` (subpantallas con subrayado y contador; `attention` lo pinta con `--color-attention`; flechas,
 Inicio y Fin para moverse; dentro de la cabecera con `headerTabs`),
 `app-unit-tile` (ficha de unidad: `label` corto con `unitLabel(nombre, edificio)`, `code`, `meta`,
 `state` con punto y texto, `people`, `incidents`),
 `app-form-sheet` (formulario en drawer: cabecera con ilustración, campos y pie fijo),
-`app-bar-chart` (una serie, vertical u horizontal, `highlight` en dorado) y
+`app-bar-chart` (una serie, vertical u horizontal, `highlight` en el color de acento) y
 `app-line-chart` (una serie en el tiempo, guía y tooltip),
 `app-menu`, `app-form-field`, `app-search-bar`, `app-avatar-stack`, `app-live-pill`,
 `app-otp-input`, `app-arch-cover` (portada SVG generada de una propiedad), `app-user-picker`

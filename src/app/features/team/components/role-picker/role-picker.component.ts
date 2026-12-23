@@ -41,7 +41,7 @@ import { Role, roleIcon } from '../../models/team.model';
     .opt { border-color: var(--color-border-card); background: var(--color-surface);
       transition: border-color var(--dur-fast), background-color var(--dur-fast), box-shadow var(--dur-base); }
     .opt:hover:not(:disabled) { border-color: var(--color-disabled); }
-    .opt.is-on { border-color: var(--color-secondary); background: rgba(197,135,60,.05); box-shadow: 0 0 0 3px rgba(197,135,60,.12); }
+    .opt.is-on { border-color: var(--color-secondary); background: rgb(var(--secondary-rgb) / 0.05); box-shadow: 0 0 0 3px rgb(var(--secondary-rgb) / 0.12); }
     .ico { background: var(--color-info-soft); color: var(--color-primary); }
     .radio { border-color: var(--color-border-field); transition: border-color var(--dur-fast); }
     .dot { width: 0; height: 0; background: var(--color-secondary); transition: width var(--spring-bounce-dur) var(--spring-bounce), height var(--spring-bounce-dur) var(--spring-bounce); }

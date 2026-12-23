@@ -62,7 +62,7 @@ import { DemoDataNoteComponent } from '../../../../shared/molecules/demo-data-no
     .inv { transition: box-shadow var(--dur-base), transform var(--spring-standard-dur) var(--spring-standard); }
     .inv:hover { box-shadow: var(--shadow-e2); transform: translateY(-2px); }
     .inv.is-new { border-color: var(--color-secondary); animation: flash 2.4s var(--ease-standard); }
-    @keyframes flash { 0%, 40% { box-shadow: 0 0 0 6px rgba(197,135,60,.22); } }
+    @keyframes flash { 0%, 40% { box-shadow: 0 0 0 6px rgb(var(--secondary-rgb) / 0.22); } }
     .leave { animation: out 220ms var(--ease-exit) both; }
     @keyframes out { to { opacity: 0; transform: scale(0.96); } }
   `,
