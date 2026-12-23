@@ -47,7 +47,7 @@ const NAV: readonly NavGroup[] = [
     label: 'Equipo',
     items: [
       { label: 'Colaboradores', icon: 'employees', ink: 'people', route: '/colaboradores', anyOf: ['users.read'] },
-      { label: 'RRHH', icon: 'badge', ink: 'badge', route: '/rrhh', anyOf: ['hr.attendance.manage', 'hr.payroll.manage', 'hr.payroll.export', 'hr.disciplinary.manage', 'hr.requests.team', 'hr.requests.manage', 'hr.schedules.manage', 'hr.schedules.team'] },
+      { label: 'RRHH', icon: 'badge', ink: 'badge', route: '/rrhh', anyOf: ['hr.attendance.manage', 'hr.payroll.manage', 'hr.payroll.export', 'hr.disciplinary.manage', 'hr.requests.team', 'hr.requests.manage', 'hr.evaluations.team', 'hr.evaluations.manage', 'hr.schedules.manage', 'hr.schedules.team'] },
       { label: 'Métricas', icon: 'metrics', ink: 'chart', route: '/metricas', anyOf: ['metrics.team', 'metrics.all'] },
     ],
   },

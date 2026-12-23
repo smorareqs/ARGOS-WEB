@@ -1,0 +1,914 @@
+[
+ {
+  "key": "weekly_performance",
+  "name": "Desempeño semanal",
+  "description": "Inducción y prueba, primeros 2 meses: técnica, ritmo y apego a los estándares.",
+  "definition": {
+   "instructions": "Evalúa la semana completa, no un solo día. Conversa el resultado con la persona antes de guardarlo.",
+   "share_with_employee": true,
+   "asks_property": false,
+   "scale": [
+    {
+     "points": 4,
+     "label": "Excelente",
+     "description": ""
+    },
+    {
+     "points": 3,
+     "label": "Bueno",
+     "description": ""
+    },
+    {
+     "points": 2,
+     "label": "Regular",
+     "description": ""
+    },
+    {
+     "points": 1,
+     "label": "Deficiente",
+     "description": ""
+    }
+   ],
+   "sections": [
+    {
+     "id": "semana",
+     "title": "Datos de la semana",
+     "items": [
+      {
+       "id": "semana_evaluada",
+       "type": "choice",
+       "label": "Semana evaluada",
+       "help": "",
+       "required": true,
+       "allow_note": false,
+       "rubric": [],
+       "options": [
+        "Semana 1",
+        "Semana 2",
+        "Semana 3",
+        "Semana 4",
+        "Posterior"
+       ],
+       "min": null,
+       "max": null
+      },
+      {
+       "id": "area_rotacion",
+       "type": "choice",
+       "label": "Área de rotación actual",
+       "help": "",
+       "required": true,
+       "allow_note": false,
+       "rubric": [],
+       "options": [
+        "Camarería",
+        "Lavandería",
+        "Guardianía"
+       ],
+       "min": null,
+       "max": null
+      }
+     ]
+    },
+    {
+     "id": "tecnica",
+     "title": "Criterios técnicos",
+     "items": [
+      {
+       "id": "checklists",
+       "type": "rating",
+       "label": "Uso de herramientas y checklists",
+       "help": "",
+       "required": true,
+       "allow_note": false,
+       "rubric": [
+        "Sigue el checklist paso a paso, de forma estricta y sin saltarse elementos en ninguna unidad.",
+        "Utiliza el checklist la mayor parte del tiempo, con omisiones mínimas.",
+        "Olvida marcar o revisar el checklist con frecuencia; requiere recordatorios constantes del supervisor.",
+        "No utiliza el checklist; trabaja de forma desorganizada y sin orden lógico."
+       ],
+       "options": [],
+       "min": null,
+       "max": null
+      },
+      {
+       "id": "calidad",
+       "type": "rating",
+       "label": "Técnica operativa (calidad)",
+       "help": "",
+       "required": true,
+       "allow_note": false,
+       "rubric": [
+        "Logra el estándar de “foto de portada”: camas perfectas, mamparas sin cal, cocina pulida.",
+        "La limpieza y desinfección es buena; solo requiere mínimos ajustes visuales en el acomodo.",
+        "El acabado tiene fallas visibles con frecuencia: manchas, polvo residual, objetos desalineados.",
+        "La limpieza no cumple los estándares básicos; deja áreas sucias o con contaminación cruzada."
+       ],
+       "options": [],
+       "min": null,
+       "max": null
+      },
+      {
+       "id": "tiempo",
+       "type": "rating",
+       "label": "Eficiencia y gestión del tiempo",
+       "help": "",
+       "required": true,
+       "allow_note": false,
+       "rubric": [
+        "Cumple los tiempos estimados de forma autónoma, sin sacrificar la calidad final.",
+        "Termina la unidad a tiempo, pero con poca holgura o ritmo ajustado.",
+        "Excede sistemáticamente el tiempo asignado para la entrega de las unidades.",
+        "El ritmo es ineficiente; retrasa las entregas de check-in o satura los flujos de lavandería."
+       ],
+       "options": [],
+       "min": null,
+       "max": null
+      },
+      {
+       "id": "recursos",
+       "type": "rating",
+       "label": "Cuidado de recursos y EPP",
+       "help": "",
+       "required": true,
+       "allow_note": false,
+       "rubric": [
+        "Manipula químicos y maquinaria con total seguridad; cuida los insumos, amenidades y textiles.",
+        "Utiliza el equipo correctamente, pero a veces desperdicia un poco de producto de limpieza.",
+        "Usa de forma inadecuada químicos o mopas; descuida el equipo o gasta insumos en exceso.",
+        "No utiliza el equipo de protección (EPP) ni respeta las dosificaciones; daña materiales o textiles."
+       ],
+       "options": [],
+       "min": null,
+       "max": null
+      },
+      {
+       "id": "reportes",
+       "type": "rating",
+       "label": "Reporte de daños y proactividad",
+       "help": "",
+       "required": true,
+       "allow_note": false,
+       "rubric": [
+        "Detecta e informa de inmediato averías, faltantes de inventario u objetos olvidados, con evidencia.",
+        "Reporta los daños evidentes, pero omite detalles técnicos menores que nota después.",
+        "Rara vez reporta incidentes de las unidades; asume que otra área resolverá el problema.",
+        "Ignora por completo fallas de mantenimiento evidentes y deja la unidad con averías activas."
+       ],
+       "options": [],
+       "min": null,
+       "max": null
+      }
+     ]
+    },
+    {
+     "id": "actitud",
+     "title": "Actitud",
+     "items": [
+      {
+       "id": "puntualidad",
+       "type": "choice",
+       "label": "Asistencia y puntualidad",
+       "help": "",
+       "required": true,
+       "allow_note": false,
+       "rubric": [],
+       "options": [
+        "Excelente",
+        "Aceptable",
+        "Requiere mejora"
+       ],
+       "min": null,
+       "max": null
+      },
+      {
+       "id": "presion",
+       "type": "choice",
+       "label": "Actitud ante la presión",
+       "help": "",
+       "required": true,
+       "allow_note": false,
+       "rubric": [],
+       "options": [
+        "Mantiene la calma y el orden",
+        "Se abruma pero cumple",
+        "Pierde el enfoque"
+       ],
+       "min": null,
+       "max": null
+      },
+      {
+       "id": "uniforme",
+       "type": "choice",
+       "label": "Cuidado de uniforme y aseo",
+       "help": "",
+       "required": true,
+       "allow_note": false,
+       "rubric": [],
+       "options": [
+        "Impecable y con EPP completo",
+        "Aceptable parcial",
+        "Incumple normas básicas"
+       ],
+       "min": null,
+       "max": null
+      }
+     ]
+    },
+    {
+     "id": "acuerdos",
+     "title": "Retroalimentación y acuerdos",
+     "items": [
+      {
+       "id": "fortalezas",
+       "type": "text",
+       "label": "Fortalezas clave de la semana",
+       "help": "",
+       "required": false,
+       "allow_note": false,
+       "rubric": [],
+       "options": [],
+       "min": null,
+       "max": null
+      },
+      {
+       "id": "corregir",
+       "type": "text",
+       "label": "Áreas específicas a corregir de inmediato",
+       "help": "",
+       "required": false,
+       "allow_note": false,
+       "rubric": [],
+       "options": [],
+       "min": null,
+       "max": null
+      },
+      {
+       "id": "compromisos",
+       "type": "text",
+       "label": "Compromisos del colaborador para la siguiente semana",
+       "help": "",
+       "required": false,
+       "allow_note": false,
+       "rubric": [],
+       "options": [],
+       "min": null,
+       "max": null
+      },
+      {
+       "id": "resultado",
+       "type": "choice",
+       "label": "Resultado global",
+       "help": "",
+       "required": true,
+       "allow_note": false,
+       "rubric": [],
+       "options": [
+        "Aprobado",
+        "En observación"
+       ],
+       "min": null,
+       "max": null
+      }
+     ]
+    }
+   ],
+   "bands": [
+    {
+     "min_percent": 85,
+     "label": "Excelente",
+     "detail": "Apto.",
+     "tone": "success"
+    },
+    {
+     "min_percent": 65,
+     "label": "Bueno",
+     "detail": "En desarrollo.",
+     "tone": "warning"
+    },
+    {
+     "min_percent": 0,
+     "label": "Crítico",
+     "detail": "",
+     "tone": "danger"
+    }
+   ]
+  }
+ },
+ {
+  "key": "attitude",
+  "name": "Actitud",
+  "description": "Comportamiento en el trabajo: puntualidad, comunicación, honestidad y apego a lineamientos.",
+  "definition": {
+   "instructions": "Califica del 1 al 5 lo que has observado. Anota un ejemplo cuando ayude a explicar la nota.",
+   "share_with_employee": false,
+   "asks_property": false,
+   "scale": [
+    {
+     "points": 5,
+     "label": "",
+     "description": ""
+    },
+    {
+     "points": 4,
+     "label": "",
+     "description": ""
+    },
+    {
+     "points": 3,
+     "label": "",
+     "description": ""
+    },
+    {
+     "points": 2,
+     "label": "",
+     "description": ""
+    },
+    {
+     "points": 1,
+     "label": "",
+     "description": ""
+    }
+   ],
+   "sections": [
+    {
+     "id": "actitud",
+     "title": "Criterios de actitud",
+     "items": [
+      {
+       "id": "puntualidad",
+       "type": "rating",
+       "label": "Puntualidad y compromiso",
+       "help": "Llega a tiempo y cumple con los tiempos de entrega establecidos.",
+       "required": true,
+       "allow_note": true,
+       "rubric": [],
+       "options": [],
+       "min": null,
+       "max": null
+      },
+      {
+       "id": "proactividad",
+       "type": "rating",
+       "label": "Proactividad",
+       "help": "Repone amenidades faltantes y avisa sobre daños o artículos agotados.",
+       "required": true,
+       "allow_note": true,
+       "rubric": [],
+       "options": [],
+       "min": null,
+       "max": null
+      },
+      {
+       "id": "adaptabilidad",
+       "type": "rating",
+       "label": "Adaptabilidad",
+       "help": "Mantiene una actitud positiva frente a cambios repentinos en la agenda.",
+       "required": true,
+       "allow_note": true,
+       "rubric": [],
+       "options": [],
+       "min": null,
+       "max": null
+      },
+      {
+       "id": "receptividad",
+       "type": "rating",
+       "label": "Receptividad",
+       "help": "Escucha las sugerencias y aplica las mejoras solicitadas.",
+       "required": true,
+       "allow_note": true,
+       "rubric": [],
+       "options": [],
+       "min": null,
+       "max": null
+      },
+      {
+       "id": "comunicacion",
+       "type": "rating",
+       "label": "Comunicación",
+       "help": "Informa de inmediato cualquier problema grave.",
+       "required": true,
+       "allow_note": true,
+       "rubric": [],
+       "options": [],
+       "min": null,
+       "max": null
+      },
+      {
+       "id": "honestidad",
+       "type": "rating",
+       "label": "Honestidad y confianza",
+       "help": "Reporta de inmediato cualquier pertenencia olvidada por los huéspedes.",
+       "required": true,
+       "allow_note": true,
+       "rubric": [],
+       "options": [],
+       "min": null,
+       "max": null
+      },
+      {
+       "id": "descanso",
+       "type": "rating",
+       "label": "Respeto al descanso ajeno",
+       "help": "Si limpia mientras hay huéspedes cerca, trabaja en silencio y respeta su espacio personal.",
+       "required": true,
+       "allow_note": true,
+       "rubric": [],
+       "options": [],
+       "min": null,
+       "max": null
+      },
+      {
+       "id": "presion",
+       "type": "rating",
+       "label": "Trabajo bajo presión",
+       "help": "Mantiene la calidad y la buena disposición en días de alta demanda, cuando el tiempo es limitado.",
+       "required": true,
+       "allow_note": true,
+       "rubric": [],
+       "options": [],
+       "min": null,
+       "max": null
+      },
+      {
+       "id": "reputacion",
+       "type": "rating",
+       "label": "Cuidado de la reputación",
+       "help": "Habla con respeto de la propiedad, la administración y sus compañeros; entiende que su comportamiento afecta las reseñas.",
+       "required": true,
+       "allow_note": true,
+       "rubric": [],
+       "options": [],
+       "min": null,
+       "max": null
+      },
+      {
+       "id": "riesgos",
+       "type": "rating",
+       "label": "Prevención de riesgos",
+       "help": "Revisa que las ventanas y los chorros queden cerrados y las luces apagadas.",
+       "required": true,
+       "allow_note": true,
+       "rubric": [],
+       "options": [],
+       "min": null,
+       "max": null
+      },
+      {
+       "id": "criterio",
+       "type": "rating",
+       "label": "Uso del sentido común",
+       "help": "Toma decisiones acertadas cuando no localiza a su supervisor.",
+       "required": true,
+       "allow_note": true,
+       "rubric": [],
+       "options": [],
+       "min": null,
+       "max": null
+      },
+      {
+       "id": "lineamientos",
+       "type": "rating",
+       "label": "Apego a lineamientos",
+       "help": "Ejecuta las tareas como se le indicaron, con los estándares de la administración.",
+       "required": true,
+       "allow_note": true,
+       "rubric": [],
+       "options": [],
+       "min": null,
+       "max": null
+      },
+      {
+       "id": "cumplimiento",
+       "type": "rating",
+       "label": "Cumplimiento de tareas",
+       "help": "Atiende las órdenes y prioridades que se le asignan cada día.",
+       "required": true,
+       "allow_note": true,
+       "rubric": [],
+       "options": [],
+       "min": null,
+       "max": null
+      }
+     ]
+    }
+   ],
+   "bands": []
+  }
+ },
+ {
+  "key": "cleaning_quality",
+  "name": "Calidad de limpieza",
+  "description": "Revisión de una unidad terminada: habitación y sala, baño, cocina, pisos y detalles.",
+  "definition": {
+   "instructions": "Recorre la unidad antes de que entre el huésped y califica lo que ves.",
+   "share_with_employee": false,
+   "asks_property": true,
+   "scale": [
+    {
+     "points": 5,
+     "label": "Perfecto",
+     "description": "Calidad de hotel, impecable."
+    },
+    {
+     "points": 4,
+     "label": "Bueno",
+     "description": "Limpio, con un detalle mínimo que mejorar."
+    },
+    {
+     "points": 3,
+     "label": "Regular",
+     "description": "Pasable, pero olvidó zonas visibles o importantes."
+    },
+    {
+     "points": 2,
+     "label": "Malo",
+     "description": "Suciedad evidente, descuidos graves."
+    },
+    {
+     "points": 1,
+     "label": "Inaceptable",
+     "description": "No se limpió el área o está muy sucia."
+    }
+   ],
+   "sections": [
+    {
+     "id": "habitacion",
+     "title": "Habitación y sala",
+     "items": [
+      {
+       "id": "cama",
+       "type": "rating",
+       "label": "Cama",
+       "help": "Sábanas limpias, estiradas, sin arrugas ni cabellos.",
+       "required": true,
+       "allow_note": false,
+       "rubric": [],
+       "options": [],
+       "min": null,
+       "max": null
+      },
+      {
+       "id": "polvo",
+       "type": "rating",
+       "label": "Polvo",
+       "help": "Muebles, lámparas, mesas de noche y clósets sin polvo.",
+       "required": true,
+       "allow_note": false,
+       "rubric": [],
+       "options": [],
+       "min": null,
+       "max": null
+      },
+      {
+       "id": "orden",
+       "type": "rating",
+       "label": "Orden",
+       "help": "Cojines alineados, control remoto visible y armarios revisados.",
+       "required": true,
+       "allow_note": false,
+       "rubric": [],
+       "options": [],
+       "min": null,
+       "max": null
+      }
+     ]
+    },
+    {
+     "id": "bano",
+     "title": "Baño",
+     "items": [
+      {
+       "id": "inodoro",
+       "type": "rating",
+       "label": "Inodoro",
+       "help": "Desinfectado por dentro y por fuera; base y tapa limpias.",
+       "required": true,
+       "allow_note": false,
+       "rubric": [],
+       "options": [],
+       "min": null,
+       "max": null
+      },
+      {
+       "id": "ducha",
+       "type": "rating",
+       "label": "Ducha y lavabo",
+       "help": "Espejos sin manchas, azulejos sin moho y drenajes limpios.",
+       "required": true,
+       "allow_note": false,
+       "rubric": [],
+       "options": [],
+       "min": null,
+       "max": null
+      },
+      {
+       "id": "montaje",
+       "type": "rating",
+       "label": "Montaje",
+       "help": "Toallas limpias dobladas y papel higiénico nuevo con doblez.",
+       "required": true,
+       "allow_note": false,
+       "rubric": [],
+       "options": [],
+       "min": null,
+       "max": null
+      }
+     ]
+    },
+    {
+     "id": "cocina",
+     "title": "Cocina",
+     "items": [
+      {
+       "id": "electrodomesticos",
+       "type": "rating",
+       "label": "Electrodomésticos",
+       "help": "Microondas y refrigerador limpios por dentro y por fuera.",
+       "required": true,
+       "allow_note": false,
+       "rubric": [],
+       "options": [],
+       "min": null,
+       "max": null
+      },
+      {
+       "id": "vajilla",
+       "type": "rating",
+       "label": "Vajilla y superficies",
+       "help": "Platos lavados y secos, barra sin grasa.",
+       "required": true,
+       "allow_note": false,
+       "rubric": [],
+       "options": [],
+       "min": null,
+       "max": null
+      },
+      {
+       "id": "basura",
+       "type": "rating",
+       "label": "Basura",
+       "help": "Bote vacío, desinfectado y con bolsa nueva.",
+       "required": true,
+       "allow_note": false,
+       "rubric": [],
+       "options": [],
+       "min": null,
+       "max": null
+      }
+     ]
+    },
+    {
+     "id": "general",
+     "title": "Pisos y detalles generales",
+     "items": [
+      {
+       "id": "pisos",
+       "type": "rating",
+       "label": "Pisos",
+       "help": "Aspirados, barridos y trapeados; esquinas libres de pelusas.",
+       "required": true,
+       "allow_note": false,
+       "rubric": [],
+       "options": [],
+       "min": null,
+       "max": null
+      },
+      {
+       "id": "contacto",
+       "type": "rating",
+       "label": "Puntos de contacto",
+       "help": "Manijas de puertas e interruptores sin grasa.",
+       "required": true,
+       "allow_note": false,
+       "rubric": [],
+       "options": [],
+       "min": null,
+       "max": null
+      },
+      {
+       "id": "ambiente",
+       "type": "rating",
+       "label": "Ambiente",
+       "help": "Olor fresco y ventilado al entrar a la propiedad.",
+       "required": true,
+       "allow_note": false,
+       "rubric": [],
+       "options": [],
+       "min": null,
+       "max": null
+      }
+     ]
+    },
+    {
+     "id": "cierre",
+     "title": "Notas",
+     "items": [
+      {
+       "id": "notas",
+       "type": "text",
+       "label": "Notas y comentarios sobre los puntos a corregir",
+       "help": "",
+       "required": false,
+       "allow_note": false,
+       "rubric": [],
+       "options": [],
+       "min": null,
+       "max": null
+      }
+     ]
+    }
+   ],
+   "bands": [
+    {
+     "min_percent": 90,
+     "label": "Excelente",
+     "detail": "Lista para recibir huéspedes de 5 estrellas.",
+     "tone": "success"
+    },
+    {
+     "min_percent": 70,
+     "label": "Regular",
+     "detail": "Hay detalles que corregir de inmediato.",
+     "tone": "warning"
+    },
+    {
+     "min_percent": 0,
+     "label": "Inaceptable",
+     "detail": "Hay que repetir el trabajo.",
+     "tone": "danger"
+    }
+   ]
+  }
+ },
+ {
+  "key": "laundry_quality",
+  "name": "Calidad de lavandería",
+  "description": "Control de calidad y orden: clasificación, tiempos, acabado de blancos, insumos y equipos.",
+  "definition": {
+   "instructions": "Marca el desempeño que observaste en cada punto. Usa la nota para el plan de acción.",
+   "share_with_employee": false,
+   "asks_property": false,
+   "scale": [
+    {
+     "points": 3,
+     "label": "Excelente",
+     "description": ""
+    },
+    {
+     "points": 2,
+     "label": "Bueno",
+     "description": ""
+    },
+    {
+     "points": 1,
+     "label": "Debe mejorar",
+     "description": ""
+    }
+   ],
+   "sections": [
+    {
+     "id": "calidad",
+     "title": "Calidad y orden",
+     "items": [
+      {
+       "id": "clasificacion",
+       "type": "rating",
+       "label": "Clasificación y manchas",
+       "help": "Separó la ropa por tipo y aplicó quitamanchas antes del lavado.",
+       "required": true,
+       "allow_note": true,
+       "rubric": [],
+       "options": [],
+       "min": null,
+       "max": null
+      },
+      {
+       "id": "tiempos",
+       "type": "rating",
+       "label": "Tiempos y cuidado",
+       "help": "Sacó la ropa de la secadora apenas terminó el ciclo, sin dejarla enfriar.",
+       "required": true,
+       "allow_note": true,
+       "rubric": [],
+       "options": [],
+       "min": null,
+       "max": null
+      },
+      {
+       "id": "arrugas",
+       "type": "rating",
+       "label": "Control de arrugas",
+       "help": "Sacudió y dobló las sábanas de inmediato con el método de estirado.",
+       "required": true,
+       "allow_note": true,
+       "rubric": [],
+       "options": [],
+       "min": null,
+       "max": null
+      },
+      {
+       "id": "blancos",
+       "type": "rating",
+       "label": "Acabado de blancos",
+       "help": "Sábanas y toallas huelen a limpio, están lisas y sin manchas.",
+       "required": true,
+       "allow_note": true,
+       "rubric": [],
+       "options": [],
+       "min": null,
+       "max": null
+      },
+      {
+       "id": "instrucciones",
+       "type": "rating",
+       "label": "Disciplina e instrucciones",
+       "help": "Siguió al pie de la letra los pasos del manual visual del área.",
+       "required": true,
+       "allow_note": true,
+       "rubric": [],
+       "options": [],
+       "min": null,
+       "max": null
+      },
+      {
+       "id": "insumos",
+       "type": "rating",
+       "label": "Uso de insumos",
+       "help": "Midió correctamente el detergente y el suavizante, sin desperdiciar.",
+       "required": true,
+       "allow_note": true,
+       "rubric": [],
+       "options": [],
+       "min": null,
+       "max": null
+      },
+      {
+       "id": "equipos",
+       "type": "rating",
+       "label": "Limpieza de equipos",
+       "help": "Limpió el filtro de pelusas de la secadora y dejó las máquinas impecables.",
+       "required": true,
+       "allow_note": true,
+       "rubric": [],
+       "options": [],
+       "min": null,
+       "max": null
+      },
+      {
+       "id": "zonas",
+       "type": "rating",
+       "label": "Orden de las zonas",
+       "help": "El piso está despejado, la mesa de doblado vacía y las zonas separadas.",
+       "required": true,
+       "allow_note": true,
+       "rubric": [],
+       "options": [],
+       "min": null,
+       "max": null
+      }
+     ]
+    },
+    {
+     "id": "autonomia",
+     "title": "Autonomía",
+     "items": [
+      {
+       "id": "autonomia",
+       "type": "number",
+       "label": "¿Qué nota le darías a la persona evaluada?",
+       "help": "10: controla el área de lavandería. 1: necesita ayuda constante.",
+       "required": true,
+       "allow_note": false,
+       "rubric": [],
+       "options": [],
+       "min": 1,
+       "max": 10
+      }
+     ]
+    }
+   ],
+   "bands": [
+    {
+     "min_percent": 85,
+     "label": "Excelente",
+     "detail": "Mantiene el estándar.",
+     "tone": "success"
+    },
+    {
+     "min_percent": 65,
+     "label": "Bueno",
+     "detail": "Pequeños descuidos que corregir.",
+     "tone": "warning"
+    },
+    {
+     "min_percent": 0,
+     "label": "Crítico",
+     "detail": "Requiere reentrenamiento inmediato sobre el orden y el planchado.",
+     "tone": "danger"
+    }
+   ]
+  }
+ }
+]

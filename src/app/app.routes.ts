@@ -124,7 +124,7 @@ export const routes: Routes = [
           },
           {
             path: 'rrhh',
-            canActivate: [anyPermissionGuard('hr.attendance.manage', 'hr.payroll.manage', 'hr.payroll.export', 'hr.disciplinary.manage', 'hr.requests.team', 'hr.requests.manage', 'hr.schedules.manage', 'hr.schedules.team')],
+            canActivate: [anyPermissionGuard('hr.attendance.manage', 'hr.payroll.manage', 'hr.payroll.export', 'hr.disciplinary.manage', 'hr.requests.team', 'hr.requests.manage', 'hr.evaluations.team', 'hr.evaluations.manage', 'hr.schedules.manage', 'hr.schedules.team')],
             loadChildren: () => import('./features/hr/hr.routes').then((m) => m.HR_ROUTES),
           },
           {

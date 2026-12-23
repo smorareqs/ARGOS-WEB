@@ -40,6 +40,8 @@ const ENTITY_LABEL: Record<string, string> = {
   payroll_entry: 'Nómina',
   payroll_settings: 'Nómina',
   disciplinary_action: 'Disciplina',
+  evaluation: 'Evaluaciones',
+  evaluation_template: 'Evaluaciones',
 };
 
 /** Fila lista para mostrar: la del backend más su frase y su dispositivo. */
