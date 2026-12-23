@@ -173,7 +173,7 @@ const HOUR_W = 64;
   `,
   styles: `
     .slot { height: 100%; transition: background-color var(--dur-fast); }
-    .slot:not(:disabled):hover { background: rgba(197, 135, 60, 0.1); }
+    .slot:not(:disabled):hover { background: rgb(var(--secondary-rgb) / 0.1); }
     .slot.is-closed { background: repeating-linear-gradient(135deg, transparent 0 5px, var(--color-divider) 5px 6px); }
     .bk { background: color-mix(in srgb, var(--color-teal-muted) 12%, white); border: 1px solid color-mix(in srgb, var(--color-teal-muted) 30%, white); box-shadow: inset 3px 0 0 var(--color-teal-muted); }
     .bk .x { opacity: 0; }

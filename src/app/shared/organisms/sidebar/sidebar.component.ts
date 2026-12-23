@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { IconComponent, IconName } from '../../atoms/icon/icon.component';
+import { LogoComponent } from '../../atoms/logo/logo.component';
 import { AvatarComponent } from '../../atoms/avatar/avatar.component';
 import { INK_COLORS, InkIconComponent, InkIconName } from '../../atoms/ink-icon/ink-icon.component';
 
@@ -41,7 +42,7 @@ export interface SidebarUser {
 @Component({
   selector: 'app-sidebar',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, RouterLinkActive, IconComponent, AvatarComponent, InkIconComponent],
+  imports: [RouterLink, RouterLinkActive, IconComponent, AvatarComponent, LogoComponent, InkIconComponent],
   host: {
     class: 'sidebar-host',
     '[class.is-open]': 'open()',
@@ -91,6 +92,9 @@ export interface SidebarUser {
           <div class="truncate text-[10.5px] text-text-secondary">{{ user().rol }} · {{ tenant() }}</div>
         </div>
       </div>
+      @if (signature()) {
+        <div class="mt-3 flex items-center justify-center gap-1.5 text-[10.5px] text-text-secondary lg:hidden">Con tecnología de <app-logo [size]="11" /></div>
+      }
     </nav>
   `,
   styles: `
@@ -101,7 +105,7 @@ export interface SidebarUser {
     :host(.is-open) { visibility: visible; opacity: 1; transform: none;
       transition: opacity var(--dur-fast) var(--ease-standard), transform var(--spring-snappy-dur) var(--spring-snappy), visibility 0s; }
     @media (max-width: 639px) { :host { left: 8px; width: min(292px, calc(100vw - 16px)); } }
-    .side { background: var(--color-surface); box-shadow: 0 0 0 1px rgba(0, 56, 65, .06), 0 18px 48px rgba(0, 56, 65, .22); }
+    .side { background: var(--color-surface); box-shadow: 0 0 0 1px rgb(var(--primary-rgb) / 0.06), 0 18px 48px rgb(var(--primary-rgb) / 0.22); }
     .list { scrollbar-width: none; }
     .nav-item { position: relative; display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 10px; border-radius: 10px;
       font-size: 14px; font-weight: 600; color: var(--color-primary); outline: none; transition: background var(--dur-fast); }
@@ -123,6 +127,8 @@ export class SidebarComponent {
   readonly user = input.required<SidebarUser>();
   readonly tenant = input<string>('');
   readonly open = input<boolean>(false);
+  /** Firma de ARGOS al pie (en móvil no cabe junto al logo de la empresa). */
+  readonly signature = input<boolean>(false);
 
   readonly navigate = output<void>();
   /** El cursor entra (true) o sale (false) del panel: el layout cierra el vistazo. */

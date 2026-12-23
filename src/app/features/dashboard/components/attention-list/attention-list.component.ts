@@ -48,7 +48,7 @@ const KIND_ICON: Record<AlertKind, InkIconName> = {
   styles: `
     :host { display: block; }
     .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 12px 14px; border-radius: var(--radius-card);
-      background: var(--color-surface); box-shadow: 0 1px 2px rgba(0,56,65,.05), 0 4px 14px rgba(0,56,65,.045); }
+      background: var(--color-surface); box-shadow: 0 1px 2px rgb(var(--primary-rgb) / 0.05), 0 4px 14px rgb(var(--primary-rgb) / 0.045); }
     .title { flex: 1 1 220px; min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
       font-size: 13.5px; line-height: 1.45; color: var(--color-text-body); text-wrap: pretty; }
     .title b { font-weight: 700; color: var(--color-primary); }

@@ -65,7 +65,7 @@ const PLACE_VIEW_KEY = 'argos.inicio.vista';
       font-size: 21px; font-weight: 700; letter-spacing: -0.3px; color: var(--color-primary); text-wrap: balance; }
     .count { display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 7px; border-radius: 99px;
       background: var(--color-action); font-family: var(--font-sans); font-size: 12.5px; font-weight: 700; color: #fff; }
-    .side + .side { margin-top: 28px; padding-top: 22px; border-top: 1px solid rgba(0, 56, 65, 0.1); }
+    .side + .side { margin-top: 28px; padding-top: 22px; border-top: 1px solid rgb(var(--primary-rgb) / 0.1); }
     .side-head { margin-bottom: 8px; }
     .side-title { margin-right: auto; font-size: 14.5px; font-weight: 700; color: var(--color-primary); }
     .more { border-radius: 6px; font-size: 13px; font-weight: 700; color: var(--color-action); transition: color var(--dur-fast); }

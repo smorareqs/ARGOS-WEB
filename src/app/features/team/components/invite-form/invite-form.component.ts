@@ -119,7 +119,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
     .pchip:hover { border-color: var(--color-disabled); }
     .pchip.is-on { background: var(--color-primary); border-color: var(--color-primary); color: #fff; }
     .ta { border-color: var(--color-border-field); transition: border-color var(--dur-fast), box-shadow var(--dur-base); }
-    .ta:focus { border-color: var(--color-secondary); box-shadow: 0 0 0 4px rgba(197,135,60,.14); }
+    .ta:focus { border-color: var(--color-secondary); box-shadow: 0 0 0 4px rgb(var(--secondary-rgb) / 0.14); }
   `,
 })
 export class InviteFormComponent {

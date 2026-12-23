@@ -5,7 +5,7 @@ import { MockTable, latency, uid } from '../../../core/mocks/mock-utils';
 import { opsPeople } from '../../../core/mocks/demo-ops';
 import { ApiError } from '../../../core/http/api-error';
 import { ROLE_NAMES, RoleKey } from '../../../core/auth/permissions';
-import { CompanyChanges, CompanySettings, RoleDef, RoleDraft, SettingsApi } from './settings-api.service';
+import { CompanyChanges, CompanySettings, LogoKind, RoleDef, RoleDraft, SettingsApi } from './settings-api.service';
 
 const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
 
@@ -35,19 +35,20 @@ export class MockSettingsApi extends SettingsApi {
 
   async saveCompany(changes: CompanyChanges): Promise<CompanySettings> {
     await latency(500, 800);
-    const { logo_file_id: _file, remove_logo, ...fields } = changes;
+    const { logo_file_id: _logo, wordmark_file_id: _wordmark, remove_logo, remove_wordmark, remove_brand, ...fields } = changes;
     for (const f of ['checkin_time', 'checkout_time'] as const) {
       const v = fields[f];
       if (v !== undefined && !HHMM.test(v)) {
         throw new ApiError(422, 'La hora debe tener el formato HH:MM.', [{ location: `body.${f}`, message: 'La hora debe tener el formato HH:MM.' }]);
       }
     }
-    const next = { ...this.companyTable().all()[0], ...fields, ...(remove_logo ? { logo_url: null } : {}) };
+    const next = { ...this.companyTable().all()[0], ...fields, 
+      ...(remove_logo ? { logo_url: null } : {}), ...(remove_wordmark ? { wordmark_url: null } : {}), ...(remove_brand ? { brand: null } : {}) };
     this.companyTable().save([next]);
     return next;
   }
 
-  async uploadLogo(file: File, onProgress?: (pct: number) => void): Promise<CompanySettings> {
+  async uploadLogo(kind: LogoKind, file: File, onProgress?: (pct: number) => void): Promise<CompanySettings> {
     onProgress?.(40);
     const url = await new Promise<string>((resolve) => {
       const reader = new FileReader();
@@ -55,13 +56,13 @@ export class MockSettingsApi extends SettingsApi {
       reader.readAsDataURL(file);
     });
     onProgress?.(100);
-    const next = { ...this.companyTable().all()[0], logo_url: url };
+    const next = { ...this.companyTable().all()[0], [`${kind}_url`]: url };
     this.companyTable().save([next]);
     return next;
   }
 
-  removeLogo(): Promise<CompanySettings> {
-    return this.saveCompany({ remove_logo: true });
+  removeLogo(kind: LogoKind): Promise<CompanySettings> {
+    return this.saveCompany({ [`remove_${kind}`]: true });
   }
 
   async roles(): Promise<readonly RoleDef[]> {
@@ -122,6 +123,8 @@ function seedCompany(tenant: string, name: string, features?: Readonly<Record<st
     legal_name: garrent ? 'Garrent Hospitalidad, S.A.' : 'Costa Limpia, S.A.',
     nit: garrent ? '9876543-2' : '5544332-1',
     logo_url: null,
+    wordmark_url: null,
+    brand: null,
     timezone: 'America/Guatemala',
     currency: 'GTQ',
     checkin_time: '15:00',

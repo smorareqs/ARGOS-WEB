@@ -33,7 +33,7 @@ const DIM: Record<EmptyKind, DimIconName> = {
   `,
   styles: `
     :host { display: block; }
-    .stage { border-radius: 50%; background: radial-gradient(closest-side, rgba(197,135,60,.14), rgba(197,135,60,.05) 62%, transparent); }
+    .stage { border-radius: 50%; background: radial-gradient(closest-side, rgb(var(--secondary-rgb) / 0.14), rgb(var(--secondary-rgb) / 0.05) 62%, transparent); }
   `,
 })
 export class EmptyStateComponent {

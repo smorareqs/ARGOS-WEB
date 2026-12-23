@@ -114,7 +114,7 @@ export class CellDefDirective {
     :host { display: block; }
     .row { transition: background-color var(--dur-fast) var(--ease-standard); }
     .row:hover { background: var(--color-surface-soft); }
-    .row.is-active { background: rgba(197, 135, 60, 0.07); box-shadow: inset 3px 0 0 var(--color-secondary); }
+    .row.is-active { background: rgb(var(--secondary-rgb) / 0.07); box-shadow: inset 3px 0 0 var(--color-secondary); }
     .row:focus-visible { outline-offset: -2px; }
     .sort-ico { transition: transform var(--spring-snappy-dur) var(--spring-snappy), opacity var(--dur-fast); }
     .sort-ico.is-up { transform: rotate(180deg); }

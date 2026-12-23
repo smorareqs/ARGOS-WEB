@@ -81,7 +81,7 @@ const STATUS: Record<PinStatus, { label: string; color: string }> = {
   `,
   styles: `
     :host { display: block; }
-    .card { box-shadow: 0 0 0 1px rgba(0,56,65,.06), 0 12px 32px rgba(0,56,65,.22); animation: card-in 380ms var(--spring-standard) both; }
+    .card { box-shadow: 0 0 0 1px rgb(var(--primary-rgb) / 0.06), 0 12px 32px rgb(var(--primary-rgb) / 0.22); animation: card-in 380ms var(--spring-standard) both; }
     @keyframes card-in { from { opacity: 0; transform: translateY(10px) scale(.97); } }
     .close { position: absolute; right: 8px; top: 8px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
       background: rgba(255,255,255,.95); color: var(--color-primary); box-shadow: var(--shadow-e1); transition: transform var(--dur-fast); }

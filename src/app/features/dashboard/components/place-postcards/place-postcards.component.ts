@@ -66,7 +66,7 @@ interface Card {
     .cards { display: grid; gap: 12px; }
     @media (min-width: 768px) { .cards { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); align-items: start; gap: 18px; } }
     .card { display: grid; grid-template-columns: 92px minmax(0, 1fr); overflow: hidden; border-radius: var(--radius-hero);
-      background: var(--color-surface); box-shadow: 0 1px 2px rgba(0,56,65,.05), 0 6px 20px rgba(0,56,65,.06); }
+      background: var(--color-surface); box-shadow: 0 1px 2px rgb(var(--primary-rgb) / 0.05), 0 6px 20px rgb(var(--primary-rgb) / 0.06); }
     @media (min-width: 768px) { .card { display: flex; flex-direction: column; } }
     .cover { min-height: 92px; overflow: hidden; }
     @media (min-width: 768px) { .cover { height: 116px; } }

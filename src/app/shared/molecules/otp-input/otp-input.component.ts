@@ -44,7 +44,7 @@ import {
     :host { display: block; }
     .cell { border-color: var(--color-border-field);
       transition: border-color var(--dur-fast), box-shadow var(--dur-base), transform var(--spring-bounce-dur) var(--spring-bounce); }
-    .cell:focus { border-color: var(--color-secondary); box-shadow: 0 0 0 4px rgba(197, 135, 60, 0.14); }
+    .cell:focus { border-color: var(--color-secondary); box-shadow: 0 0 0 4px rgb(var(--secondary-rgb) / 0.14); }
     .cell.is-filled { border-color: var(--color-primary); transform: translateY(-2px); }
     .cell.is-invalid { border-color: var(--color-danger); }
     .gap-after { margin-right: 10px; }

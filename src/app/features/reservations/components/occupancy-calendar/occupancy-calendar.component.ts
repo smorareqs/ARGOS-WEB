@@ -109,7 +109,7 @@ const FIRST = typeof window !== 'undefined' && window.innerWidth < 640 ? 112 : 1
     .is-weekend { background: color-mix(in srgb, var(--color-background) 60%, white); }
     .is-today { background: color-mix(in srgb, var(--color-teal-washed) 70%, white); }
     .cell { cursor: crosshair; }
-    .cell.is-sel { background: rgba(197, 135, 60, 0.18); }
+    .cell.is-sel { background: rgb(var(--secondary-rgb) / 0.18); }
     .bar { background: color-mix(in srgb, var(--c) 14%, white); border: 1px solid color-mix(in srgb, var(--c) 35%, white); box-shadow: inset 4px 0 0 var(--c); transition: box-shadow var(--dur-fast), transform var(--spring-snappy-dur) var(--spring-snappy); }
     .bar:hover, .bar:focus-visible { transform: translateY(-1px); box-shadow: inset 4px 0 0 var(--c), var(--shadow-e2); }
     .bar.is-house { background: color-mix(in srgb, var(--c) 24%, white); }

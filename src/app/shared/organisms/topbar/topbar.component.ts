@@ -4,6 +4,7 @@ import { IconComponent } from '../../atoms/icon/icon.component';
 import { LogoComponent } from '../../atoms/logo/logo.component';
 import { AvatarComponent } from '../../atoms/avatar/avatar.component';
 import { TenantMarkComponent } from '../../atoms/tenant-mark/tenant-mark.component';
+import { CompanyLockupComponent } from '../../molecules/company-lockup/company-lockup.component';
 import { SearchBarComponent } from '../../molecules/search-bar/search-bar.component';
 import { MenuComponent } from '../../molecules/menu/menu.component';
 
@@ -17,6 +18,13 @@ export interface TopbarTenant {
   readonly logo: string | null;
 }
 
+/** Logos que subió la empresa: con alguno, la barra muestra su marca. */
+export interface TopbarBrand {
+  readonly name: string;
+  readonly wordmark: string | null;
+  readonly mark: string | null;
+}
+
 export interface TopbarUser {
   readonly nombre: string;
   readonly email: string;
@@ -27,14 +35,15 @@ export interface TopbarUser {
 /**
  * Organismo · barra superior (64 px, ux-ui.md §4.2) a todo el ancho. Capa
  * funcional con material translúcido (ref. Apple): el contenido pasa por
- * debajo y se intuye. A la izquierda, el botón del menú flotante y el logo;
+ * debajo y se intuye. A la izquierda, el botón del menú flotante y el logo (el
+ * de la empresa si lo subió, con la firma de ARGOS);
  * al hacer scroll aparece el título compacto de la página y un filete
  * inferior (cabecera extendida que se condensa, ref. One UI).
  */
 @Component({
   selector: 'app-topbar',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, IconComponent, LogoComponent, AvatarComponent, TenantMarkComponent, SearchBarComponent, MenuComponent],
+  imports: [RouterLink, IconComponent, LogoComponent, AvatarComponent, TenantMarkComponent, CompanyLockupComponent, SearchBarComponent, MenuComponent],
   template: `
     <header
       class="material-glass bar flex h-16 items-center gap-3 px-3 font-sans sm:px-5 lg:px-6"
@@ -54,9 +63,13 @@ export interface TopbarUser {
       >
         <app-icon [name]="menuOpen() ? 'x' : 'menu'" [size]="22" />
       </button>
-      <a routerLink="/inicio" aria-label="ARGOS · Inicio" class="-ml-1 shrink-0 rounded-sm">
-        <span class="hidden sm:block"><app-logo [size]="19" tone="dark" /></span>
-        <span class="block sm:hidden"><app-logo [size]="19" tone="dark" [wordmark]="false" /></span>
+      <a routerLink="/inicio" [attr.aria-label]="(brand()?.name ?? 'ARGOS') + ' · Inicio'" class="-ml-1 shrink-0 rounded-sm">
+        @if (brand(); as b) {
+          <app-company-lockup [name]="b.name" [wordmark]="b.wordmark" [mark]="b.mark" />
+        } @else {
+          <span class="hidden sm:block"><app-logo [size]="19" tone="dark" /></span>
+          <span class="block sm:hidden"><app-logo [size]="19" tone="dark" [wordmark]="false" /></span>
+        }
       </a>
 
       <div class="compact-title flex min-w-0 items-center gap-3" [class.is-on]="scrolled()" [attr.aria-hidden]="!scrolled()">
@@ -152,11 +165,11 @@ export interface TopbarUser {
   styles: `
     :host { display: block; position: sticky; top: 0; z-index: 30; }
     .bar { box-shadow: 0 1px 0 transparent; transition: box-shadow var(--dur-base) var(--ease-standard); }
-    .bar.is-scrolled { box-shadow: 0 1px 0 rgba(0, 56, 65, 0.08); }
+    .bar.is-scrolled { box-shadow: 0 1px 0 rgb(var(--primary-rgb) / 0.08); }
     .compact-title { opacity: 0; transform: translateY(6px); pointer-events: none;
       transition: opacity var(--dur-base) var(--ease-standard), transform var(--spring-standard-dur) var(--spring-standard); }
     .compact-title.is-on { opacity: 1; transform: none; }
-    .nav-toggle.is-on { background: rgba(0, 56, 65, 0.08); }
+    .nav-toggle.is-on { background: rgb(var(--primary-rgb) / 0.08); }
   `,
 })
 export class TopbarComponent {
@@ -164,6 +177,8 @@ export class TopbarComponent {
   readonly scrolled = input<boolean>(false);
   readonly user = input.required<TopbarUser>();
   readonly tenantName = input<string>('');
+  /** Marca de la empresa; null = logo de ARGOS. */
+  readonly brand = input<TopbarBrand | null>(null);
   readonly tenants = input<readonly TopbarTenant[]>([]);
   readonly hasAlerts = input<boolean>(false);
   /** La persona puede entrar a la administración de ARGOS. */

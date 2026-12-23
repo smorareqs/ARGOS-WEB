@@ -16,6 +16,7 @@ import { PLATFORM_KEY, TopbarComponent } from '../../shared/organisms/topbar/top
 import { NotificationTrayComponent } from '../../shared/organisms/notification-tray/notification-tray.component';
 import { NotificationsStore } from '../../core/store/notifications.store';
 import { PLATFORM_NAME, SessionStore } from '../../core/store/session.store';
+import { BrandService } from '../../core/brand/brand.service';
 import { ToastService } from '../../core/services/toast.service';
 import { buildNav } from './navigation';
 import { BillingBannerComponent } from '../../shared/molecules/billing-banner/billing-banner.component';
@@ -47,6 +48,7 @@ type NavMode = 'closed' | 'peek' | 'open';
         [scrolled]="scrolled()"
         [user]="topbarUser()"
         [tenantName]="tenantName()"
+        [brand]="brand()"
         [tenants]="tenants()"
         [hasAlerts]="!platformMode() && notifications.hasUnread()"
         [platformAdmin]="platformAdmin()"
@@ -67,6 +69,7 @@ type NavMode = 'closed' | 'peek' | 'open';
         [sections]="nav()"
         [user]="sidebarUser()"
         [tenant]="tenantName()"
+        [signature]="!!brand()"
         [open]="navOpen()"
         (hover)="hoverNav($event)"
         (navigate)="closeNav()"
@@ -126,6 +129,11 @@ export class MainLayoutComponent {
   protected readonly platformMode = this.session.isPlatform;
   protected readonly platformAdmin = this.session.isPlatformAdmin;
   protected readonly tenantName = computed(() => this.session.tenant()?.name ?? PLATFORM_NAME);
+  /** Con logo propio, la barra lleva la marca de la empresa y firma ARGOS. */
+  protected readonly brand = computed(() => {
+    const t = this.session.tenant();
+    return t?.logo_url || t?.wordmark_url ? { name: t.name, wordmark: t.wordmark_url ?? null, mark: t.logo_url } : null;
+  });
   /** Clave del outlet: al cambiar de empresa se recrea la página activa. */
   protected readonly outletView = computed(() => ({ key: this.session.tenant()?.id ?? 'platform' }));
   protected readonly sidebarUser = computed(() => {
@@ -142,6 +150,9 @@ export class MainLayoutComponent {
 
   constructor() {
     inject(DestroyRef).onDestroy(() => clearTimeout(this.hoverTimer));
+
+    // Colores de la empresa mientras se está en el panel.
+    inject(BrandService).start(inject(DestroyRef));
 
     // Campana: sondeo de la bandeja mientras no haya WebSocket; al cambiar de
     // empresa se vuelve a leer.

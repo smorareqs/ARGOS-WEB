@@ -688,6 +688,26 @@ Los equipos en campo salieron de la cabecera, porque ya están en el resumen. La
 
 **Pendiente:** el veredicto del usuario sobre esta vuelta.
 
+## Marca por empresa (2026-12-22)
+
+El cliente pidió ver su marca en el panel. Una empresa puede poner su logo y su paleta en
+Configuración → Marca; si no lo hace, todo queda con el aspecto de ARGOS.
+
+* **Cuatro colores, no veinte.** La empresa elige principal, botones, acento y fondo. El resto
+  (fondos suaves, bordes, grises, sombras, trazo de los dibujos) sale de ellos con `color-mix` en
+  `argos-tokens.css`, bloque `:root[data-brand]`. Así una paleta corta no rompe ninguna pantalla.
+* **Los estados no se personalizan.** Éxito, aviso, peligro y atraso significan lo mismo en todas las
+  empresas. Con la primera marca probada, los botones quedaron del mismo azul que "terminadas" y las
+  retrasadas dejaron de distinguirse en la barra del día; por eso existe `--color-attention`.
+* **Se revisa el contraste.** Principal y botones necesitan 4.5:1 sobre blanco. Si no llegan, el campo lo
+  dice y ofrece el tono más cercano que sí sirve. La API aplica la misma regla.
+* **"Con tecnología de ARGOS".** `app-company-lockup` pone el logo de la empresa, un filete y la firma. En
+  pantallas chicas la firma va al pie del menú, para no apretar la barra.
+* **Dónde no aplica:** landing, acceso y administración de ARGOS. Ahí la marca es ARGOS.
+* **Garrent** usa la guía de Entre Arenas: Space Cadet `#12304E` en títulos y botones, Weldon Blue
+  `#709AA4` de acento y fondo `#F4F3F2`, sacado de su Silver Sand. Se probó un botón `#4D7480` (Weldon
+  Blue oscurecido) y se descartó: no es un color de la guía y contrasta menos.
+
 ## Pendiente de decidir
 
 * **Tipografía de la app:** la web ya usa Plus Jakarta Sans; la app sigue en EB Garamond +

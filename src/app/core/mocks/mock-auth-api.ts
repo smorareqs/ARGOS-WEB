@@ -5,6 +5,7 @@ import {
   InvitationPreview,
   LoginRequest,
   MeResponse,
+  MeTenant,
   ProfileUpdate,
   RefreshResponse,
   SelectTenantRequest,
@@ -21,6 +22,7 @@ import {
   DemoUser,
   ROLE_PERMISSIONS,
   membershipsOf,
+  mockTenantKey,
   tenantById,
 } from './demo-seed';
 import { MockTable, latency, uid } from './mock-utils';
@@ -124,7 +126,7 @@ export class MockAuthApi extends AuthApi {
       tenant: {
         id: tenant.id,
         name: tenant.name,
-        logo_url: null,
+        ...mockBrand(tenant),
         timezone: 'America/Guatemala',
         currency: 'GTQ',
         features: tenant.features,
@@ -225,4 +227,10 @@ export class MockAuthApi extends AuthApi {
     this.lastAccess = token;
     return token;
   }
+}
+
+/** Marca que guardó Configuración en la demo (misma tabla que MockSettingsApi). */
+function mockBrand(tenant: { readonly id: string; readonly name: string }): Pick<MeTenant, 'logo_url' | 'wordmark_url' | 'brand'> {
+  const saved = new MockTable<Partial<MeTenant>>(`settings_v2_${mockTenantKey(tenant)}`, () => []).peek()[0];
+  return { logo_url: saved?.logo_url ?? null, wordmark_url: saved?.wordmark_url ?? null, brand: saved?.brand ?? null };
 }

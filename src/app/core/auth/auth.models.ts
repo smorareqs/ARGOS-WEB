@@ -1,3 +1,4 @@
+import { BrandPalette } from '../brand/brand';
 import { FeatureFlag, Permission, RoleKey } from './permissions';
 
 /**
@@ -61,6 +62,10 @@ export interface MeTenant {
   readonly id: string;
   readonly name: string;
   readonly logo_url: string | null;
+  /** Logo horizontal para la barra superior. */
+  readonly wordmark_url?: string | null;
+  /** Colores de la empresa; null o ausente = los de ARGOS. */
+  readonly brand?: BrandPalette | null;
   readonly timezone: string;
   readonly currency: string;
   readonly features: Readonly<Record<FeatureFlag, boolean>>;
