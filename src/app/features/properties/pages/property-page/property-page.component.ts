@@ -26,7 +26,7 @@ import { PropertyCoverComponent } from '../../components/property-cover/property
 import { PropertyFormComponent } from '../../components/property-form/property-form.component';
 import { AccessPanelComponent } from '../../components/access-panel/access-panel.component';
 import { placeOf } from '../../components/property-card/property-card.component';
-import { tr } from '../../../../core/i18n/i18n';
+import { isOne, tr } from '../../../../core/i18n/i18n';
 
 type Tab = 'datos' | 'acceso' | 'checklist' | 'asignados' | 'propietarios' | 'historial';
 
@@ -156,9 +156,9 @@ export class PropertyPageComponent {
   protected readonly headerFacts = computed<HeaderFact[]>(() => {
     const p = this.store.property()!;
     const facts: HeaderFact[] = [{ label: this.typeLabel() }, { label: p.zone ?? p.building_zone ?? p.address ?? tr('Sin ubicación') }];
-    if (p.bedrooms !== null) facts.push({ value: p.bedrooms, label: p.bedrooms === 1 ? tr('habitación') : tr('habitaciones') });
-    if (p.bathrooms !== null) facts.push({ value: p.bathrooms, label: p.bathrooms === 1 ? tr('baño') : tr('baños') });
-    if (p.max_guests !== null) facts.push({ value: p.max_guests, label: p.max_guests === 1 ? tr('huésped') : tr('huéspedes') });
+    if (p.bedrooms !== null) facts.push({ value: p.bedrooms, label: isOne(p.bedrooms) ? tr('habitación') : tr('habitaciones') });
+    if (p.bathrooms !== null) facts.push({ value: p.bathrooms, label: isOne(p.bathrooms) ? tr('baño') : tr('baños') });
+    if (p.max_guests !== null) facts.push({ value: p.max_guests, label: isOne(p.max_guests) ? tr('huésped') : tr('huéspedes') });
     return facts;
   });
 

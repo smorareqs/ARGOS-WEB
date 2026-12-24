@@ -128,8 +128,8 @@ node .claude/skills/argos-redesign/scripts/panel.mjs --routes /inicio --clip "ap
 * Si cambió **Inicio**, vuelve a tomar la captura de producto de la landing:
   1. Corre `panel.mjs --routes /inicio --scale 2 --hide-notes`.
   2. Convierte el PNG a WebP 2880×1800, con calidad cerca de 82.
-  3. Guárdalo en `public/images/producto/panel-inicio.webp`, y la captura en inglés en
-     `panel-inicio-en.webp`.
+  3. Guárdalo en `public/images/producto/panel-inicio.webp`, y las capturas en inglés y
+     francés en `panel-inicio-en.webp` y `panel-inicio-fr.webp`.
 
 ## 7 · Documentar y cerrar
 

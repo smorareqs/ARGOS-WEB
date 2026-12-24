@@ -143,8 +143,8 @@ export const STATUS_LABEL: Record<SubscriptionStatus, string> = {
   trialing: tr('En prueba'),
   active: tr('Al día'),
   past_due: tr('Pago vencido'),
-  suspended: tr('Suspendida'),
-  cancelled: tr('Cancelada'),
+  suspended: tr('Suspendida##suscripción'),
+  cancelled: tr('Cancelada##suscripción'),
 };
 
 export const INVOICE_LABEL: Record<InvoiceStatus, { readonly label: string; readonly tone: 'success' | 'warning' | 'neutral' | 'danger' }> = {
@@ -193,7 +193,7 @@ export function overLimits(p: Plan, u: Usage): string[] {
 }
 
 export function bytesLabel(n: number): string {
-  if (n < 1024 * 1024) return `${Math.max(0, Math.round(n / 1024))} KB`;
+  if (n < 1024 * 1024) return `${Math.max(0, Math.round(n / 1024))} ${tr('KB')}`;
   if (n < 1024 * 1024 * 1024) return `${(n / 1024 / 1024).toFixed(1)} MB`;
   return `${(n / 1024 / 1024 / 1024).toFixed(2)} GB`;
 }

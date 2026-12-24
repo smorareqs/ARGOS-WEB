@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { ApiClient } from './http-api';
 import { Page } from './page';
-import { tr } from '../i18n/i18n';
+import { elides, tr } from '../i18n/i18n';
 
 /**
  * Bitácora de la empresa (`GET /audit`, permiso `audit.read`; fase02.md §4).
@@ -240,8 +240,9 @@ export function auditPhrase(r: AuditRecord): string {
   if (r.action === 'invitation.accepted' || r.action === 'tenant.settings_updated') return verb;
   const label = r.entity_label ?? savedLabel(r) ?? r.property_code;
   // "Diego registró una solicitud de Diego" → "Diego registró una solicitud".
-  if (label && label === r.actor_name && / (de|of|for|from)$/.test(verb)) return verb.replace(/ \S+$/, '');
-  return label ? `${verb} ${label}` : verb.replace(/ (de|en|para|a|of|at|for|from|in)$/, '');
+  if (label && label === r.actor_name && / (de|of|for|from|pour)$/.test(verb)) return verb.replace(/ \S+$/, '');
+  if (!label) return verb.replace(/ (de|en|para|a|of|at|for|from|in|à|pour)$/, '');
+  return verb.endsWith(' de') && elides(label) ? `${verb.slice(0, -1)}'${label}` : `${verb} ${label}`;
 }
 
 /** Navegador y sistema a partir del agente de usuario ("Chrome · Windows"). */

@@ -74,7 +74,7 @@ import { tr } from '../../../../core/i18n/i18n';
         </div>
         <div class="flex gap-2.5">
           <app-button class="max-sm:hidden" variant="tertiary" (pressed)="cancel.emit()">{{ tr('Cancelar') }}</app-button>
-          <app-button variant="primary" type="submit" [loading]="store.busy() === 'evaluation'"><span>{{ tr('Guardar') }}<span class="max-sm:hidden">{{ editing() ? tr(' cambios') : tr(' evaluación') }}</span></span></app-button>
+          <app-button variant="primary" type="submit" [loading]="store.busy() === 'evaluation'"><span>{{ tr('Guardar') }}<span class="max-sm:hidden">{{ editing() ? tr(' cambios##guardar') : tr(' evaluación##guardar') }}</span></span></app-button>
         </div>
       </footer>
     </form>

@@ -32,7 +32,7 @@ import { tr } from '../../../../core/i18n/i18n';
           </div>
           <div class="mt-0.5 text-[11.5px] uppercase tracking-[1px] text-text-secondary">{{ kinds[c.kind] }}</div>
           <ul class="mt-4 space-y-2 text-[12.5px]">
-            <li class="flex items-center gap-2" [class]="c.requires_deposit ? 'text-primary' : 'text-text-secondary'"><app-icon [name]="c.requires_deposit ? 'check' : 'x'" [size]="15" />{{ c.requires_deposit ? tr('Depósito{0}', (c.default_deposit_amount ? tr(' de {0}', money(c.default_deposit_amount)) : '')) : tr('Sin depósito (lo cubre el canal)') }}</li>
+            <li class="flex items-center gap-2" [class]="c.requires_deposit ? 'text-primary' : 'text-text-secondary'"><app-icon [name]="c.requires_deposit ? 'check' : 'x'" [size]="15" />{{ c.requires_deposit ? tr('Depósito{0}', (c.default_deposit_amount ? tr(' de {0}##reservas', money(c.default_deposit_amount)) : '')) : tr('Sin depósito (lo cubre el canal)') }}</li>
             <li class="flex items-center gap-2" [class]="c.has_checkin ? 'text-primary' : 'text-text-secondary'"><app-icon [name]="c.has_checkin ? 'check' : 'x'" [size]="15" />{{ c.has_checkin ? tr('Registro y check-in formal') : tr('Entrada y salida automáticas') }}</li>
             <li class="flex items-center gap-2 text-text-secondary"><app-icon name="calendar-check" [size]="15" />{{ c.kind === 'direct' ? tr('Se crean desde ARGOS') : plural(c.feeds_count, tr('calendario iCal'), tr('calendarios iCal')) }}</li>
           </ul>

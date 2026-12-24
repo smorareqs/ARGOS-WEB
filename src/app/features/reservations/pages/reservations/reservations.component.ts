@@ -237,7 +237,7 @@ export class ReservationsComponent {
       { value: 'incomplete', label: tr('Por completar'), count: c((r) => r.incomplete), dot: 'var(--color-warning)' },
       { value: 'checked_in', label: tr('En casa'), count: c((r) => r.status === 'checked_in') },
       { value: 'past', label: tr('Pasadas'), count: c((r) => r.status === 'checked_out' || (isLive(r) && r.check_out_date < this.today)) },
-      { value: 'cancelled', label: tr('Canceladas'), count: c((r) => !isLive(r)) },
+      { value: 'cancelled', label: tr('Canceladas##reservas'), count: c((r) => !isLive(r)) },
     ];
   });
 

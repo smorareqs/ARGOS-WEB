@@ -8,7 +8,7 @@ import { ButtonComponent } from '../../../../shared/atoms/button/button.componen
 import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
 import { Building, Property, TYPE_LABEL, TodayStatus, settingOf } from '../../models/property.model';
 import { STATUS_META, gapsOf } from '../../models/property-status';
-import { tr } from '../../../../core/i18n/i18n';
+import { isOne, tr } from '../../../../core/i18n/i18n';
 
 interface GroupFact {
   readonly value: number | string;
@@ -191,7 +191,7 @@ export class PropertyGroupsComponent {
       .map((p) => this.unit(p, b))
       .sort((x, y) => Number(y.p.is_active) - Number(x.p.is_active) || x.label.localeCompare(y.label, 'es', { numeric: true }));
     const n = props.length;
-    const noun = b ? (n === 1 && total === null ? tr('unidad') : tr('unidades')) : n === 1 ? tr('propiedad') : tr('propiedades');
+    const noun = b ? (isOne(n) && total === null ? tr('unidad') : tr('unidades')) : isOne(n) ? tr('propiedad') : tr('propiedades');
     const facts: GroupFact[] = [{ value: total !== null && total !== n ? tr('{0} de {1}', n, total) : n, label: noun }];
     const active = props.filter((p) => p.is_active);
     for (const [status, one, many] of TODAY) {
@@ -228,7 +228,7 @@ export class PropertyGroupsComponent {
 
 /** Lo que dice la ficha: estado del día, lo que falta o nada si está al día. */
 function stateOf(p: Property): UnitState | null {
-  if (!p.is_active) return { label: tr('Inactiva'), dot: 'var(--color-text-muted)', tone: 'muted' };
+  if (!p.is_active) return { label: tr('Inactiva##propiedad'), dot: 'var(--color-text-muted)', tone: 'muted' };
   if (p.today_status) {
     const m = STATUS_META[p.today_status];
     return { label: m.label, dot: m.dot };

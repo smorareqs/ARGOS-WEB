@@ -12,7 +12,7 @@ import { InputComponent } from '../../../../shared/atoms/input/input.component';
 import { SelectComponent } from '../../../../shared/atoms/select/select.component';
 import { FormFieldComponent } from '../../../../shared/molecules/form-field/form-field.component';
 import { EmptyStateComponent } from '../../../../shared/molecules/empty-state/empty-state.component';
-import { tr } from '../../../../core/i18n/i18n';
+import { isOne, tr } from '../../../../core/i18n/i18n';
 
 /**
  * W-H5 · Huéspedes: directorio con búsqueda por nombre, correo o documento,
@@ -102,7 +102,7 @@ export class GuestsPanelComponent {
           <app-avatar [initials]="g.full_name.slice(0, 1)" [name]="g.full_name" [size]="52" />
           <div class="min-w-0">
             <h2 class="font-display text-[22px] font-semibold leading-tight text-primary">{{ g.full_name }}</h2>
-            <p class="text-[12.5px] text-text-secondary">{{ g.stays }} {{ g.stays === 1 ? tr('estancia') : tr('estancias') }}{{ g.nationality ? ' · ' + g.nationality : '' }}</p>
+            <p class="text-[12.5px] text-text-secondary">{{ g.stays }} {{ isOne(g.stays) ? tr('estancia') : tr('estancias') }}{{ g.nationality ? ' · ' + g.nationality : '' }}</p>
           </div>
         </div>
         @if (g.blacklisted) {
@@ -177,6 +177,7 @@ export class GuestsPanelComponent {
 })
 export class GuestDetailComponent {
   protected readonly tr = tr;
+  protected readonly isOne = isOne;
   protected readonly store = inject(ReservationsStore);
   readonly guest = input.required<GuestDetail>();
   readonly openReservation = output<string>();

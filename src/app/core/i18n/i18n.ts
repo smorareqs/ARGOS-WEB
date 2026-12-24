@@ -8,11 +8,12 @@
  * vive en la URL). El diccionario va en su propio archivo y solo lo descarga
  * quien lo usa.
  */
-export type Lang = 'es' | 'en';
+export type Lang = 'es' | 'en' | 'fr';
 
 export const LANGS: readonly { readonly code: Lang; readonly label: string }[] = [
   { code: 'es', label: 'Español' },
   { code: 'en', label: 'English' },
+  { code: 'fr', label: 'Français' },
 ];
 
 const KEY = 'argos.lang';
@@ -24,11 +25,17 @@ export const isLang = (v: unknown): v is Lang => LANGS.some((l) => l.code === v)
 export const LANG: Lang = read();
 if (typeof document !== 'undefined') document.documentElement.lang = LANG;
 /** Fechas y cifras. En inglés, el británico: 24 horas y el día antes del mes, como en el resto del panel. */
-export const LOCALE = LANG === 'en' ? 'en-GB' : 'es-GT';
+export const LOCALE = { es: 'es-GT', en: 'en-GB', fr: 'fr-FR' }[LANG];
 /** Inicial de cada día, de domingo a sábado. */
 export const DAY_LETTERS = LANG === 'en' ? 'SMTWTFS' : 'DLMMJVS';
 
-const dictionary: Readonly<Record<string, string>> = LANG === 'en' ? await import('./en').then((m) => m.EN).catch(() => ({})) : {};
+const dictionary: Readonly<Record<string, string>> = await load().catch(() => ({}));
+
+function load(): Promise<Readonly<Record<string, string>>> {
+  if (LANG === 'en') return import('./en').then((m) => m.EN);
+  if (LANG === 'fr') return import('./fr').then((m) => m.FR);
+  return Promise.resolve({});
+}
 
 /**
  * Traduce una frase y llena sus huecos: `tr('Revocaste «{0}».', nombre)`.
@@ -44,8 +51,23 @@ export function tr(text: string, ...values: readonly unknown[]): string {
     const found = dictionary[key] ?? (hint < 0 ? key : key.slice(0, hint));
     out = found === text ? text : text.replace(key, () => found);
   }
-  return values.length ? out.replace(/\{(\d)\}/g, (_, i: string) => String(values[Number(i)] ?? '')) : out;
+  return values.length ? fill(out, values) : out;
 }
+
+/** En francés, «de» pierde la e ante vocal: «de Ana» se escribe «d'Ana». */
+export const elides = (next: string): boolean => LANG === 'fr' && /^[aeiouhàâéèêëîïôùûœ]/i.test(next);
+
+function fill(text: string, values: readonly unknown[]): string {
+  return text.replace(/(\b[dD]e )?\{(\d)\}(\.?)/g, (_, de: string | undefined, i: string, dot: string) => {
+    const v = String(values[Number(i)] ?? '');
+    // Un valor que ya trae su punto ("28 déc.") no lleva otro al cerrar la frase.
+    const end = v.endsWith('.') ? '' : dot;
+    return (de && elides(v) ? `${de[0]}'` : (de ?? '')) + v + end;
+  });
+}
+
+/** Si la cuenta va en singular: "1 día"; en francés también "0 jour". */
+export const isOne = (n: number): boolean => n === 1 || (LANG === 'fr' && n >= 0 && n < 2);
 
 /** Cambia el idioma y recarga. `saved`: ya quedó guardado en la cuenta. */
 export function useLang(lang: Lang, saved: boolean): void {

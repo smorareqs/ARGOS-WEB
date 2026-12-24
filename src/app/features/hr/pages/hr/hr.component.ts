@@ -409,7 +409,7 @@ export class HrComponent {
     const pending = this.plan.pending().length;
     if (pending) parts.push(plural(pending, 'solicitud por decidir', 'solicitudes por decidir'));
     const p = this.store.current();
-    if (p) parts.push(tr('Nómina de {0} {1}', LANG === 'es' ? p.name.toLowerCase() : p.name, p.status === 'review' ? tr('en revisión') : tr('abierta')));
+    if (p) parts.push(tr('Nómina de {0} {1}', LANG === 'en' ? p.name : p.name.toLowerCase(), p.status === 'review' ? tr('en revisión') : tr('abierta')));
     if (this.store.pendingAck()) parts.push(plural(this.store.pendingAck(), 'acción esperando acuse', 'acciones esperando acuse'));
     const noOut = this.store.flags().filter((f) => f.flag === 'no_out').length;
     if (this.store.canAttendance() && noOut) parts.push(tr('{0} este mes', plural(noOut, 'día sin salida', 'días sin salida')));

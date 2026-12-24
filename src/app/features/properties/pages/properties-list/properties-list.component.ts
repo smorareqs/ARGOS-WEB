@@ -134,7 +134,7 @@ export class PropertiesListComponent {
         ]
       : [];
     const all: [StatusFilter, string, string?][] = [
-      ['all', tr('Todas')],
+      ['all', tr('Todas##propiedades')],
       ...today,
       ['active', tr('Activas'), STATUS_META.active.dot],
       ['unassigned', tr('Sin asignados'), 'var(--color-warning)'],

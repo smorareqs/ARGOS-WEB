@@ -33,7 +33,7 @@ import { tr } from '../../../../core/i18n/i18n';
                 <div class="flex items-center justify-between gap-2">
                   <span class="truncate text-[11px] uppercase tracking-[1.2px] text-secondary">{{ v.service_type ?? tr('Servicio general') }}</span>
                   @if (!v.is_active) { <app-badge tone="muted" size="sm">{{ tr('Inactivo') }}</app-badge> }
-                  @if (v.open_tickets) { <app-badge tone="warning" size="sm">{{ v.open_tickets }} {{ v.open_tickets === 1 ? tr('abierta') : tr('abiertas') }}</app-badge> }
+                  @if (v.open_tickets) { <app-badge tone="warning" size="sm">{{ v.open_tickets }} {{ v.open_tickets === 1 ? tr('abierta##incidencia') : tr('abiertas') }}</app-badge> }
                 </div>
                 <h3 class="mt-0.5 font-display text-[19px] font-semibold leading-tight text-primary">{{ v.name }}</h3>
                 <p class="mt-1 flex flex-wrap gap-x-3 text-[12.5px] text-text-secondary">
@@ -68,7 +68,7 @@ export class VendorsPanelComponent {
   protected readonly store = inject(MaintenanceStore);
   readonly opened = output<string>();
   protected readonly money = (v: number) => gtq(v, 0);
-  protected readonly hours = (h: number) => (h >= 48 ? `${Math.round(h / 24)} d` : `${Math.round(h)} h`);
+  protected readonly hours = (h: number) => (h >= 48 ? tr('{0} d', Math.round(h / 24)) : `${Math.round(h)} h`);
 
   /** Categoría más frecuente entre sus activos; si no tiene, la que sugiere su especialidad. */
   private readonly kinds = computed(() => {

@@ -13,7 +13,7 @@ import { SpotIconComponent } from '../../../../shared/atoms/spot-icon/spot-icon.
 import { PropertiesApi } from '../../services/properties-api.service';
 import { ChecklistTemplate, TemplateDraft } from '../../models/property.model';
 import { ChecklistEditorComponent } from '../checklist-editor/checklist-editor.component';
-import { tr } from '../../../../core/i18n/i18n';
+import { isOne, tr } from '../../../../core/i18n/i18n';
 
 /**
  * Subpantalla · Plantillas de checklist (W-C4). Cada plantilla muestra sus
@@ -70,7 +70,7 @@ import { tr } from '../../../../core/i18n/i18n';
             <div class="flex items-center gap-4 border-t border-divider px-5 py-3 text-[12px] text-text-secondary">
               <span><b class="tabular text-primary">{{ t.items.length }}</b> {{ tr('puntos') }}</span>
               <span class="flex items-center gap-1"><app-icon name="camera" [size]="13" /> <b class="tabular text-primary">{{ photos(t) }}</b> {{ tr('con foto') }}</span>
-              <span><b class="tabular text-primary">{{ t.properties_count }}</b> {{ t.properties_count === 1 ? tr('propiedad') : tr('propiedades') }}</span>
+              <span><b class="tabular text-primary">{{ t.properties_count }}</b> {{ isOne(t.properties_count) ? tr('propiedad') : tr('propiedades') }}</span>
               <span class="ml-auto flex gap-1" *argosCan="'properties.manage'">
                 <app-button variant="icon" size="sm" [ariaLabel]="tr('Duplicar {0}', t.name)" (pressed)="duplicate(t)"><app-icon name="copy" [size]="15" /></app-button>
                 <app-button variant="icon" size="sm" [ariaLabel]="tr('Borrar {0}', t.name)" (pressed)="remove(t)"><app-icon name="trash" [size]="15" /></app-button>
@@ -96,6 +96,7 @@ import { tr } from '../../../../core/i18n/i18n';
 })
 export class TemplatesPanelComponent {
   protected readonly tr = tr;
+  protected readonly isOne = isOne;
   private readonly api = inject(PropertiesApi);
   private readonly session = inject(SessionStore);
   private readonly confirm = inject(ConfirmService);
@@ -190,7 +191,7 @@ export class TemplatesPanelComponent {
     const ok = await this.confirm.ask({
       title: tr('¿Borrar {0}?', t.name),
       message: t.properties_count
-        ? tr('{0} {1} sin checklist. Las tareas en curso conservan su copia.', t.properties_count, t.properties_count === 1 ? tr('propiedad quedará') : tr('propiedades quedarán'))
+        ? tr('{0} {1} sin checklist. Las tareas en curso conservan su copia.', t.properties_count, isOne(t.properties_count) ? tr('propiedad quedará') : tr('propiedades quedarán'))
         : tr('Ninguna propiedad la usa. Las tareas en curso conservan su copia.'),
       confirmLabel: tr('Borrar plantilla'),
       tone: 'danger',

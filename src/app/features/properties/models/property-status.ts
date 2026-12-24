@@ -21,8 +21,8 @@ export const STATUS_META: Record<TodayStatus | 'active' | 'inactive', StatusMeta
   cleaning: { label: tr('En limpieza'), tone: 'warning', icon: 'broom', dot: 'var(--color-secondary)' },
   pending: { label: tr('Por limpiar'), tone: 'neutral', icon: 'clock', dot: 'var(--color-disabled)' },
   occupied: { label: tr('Ocupada'), tone: 'info', icon: 'door', dot: 'var(--color-primary)' },
-  active: { label: tr('Activa'), tone: 'success', icon: 'check-circle', dot: 'var(--color-success)' },
-  inactive: { label: tr('Inactiva'), tone: 'muted', icon: 'ban', dot: 'var(--color-text-muted)' },
+  active: { label: tr('Activa##propiedad'), tone: 'success', icon: 'check-circle', dot: 'var(--color-success)' },
+  inactive: { label: tr('Inactiva##propiedad'), tone: 'muted', icon: 'ban', dot: 'var(--color-text-muted)' },
 };
 
 export function statusOf(p: Property): StatusMeta {

@@ -189,16 +189,17 @@ La consistencia visual y la reusabilidad se garantizan mediante la estricta impl
 
 ### Idiomas
 
-El panel está en español e inglés (`src/app/core/i18n`). No se usa ninguna librería.
+El panel está en español, inglés y francés (`src/app/core/i18n`). No se usa ninguna librería.
 
 - La clave es la frase en español tal como se escribe en el código: `tr('Guardar')`. Con datos, `tr('Revocaste «{0}».', nombre)`; con cantidades, `plural(n, 'tarea', 'tareas')`.
 - Ningún texto visible va suelto en una plantilla o en un `.ts`: siempre pasa por `tr`, también en `placeholder`, `title` y `aria-label`.
-- La traducción va en `en.ts`. Si falta, se ve la frase en español. `npm run i18n` lista lo que falta, lo que sobra y los huecos que no coinciden: córrelo antes de cada commit.
-- Cuando una misma palabra se traduce distinto según el caso, se aclara con `##`: `tr('Entrada##turno')`. Lo que va después no se muestra.
+- La traducción va en `en.ts` y en `fr.ts`. Si falta, se ve la frase en español. `npm run i18n` lista lo que falta, lo que sobra y los huecos que no coinciden: córrelo antes de cada commit.
+- Cuando una misma palabra se traduce distinto según el caso, se aclara con `##`: `tr('Entrada##turno')`. Lo que va después no se muestra. También cuando cambia el género: en francés, `Activa##propiedad` es «Actif» y `Activa` a secas es «Active».
 - El idioma se decide una vez, al abrir la página, y cambiarlo recarga. Por eso las constantes con textos también salen traducidas. El diccionario solo lo descarga quien lo usa.
 - Fechas y cifras: `LOCALE` de `i18n.ts`, nunca `'es-GT'` escrito a mano.
 - Cada petición lleva `Accept-Language`, y la API devuelve sus propios mensajes ya traducidos. No los traduzcas en la web ni compares contra su texto: usa `status` o el campo (`errors[].location`).
-- Agregar un idioma: sumarlo a `LANGS`, crear su diccionario y agregarlo también en la API.
+- Francés: trato de «vous» y espacio fijo (U+00A0) antes de `: ; ? ! %`. `tr` apocopa «de» y «que» ante vocal al llenar el hueco («d'Ana»). El singular incluye el cero («0 tâche»): usa `isOne(n)` o `plural`, nunca `n === 1`.
+- Agregar un idioma: sumarlo a `LANGS`, `LOCALE` y `load()` en `i18n.ts`, registrar su `locale` de Angular en `app.config.ts`, crear su diccionario, sumarlo a `scripts/i18n.mjs`, tomar la captura de la landing (`panel-inicio-<código>.webp`) y agregarlo también en la API.
 
 ---
 

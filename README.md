@@ -138,7 +138,7 @@ src/app/
 ├── core/
 │   ├── auth/                # contrato de auth, permisos, TokenStorage, *argosCan
 │   ├── guards/              # authGuard, guestGuard, permissionGuard
-│   ├── i18n/                # idiomas: tr(), diccionario en inglés, LanguageService
+│   ├── i18n/                # idiomas: tr(), diccionarios (inglés, francés), LanguageService
 │   ├── http/                # ApiError (RFC 9457), Page<T>
 │   ├── interceptors/        # Bearer + refresh único ante 401
 │   ├── mocks/               # backend simulado: semillas y MockAuthApi

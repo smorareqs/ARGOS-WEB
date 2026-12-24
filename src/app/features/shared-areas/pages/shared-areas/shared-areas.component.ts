@@ -99,7 +99,7 @@ const HOUR_W = 64;
         <div class="overflow-x-auto rounded-card border border-border-card bg-surface shadow-e1">
           <div [style.width.px]="200 + hours().length * hourW">
             <div class="flex border-b border-divider">
-              <div class="sticky left-0 z-[2] w-[200px] shrink-0 bg-surface px-4 py-2.5 text-[10.5px] uppercase tracking-[1px] text-text-secondary">{{ tr('Área') }}</div>
+              <div class="sticky left-0 z-[2] w-[200px] shrink-0 bg-surface px-4 py-2.5 text-[10.5px] uppercase tracking-[1px] text-text-secondary">{{ tr('Área##común') }}</div>
               @for (h of hours(); track h) {
                 <div class="tabular shrink-0 border-l border-divider px-1.5 py-2.5 text-[11px] text-text-secondary" [style.width.px]="hourW">{{ h }}:00</div>
               }
@@ -133,8 +133,8 @@ const HOUR_W = 64;
     <app-drawer [open]="booking()" (openChange)="!$event && go({ reservar: null })" [label]="tr('Reservar área')" [width]="480">
       @if (booking()) {
         <app-form-sheet [eyebrow]="tr('Áreas comunes')" [title]="tr('Reservar para un huésped')" [subtitle]="tr('El huésped recibe el aviso y las reglas del área.')" spot="pool" [submitLabel]="tr('Reservar')" [saving]="store.busy() === 'book'" [error]="generalError()" (submitted)="book()" (cancel)="go({ reservar: null })">
-          <app-form-field [label]="tr('Área')" [required]="true">
-            <app-select [compact]="true" [options]="areaOptions()" [(value)]="fArea" [ariaLabel]="tr('Área')" />
+          <app-form-field [label]="tr('Área##común')" [required]="true">
+            <app-select [compact]="true" [options]="areaOptions()" [(value)]="fArea" [ariaLabel]="tr('Área##común')" />
           </app-form-field>
           <div class="grid grid-cols-2 gap-3">
             <app-form-field [label]="tr('Día')" [required]="true"><app-select [compact]="true" [options]="dayOptions()" [(value)]="fDay" [ariaLabel]="tr('Día')" /></app-form-field>

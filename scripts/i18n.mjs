@@ -5,6 +5,8 @@
  *   npm run i18n              falla si a una frase le falta su traducción o cambió un hueco
  *   npm run i18n -- --todo    imprime lo que falta, por archivo, listo para traducir
  *
+ * Revisa cada idioma por separado (DICTIONARIES).
+ *
  * Las claves salen de `tr('…')` y de las dos palabras de `plural(n, '…', '…')`.
  * `API_TEXTS` son frases que manda el servidor y la web traduce con `tr(valor)`.
  */
@@ -58,21 +60,27 @@ export function collect() {
 const holes = (s) => (s.match(/\{\d\}/g) ?? []).sort().join('');
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const { EN } = await import('../src/app/core/i18n/en.ts');
+  const DICTIONARIES = {
+    en: (await import('../src/app/core/i18n/en.ts')).EN,
+    fr: (await import('../src/app/core/i18n/fr.ts')).FR,
+  };
   const { API_TEXTS } = await import('../src/app/core/i18n/api-texts.ts');
   const keys = collect();
   for (const t of API_TEXTS) if (!keys.has(t)) keys.set(t, 'core/i18n/api-texts.ts');
-  const missing = [...keys].filter(([k]) => !(k in EN));
-  const broken = [...keys].filter(([k]) => k in EN && holes(k) !== holes(EN[k]));
-  const unused = Object.keys(EN).filter((k) => !keys.has(k));
-  if (process.argv.includes('--todo')) {
-    let last = '';
-    for (const [k, f] of missing) { if (f !== last) console.log(`# ${(last = f)}`); console.log(k); }
-  } else {
-    for (const [k, f] of missing) console.log(`Falta: ${f}: ${k}`);
-    for (const [k, f] of broken) console.log(`Huecos distintos: ${f}: ${k} → ${EN[k]}`);
-    for (const k of unused) console.log(`Sin uso: ${k}`);
-    console.log(`${keys.size} frases · faltan ${missing.length} · con huecos distintos ${broken.length} · sin uso ${unused.length}`);
-    process.exitCode = missing.length || broken.length || unused.length ? 1 : 0;
+  for (const [lang, dict] of Object.entries(DICTIONARIES)) {
+    const missing = [...keys].filter(([k]) => !(k in dict));
+    const broken = [...keys].filter(([k]) => k in dict && holes(k) !== holes(dict[k]));
+    const unused = Object.keys(dict).filter((k) => !keys.has(k));
+    if (process.argv.includes('--todo')) {
+      let last = '';
+      if (missing.length) console.log(`## ${lang}`);
+      for (const [k, f] of missing) { if (f !== last) console.log(`# ${(last = f)}`); console.log(k); }
+    } else {
+      for (const [k, f] of missing) console.log(`${lang} · falta: ${f}: ${k}`);
+      for (const [k, f] of broken) console.log(`${lang} · huecos distintos: ${f}: ${k} → ${dict[k]}`);
+      for (const k of unused) console.log(`${lang} · sin uso: ${k}`);
+      console.log(`${lang} · ${keys.size} frases · faltan ${missing.length} · con huecos distintos ${broken.length} · sin uso ${unused.length}`);
+      if (missing.length || broken.length || unused.length) process.exitCode = 1;
+    }
   }
 }
