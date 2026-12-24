@@ -10,6 +10,7 @@ import { Plan } from '../../maintenance/models/maintenance.model';
 import { sampleOps } from './dashboard-api.mock';
 import { projectPins } from './map-projection';
 import { ActivityItem, AlertKind, DashboardAlert, DashboardData, PinStatus, UpcomingMaintenance } from '../models/dashboard.model';
+import { LOCALE, tr } from '../../../core/i18n/i18n';
 
 /** Servicio puro del Inicio (ARCHITECTURE.md §7). Rechaza con ApiError. */
 export abstract class DashboardApi {
@@ -42,12 +43,12 @@ interface RawDashboard {
 }
 
 const KIND: Record<Alert['type'], { kind: AlertKind; action: string }> = {
-  asset_failure: { kind: 'maintenance', action: 'Ver activo' },
-  maintenance_overdue: { kind: 'maintenance', action: 'Programar' },
-  task_late: { kind: 'late', action: 'Reasignar' },
-  low_stock: { kind: 'inventory', action: 'Revisar' },
-  discrepancy_open: { kind: 'inventory', action: 'Revisar' },
-  checkout_alarm_unattended: { kind: 'late', action: 'Atender' },
+  asset_failure: { kind: 'maintenance', action: tr('Ver activo') },
+  maintenance_overdue: { kind: 'maintenance', action: tr('Programar') },
+  task_late: { kind: 'late', action: tr('Reasignar') },
+  low_stock: { kind: 'inventory', action: tr('Revisar') },
+  discrepancy_open: { kind: 'inventory', action: tr('Revisar') },
+  checkout_alarm_unattended: { kind: 'late', action: tr('Atender') },
 };
 
 /**
@@ -98,8 +99,8 @@ export class HttpDashboardApi extends DashboardApi {
 }
 
 function toAlert(a: Alert): DashboardAlert {
-  const k = KIND[a.type] ?? { kind: 'maintenance' as AlertKind, action: 'Ver' };
-  const place = a.property_name ?? 'Toda la empresa';
+  const k = KIND[a.type] ?? { kind: 'maintenance' as AlertKind, action: tr('Ver') };
+  const place = a.property_name ?? tr('Toda la empresa');
   return { id: a.id, kind: k.kind, title: a.message, meta: `${place} · ${ago(a.created_at)}`, action: k.action, link: alertLink(a) };
 }
 
@@ -118,24 +119,24 @@ const ENTITY_ICON: Record<string, IconName> = {
 };
 
 function toActivity(r: AuditRecord): ActivityItem {
-  const time = new Intl.DateTimeFormat('es-GT', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Guatemala' }).format(new Date(r.created_at));
+  const time = new Intl.DateTimeFormat(LOCALE, { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Guatemala' }).format(new Date(r.created_at));
   const tone: ActivityItem['tone'] =
     r.action === 'ticket.created' || r.action === 'asset.status_changed' ? 'danger'
       : r.action.endsWith('.resolved') || r.action.endsWith('.closed') ? 'success'
         : r.action.endsWith('.assigned') || r.action.endsWith('.started') ? 'gold' : 'primary';
-  const meta = [r.actor_name ?? 'El sistema', r.property_code].filter(Boolean).join(' · ');
+  const meta = [r.actor_name ?? tr('El sistema'), r.property_code].filter(Boolean).join(' · ');
   return { time, title: auditPhrase(r), meta, actor: r.actor_name ?? null, icon: ENTITY_ICON[r.entity] ?? 'logbook', tone };
 }
 
 function toUpcoming(p: Plan): UpcomingMaintenance {
   const meta: Record<Plan['due_state'], { tone: BadgeTone; label: string }> = {
-    overdue: { tone: 'danger', label: 'Vencido' },
-    upcoming: { tone: 'warning', label: 'Toca pronto' },
-    ok: { tone: 'info', label: 'Programado' },
-    inactive: { tone: 'muted', label: 'Pausado' },
+    overdue: { tone: 'danger', label: tr('Vencido') },
+    upcoming: { tone: 'warning', label: tr('Toca pronto') },
+    ok: { tone: 'info', label: tr('Programado') },
+    inactive: { tone: 'muted', label: tr('Pausado') },
   };
   return {
-    id: p.id, date: p.next_due_at, property: p.property_code ?? p.building_name ?? 'Sin ubicación',
+    id: p.id, date: p.next_due_at, property: p.property_code ?? p.building_name ?? tr('Sin ubicación'),
     system: `${p.asset_name} · ${p.name}`, ...meta[p.due_state],
   };
 }
@@ -143,7 +144,7 @@ function toUpcoming(p: Plan): UpcomingMaintenance {
 /** "hace 12 min", "hace 3 h", "hace 2 d". */
 function ago(iso: string): string {
   const min = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60_000));
-  if (min < 60) return `hace ${min} min`;
+  if (min < 60) return tr('hace {0} min', min);
   const h = Math.round(min / 60);
-  return h < 24 ? `hace ${h} h` : `hace ${Math.round(h / 24)} d`;
+  return h < 24 ? tr('hace {0} h', h) : tr('hace {0} d', Math.round(h / 24));
 }

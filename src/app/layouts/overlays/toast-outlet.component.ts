@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { ToastService } from '../../core/services/toast.service';
 import { IconComponent } from '../../shared/atoms/icon/icon.component';
+import { tr } from '../../core/i18n/i18n';
 
 /**
  * Pila de toasts abajo a la derecha (ux-ui.md §3.5). Región `polite`: se
@@ -43,7 +44,7 @@ import { IconComponent } from '../../shared/atoms/icon/icon.component';
           <button
             type="button"
             class="flex h-7 w-7 shrink-0 items-center justify-center rounded-sm text-white/55 hover:bg-white/10 hover:text-white"
-            aria-label="Cerrar aviso"
+            [attr.aria-label]="tr('Cerrar aviso')"
             (click)="toasts.dismiss(t.id)"
           >
             <app-icon name="x" [size]="15" />
@@ -60,5 +61,6 @@ import { IconComponent } from '../../shared/atoms/icon/icon.component';
   `,
 })
 export class ToastOutletComponent {
+  protected readonly tr = tr;
   protected readonly toasts = inject(ToastService);
 }

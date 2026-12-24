@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, input, model } from '@angular/core'
 import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
 import { SpinnerComponent } from '../../../../shared/atoms/spinner/spinner.component';
 import { Role, roleIcon } from '../../models/team.model';
+import { tr } from '../../../../core/i18n/i18n';
 
 /** Lista de roles como tarjetas de opción única con su descripción. */
 @Component({
@@ -54,7 +55,7 @@ export class RolePickerComponent {
   readonly value = model<string>('');
   readonly disabled = input<boolean>(false);
   readonly pending = input<boolean>(false);
-  readonly label = input<string>('Rol');
+  readonly label = input<string>(tr('Rol'));
 
   protected readonly icon = roleIcon;
 }

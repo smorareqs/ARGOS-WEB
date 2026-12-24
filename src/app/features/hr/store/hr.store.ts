@@ -20,12 +20,13 @@ import {
   PeriodDraft,
   StaffOption,
 } from '../models/hr.model';
+import { tr } from '../../../core/i18n/i18n';
 
 const DONE: Record<PeriodAction, string> = {
-  compute: 'Nómina calculada con la asistencia, las limpiezas y los incentivos del período.',
-  review: 'Período en revisión: ya puedes corregir las líneas.',
-  reopen: 'El período volvió a borrador. Al recalcular se reemplazan las correcciones.',
-  close: 'Período cerrado. Cada colaborador recibe su boleta por correo y en la app.',
+  compute: tr('Nómina calculada con la asistencia, las limpiezas y los incentivos del período.'),
+  review: tr('Período en revisión: ya puedes corregir las líneas.'),
+  reopen: tr('El período volvió a borrador. Al recalcular se reemplazan las correcciones.'),
+  close: tr('Período cerrado. Cada colaborador recibe su boleta por correo y en la app.'),
 };
 
 /** Tienda de RRHH (W-J1–W-J5). Vive con la pantalla. */
@@ -95,13 +96,13 @@ export class HrStore {
 
   async createPeriod(d: PeriodDraft): Promise<PayrollPeriod | null> {
     let created: PayrollPeriod | null = null;
-    const ok = await this.save('period', async () => (created = await this.payrollApi.createPeriod(d)), 'Período creado. Calcúlalo cuando termine.', true);
+    const ok = await this.save('period', async () => (created = await this.payrollApi.createPeriod(d)), tr('Período creado. Calcúlalo cuando termine.'), true);
     if (ok) await this.refreshPeriods();
     return ok ? created : null;
   }
 
   async deletePeriod(p: PayrollPeriod): Promise<boolean> {
-    const ok = await this.save(p.id, () => this.payrollApi.deletePeriod(p.id), `Borraste ${p.name}.`, false);
+    const ok = await this.save(p.id, () => this.payrollApi.deletePeriod(p.id), tr('Borraste {0}.', p.name), false);
     if (ok) {
       this.detail.set(null);
       await this.refreshPeriods();
@@ -135,17 +136,17 @@ export class HrStore {
   }
 
   async saveSettings(s: PayrollSettings): Promise<boolean> {
-    return this.save('settings', async () => this.settings.set(await this.payrollApi.saveSettings(s)), 'Configuración de nómina guardada. Aplica desde el próximo cálculo.', true);
+    return this.save('settings', async () => this.settings.set(await this.payrollApi.saveSettings(s)), tr('Configuración de nómina guardada. Aplica desde el próximo cálculo.'), true);
   }
 
   async createAction(d: ActionDraft, files: readonly File[]): Promise<boolean> {
-    const ok = await this.save('action', () => this.disciplinaryApi.create(d, files), 'Acción registrada. El colaborador recibe un correo y la ve en la app para dar su acuse.', true);
+    const ok = await this.save('action', () => this.disciplinaryApi.create(d, files), tr('Acción registrada. El colaborador recibe un correo y la ve en la app para dar su acuse.'), true);
     if (ok) this.actions.set(await this.disciplinaryApi.list());
     return ok;
   }
 
   async fix(f: PunchFix): Promise<boolean> {
-    const ok = await this.save('fix', () => this.attendanceApi.fix(f), 'Marcaje corregido. Queda en la bitácora con tu motivo.', true);
+    const ok = await this.save('fix', () => this.attendanceApi.fix(f), tr('Marcaje corregido. Queda en la bitácora con tu motivo.'), true);
     if (ok) this.attendance.set(await this.attendanceApi.month(dayKey().slice(0, 7)));
     return ok;
   }

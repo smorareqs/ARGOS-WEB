@@ -8,20 +8,21 @@ import { FormFieldComponent } from '../../../../shared/molecules/form-field/form
 import { CompanyFields, changedFields } from '../../models/company';
 import { CompanySettings } from '../../services/settings-api.service';
 import { SettingsStore } from '../../store/settings.store';
+import { tr } from '../../../../core/i18n/i18n';
 
 type RowKey = 'name' | 'legal' | 'region';
 
 const TIMEZONES: SelectOption[] = [
-  { value: 'America/Guatemala', label: 'Guatemala (UTC−6)' },
-  { value: 'America/El_Salvador', label: 'El Salvador (UTC−6)' },
-  { value: 'America/Tegucigalpa', label: 'Honduras (UTC−6)' },
-  { value: 'America/Costa_Rica', label: 'Costa Rica (UTC−6)' },
-  { value: 'America/Mexico_City', label: 'Ciudad de México (UTC−6)' },
-  { value: 'America/Panama', label: 'Panamá (UTC−5)' },
+  { value: 'America/Guatemala', label: tr('Guatemala (UTC−6)') },
+  { value: 'America/El_Salvador', label: tr('El Salvador (UTC−6)') },
+  { value: 'America/Tegucigalpa', label: tr('Honduras (UTC−6)') },
+  { value: 'America/Costa_Rica', label: tr('Costa Rica (UTC−6)') },
+  { value: 'America/Mexico_City', label: tr('Ciudad de México (UTC−6)') },
+  { value: 'America/Panama', label: tr('Panamá (UTC−5)') },
 ];
 const CURRENCIES: SelectOption[] = [
-  { value: 'GTQ', label: 'Quetzal (Q)' },
-  { value: 'USD', label: 'Dólar (US$)' },
+  { value: 'GTQ', label: tr('Quetzal (Q)') },
+  { value: 'USD', label: tr('Dólar (US$)') },
 ];
 const labelOf = (options: readonly SelectOption[], value: string) => options.find((o) => o.value === value)?.label ?? value;
 
@@ -40,47 +41,47 @@ const labelOf = (options: readonly SelectOption[], value: string) => options.fin
               <form class="pt-2 sm:pt-0" novalidate (submit)="$event.preventDefault(); save()" (keydown.escape)="editing.set(null)">
                 @switch (r.key) {
                   @case ('name') {
-                    <app-form-field label="Nombre" for="cd-name" [error]="error('name')"><app-input inputId="cd-name" [compact]="true" [maxlength]="128" [(value)]="fName" /></app-form-field>
+                    <app-form-field [label]="tr('Nombre')" for="cd-name" [error]="error('name')"><app-input inputId="cd-name" [compact]="true" [maxlength]="128" [(value)]="fName" /></app-form-field>
                   }
                   @case ('legal') {
                     <div class="grid gap-4 sm:grid-cols-[1fr_180px]">
-                      <app-form-field label="Razón social" for="cd-legal" [error]="error('legal_name')"><app-input inputId="cd-legal" [compact]="true" [maxlength]="255" [(value)]="fLegal" /></app-form-field>
-                      <app-form-field label="NIT" for="cd-nit" [error]="error('nit')"><app-input inputId="cd-nit" [compact]="true" [mono]="true" [(value)]="fNit" /></app-form-field>
+                      <app-form-field [label]="tr('Razón social')" for="cd-legal" [error]="error('legal_name')"><app-input inputId="cd-legal" [compact]="true" [maxlength]="255" [(value)]="fLegal" /></app-form-field>
+                      <app-form-field [label]="tr('NIT')" for="cd-nit" [error]="error('nit')"><app-input inputId="cd-nit" [compact]="true" [mono]="true" [(value)]="fNit" /></app-form-field>
                     </div>
                   }
                   @case ('region') {
                     <div class="grid gap-4 sm:grid-cols-2">
-                      <app-form-field label="Zona horaria" for="cd-tz" [error]="error('timezone')"><app-select selectId="cd-tz" [compact]="true" [options]="timezones()" [(value)]="fTz" ariaLabel="Zona horaria" /></app-form-field>
-                      <app-form-field label="Moneda" for="cd-cur" [error]="error('currency')"><app-select selectId="cd-cur" [compact]="true" [options]="currencies" [(value)]="fCurrency" ariaLabel="Moneda" /></app-form-field>
+                      <app-form-field [label]="tr('Zona horaria')" for="cd-tz" [error]="error('timezone')"><app-select selectId="cd-tz" [compact]="true" [options]="timezones()" [(value)]="fTz" [ariaLabel]="tr('Zona horaria')" /></app-form-field>
+                      <app-form-field [label]="tr('Moneda')" for="cd-cur" [error]="error('currency')"><app-select selectId="cd-cur" [compact]="true" [options]="currencies" [(value)]="fCurrency" [ariaLabel]="tr('Moneda')" /></app-form-field>
                     </div>
                   }
                 }
                 <div class="mt-4 flex gap-2">
-                  <app-button size="sm" type="submit" [disabled]="fName().trim().length < 2" [loading]="store.busy() === 'company'">Guardar</app-button>
-                  <app-button size="sm" variant="ghost" (pressed)="editing.set(null)">Cancelar</app-button>
+                  <app-button size="sm" type="submit" [disabled]="fName().trim().length < 2" [loading]="store.busy() === 'company'">{{ tr('Guardar') }}</app-button>
+                  <app-button size="sm" variant="ghost" (pressed)="editing.set(null)">{{ tr('Cancelar') }}</app-button>
                 </div>
               </form>
             </dd>
           } @else {
             <dd class="min-w-0 flex-1 text-[14px]" [class]="r.value ? 'font-semibold text-primary' : 'text-text-secondary'">
-              {{ r.value || 'Sin agregar' }}
+              {{ r.value || tr('Sin agregar') }}
               @if (r.note) { <span class="mt-0.5 block text-[12.5px] font-normal text-text-body">{{ r.note }}</span> }
             </dd>
             @if (canEdit()) {
-              <button type="button" class="link-action" [attr.aria-label]="(r.value ? 'Editar ' : 'Agregar ') + r.label.toLowerCase()" (click)="edit(r.key)">{{ r.value ? 'Editar' : 'Agregar' }}</button>
+              <button type="button" class="link-action" [attr.aria-label]="(r.value ? tr('Editar ') : tr('Agregar ')) + r.label.toLowerCase()" (click)="edit(r.key)">{{ r.value ? tr('Editar') : tr('Agregar') }}</button>
             }
           }
         </div>
       }
       <div class="row">
-        <dt>Logo y colores</dt>
+        <dt>{{ tr('Logo y colores') }}</dt>
         <dd class="flex flex-1 items-center gap-3">
           <app-tenant-mark [name]="company().name" [logo]="company().logo_url" [size]="36" />
           <span class="flex" aria-hidden="true">
             @for (c of palette(); track $index) { <i class="chip" [style.background]="c"></i> }
           </span>
         </dd>
-        @if (canEdit()) { <a class="link-action" routerLink="/configuracion" [queryParams]="{ tab: 'marca' }" aria-label="Cambiar logo y colores">Cambiar</a> }
+        @if (canEdit()) { <a class="link-action" routerLink="/configuracion" [queryParams]="{ tab: 'marca' }" [attr.aria-label]="tr('Cambiar logo y colores')">{{ tr('Cambiar') }}</a> }
       </div>
     </dl>
   `,
@@ -95,6 +96,7 @@ const labelOf = (options: readonly SelectOption[], value: string) => options.fin
   `,
 })
 export class CompanyDetailsComponent {
+  protected readonly tr = tr;
   protected readonly store = inject(SettingsStore);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
@@ -112,9 +114,9 @@ export class CompanyDetailsComponent {
   protected readonly rows = computed(() => {
     const c = this.company();
     return [
-      { key: 'name' as const, label: 'Nombre', value: c.name, note: null },
-      { key: 'legal' as const, label: 'Razón social y NIT', value: [c.legal_name, c.nit].filter(Boolean).join(' · '), note: legalNote(c) },
-      { key: 'region' as const, label: 'Zona horaria y moneda', value: `${labelOf(TIMEZONES, c.timezone)} · ${labelOf(CURRENCIES, c.currency)}`, note: null },
+      { key: 'name' as const, label: tr('Nombre'), value: c.name, note: null },
+      { key: 'legal' as const, label: tr('Razón social y NIT'), value: [c.legal_name, c.nit].filter(Boolean).join(' · '), note: legalNote(c) },
+      { key: 'region' as const, label: tr('Zona horaria y moneda'), value: `${labelOf(TIMEZONES, c.timezone)} · ${labelOf(CURRENCIES, c.currency)}`, note: null },
     ];
   });
   /** La zona guardada puede no estar en la lista: se conserva como opción. */
@@ -158,6 +160,6 @@ export class CompanyDetailsComponent {
 
 function legalNote(c: CompanySettings): string | null {
   if (c.legal_name && c.nit) return null;
-  if (c.legal_name || c.nit) return `Falta ${c.nit ? 'la razón social' : 'el NIT'} para tus facturas de ARGOS.`;
-  return 'Salen en las facturas que te emite ARGOS.';
+  if (c.legal_name || c.nit) return tr('Falta {0} para tus facturas de ARGOS.', c.nit ? tr('la razón social') : tr('el NIT'));
+  return tr('Salen en las facturas que te emite ARGOS.');
 }

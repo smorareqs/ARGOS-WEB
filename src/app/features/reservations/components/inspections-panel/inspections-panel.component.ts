@@ -10,13 +10,14 @@ import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
 import { FormFieldComponent } from '../../../../shared/molecules/form-field/form-field.component';
 import { PhotoPickerComponent } from '../../../../shared/molecules/photo-picker/photo-picker.component';
 import { gtq } from '../../../../shared/utils/time';
+import { tr } from '../../../../core/i18n/i18n';
 
 const KIND: Record<InspectionKind, { title: string; when: string }> = {
-  pre_arrival: { title: 'Antes de la llegada', when: 'Se registra al terminar la limpieza previa, antes del check-in: así queda cómo se entregó.' },
-  post_departure: { title: 'Después de la salida', when: 'Se registra después del check-out. Sin ella no se devuelve ni se retiene el depósito.' },
+  pre_arrival: { title: tr('Antes de la llegada'), when: tr('Se registra al terminar la limpieza previa, antes del check-in: así queda cómo se entregó.') },
+  post_departure: { title: tr('Después de la salida'), when: tr('Se registra después del check-out. Sin ella no se devuelve ni se retiene el depósito.') },
 };
 
-const AREAS = ['Sala', 'Cocina', 'Comedor', 'Dormitorio principal', 'Dormitorio 2', 'Baño principal', 'Baño de visitas', 'Terraza', 'Piscina', 'Jardín'];
+const AREAS = [tr('Sala'), tr('Cocina'), tr('Comedor'), tr('Dormitorio principal'), tr('Dormitorio 2'), tr('Baño principal'), tr('Baño de visitas'), tr('Terraza'), tr('Piscina'), tr('Jardín')];
 
 /**
  * Inspecciones de la reserva (W-H3): antes de la llegada y después de la
@@ -41,7 +42,7 @@ const AREAS = ['Sala', 'Cocina', 'Comedor', 'Dormitorio principal', 'Dormitorio 
           @if (insp.photos.length) {
             <div class="mt-3 grid grid-cols-4 gap-2">
               @for (p of insp.photos; track p.file_id) {
-                <a class="thumb block aspect-square overflow-hidden rounded-field" [href]="p.url" target="_blank" rel="noopener"><img [src]="p.url" alt="Foto de la inspección" class="h-full w-full object-cover" loading="lazy" /></a>
+                <a class="thumb block aspect-square overflow-hidden rounded-field" [href]="p.url" target="_blank" rel="noopener"><img [src]="p.url" [alt]="tr('Foto de la inspección')" class="h-full w-full object-cover" loading="lazy" /></a>
               }
             </div>
           }
@@ -51,19 +52,19 @@ const AREAS = ['Sala', 'Cocina', 'Comedor', 'Dormitorio principal', 'Dormitorio 
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="font-bold text-primary">{{ f.area }}</span>
                   <app-badge [tone]="sev(f.severity).tone" size="sm">{{ sev(f.severity).label }}</app-badge>
-                  @if (f.charge_to_deposit) { <app-badge tone="danger" size="sm">Cargo al depósito</app-badge> }
+                  @if (f.charge_to_deposit) { <app-badge tone="danger" size="sm">{{ tr('Cargo al depósito') }}</app-badge> }
                   @if (f.estimated_cost) { <span class="tabular ml-auto font-bold text-primary">{{ money(f.estimated_cost) }}</span> }
                 </div>
                 <p class="mt-1 text-text-body">{{ f.description }}</p>
                 <div class="mt-1.5 flex flex-wrap items-center gap-3 text-[12px]">
                   @if (f.ticket_id) {
-                    <a class="link inline-flex items-center gap-1 font-bold" routerLink="/mantenimiento" [queryParams]="{ ver: f.ticket_id }"><app-icon name="wrench" [size]="13" /> Incidencia #{{ f.ticket_number }}</a>
+                    <a class="link inline-flex items-center gap-1 font-bold" routerLink="/mantenimiento" [queryParams]="{ ver: f.ticket_id }"><app-icon name="wrench" [size]="13" /> {{ tr('Incidencia #{0}', f.ticket_number) }}</a>
                   }
                   @for (p of f.photos; track p.file_id) {
-                    <a class="link inline-flex items-center gap-1" [href]="p.url" target="_blank" rel="noopener"><app-icon name="camera" [size]="13" /> Foto</a>
+                    <a class="link inline-flex items-center gap-1" [href]="p.url" target="_blank" rel="noopener"><app-icon name="camera" [size]="13" /> {{ tr('Foto') }}</a>
                   }
                   @if (store.canInspect() && !settled()) {
-                    <app-button class="ml-auto" variant="link" size="sm" (pressed)="store.removeFinding(r, insp.id, f.id)">Quitar</app-button>
+                    <app-button class="ml-auto" variant="link" size="sm" (pressed)="store.removeFinding(r, insp.id, f.id)">{{ tr('Quitar') }}</app-button>
                   }
                 </div>
               </li>
@@ -73,51 +74,51 @@ const AREAS = ['Sala', 'Cocina', 'Comedor', 'Dormitorio principal', 'Dormitorio 
             @if (findingFor() === insp.id) {
               <div class="mt-3 grid gap-3 border-t border-divider pt-3">
                 <div class="grid grid-cols-[1fr_auto] gap-3">
-                  <app-form-field label="Área" for="if-area">
-                    <input id="if-area" class="field-native" list="if-areas" maxlength="64" placeholder="Sala, cocina, baño…" [value]="fArea()" (input)="fArea.set($any($event.target).value)" />
+                  <app-form-field [label]="tr('Área')" for="if-area">
+                    <input id="if-area" class="field-native" list="if-areas" maxlength="64" [placeholder]="tr('Sala, cocina, baño…')" [value]="fArea()" (input)="fArea.set($any($event.target).value)" />
                     <datalist id="if-areas">@for (a of areas; track a) { <option [value]="a"></option> }</datalist>
                   </app-form-field>
-                  <app-form-field label="Costo (Q)" for="if-cost" [optional]="true">
+                  <app-form-field [label]="tr('Costo (Q)')" for="if-cost" [optional]="true">
                     <input id="if-cost" type="number" min="0" step="50" class="field-native tabular w-[110px]" [value]="fCost()" (input)="fCost.set($any($event.target).value)" />
                   </app-form-field>
                 </div>
-                <app-form-field label="Qué se encontró" for="if-desc">
-                  <textarea id="if-desc" rows="2" class="field-native" maxlength="2000" placeholder="Ej.: mancha de vino en el sofá" [value]="fDesc()" (input)="fDesc.set($any($event.target).value)"></textarea>
+                <app-form-field [label]="tr('Qué se encontró')" for="if-desc">
+                  <textarea id="if-desc" rows="2" class="field-native" maxlength="2000" [placeholder]="tr('Ej.: mancha de vino en el sofá')" [value]="fDesc()" (input)="fDesc.set($any($event.target).value)"></textarea>
                 </app-form-field>
-                <div class="flex flex-wrap gap-2" role="radiogroup" aria-label="Gravedad">
+                <div class="flex flex-wrap gap-2" role="radiogroup" [attr.aria-label]="tr('Gravedad')">
                   @for (s of severities; track s) {
                     <button type="button" role="radio" class="sev h-8 rounded-pill px-3 text-[12px] font-bold" [attr.aria-checked]="fSev() === s" (click)="fSev.set(s)">{{ sev(s).label }}</button>
                   }
                 </div>
-                @if (k === 'post_departure') { <app-checkbox [(checked)]="fCharge">Cargo al depósito</app-checkbox> }
-                <app-checkbox [(checked)]="fTicket">Abrir incidencia en Mantenimiento</app-checkbox>
-                <app-photo-picker label="Fotos del hallazgo" [max]="10" [(files)]="fPhotos" />
+                @if (k === 'post_departure') { <app-checkbox [(checked)]="fCharge">{{ tr('Cargo al depósito') }}</app-checkbox> }
+                <app-checkbox [(checked)]="fTicket">{{ tr('Abrir incidencia en Mantenimiento') }}</app-checkbox>
+                <app-photo-picker [label]="tr('Fotos del hallazgo')" [max]="10" [(files)]="fPhotos" />
                 @if (generalError(); as e) { <p class="text-[12.5px] font-bold text-danger">{{ e }}</p> }
                 <div class="flex justify-end gap-2">
-                  <app-button variant="tertiary" size="sm" (pressed)="findingFor.set(null)">Cancelar</app-button>
-                  <app-button variant="primary" size="sm" [disabled]="fArea().trim().length < 2 || fDesc().trim().length < 3" [loading]="store.busy() === 'finding'" (pressed)="saveFinding(insp)">Agregar hallazgo</app-button>
+                  <app-button variant="tertiary" size="sm" (pressed)="findingFor.set(null)">{{ tr('Cancelar') }}</app-button>
+                  <app-button variant="primary" size="sm" [disabled]="fArea().trim().length < 2 || fDesc().trim().length < 3" [loading]="store.busy() === 'finding'" (pressed)="saveFinding(insp)">{{ tr('Agregar hallazgo') }}</app-button>
                 </div>
               </div>
             } @else {
-              <app-button class="mt-3 block" variant="link" size="sm" (pressed)="startFinding(insp)"><app-icon name="plus" [size]="14" /> Agregar hallazgo</app-button>
+              <app-button class="mt-3 block" variant="link" size="sm" (pressed)="startFinding(insp)"><app-icon name="plus" [size]="14" /> {{ tr('Agregar hallazgo') }}</app-button>
             }
           }
         } @else if (creating() === k) {
           <div class="mt-3 grid gap-3">
-            <app-form-field label="Notas" for="in-notes" [optional]="true">
-              <textarea id="in-notes" rows="2" class="field-native" maxlength="4000" placeholder="Cómo quedó la propiedad" [value]="fNotes()" (input)="fNotes.set($any($event.target).value)"></textarea>
+            <app-form-field [label]="tr('Notas')" for="in-notes" [optional]="true">
+              <textarea id="in-notes" rows="2" class="field-native" maxlength="4000" [placeholder]="tr('Cómo quedó la propiedad')" [value]="fNotes()" (input)="fNotes.set($any($event.target).value)"></textarea>
             </app-form-field>
-            <app-photo-picker label="Fotos por área" [max]="30" [(files)]="fPhotos" />
+            <app-photo-picker [label]="tr('Fotos por área')" [max]="30" [(files)]="fPhotos" />
             @if (generalError(); as e) { <p class="text-[12.5px] font-bold text-danger">{{ e }}</p> }
             <div class="flex justify-end gap-2">
-              <app-button variant="tertiary" size="sm" (pressed)="creating.set(null)">Cancelar</app-button>
-              <app-button variant="primary" size="sm" [loading]="store.busy() === 'inspection'" (pressed)="saveInspection(k)">Registrar inspección</app-button>
+              <app-button variant="tertiary" size="sm" (pressed)="creating.set(null)">{{ tr('Cancelar') }}</app-button>
+              <app-button variant="primary" size="sm" [loading]="store.busy() === 'inspection'" (pressed)="saveInspection(k)">{{ tr('Registrar inspección') }}</app-button>
             </div>
           </div>
         } @else {
           <p class="mt-1.5 text-[12.5px] text-text-secondary">{{ meta[k].when }}</p>
           @if (store.canInspect() && allowed(k)) {
-            <app-button class="mt-3 block" variant="secondary" size="sm" (pressed)="startInspection(k)"><app-icon name="camera" [size]="15" /> Registrar inspección</app-button>
+            <app-button class="mt-3 block" variant="secondary" size="sm" (pressed)="startInspection(k)"><app-icon name="camera" [size]="15" /> {{ tr('Registrar inspección') }}</app-button>
           }
         }
       </section>
@@ -132,6 +133,7 @@ const AREAS = ['Sala', 'Cocina', 'Comedor', 'Dormitorio principal', 'Dormitorio 
   `,
 })
 export class InspectionsPanelComponent {
+  protected readonly tr = tr;
   protected readonly store = inject(ReservationsStore);
   readonly reservation = input.required<ReservationDetail>();
 

@@ -5,8 +5,9 @@ import { AvatarComponent } from '../../../../shared/atoms/avatar/avatar.componen
 import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
 import { EmptyStateComponent } from '../../../../shared/molecules/empty-state/empty-state.component';
 import { minutes } from '../../../../shared/utils/time';
+import { LANG, tr } from '../../../../core/i18n/i18n';
 
-const WD = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+const WD = [tr('Dom'), tr('Lun'), tr('Mar'), tr('Mié'), tr('Jue'), tr('Vie'), tr('Sáb')];
 const STATUSES = ['rest', 'leave', 'holiday'] as const;
 
 interface Tone {
@@ -30,8 +31,8 @@ interface Tone {
   imports: [AvatarComponent, IconComponent, EmptyStateComponent],
   template: `
     @if (store.shifts().length || canPaint()) {
-      <div class="legend -mx-1 mb-3 flex items-center gap-1.5 overflow-x-auto px-1 pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0" role="toolbar" aria-label="Nomenclatura del cuadro">
-        <span class="mr-1 shrink-0 text-[10.5px] font-bold uppercase tracking-[1.2px] text-text-secondary">Nomenclatura</span>
+      <div class="legend -mx-1 mb-3 flex items-center gap-1.5 overflow-x-auto px-1 pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0" role="toolbar" [attr.aria-label]="tr('Nomenclatura del cuadro')">
+        <span class="mr-1 shrink-0 text-[10.5px] font-bold uppercase tracking-[1.2px] text-text-secondary">{{ tr('Nomenclatura') }}</span>
         @for (s of legend(); track s.id) {
           <span class="key-wrap inline-flex shrink-0 items-center">
             <button type="button" class="key" [class.is-on]="isBrush({ kind: 'shift', templateId: s.id })" [disabled]="!canPaint()"
@@ -39,7 +40,7 @@ interface Tone {
               <span class="sw" [style.background]="shiftTone(s).bg" [style.color]="shiftTone(s).fg">{{ s.code }}</span>{{ s.name }}
             </button>
             @if (store.canSchedules()) {
-              <button type="button" class="edit" [attr.aria-label]="'Editar ' + s.name" (click)="shift.emit(s.id)"><app-icon name="pencil" [size]="12" /></button>
+              <button type="button" class="edit" [attr.aria-label]="tr('Editar {0}', s.name)" (click)="shift.emit(s.id)"><app-icon name="pencil" [size]="12" /></button>
             }
           </span>
         }
@@ -51,8 +52,8 @@ interface Tone {
         }
         @if (canPaint()) {
           <span class="mx-1 h-5 w-px shrink-0 bg-divider" aria-hidden="true"></span>
-          <button type="button" class="key" [class.is-on]="isBrush({ kind: 'clear' })" [attr.aria-pressed]="isBrush({ kind: 'clear' })" (click)="pick({ kind: 'clear' })" title="Quita lo armado: vuelve a su rotación u horario semanal">
-            <span class="sw sw-clear"><app-icon name="undo" [size]="12" /></span>Su horario
+          <button type="button" class="key" [class.is-on]="isBrush({ kind: 'clear' })" [attr.aria-pressed]="isBrush({ kind: 'clear' })" (click)="pick({ kind: 'clear' })" [title]="tr('Quita lo armado: vuelve a su rotación u horario semanal')">
+            <span class="sw sw-clear"><app-icon name="undo" [size]="12" /></span>{{ tr('Su horario') }}
           </button>
         }
       </div>
@@ -61,8 +62,8 @@ interface Tone {
     @if (store.brush(); as b) {
       <div class="hint mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-field px-3 py-2 text-[12.5px] text-text-body" role="status">
         <app-icon name="brush" [size]="15" class="text-action" />
-        <span class="mr-auto">Pintando con <b class="text-primary">{{ brushLabel(b) }}</b>. Toca o arrastra sobre los días; toca un día de la cabecera para todo el equipo.</span>
-        <button type="button" class="font-bold text-action underline-offset-2 hover:underline" (click)="store.brush.set(null)">Listo</button>
+        <span class="mr-auto">{{ tr('Pintando con') }} <b class="text-primary">{{ brushLabel(b) }}</b>{{ tr('. Toca o arrastra sobre los días; toca un día de la cabecera para todo el equipo.') }}</span>
+        <button type="button" class="font-bold text-action underline-offset-2 hover:underline" (click)="store.brush.set(null)">{{ tr('Listo') }}</button>
       </div>
     }
 
@@ -70,7 +71,7 @@ interface Tone {
       <div class="skeleton h-[440px] w-full !rounded-card"></div>
     } @else if (!store.roster()!.people.length) {
       <div class="rounded-card border border-border-card bg-surface">
-        <app-empty-state kind="team" title="Nadie en el cuadro" message="Aquí aparecen los colaboradores con ficha laboral de tu área, con lo que hace cada día." />
+        <app-empty-state kind="team" [title]="tr('Nadie en el cuadro')" [message]="tr('Aquí aparecen los colaboradores con ficha laboral de tu área, con lo que hace cada día.')" />
       </div>
     } @else {
       <div class="overflow-x-auto rounded-card border border-border-card bg-surface shadow-e1">
@@ -81,11 +82,11 @@ interface Tone {
           </colgroup>
           <thead>
             <tr>
-              <th scope="col" class="head sticky left-0 z-[3] px-3 text-left sm:px-4">Colaborador</th>
+              <th scope="col" class="head sticky left-0 z-[3] px-3 text-left sm:px-4">{{ tr('Colaborador') }}</th>
               @for (d of days(); track d.key) {
                 <th scope="col" class="head px-1" [class.is-today]="d.today">
                   <button type="button" class="dayhead" [disabled]="!store.brush()" (click)="paintColumn(d.key)"
-                    [attr.aria-label]="store.brush() ? 'Pintar el ' + d.wd + ' ' + d.day + ' de todo el equipo' : null">
+                    [attr.aria-label]="store.brush() ? tr('Pintar el {0} {1} de todo el equipo', d.wd, d.day) : null">
                     <span class="text-[10.5px] opacity-80">{{ d.wd }}</span>
                     <span class="tabular text-[17px] font-bold normal-case tracking-normal">{{ d.day }}</span>
                   </button>
@@ -102,7 +103,7 @@ interface Tone {
                 <tr class="border-b border-divider">
                   <th scope="row" class="sticky left-0 z-[1] bg-surface px-3 py-1.5 text-left font-normal sm:px-4">
                     <button type="button" class="who flex w-full items-center gap-2.5 text-left" [disabled]="!store.canSchedules()" (click)="person.emit(p.employee_id)"
-                      [attr.aria-label]="store.canSchedules() ? 'Rotación de ' + p.full_name : null">
+                      [attr.aria-label]="store.canSchedules() ? tr('Rotación de {0}', p.full_name) : null">
                       <app-avatar [initials]="p.full_name.slice(0, 1)" [name]="p.full_name" [size]="30" />
                       <span class="min-w-0">
                         <span class="block truncate text-[13px] font-bold text-primary">{{ p.full_name }}</span>
@@ -117,7 +118,7 @@ interface Tone {
                         [style.--bg]="tone(d).bg" [style.--fg]="tone(d).fg" [attr.aria-label]="describe(p, d)" [attr.title]="describe(p, d)"
                         (pointerdown)="down(p, d, $event)" (pointerenter)="enter(p, d)" (click)="tap(p, d, $event)">
                         @if (isAway(d)) {
-                          <span class="main">{{ d.absence!.type === 'vacation' ? 'Vacaciones' : 'Permiso' }}</span>
+                          <span class="main">{{ d.absence!.type === 'vacation' ? tr('Vacaciones') : tr('Permiso') }}</span>
                         } @else if (d.shift) {
                           @if (d.shift.code) { <span class="code">{{ d.shift.code }}</span> }
                           <span class="main tabular">{{ t(d.shift.starts_at) }}–{{ t(d.shift.ends_at) }}</span>
@@ -127,7 +128,7 @@ interface Tone {
                           <span class="main">{{ status(d.kind).label }}</span>
                         }
                         @if (d.note) { <span class="note">{{ d.note }}</span> }
-                        @else if (d.absence?.start_time) { <span class="note">Permiso {{ t(d.absence!.start_time!) }}–{{ t(d.absence!.end_time!) }}</span> }
+                        @else if (d.absence?.start_time) { <span class="note">{{ tr('Permiso {0}–{1}', t(d.absence!.start_time!), t(d.absence!.end_time!)) }}</span> }
                         @if (d.source === 'swap') { <span class="swap" aria-hidden="true"><app-icon name="swap" [size]="10" /></span> }
                       </button>
                     </td>
@@ -138,7 +139,7 @@ interface Tone {
           </tbody>
           <tfoot>
             <tr>
-              <th scope="row" class="sticky left-0 z-[1] bg-surface-soft px-3 py-2 text-left text-[11px] font-bold uppercase tracking-[1px] text-text-secondary sm:px-4">Trabajan</th>
+              <th scope="row" class="sticky left-0 z-[1] bg-surface-soft px-3 py-2 text-left text-[11px] font-bold uppercase tracking-[1px] text-text-secondary sm:px-4">{{ tr('Trabajan') }}</th>
               @for (n of coverage(); track $index) {
                 <td class="bg-surface-soft py-2 text-center text-[13px] font-bold text-primary tabular">{{ n }}</td>
               }
@@ -148,9 +149,9 @@ interface Tone {
       </div>
       <p class="mt-3 text-[12px] text-text-secondary">
         @if (canPaint()) {
-          Elige un valor de la nomenclatura y pinta los días, o toca un día para cambiarle el horario o dejarle una nota. Lo tenue sale de su rotación u horario semanal.
+          {{ tr('Elige un valor de la nomenclatura y pinta los días, o toca un día para cambiarle el horario o dejarle una nota. Lo tenue sale de su rotación u horario semanal.') }}
         } @else {
-          Las vacaciones y los permisos aprobados aparecen solos. Lo tenue sale de su rotación u horario semanal.
+          {{ tr('Las vacaciones y los permisos aprobados aparecen solos. Lo tenue sale de su rotación u horario semanal.') }}
         }
       </p>
     }
@@ -202,6 +203,7 @@ interface Tone {
   `,
 })
 export class WeekBoardComponent {
+  protected readonly tr = tr;
   protected readonly store = inject(PlanStore);
   /** `empleado|fecha` del día que se quiere abrir. */
   readonly day = output<string>();
@@ -238,7 +240,7 @@ export class WeekBoardComponent {
     return AREA_LABEL[a];
   }
   protected status(k: DayKind): Tone & { label: string } {
-    return k === 'shift' ? { label: 'Turno', bg: SHIFT_COLORS.teal.bg, fg: SHIFT_COLORS.teal.fg } : DAY_STATUS[k];
+    return k === 'shift' ? { label: tr('Turno'), bg: SHIFT_COLORS.teal.bg, fg: SHIFT_COLORS.teal.fg } : DAY_STATUS[k];
   }
   protected shiftTone(s: ShiftTemplate): Tone {
     return SHIFT_COLORS[s.color] ?? SHIFT_COLORS.teal;
@@ -270,9 +272,9 @@ export class WeekBoardComponent {
       if (m <= 0) m += 1440;
       mins += m;
     }
-    if (!n) return 'Sin turnos esta semana';
+    if (!n) return tr('Sin turnos esta semana');
     const h = Math.round(mins / 6) / 10;
-    return `${n} ${n === 1 ? 'día' : 'días'} · ${String(h).replace('.', ',')} h`;
+    return `${n} ${n === 1 ? tr('día') : tr('días')} · ${LANG === 'en' ? h : String(h).replace('.', ',')} h`;
   }
 
   protected describe(p: RosterPerson, d: RosterDay): string {
@@ -280,19 +282,19 @@ export class WeekBoardComponent {
     let what: string;
     if (this.isAway(d)) {
       const a = d.absence!;
-      what = a.type === 'vacation' ? 'Vacaciones aprobadas' : `Permiso aprobado${a.reason ? ' · ' + LEAVE_LABEL[a.reason] : ''}`;
+      what = a.type === 'vacation' ? tr('Vacaciones aprobadas') : tr('Permiso aprobado{0}', a.reason ? ' · ' + LEAVE_LABEL[a.reason] : '');
     } else if (d.shift) {
-      what = `${d.shift.label} de ${d.shift.starts_at} a ${d.shift.ends_at}${d.shift.crosses_midnight ? ' (termina al día siguiente)' : ''}`;
+      what = tr('{0} de {1} a {2}{3}', d.shift.label, d.shift.starts_at, d.shift.ends_at, d.shift.crosses_midnight ? tr(' (termina al día siguiente)') : '');
     } else if (this.isBase(d)) {
-      what = 'Sin turno';
+      what = tr('Sin turno');
     } else {
       what = DAY_STATUS[d.kind as Exclude<DayKind, 'shift'>].label;
     }
     const extra = [
       d.note,
-      d.absence?.start_time ? `permiso de ${d.absence.start_time} a ${d.absence.end_time}` : null,
-      d.source === 'swap' ? 'por cambio de turno' : null,
-      this.isBase(d) ? (d.source === 'rotation' ? 'de su rotación' : 'de su horario semanal') : null,
+      d.absence?.start_time ? tr('permiso de {0} a {1}', d.absence.start_time, d.absence.end_time) : null,
+      d.source === 'swap' ? tr('por cambio de turno') : null,
+      this.isBase(d) ? (d.source === 'rotation' ? tr('de su rotación') : tr('de su horario semanal')) : null,
     ].filter(Boolean);
     return `${p.full_name}, ${WD[date.getDay()]} ${date.getDate()}: ${what}${extra.length ? ' · ' + extra.join(' · ') : ''}`;
   }
@@ -308,8 +310,8 @@ export class WeekBoardComponent {
     this.store.brush.set(this.isBrush(b) ? null : b);
   }
   protected brushLabel(b: Brush): string {
-    if (b.kind === 'shift') return this.store.shifts().find((s) => s.id === b.templateId)?.name ?? 'el turno';
-    if (b.kind === 'clear') return 'su horario de siempre';
+    if (b.kind === 'shift') return this.store.shifts().find((s) => s.id === b.templateId)?.name ?? tr('el turno');
+    if (b.kind === 'clear') return tr('su horario de siempre');
     return DAY_STATUS[b.kind].label;
   }
 

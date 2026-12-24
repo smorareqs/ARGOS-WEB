@@ -9,6 +9,7 @@ import {
   output,
   viewChildren,
 } from '@angular/core';
+import { tr } from '../../../core/i18n/i18n';
 
 /**
  * Molécula · código de un solo uso (TOTP). Casillas individuales con avance
@@ -30,7 +31,7 @@ import {
           inputmode="numeric"
           autocomplete="one-time-code"
           maxlength="1"
-          [attr.aria-label]="'Dígito ' + (i + 1)"
+          [attr.aria-label]="tr('Dígito {0}', (i + 1))"
           [value]="digits()[i] || ''"
           (input)="onInput(i, $event)"
           (keydown)="onKey(i, $event)"
@@ -51,10 +52,11 @@ import {
   `,
 })
 export class OtpInputComponent {
+  protected readonly tr = tr;
   readonly value = model<string>('');
   readonly length = input<number>(6);
   readonly invalid = input<boolean>(false);
-  readonly ariaLabel = input<string>('Código de verificación');
+  readonly ariaLabel = input<string>(tr('Código de verificación'));
   readonly completed = output<string>();
 
   private readonly cells = viewChildren<ElementRef<HTMLInputElement>>('cell');

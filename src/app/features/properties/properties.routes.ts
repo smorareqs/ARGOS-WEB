@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { tr } from '../../core/i18n/i18n';
 
 /**
  * Rutas de Propiedades: la lista con sus subpantallas por `?seccion=`
@@ -8,13 +9,13 @@ import { Routes } from '@angular/router';
 export const PROPERTIES_ROUTES: Routes = [
   {
     path: '',
-    data: { title: 'Propiedades' },
+    data: { title: tr('Propiedades') },
     loadComponent: () =>
       import('./pages/properties-list/properties-list.component').then((m) => m.PropertiesListComponent),
   },
   {
     path: ':code',
-    data: { title: 'Ficha de propiedad' },
+    data: { title: tr('Ficha de propiedad') },
     loadComponent: () => import('./pages/property-page/property-page.component').then((m) => m.PropertyPageComponent),
   },
 ];

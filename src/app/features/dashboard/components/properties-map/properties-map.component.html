@@ -1,5 +1,5 @@
 <!-- Estados: también filtran el mapa -->
-<div class="mb-3 flex flex-wrap gap-1.5 px-1" role="group" aria-label="Filtrar por estado">
+<div class="mb-3 flex flex-wrap gap-1.5 px-1" role="group" [attr.aria-label]="tr('Filtrar por estado')">
   @for (s of legend(); track s.key) {
     <button
       type="button"
@@ -53,7 +53,7 @@
         [style.left.px]="c.sx"
         [style.top.px]="c.sy"
         [style.--i]="i"
-        [attr.aria-label]="c.building + ', ' + c.members.length + ' unidades'"
+        [attr.aria-label]="tr('{0}, {1} unidades', c.building, c.members.length)"
         (click)="openCluster(c)"
       >
         <app-dim-icon name="building" [size]="22" [animate]="false" />
@@ -68,7 +68,7 @@
         [style.left.px]="c.sx"
         [style.top.px]="c.sy"
         [style.--i]="i"
-        [attr.aria-label]="c.members.length + ' propiedades, acercar'"
+        [attr.aria-label]="tr('{0} propiedades, acercar', c.members.length)"
         (click)="openCluster(c)"
       >
         <svg viewBox="0 0 44 44" class="absolute inset-0" aria-hidden="true">
@@ -98,9 +98,9 @@
 
   <!-- Controles -->
   <div class="no-pan controls absolute right-2.5 top-2.5 flex flex-col">
-    <button type="button" aria-label="Acercar" [disabled]="zoomPct() >= maxZoom" (click)="zoom(0.5)"><app-icon name="plus" [size]="16" /></button>
-    <button type="button" aria-label="Alejar" [disabled]="zoomPct() <= 1" (click)="zoom(2)"><app-icon name="minus" [size]="16" /></button>
-    <button type="button" aria-label="Ver todas tus propiedades" title="Ver todas" (click)="fitAll()"><app-icon name="focus" [size]="16" /></button>
+    <button type="button" [attr.aria-label]="tr('Acercar')" [disabled]="zoomPct() >= maxZoom" (click)="zoom(0.5)"><app-icon name="plus" [size]="16" /></button>
+    <button type="button" [attr.aria-label]="tr('Alejar')" [disabled]="zoomPct() <= 1" (click)="zoom(2)"><app-icon name="minus" [size]="16" /></button>
+    <button type="button" [attr.aria-label]="tr('Ver todas tus propiedades')" [title]="tr('Ver todas')" (click)="fitAll()"><app-icon name="focus" [size]="16" /></button>
   </div>
 
   <!-- Escala -->
@@ -111,7 +111,7 @@
 
   @if (hint()) {
     <div class="hint pointer-events-none absolute inset-0 flex items-center justify-center">
-      <span class="rounded-field bg-primary/85 px-4 py-2 text-[12.5px] font-bold text-white">Usa Ctrl + rueda para acercar el mapa</span>
+      <span class="rounded-field bg-primary/85 px-4 py-2 text-[12.5px] font-bold text-white">{{ tr('Usa Ctrl + rueda para acercar el mapa') }}</span>
     </div>
   }
 

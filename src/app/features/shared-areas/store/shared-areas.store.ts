@@ -4,6 +4,7 @@ import { SessionStore } from '../../../core/store/session.store';
 import { ApiError, toApiError } from '../../../core/http/api-error';
 import { dayKey } from '../../../shared/utils/time';
 import { AreaBooking, BookingDraft, InHouseGuest, SharedArea, SharedAreasApi } from '../services/shared-areas-api.service';
+import { tr } from '../../../core/i18n/i18n';
 
 /** Tienda de Áreas comunes (W-I2). Vive con la pantalla. */
 @Injectable()
@@ -56,7 +57,7 @@ export class SharedAreasStore {
     try {
       const b = await this.api.book(d);
       this._bookings.update((l) => [...l, b]);
-      this.toast.success(`Reservado para ${b.guest_name}, ${b.start}–${b.end}. Le llega el aviso en la app.`);
+      this.toast.success(tr('Reservado para {0}, {1}–{2}. Le llega el aviso en la app.', b.guest_name, b.start, b.end));
       return true;
     } catch (err) {
       this._saveError.set(toApiError(err));
@@ -71,7 +72,7 @@ export class SharedAreasStore {
     try {
       await this.api.cancel(b.id);
       this._bookings.update((l) => l.filter((x) => x.id !== b.id));
-      this.toast.success(`Reserva de ${b.guest_name} cancelada.`);
+      this.toast.success(tr('Reserva de {0} cancelada.', b.guest_name));
     } catch (err) {
       this.toast.error(toApiError(err).detail);
     } finally {
@@ -85,7 +86,7 @@ export class SharedAreasStore {
     try {
       const saved = await this.api.saveArea(a);
       this._areas.update((l) => l.map((x) => (x.id === saved.id ? saved : x)));
-      this.toast.success(`${saved.name} actualizada.`);
+      this.toast.success(tr('{0} actualizada.', saved.name));
       return true;
     } catch (err) {
       this._saveError.set(toApiError(err));

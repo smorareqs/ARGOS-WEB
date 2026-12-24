@@ -1,3 +1,5 @@
+import { tr } from '../../../core/i18n/i18n';
+
 /**
  * Contrato de RRHH (fase05.md §4.1).
  * - Nómina y disciplina: Persona A, API real (`/payroll/*`, `/disciplinary/*`).
@@ -240,43 +242,43 @@ export interface AttendanceMonth {
 // --- Etiquetas ----------------------------------------------------------------------
 
 export const PAY_TYPE_LABEL: Record<PayType, string> = {
-  fixed_monthly: 'Salario mensual',
-  per_day: 'Por día',
-  per_hour: 'Por hora',
-  per_cleaning: 'Por limpieza',
+  fixed_monthly: tr('Salario mensual'),
+  per_day: tr('Por día'),
+  per_hour: tr('Por hora'),
+  per_cleaning: tr('Por limpieza'),
 };
 
 export const PERIOD_STATUS: Record<PeriodStatus, { label: string; tone: 'neutral' | 'warning' | 'success' }> = {
-  draft: { label: 'Borrador', tone: 'neutral' },
-  review: { label: 'En revisión', tone: 'warning' },
-  closed: { label: 'Cerrado', tone: 'success' },
+  draft: { label: tr('Borrador'), tone: 'neutral' },
+  review: { label: tr('En revisión'), tone: 'warning' },
+  closed: { label: tr('Cerrado'), tone: 'success' },
 };
 
 export const DISCIPLINE_LABEL: Record<DisciplineType, string> = {
-  verbal: 'Llamada de atención verbal',
-  written: 'Amonestación escrita',
-  suspension: 'Suspensión',
-  other: 'Otra acción',
+  verbal: tr('Llamada de atención verbal'),
+  written: tr('Amonestación escrita'),
+  suspension: tr('Suspensión'),
+  other: tr('Otra acción'),
 };
 
 export const FLAG_LABEL: Record<AttendanceFlag, string> = {
-  no_out: 'Sin marca de salida',
-  off_schedule: 'Fuera de horario',
-  late: 'Llegada tarde',
+  no_out: tr('Sin marca de salida'),
+  off_schedule: tr('Fuera de horario'),
+  late: tr('Llegada tarde'),
 };
 
 export const FIELD_LABEL: Record<LineField, string> = {
-  days_worked: 'Días',
-  hours_worked: 'Horas',
-  cleanings_count: 'Limpiezas',
-  base_amount: 'Salario base',
-  overtime_amount: 'Horas extra',
-  incentives_amount: 'Incentivos',
-  other_earnings: 'Otros devengos',
-  incentive_bonus_amount: 'Bonificación incentivo',
-  bonus14_amount: 'Bono 14',
-  aguinaldo_amount: 'Aguinaldo',
-  other_deductions: 'Otras deducciones',
+  days_worked: tr('Días'),
+  hours_worked: tr('Horas'),
+  cleanings_count: tr('Limpiezas'),
+  base_amount: tr('Salario base'),
+  overtime_amount: tr('Horas extra'),
+  incentives_amount: tr('Incentivos'),
+  other_earnings: tr('Otros devengos'),
+  incentive_bonus_amount: tr('Bonificación incentivo'),
+  bonus14_amount: tr('Bono 14'),
+  aguinaldo_amount: tr('Aguinaldo'),
+  other_deductions: tr('Otras deducciones'),
 };
 
 export function round2(n: number): number {

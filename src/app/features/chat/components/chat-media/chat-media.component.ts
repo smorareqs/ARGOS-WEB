@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import { ChatAttachment } from '../../models/chat.model';
 import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
+import { tr } from '../../../../core/i18n/i18n';
 
 /**
  * Fotos y videos de un mensaje (fase07.md §4.6): una sola pieza ocupa el
@@ -14,7 +15,7 @@ import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
   template: `
     <div class="grid gap-1" [class.grid-cols-2]="items().length > 1">
       @for (a of shown(); track a.file_id; let i = $index) {
-        <button type="button" class="tile" [class.is-solo]="items().length === 1" (click)="open.emit(i)" [attr.aria-label]="(a.kind === 'video' ? 'Ver video ' : 'Ver foto ') + a.name">
+        <button type="button" class="tile" [class.is-solo]="items().length === 1" (click)="open.emit(i)" [attr.aria-label]="(a.kind === 'video' ? tr('Ver video ') : tr('Ver foto ')) + a.name">
           @if (a.kind === 'image') {
             <img [src]="a.url" [alt]="a.name" loading="lazy" decoding="async" />
           } @else {
@@ -36,6 +37,7 @@ import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
   `,
 })
 export class ChatMediaComponent {
+  protected readonly tr = tr;
   readonly items = input.required<readonly ChatAttachment[]>();
   readonly open = output<number>();
   protected readonly shown = computed(() => this.items().slice(0, 4));
@@ -51,9 +53,9 @@ export class ChatMediaComponent {
     @let a = current();
     <div class="fixed inset-0 z-[80] flex flex-col bg-[rgba(0,22,26,0.92)]" role="dialog" aria-modal="true" [attr.aria-label]="a.name">
       <div class="flex items-center gap-3 px-4 py-3 text-[12.5px] text-white/80">
-        <span class="min-w-0 flex-1 truncate">{{ a.name }} · {{ size(a.size_bytes) }}@if (items().length > 1) { · {{ index() + 1 }} de {{ items().length }} }</span>
-        <a class="vbtn" [href]="a.url" target="_blank" rel="noopener" [attr.download]="a.name" aria-label="Abrir original"><app-icon name="arrow-up-right" [size]="18" /></a>
-        <button type="button" class="vbtn" (click)="closed.emit()" aria-label="Cerrar"><app-icon name="x" [size]="20" /></button>
+        <span class="min-w-0 flex-1 truncate">{{ a.name }} · {{ size(a.size_bytes) }}@if (items().length > 1) { {{ tr('· {0} de {1}', index() + 1, items().length) }} }</span>
+        <a class="vbtn" [href]="a.url" target="_blank" rel="noopener" [attr.download]="a.name" [attr.aria-label]="tr('Abrir original')"><app-icon name="arrow-up-right" [size]="18" /></a>
+        <button type="button" class="vbtn" (click)="closed.emit()" [attr.aria-label]="tr('Cerrar')"><app-icon name="x" [size]="20" /></button>
       </div>
       <div class="relative flex min-h-0 flex-1 items-center justify-center px-4 pb-6">
         @if (a.kind === 'image') {
@@ -62,8 +64,8 @@ export class ChatMediaComponent {
           <video class="max-h-full max-w-full rounded-[8px]" [src]="a.url" controls autoplay playsinline></video>
         }
         @if (items().length > 1) {
-          <button type="button" class="vbtn nav left-3" (click)="step(-1)" aria-label="Anterior"><app-icon name="chevron-left" [size]="22" /></button>
-          <button type="button" class="vbtn nav right-3" (click)="step(1)" aria-label="Siguiente"><app-icon name="chevron-right" [size]="22" /></button>
+          <button type="button" class="vbtn nav left-3" (click)="step(-1)" [attr.aria-label]="tr('Anterior')"><app-icon name="chevron-left" [size]="22" /></button>
+          <button type="button" class="vbtn nav right-3" (click)="step(1)" [attr.aria-label]="tr('Siguiente')"><app-icon name="chevron-right" [size]="22" /></button>
         }
       </div>
     </div>
@@ -75,6 +77,7 @@ export class ChatMediaComponent {
   `,
 })
 export class MediaViewerComponent {
+  protected readonly tr = tr;
   readonly items = input.required<readonly ChatAttachment[]>();
   readonly start = input<number>(0);
   readonly closed = output<void>();

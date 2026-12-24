@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
 import { ChartDatum } from '../bar-chart/bar-chart.component';
+import { LOCALE } from '../../../core/i18n/i18n';
 
 /**
  * Molécula · línea de una sola serie para cambios en el tiempo (guía dataviz):
@@ -61,7 +62,7 @@ export class LineChartComponent {
   readonly data = input.required<readonly ChartDatum[]>();
   readonly ariaLabel = input.required<string>();
   readonly height = input<number>(200);
-  readonly format = input<(v: number) => string>((v) => v.toLocaleString('es-GT'));
+  readonly format = input<(v: number) => string>((v) => v.toLocaleString(LOCALE));
 
   protected readonly W = 560;
   protected readonly padL = 36;

@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, DestroyRef, afterNextRender, comput
 import { PhotoComponent } from '../../../../shared/atoms/photo/photo.component';
 import { SpotIconComponent, SpotIconName } from '../../../../shared/atoms/spot-icon/spot-icon.component';
 import { PHOTOS, Photo } from '../../../../shared/media/photos';
+import { tr } from '../../../../core/i18n/i18n';
 
 interface Slide {
   readonly photo: Photo;
@@ -63,7 +64,7 @@ const SLIDE_MS = 7000;
           </div>
           @if (current().photo.credit !== 'Unsplash') {
             <a [href]="current().photo.source" target="_blank" rel="noopener" class="text-[10.5px] text-white/55 hover:text-white/85">
-              Foto: {{ current().photo.credit }} · {{ current().photo.license }}
+              {{ tr('Foto: {0} · {1}', current().photo.credit, current().photo.license) }}
             </a>
           }
         </div>
@@ -95,27 +96,28 @@ const SLIDE_MS = 7000;
   `,
 })
 export class BrandPanelComponent {
+  protected readonly tr = tr;
   protected readonly slideMs = SLIDE_MS;
   protected readonly slides: readonly Slide[] = [
     {
       photo: PHOTOS.antiguaArch,
       icon: 'arrivals',
-      title: 'Antigua Guatemala · 14 propiedades',
-      status: '6 llegadas hoy · todas listas',
+      title: tr('Antigua Guatemala · 14 propiedades'),
+      status: tr('6 llegadas hoy · todas listas'),
       tone: 'success',
     },
     {
       photo: PHOTOS.lakeRoom,
       icon: 'cleaning',
-      title: 'Casa del Lago · Habitación principal',
-      status: 'Limpieza validada a las 10:42 · 18 fotos',
+      title: tr('Casa del Lago · Habitación principal'),
+      status: tr('Limpieza validada a las 10:42 · 18 fotos'),
       tone: 'success',
     },
     {
       photo: PHOTOS.beachPool,
       icon: 'maintenance',
-      title: 'Villa Palmeras · Piscina',
-      status: 'Mantenimiento preventivo en curso',
+      title: tr('Villa Palmeras · Piscina'),
+      status: tr('Mantenimiento preventivo en curso'),
       tone: 'warning',
     },
   ];

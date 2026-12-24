@@ -4,6 +4,7 @@ import { ApiClient } from '../../../core/http/http-api';
 import { Page } from '../../../core/http/page';
 import { FilesApi } from '../../../core/http/files-api';
 import { ChatAttachment, ChatMessage, ChatPerson, Conversation, ConversationKind, NewConversation } from '../models/chat.model';
+import { tr } from '../../../core/i18n/i18n';
 
 /**
  * Chat interno y con huéspedes (W-M1). Contrato que la web espera de
@@ -30,7 +31,7 @@ type WireConversation = Omit<Conversation, 'last_message'> & { readonly last_mes
 
 /** Lleva el mensaje al contrato de la fase 7 (`attachments`), que la API aún no tiene. */
 export function toMessage({ file_url, ...m }: WireMessage): ChatMessage {
-  const photo: ChatAttachment[] = file_url ? [{ file_id: m.id, kind: 'image', content_type: 'image/jpeg', url: file_url, size_bytes: 0, name: 'Foto' }] : [];
+  const photo: ChatAttachment[] = file_url ? [{ file_id: m.id, kind: 'image', content_type: 'image/jpeg', url: file_url, size_bytes: 0, name: tr('Foto') }] : [];
   return { ...m, attachments: m.attachments ?? photo };
 }
 const toConversation = (c: WireConversation): Conversation => ({ ...c, last_message: c.last_message && toMessage(c.last_message) });
@@ -49,7 +50,7 @@ export class HttpChatApi extends ChatApi {
   }
   /** La API acepta una foto por mensaje y no videos: varias fotos salen en mensajes seguidos. */
   async send(id: string, body: string, files: readonly File[] = []): Promise<ChatMessage> {
-    if (files.some((f) => f.type.startsWith('video/'))) throw new ApiError(422, 'Los videos todavía no se pueden enviar. Quita el video y manda las fotos.');
+    if (files.some((f) => f.type.startsWith('video/'))) throw new ApiError(422, tr('Los videos todavía no se pueden enviar. Quita el video y manda las fotos.'));
     const fileIds = await Promise.all(files.map((f) => this.files.upload(f, { module: 'chat', kind: 'image' })));
     const post = (b: object) => this.http.post<WireMessage>(`/chat/conversations/${id}/messages`, b);
     let last = await post({ ...(body ? { body } : {}), ...(fileIds[0] ? { file_id: fileIds[0] } : {}) });

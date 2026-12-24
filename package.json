@@ -8,6 +8,7 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
+    "i18n": "node --experimental-strip-types --no-warnings scripts/i18n.mjs",
     "docker:up": "docker compose up -d --build",
     "docker:down": "docker compose --profile demo down",
     "docker:logs": "docker compose logs -f web api",

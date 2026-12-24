@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { EvalTone, ResultBand, TONE_COLOR } from '../../models/evaluation.model';
+import { tr } from '../../../../core/i18n/i18n';
 
 /**
  * Barra de puntaje: cuánto se llevó del máximo, en el color del nivel, con una
@@ -9,7 +10,7 @@ import { EvalTone, ResultBand, TONE_COLOR } from '../../models/evaluation.model'
   selector: 'app-score-track',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="track" role="img" [attr.aria-label]="percent() + ' % del puntaje'">
+    <div class="track" role="img" [attr.aria-label]="tr('{0} % del puntaje', percent())">
       <span class="fill" [style.width.%]="percent()" [style.background]="color()"></span>
       @for (c of cuts(); track $index) { <i class="cut" [style.left.%]="c"></i> }
     </div>
@@ -23,6 +24,7 @@ import { EvalTone, ResultBand, TONE_COLOR } from '../../models/evaluation.model'
   `,
 })
 export class ScoreTrackComponent {
+  protected readonly tr = tr;
   readonly percent = input.required<number>();
   readonly tone = input<EvalTone | null>(null);
   readonly bands = input<readonly ResultBand[]>([]);

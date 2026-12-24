@@ -1,4 +1,5 @@
 import { BadgeTone } from '../../../shared/atoms/badge/badge.component';
+import { tr } from '../../../core/i18n/i18n';
 
 /**
  * Contrato de reservas (APP/docs/plans/fase04.md §4.1): canales, calendarios
@@ -292,29 +293,29 @@ export interface ReservationQuery {
 // --- Presentación -------------------------------------------------------------
 
 export const RES_STATUS: Record<ReservationStatus, { label: string; tone: BadgeTone }> = {
-  pending: { label: 'Por confirmar', tone: 'warning' },
-  confirmed: { label: 'Confirmada', tone: 'info' },
-  checked_in: { label: 'En casa', tone: 'success' },
-  checked_out: { label: 'Salió', tone: 'validated' },
-  cancelled: { label: 'Cancelada', tone: 'muted' },
-  no_show: { label: 'No llegó', tone: 'danger' },
+  pending: { label: tr('Por confirmar'), tone: 'warning' },
+  confirmed: { label: tr('Confirmada'), tone: 'info' },
+  checked_in: { label: tr('En casa'), tone: 'success' },
+  checked_out: { label: tr('Salió'), tone: 'validated' },
+  cancelled: { label: tr('Cancelada'), tone: 'muted' },
+  no_show: { label: tr('No llegó'), tone: 'danger' },
 };
 
 export const DEPOSIT_STATUS: Record<DepositStatus, { label: string; tone: BadgeTone }> = {
-  none: { label: 'Sin depósito', tone: 'muted' },
-  pending: { label: 'Por cobrar', tone: 'warning' },
-  received: { label: 'Recibido', tone: 'info' },
-  returned: { label: 'Devuelto', tone: 'success' },
-  retained_partial: { label: 'Retenido en parte', tone: 'warning' },
-  retained_full: { label: 'Retenido', tone: 'danger' },
+  none: { label: tr('Sin depósito'), tone: 'muted' },
+  pending: { label: tr('Por cobrar'), tone: 'warning' },
+  received: { label: tr('Recibido'), tone: 'info' },
+  returned: { label: tr('Devuelto'), tone: 'success' },
+  retained_partial: { label: tr('Retenido en parte'), tone: 'warning' },
+  retained_full: { label: tr('Retenido'), tone: 'danger' },
 };
 
 export const CHANNEL_KINDS: Record<ChannelKind, string> = {
-  direct: 'Venta directa',
+  direct: tr('Venta directa'),
   booking: 'Booking.com',
   airbnb: 'Airbnb',
-  agency: 'Agencia',
-  other: 'Otro canal',
+  agency: tr('Agencia'),
+  other: tr('Otro canal'),
 };
 
 /**
@@ -333,19 +334,19 @@ export function channelColor(kind: ChannelKind | null | undefined): string {
   return kind ? KIND_COLOR[kind] : 'var(--color-teal-muted)';
 }
 
-export const PAY_METHOD: Record<PayMethod, string> = { cash: 'Efectivo', transfer: 'Transferencia', card: 'Tarjeta', other: 'Otro' };
+export const PAY_METHOD: Record<PayMethod, string> = { cash: tr('Efectivo'), transfer: tr('Transferencia'), card: tr('Tarjeta'), other: tr('Otro') };
 
 export const SEVERITY: Record<Severity, { label: string; tone: BadgeTone }> = {
-  low: { label: 'Leve', tone: 'muted' },
-  medium: { label: 'Media', tone: 'warning' },
-  high: { label: 'Grave', tone: 'danger' },
+  low: { label: tr('Leve'), tone: 'muted' },
+  medium: { label: tr('Media'), tone: 'warning' },
+  high: { label: tr('Grave'), tone: 'danger' },
 };
 
 export const MISSING_LABEL: Record<ReservationGuest['missing'][number], string> = {
-  email: 'correo',
-  document: 'documento',
-  id_front: 'foto del frente',
-  id_back: 'foto del reverso',
+  email: tr('correo'),
+  document: tr('documento'),
+  id_front: tr('foto del frente'),
+  id_back: tr('foto del reverso'),
 };
 
 /** Estancias vivas: ocupan el calendario. */
@@ -364,5 +365,5 @@ export function nightsBetween(from: string, to: string): number {
 
 /** Nombre que se muestra: el huésped o el resumen de la importación. */
 export function guestLabel(r: Pick<Reservation, 'guest_name' | 'incomplete'>): string {
-  return r.guest_name ?? (r.incomplete ? 'Por completar' : 'Sin huésped');
+  return r.guest_name ?? (r.incomplete ? tr('Por completar') : tr('Sin huésped'));
 }

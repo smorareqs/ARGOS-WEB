@@ -6,6 +6,7 @@ import { addDays, toDayKey } from '../../../shared/utils/time';
 import { PlanApi } from '../services/plan-api.service';
 import { ApproveBody, Area, Brush, EmployeeRequest, PlanDay, Roster, RosterDay, RotationOwner, Shift, ShiftDraft, ShiftTemplate, VacationBalance } from '../models/plan.model';
 import { ConfirmService } from '../../../core/services/confirm.service';
+import { tr } from '../../../core/i18n/i18n';
 
 /** Vista del cuadro: la semana como la arma el cliente, o dos semanas compactas. */
 export type RosterView = 'week' | 'fortnight';
@@ -127,13 +128,13 @@ export class PlanStore {
   }
 
   async approve(r: EmployeeRequest, body: ApproveBody): Promise<boolean> {
-    return this.decide(r, () => this.api.approve(r.id, body), `Aprobaste la solicitud de ${first(r.employee.full_name)}. Le llega el aviso a la app.`);
+    return this.decide(r, () => this.api.approve(r.id, body), tr('Aprobaste la solicitud de {0}. Le llega el aviso a la app.', first(r.employee.full_name)));
   }
   async reject(r: EmployeeRequest, note: string): Promise<boolean> {
-    return this.decide(r, () => this.api.reject(r.id, note), `Rechazaste la solicitud de ${first(r.employee.full_name)}. Verá tu motivo en la app.`);
+    return this.decide(r, () => this.api.reject(r.id, note), tr('Rechazaste la solicitud de {0}. Verá tu motivo en la app.', first(r.employee.full_name)));
   }
   async cancel(r: EmployeeRequest): Promise<boolean> {
-    return this.decide(r, () => this.api.cancel(r.id), 'Solicitud cancelada.');
+    return this.decide(r, () => this.api.cancel(r.id), tr('Solicitud cancelada.'));
   }
   private async decide(r: EmployeeRequest, run: () => Promise<EmployeeRequest>, done: string): Promise<boolean> {
     this.busy.set(r.id);
@@ -183,9 +184,9 @@ export class PlanStore {
     const to = this.from();
     const from = toDayKey(addDays(new Date(`${to}T12:00:00`), -7));
     const ok = await this.confirm.ask({
-      title: 'Copiar la semana anterior',
-      message: 'Se copian los turnos y descansos armados la semana pasada. Lo que ya tengas armado en esta semana se reemplaza. Los permisos, asuetos y notas no se copian.',
-      confirmLabel: 'Copiar semana',
+      title: tr('Copiar la semana anterior'),
+      message: tr('Se copian los turnos y descansos armados la semana pasada. Lo que ya tengas armado en esta semana se reemplaza. Los permisos, asuetos y notas no se copian.'),
+      confirmLabel: tr('Copiar semana'),
       tone: 'primary',
     });
     if (!ok) return;
@@ -193,7 +194,7 @@ export class PlanStore {
     try {
       const r = await this.api.copyWeek(from, to, this.area() || undefined);
       this.merge(r);
-      this.toast.success('Semana copiada. Revisa permisos y asuetos: esos no se copian.');
+      this.toast.success(tr('Semana copiada. Revisa permisos y asuetos: esos no se copian.'));
     } catch (e) {
       this.toast.error(reason(e));
     } finally {
@@ -249,7 +250,7 @@ export class PlanStore {
     try {
       const s = id ? await this.api.updateShift(id, draft) : await this.api.createShift(draft);
       this.shifts.update((list) => (id ? list.map((x) => (x.id === id ? s : x)) : [...list, s]));
-      this.toast.success(id ? `Turno ${s.name} actualizado.` : `Turno ${s.name} creado. Ya puedes usarlo en las rotaciones.`);
+      this.toast.success(id ? tr('Turno {0} actualizado.', s.name) : tr('Turno {0} creado. Ya puedes usarlo en las rotaciones.', s.name));
       return true;
     } catch (e) {
       this.saveError.set(toApiError(e));
@@ -265,7 +266,7 @@ export class PlanStore {
     try {
       const p = slots ? await this.api.setRotation(employeeId, startsOn, slots) : await this.api.clearRotation(employeeId);
       this.people.update((list) => list.map((x) => (x.id === p.id ? p : x)));
-      this.toast.success(slots ? `Rotación de ${first(p.full_name)} guardada.` : `${first(p.full_name)} vuelve a su horario semanal.`);
+      this.toast.success(slots ? tr('Rotación de {0} guardada.', first(p.full_name)) : tr('{0} vuelve a su horario semanal.', first(p.full_name)));
       void this.loadRoster();
       return true;
     } catch (e) {

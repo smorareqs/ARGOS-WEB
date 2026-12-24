@@ -36,8 +36,8 @@ import { AvatarComponent } from '../../../../shared/atoms/avatar/avatar.componen
 import { SpotIconComponent } from '../../../../shared/atoms/spot-icon/spot-icon.component';
 import { addDays, dayKey, gtq, toDayKey } from '../../../../shared/utils/time';
 import { plural } from '../../../../shared/utils/plural';
+import { DAY_LETTERS, LANG, LOCALE, tr } from '../../../../core/i18n/i18n';
 
-const WD = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
 
 /**
  * Pantalla · RRHH: solicitudes del equipo (vacaciones, permisos y cambios de
@@ -58,44 +58,44 @@ const WD = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
   ],
   providers: [HrStore, PlanStore, EvaluationsStore],
   template: `
-    <app-page-header title="RRHH" eyebrow="Equipo" [subtitle]="subtitle()">
+    <app-page-header [title]="tr('RRHH')" [eyebrow]="tr('Equipo')" [subtitle]="subtitle()">
       @switch (tab()) {
         @case ('turnos') {
-          @if (plan.canSchedules()) { <app-button variant="primary" (pressed)="go({ turno: 'nuevo' })"><app-icon name="plus" [size]="17" /> Nuevo turno</app-button> }
+          @if (plan.canSchedules()) { <app-button variant="primary" (pressed)="go({ turno: 'nuevo' })"><app-icon name="plus" [size]="17" /> {{ tr('Nuevo turno') }}</app-button> }
         }
         @case ('asistencia') {
-          @if (store.canAttendance()) { <app-button variant="primary" (pressed)="openManual()"><app-icon name="clock" [size]="17" /> Marcaje manual</app-button> }
+          @if (store.canAttendance()) { <app-button variant="primary" (pressed)="openManual()"><app-icon name="clock" [size]="17" /> {{ tr('Marcaje manual') }}</app-button> }
         }
         @case ('nomina') {
-          @if (store.canPayroll() && !periodo()) { <app-button variant="primary" (pressed)="go({ nuevo: '1' })"><app-icon name="plus" [size]="17" /> Nuevo período</app-button> }
+          @if (store.canPayroll() && !periodo()) { <app-button variant="primary" (pressed)="go({ nuevo: '1' })"><app-icon name="plus" [size]="17" /> {{ tr('Nuevo período') }}</app-button> }
         }
         @case ('disciplina') {
-          @if (store.canDiscipline()) { <app-button variant="primary" (pressed)="go({ accion: '1' })"><app-icon name="plus" [size]="17" /> Nueva acción</app-button> }
+          @if (store.canDiscipline()) { <app-button variant="primary" (pressed)="go({ accion: '1' })"><app-icon name="plus" [size]="17" /> {{ tr('Nueva acción') }}</app-button> }
         }
         @case ('evaluaciones') {
           @if (formatos()) {
-            <app-button variant="primary" (pressed)="go({ formato: 'nuevo' })"><app-icon name="plus" [size]="17" /> Nuevo formato</app-button>
+            <app-button variant="primary" (pressed)="go({ formato: 'nuevo' })"><app-icon name="plus" [size]="17" /> {{ tr('Nuevo formato') }}</app-button>
           } @else {
-            @if (evals.canManage()) { <app-button variant="tertiary" (pressed)="go({ formatos: '1' })"><app-icon name="checklist" [size]="16" /> Formatos</app-button> }
-            @if (evals.templates()?.length) { <app-button variant="primary" (pressed)="go({ evaluar: '1' })"><app-icon name="plus" [size]="17" /> Evaluar</app-button> }
+            @if (evals.canManage()) { <app-button variant="tertiary" (pressed)="go({ formatos: '1' })"><app-icon name="checklist" [size]="16" /> {{ tr('Formatos') }}</app-button> }
+            @if (evals.templates()?.length) { <app-button variant="primary" (pressed)="go({ evaluar: '1' })"><app-icon name="plus" [size]="17" /> {{ tr('Evaluar') }}</app-button> }
           }
         }
       }
       @if (tabs().length) {
-        <app-tabs headerTabs [options]="tabs()" [value]="tab()" (valueChange)="go({ tab: $event, periodo: null, linea: null, formatos: null })" ariaLabel="Secciones de RRHH" />
+        <app-tabs headerTabs [options]="tabs()" [value]="tab()" (valueChange)="go({ tab: $event, periodo: null, linea: null, formatos: null })" [ariaLabel]="tr('Secciones de RRHH')" />
       }
     </app-page-header>
 
     @if (!tabs().length) {
       <div class="rounded-card border border-border-card bg-surface shadow-e1">
-        <app-empty-state kind="soon" title="Sin acceso a RRHH" message="Tu rol no tiene solicitudes, turnos, asistencia, nómina, disciplina ni evaluaciones en esta empresa." />
+        <app-empty-state kind="soon" [title]="tr('Sin acceso a RRHH')" [message]="tr('Tu rol no tiene solicitudes, turnos, asistencia, nómina, disciplina ni evaluaciones en esta empresa.')" />
       </div>
     } @else {
       @if (store.error(); as err) {
-        <p class="mb-4 rounded-field border border-danger/30 bg-danger-soft px-4 py-3 text-[12.5px] text-danger">{{ err }} <button type="button" class="font-bold underline" (click)="store.load()">Reintentar</button></p>
+        <p class="mb-4 rounded-field border border-danger/30 bg-danger-soft px-4 py-3 text-[12.5px] text-danger">{{ err }} <button type="button" class="font-bold underline" (click)="store.load()">{{ tr('Reintentar') }}</button></p>
       }
       @if (plan.error(); as err) {
-        <p class="mb-4 rounded-field border border-danger/30 bg-danger-soft px-4 py-3 text-[12.5px] text-danger">{{ err }} <button type="button" class="font-bold underline" (click)="reloadPlan()">Reintentar</button></p>
+        <p class="mb-4 rounded-field border border-danger/30 bg-danger-soft px-4 py-3 text-[12.5px] text-danger">{{ err }} <button type="button" class="font-bold underline" (click)="reloadPlan()">{{ tr('Reintentar') }}</button></p>
       }
       <div>
         @switch (tab()) {
@@ -106,28 +106,28 @@ const WD = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
             <app-roster-panel (person)="go({ rotacion: $event })" (shift)="go({ turno: $event })" (day)="go({ dia: $event })" />
           }
           @case ('asistencia') {
-            <app-demo-data-note module="attendance" label="La asistencia" />
+            <app-demo-data-note module="attendance" [label]="tr('La asistencia')" />
             @if (!store.attendance()) {
               <div class="skeleton h-[420px] w-full !rounded-card"></div>
             } @else {
               <div class="mb-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-[12px] text-text-body">
                 <h2 class="mr-auto font-display text-[20px] font-semibold capitalize text-primary">{{ monthStart | date: 'MMMM y' }}</h2>
-                <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-pill bg-danger"></span>Sin salida</span>
-                <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-pill bg-warning"></span>Tarde o fuera de horario</span>
-                <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-[3px] border border-dashed border-secondary"></span>Corregido a mano</span>
+                <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-pill bg-danger"></span>{{ tr('Sin salida') }}</span>
+                <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-pill bg-warning"></span>{{ tr('Tarde o fuera de horario') }}</span>
+                <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-[3px] border border-dashed border-secondary"></span>{{ tr('Corregido a mano') }}</span>
               </div>
               <div class="overflow-x-auto rounded-card border border-border-card bg-surface shadow-e1">
                 <table class="att w-full border-collapse text-[11.5px]">
                   <thead>
                     <tr class="border-b border-divider">
-                      <th class="sticky left-0 z-[2] min-w-[190px] bg-surface px-4 py-2 text-left text-[10.5px] font-normal uppercase tracking-[1px] text-text-secondary">Colaborador</th>
+                      <th class="sticky left-0 z-[2] min-w-[190px] bg-surface px-4 py-2 text-left text-[10.5px] font-normal uppercase tracking-[1px] text-text-secondary">{{ tr('Colaborador') }}</th>
                       @for (d of monthDays; track d.key) {
                         <th class="min-w-[38px] px-0.5 py-2 text-center font-normal" [class.is-today]="d.key === today">
                           <div class="text-[9.5px] text-text-muted">{{ d.wd }}</div>
                           <div class="tabular text-[12px]" [class]="d.key === today ? 'font-bold text-secondary' : 'text-primary'">{{ d.day }}</div>
                         </th>
                       }
-                      <th class="min-w-[70px] px-3 py-2 text-right text-[10.5px] font-normal uppercase tracking-[1px] text-text-secondary">Horas</th>
+                      <th class="min-w-[70px] px-3 py-2 text-right text-[10.5px] font-normal uppercase tracking-[1px] text-text-secondary">{{ tr('Horas') }}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -143,7 +143,7 @@ const WD = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
                           @let a = cell(e.id, d.key);
                           <td class="p-0.5 text-center" [class.is-today]="d.key === today">
                             @if (a) {
-                              <button type="button" class="hcell tabular" [class]="'h' + band(a)" [class.is-manual]="isManual(a)" [attr.aria-label]="e.full_name + ', ' + d.key + ': ' + a.hours + ' horas' + (a.flag ? ', ' + flagLabel(a) : '')" (click)="go({ marca: e.id + '|' + d.key })">
+                              <button type="button" class="hcell tabular" [class]="'h' + band(a)" [class.is-manual]="isManual(a)" [attr.aria-label]="tr('{0}, {1}: {2} horas{3}', e.full_name, d.key, a.hours, (a.flag ? ', ' + flagLabel(a) : ''))" (click)="go({ marca: e.id + '|' + d.key })">
                                 {{ a.hours ? a.hours.toFixed(1) : '—' }}
                                 @if (a.flag) { <span class="dot" [class.is-bad]="a.flag === 'no_out'"></span> }
                               </button>
@@ -158,44 +158,44 @@ const WD = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
                   </tbody>
                 </table>
               </div>
-              <p class="mt-3 text-[12px] text-text-secondary">Toca un día para ver los marcajes con su ubicación y corregirlos. Toda corrección pide motivo y queda en la bitácora.</p>
+              <p class="mt-3 text-[12px] text-text-secondary">{{ tr('Toca un día para ver los marcajes con su ubicación y corregirlos. Toda corrección pide motivo y queda en la bitácora.') }}</p>
             }
           }
           @case ('nomina') {
             @if (periodo()) {
               @if (store.detail(); as p) {
                 <div class="mb-4 flex flex-wrap items-center gap-3">
-                  <app-button variant="ghost" size="sm" (pressed)="go({ periodo: null, linea: null })"><app-icon name="arrow-left" [size]="15" /> Períodos</app-button>
+                  <app-button variant="ghost" size="sm" (pressed)="go({ periodo: null, linea: null })"><app-icon name="arrow-left" [size]="15" /> {{ tr('Períodos') }}</app-button>
                   <h2 class="font-display text-[22px] font-semibold text-primary">{{ p.name }}</h2>
                   <app-badge [tone]="status(p).tone">{{ status(p).label }}</app-badge>
-                  @if (p.aguinaldo) { <app-badge tone="info" size="sm">Paga aguinaldo</app-badge> }
-                  @if (p.bonus14) { <app-badge tone="info" size="sm">Paga Bono 14</app-badge> }
+                  @if (p.aguinaldo) { <app-badge tone="info" size="sm">{{ tr('Paga aguinaldo') }}</app-badge> }
+                  @if (p.bonus14) { <app-badge tone="info" size="sm">{{ tr('Paga Bono 14') }}</app-badge> }
                 </div>
                 <div class="mb-4 flex flex-wrap items-center gap-2.5 rounded-card border border-border-card bg-surface px-4 py-3 shadow-e1">
                   <span class="mr-auto text-[12.5px] text-text-body">
                     @if (p.entries.length) {
-                      Líquido a pagar <b class="tabular text-[15px] text-primary">{{ money2(p.totals.net) }}</b> · {{ plural(p.entries.length, 'colaborador', 'colaboradores') }} · IGSS {{ money2(p.totals.igss) }}
-                      @if (p.closed_at) { · cerrado por {{ p.closed_by_name }} el {{ p.closed_at | date: 'd MMM' }} }
+                      {{ tr('Líquido a pagar') }} <b class="tabular text-[15px] text-primary">{{ money2(p.totals.net) }}</b> {{ tr('· {0} · IGSS {1}', plural(p.entries.length, 'colaborador', 'colaboradores'), money2(p.totals.igss)) }}
+                      @if (p.closed_at) { {{ tr('· cerrado por {0} el {1}', p.closed_by_name, (p.closed_at | date: 'd MMM')) }} }
                     } @else {
-                      Del {{ asDate(p.period_start) | date: 'd MMM' }} al {{ asDate(p.period_end) | date: 'd MMM' }}. Calcula para traer días, horas, limpiezas e incentivos.
+                      {{ tr('Del {0} al {1}. Calcula para traer días, horas, limpiezas e incentivos.', (asDate(p.period_start) | date: 'd MMM'), (asDate(p.period_end) | date: 'd MMM')) }}
                     }
                   </span>
                   @if (store.canPayroll()) {
                     @switch (p.status) {
                       @case ('draft') {
-                        <app-button variant="ghost" size="sm" [loading]="busy(p, 'delete')" (pressed)="remove(p)"><app-icon name="trash" [size]="15" /> Borrar</app-button>
-                        <app-button [variant]="p.entries.length ? 'tertiary' : 'primary'" size="sm" [loading]="busy(p, 'compute')" (pressed)="store.run(p, 'compute')"><app-icon name="refresh" [size]="15" /> {{ p.computed_at ? 'Recalcular' : 'Calcular' }}</app-button>
-                        @if (p.entries.length) { <app-button variant="primary" size="sm" [loading]="busy(p, 'review')" (pressed)="store.run(p, 'review')">Pasar a revisión</app-button> }
+                        <app-button variant="ghost" size="sm" [loading]="busy(p, 'delete')" (pressed)="remove(p)"><app-icon name="trash" [size]="15" /> {{ tr('Borrar') }}</app-button>
+                        <app-button [variant]="p.entries.length ? 'tertiary' : 'primary'" size="sm" [loading]="busy(p, 'compute')" (pressed)="store.run(p, 'compute')"><app-icon name="refresh" [size]="15" /> {{ p.computed_at ? tr('Recalcular') : tr('Calcular') }}</app-button>
+                        @if (p.entries.length) { <app-button variant="primary" size="sm" [loading]="busy(p, 'review')" (pressed)="store.run(p, 'review')">{{ tr('Pasar a revisión') }}</app-button> }
                       }
                       @case ('review') {
-                        <app-button variant="ghost" size="sm" [loading]="busy(p, 'reopen')" (pressed)="reopen(p)">Volver a borrador</app-button>
-                        <app-button variant="primary" size="sm" [loading]="busy(p, 'close')" (pressed)="close(p)"><app-icon name="lock" [size]="15" /> Cerrar período</app-button>
+                        <app-button variant="ghost" size="sm" [loading]="busy(p, 'reopen')" (pressed)="reopen(p)">{{ tr('Volver a borrador') }}</app-button>
+                        <app-button variant="primary" size="sm" [loading]="busy(p, 'close')" (pressed)="close(p)"><app-icon name="lock" [size]="15" /> {{ tr('Cerrar período') }}</app-button>
                       }
                     }
                   }
                   @if (store.canExport() && p.entries.length) {
                     <app-button variant="tertiary" size="sm" [loading]="store.busy() === 'xlsx:' + p.id" (pressed)="store.files.xlsx(p.id)"><app-icon name="file" [size]="15" /> Excel</app-button>
-                    <app-button variant="tertiary" size="sm" [loading]="store.busy() === 'pdfs:' + p.id" (pressed)="store.files.payslips(p.id)"><app-icon name="file" [size]="15" /> Boletas</app-button>
+                    <app-button variant="tertiary" size="sm" [loading]="store.busy() === 'pdfs:' + p.id" (pressed)="store.files.payslips(p.id)"><app-icon name="file" [size]="15" /> {{ tr('Boletas') }}</app-button>
                   }
                 </div>
                 @if (sourceNote(p); as note) {
@@ -204,15 +204,15 @@ const WD = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
                 @if (p.entries.length) {
                   <app-payroll-grid [period]="p" [editable]="p.status === 'review' && store.canPayroll()" [active]="linea() ?? null" (edit)="onEdit(p, $event)" (pick)="go({ linea: $event })" />
                   @if (p.status === 'review') {
-                    <p class="mt-3 text-[12px] text-text-secondary">Corrige una celda y presiona Tab: la base, el IGSS y el líquido se recalculan. Lo corregido a mano queda subrayado y en el historial de la línea.</p>
+                    <p class="mt-3 text-[12px] text-text-secondary">{{ tr('Corrige una celda y presiona Tab: la base, el IGSS y el líquido se recalculan. Lo corregido a mano queda subrayado y en el historial de la línea.') }}</p>
                   } @else if (p.status === 'draft') {
-                    <p class="mt-3 text-[12px] text-text-secondary">En borrador solo se calcula. Pásalo a revisión para corregir celdas; después ciérralo para generar el Excel y las boletas.</p>
+                    <p class="mt-3 text-[12px] text-text-secondary">{{ tr('En borrador solo se calcula. Pásalo a revisión para corregir celdas; después ciérralo para generar el Excel y las boletas.') }}</p>
                   }
                 } @else {
-                  <div class="rounded-card border border-border-card bg-surface"><app-empty-state kind="soon" title="Período sin calcular" message="Calcula para traer días, horas, limpiezas e incentivos de cada colaborador." /></div>
+                  <div class="rounded-card border border-border-card bg-surface"><app-empty-state kind="soon" [title]="tr('Período sin calcular')" [message]="tr('Calcula para traer días, horas, limpiezas e incentivos de cada colaborador.')" /></div>
                 }
               } @else if (store.detailError(); as err) {
-                <div class="rounded-card border border-border-card bg-surface"><app-empty-state kind="error" title="No pudimos abrir el período" [message]="err" /></div>
+                <div class="rounded-card border border-border-card bg-surface"><app-empty-state kind="error" [title]="tr('No pudimos abrir el período')" [message]="err" /></div>
               } @else {
                 <div class="skeleton h-[420px] w-full !rounded-card"></div>
               }
@@ -225,17 +225,17 @@ const WD = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
                     <app-spot-icon name="payroll" [size]="44" />
                     <div class="min-w-0 flex-1 basis-[calc(100%-64px)] sm:basis-0">
                       <div class="font-display text-[17px] font-semibold text-primary">{{ p.name }}</div>
-                      <div class="text-[12px] text-text-secondary">{{ asDate(p.period_start) | date: 'd MMM' }} – {{ asDate(p.period_end) | date: 'd MMM y' }} · {{ p.employees_count ? plural(p.employees_count, 'colaborador', 'colaboradores') : 'sin calcular' }}{{ p.aguinaldo ? ' · aguinaldo' : '' }}{{ p.bonus14 ? ' · Bono 14' : '' }}</div>
+                      <div class="text-[12px] text-text-secondary">{{ asDate(p.period_start) | date: 'd MMM' }} – {{ asDate(p.period_end) | date: 'd MMM y' }} · {{ p.employees_count ? plural(p.employees_count, 'colaborador', 'colaboradores') : tr('sin calcular') }}{{ p.aguinaldo ? tr(' · aguinaldo') : '' }}{{ p.bonus14 ? tr(' · Bono 14') : '' }}</div>
                     </div>
                     <app-badge [tone]="status(p).tone">{{ status(p).label }}</app-badge>
                     <div class="ml-auto text-right sm:ml-0 sm:w-[140px]">
-                      <div class="text-[10.5px] uppercase tracking-[1px] text-text-secondary">Líquido</div>
+                      <div class="text-[10.5px] uppercase tracking-[1px] text-text-secondary">{{ tr('Líquido') }}</div>
                       <div class="tabular font-display text-[18px] font-semibold text-primary">{{ p.employees_count ? money(p.net_total) : '—' }}</div>
                     </div>
                     <app-icon name="chevron-right" [size]="18" class="hidden text-text-muted sm:block" />
                   </button>
                 } @empty {
-                  <div class="rounded-card border border-border-card bg-surface"><app-empty-state kind="soon" title="Sin períodos de nómina" message="Crea la primera quincena: se calcula con los horarios, las limpiezas y los incentivos del equipo." /></div>
+                  <div class="rounded-card border border-border-card bg-surface"><app-empty-state kind="soon" [title]="tr('Sin períodos de nómina')" [message]="tr('Crea la primera quincena: se calcula con los horarios, las limpiezas y los incentivos del equipo.')" /></div>
                 }
               </div>
             }
@@ -261,16 +261,16 @@ const WD = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
       </div>
     }
 
-    <app-drawer [open]="!!punchView()" (openChange)="!$event && go({ marca: null })" label="Marcajes" [width]="460">
+    <app-drawer [open]="!!punchView()" (openChange)="!$event && go({ marca: null })" [label]="tr('Marcajes')" [width]="460">
       @if (punchView(); as v) {
-        <app-form-sheet eyebrow="Asistencia" [title]="v.name" [subtitle]="(asDate(v.date) | date: 'EEEE d MMMM') + (v.day?.flag ? ' · ' + flagLabel(v.day!) : '')" spot="map" submitLabel="Guardar corrección" [saving]="store.busy() === 'fix'" [error]="store.saveError()?.detail ?? null" (submitted)="saveFix(v.employee, v.date)" (cancel)="go({ marca: null })">
+        <app-form-sheet [eyebrow]="tr('Asistencia')" [title]="v.name" [subtitle]="(asDate(v.date) | date: 'EEEE d MMMM') + (v.day?.flag ? ' · ' + flagLabel(v.day!) : '')" spot="map" [submitLabel]="tr('Guardar corrección')" [saving]="store.busy() === 'fix'" [error]="store.saveError()?.detail ?? null" (submitted)="saveFix(v.employee, v.date)" (cancel)="go({ marca: null })">
           @if (v.day?.punches?.length) {
             <ol class="space-y-2">
               @for (pu of v.day!.punches; track $index) {
                 <li class="flex items-start gap-3 rounded-field border border-border-card bg-surface px-3.5 py-2.5">
                   <span class="tabular w-12 shrink-0 text-[14px] font-bold text-primary">{{ pu.at | date: 'HH:mm' }}</span>
                   <div class="min-w-0">
-                    <div class="text-[12.5px] font-bold text-primary">{{ pu.kind === 'in' ? 'Entrada' : 'Salida' }}@if (pu.manual) { · corregida }</div>
+                    <div class="text-[12.5px] font-bold text-primary">{{ pu.kind === 'in' ? tr('Entrada') : tr('Salida') }}@if (pu.manual) { {{ tr('· corregida') }} }</div>
                     <div class="flex items-center gap-1 text-[12px] text-text-secondary"><app-icon name="map-pin" [size]="13" />{{ pu.place }}</div>
                     @if (pu.note) { <div class="text-[11.5px] text-text-secondary">{{ pu.note }}</div> }
                   </div>
@@ -278,58 +278,58 @@ const WD = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
               }
             </ol>
           } @else {
-            <p class="rounded-field border border-dashed border-border-field px-4 py-5 text-center text-[13px] text-text-secondary">No hay marcajes ese día.</p>
+            <p class="rounded-field border border-dashed border-border-field px-4 py-5 text-center text-[13px] text-text-secondary">{{ tr('No hay marcajes ese día.') }}</p>
           }
           @if (store.canAttendance()) {
             <div class="grid grid-cols-2 gap-3">
-              <app-form-field label="Entrada" for="fx-in" [required]="true"><input id="fx-in" type="time" class="field-native" [value]="fIn()" (input)="fIn.set($any($event.target).value)" /></app-form-field>
-              <app-form-field label="Salida" for="fx-out" [required]="true" [error]="fixError()"><input id="fx-out" type="time" class="field-native" [value]="fOut()" (input)="fOut.set($any($event.target).value)" /></app-form-field>
+              <app-form-field [label]="tr('Entrada')" for="fx-in" [required]="true"><input id="fx-in" type="time" class="field-native" [value]="fIn()" (input)="fIn.set($any($event.target).value)" /></app-form-field>
+              <app-form-field [label]="tr('Salida')" for="fx-out" [required]="true" [error]="fixError()"><input id="fx-out" type="time" class="field-native" [value]="fOut()" (input)="fOut.set($any($event.target).value)" /></app-form-field>
             </div>
           }
         </app-form-sheet>
       }
     </app-drawer>
 
-    <app-drawer [open]="manual()" (openChange)="!$event && go({ manual: null })" label="Marcaje manual" [width]="460">
+    <app-drawer [open]="manual()" (openChange)="!$event && go({ manual: null })" [label]="tr('Marcaje manual')" [width]="460">
       @if (manual()) {
-        <app-form-sheet eyebrow="Asistencia" title="Marcaje manual" subtitle="Para cuando la app no pudo marcar (sin señal o sin batería)." spot="map" submitLabel="Registrar" [saving]="store.busy() === 'fix'" [error]="store.saveError()?.detail ?? null" (submitted)="saveFix(mEmp(), mDate())" (cancel)="go({ manual: null })">
-          <app-form-field label="Colaborador" [required]="true"><app-select [compact]="true" [options]="attendanceOptions()" [(value)]="mEmp" ariaLabel="Colaborador" /></app-form-field>
-          <app-form-field label="Día" for="mm-date" [required]="true"><input id="mm-date" type="date" class="field-native" [max]="today" [value]="mDate()" (input)="mDate.set($any($event.target).value)" /></app-form-field>
+        <app-form-sheet [eyebrow]="tr('Asistencia')" [title]="tr('Marcaje manual')" [subtitle]="tr('Para cuando la app no pudo marcar (sin señal o sin batería).')" spot="map" [submitLabel]="tr('Registrar')" [saving]="store.busy() === 'fix'" [error]="store.saveError()?.detail ?? null" (submitted)="saveFix(mEmp(), mDate())" (cancel)="go({ manual: null })">
+          <app-form-field [label]="tr('Colaborador')" [required]="true"><app-select [compact]="true" [options]="attendanceOptions()" [(value)]="mEmp" [ariaLabel]="tr('Colaborador')" /></app-form-field>
+          <app-form-field [label]="tr('Día')" for="mm-date" [required]="true"><input id="mm-date" type="date" class="field-native" [max]="today" [value]="mDate()" (input)="mDate.set($any($event.target).value)" /></app-form-field>
           <div class="grid grid-cols-2 gap-3">
-            <app-form-field label="Entrada" for="mm-in" [required]="true"><input id="mm-in" type="time" class="field-native" [value]="fIn()" (input)="fIn.set($any($event.target).value)" /></app-form-field>
-            <app-form-field label="Salida" for="mm-out" [required]="true" [error]="fixError()"><input id="mm-out" type="time" class="field-native" [value]="fOut()" (input)="fOut.set($any($event.target).value)" /></app-form-field>
+            <app-form-field [label]="tr('Entrada')" for="mm-in" [required]="true"><input id="mm-in" type="time" class="field-native" [value]="fIn()" (input)="fIn.set($any($event.target).value)" /></app-form-field>
+            <app-form-field [label]="tr('Salida')" for="mm-out" [required]="true" [error]="fixError()"><input id="mm-out" type="time" class="field-native" [value]="fOut()" (input)="fOut.set($any($event.target).value)" /></app-form-field>
           </div>
         </app-form-sheet>
       }
     </app-drawer>
 
-    <app-drawer [open]="!!lineView()" (openChange)="!$event && go({ linea: null })" label="Línea de nómina" [width]="470">
+    <app-drawer [open]="!!lineView()" (openChange)="!$event && go({ linea: null })" [label]="tr('Línea de nómina')" [width]="470">
       @if (lineView(); as v) {
         <app-line-panel [line]="v.line" [period]="v.period" [editable]="v.period.status === 'review' && store.canPayroll()" />
       }
     </app-drawer>
 
-    <app-drawer [open]="creating()" (openChange)="!$event && go({ nuevo: null })" label="Nuevo período" [width]="460">
+    <app-drawer [open]="creating()" (openChange)="!$event && go({ nuevo: null })" [label]="tr('Nuevo período')" [width]="460">
       @if (creating()) { <app-period-form (saved)="go({ nuevo: null, periodo: $event.id })" (cancel)="go({ nuevo: null })" /> }
     </app-drawer>
 
-    <app-drawer [open]="acting()" (openChange)="!$event && go({ accion: null })" label="Nueva acción disciplinaria" [width]="480">
+    <app-drawer [open]="acting()" (openChange)="!$event && go({ accion: null })" [label]="tr('Nueva acción disciplinaria')" [width]="480">
       @if (acting()) { <app-action-form (saved)="go({ accion: null })" (cancel)="go({ accion: null })" /> }
     </app-drawer>
 
-    <app-drawer [open]="!!requestView()" (openChange)="!$event && go({ solicitud: null })" label="Solicitud" [width]="480">
+    <app-drawer [open]="!!requestView()" (openChange)="!$event && go({ solicitud: null })" [label]="tr('Solicitud')" [width]="480">
       @if (requestView(); as r) { <app-request-detail [request]="r" (done)="go({ solicitud: null })" /> }
     </app-drawer>
 
-    <app-drawer [open]="!!rotationView()" (openChange)="!$event && go({ rotacion: null })" label="Rotación de turnos" [width]="520">
+    <app-drawer [open]="!!rotationView()" (openChange)="!$event && go({ rotacion: null })" [label]="tr('Rotación de turnos')" [width]="520">
       @if (rotationView(); as o) { <app-rotation-editor [owner]="o" [shifts]="plan.shifts()" (closed)="go({ rotacion: null })" /> }
     </app-drawer>
 
-    <app-drawer [open]="!!dayView()" (openChange)="!$event && go({ dia: null })" label="Día del cuadro" [width]="480">
+    <app-drawer [open]="!!dayView()" (openChange)="!$event && go({ dia: null })" [label]="tr('Día del cuadro')" [width]="480">
       @if (dayView(); as v) { <app-day-editor [person]="v.person" [day]="v.day" (closed)="go({ dia: null })" /> }
     </app-drawer>
 
-    <app-drawer [open]="shiftView() !== undefined" (openChange)="!$event && go({ turno: null })" label="Turno" [width]="460">
+    <app-drawer [open]="shiftView() !== undefined" (openChange)="!$event && go({ turno: null })" [label]="tr('Turno')" [width]="460">
       @if (shiftView() !== undefined) { <app-shift-form [shift]="shiftView() ?? null" (closed)="go({ turno: null })" /> }
     </app-drawer>
 
@@ -351,6 +351,7 @@ const WD = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
   `,
 })
 export class HrComponent {
+  protected readonly tr = tr;
   protected readonly store = inject(HrStore);
   protected readonly plan = inject(PlanStore);
   protected readonly evals = inject(EvaluationsStore);
@@ -384,18 +385,18 @@ export class HrComponent {
   protected readonly monthDays = (() => {
     const out = [];
     const m = this.monthStart.getMonth();
-    for (let d = new Date(this.monthStart); d.getMonth() === m; d = addDays(d, 1)) out.push({ key: toDayKey(d), day: d.getDate(), wd: WD[d.getDay()], sunday: d.getDay() === 0 });
+    for (let d = new Date(this.monthStart); d.getMonth() === m; d = addDays(d, 1)) out.push({ key: toDayKey(d), day: d.getDate(), wd: DAY_LETTERS[d.getDay()], sunday: d.getDay() === 0 });
     return out;
   })();
 
   protected readonly tabs = computed(() => [
-    ...(this.plan.canDecide() ? [{ value: 'solicitudes', label: 'Solicitudes', count: this.plan.pending().length || null, attention: true }] : []),
-    ...(this.plan.canRoster() ? [{ value: 'turnos', label: 'Turnos' }] : []),
-    ...(this.store.canAttendance() ? [{ value: 'asistencia', label: 'Asistencia', count: this.store.flags().length || null, attention: true }] : []),
-    ...(this.store.canSeePayroll() ? [{ value: 'nomina', label: 'Nómina', count: this.store.current() ? 1 : null, attention: true }] : []),
-    ...(this.store.canDiscipline() ? [{ value: 'disciplina', label: 'Disciplina', count: this.store.pendingAck() || null }] : []),
-    ...(this.evals.canEvaluate() ? [{ value: 'evaluaciones', label: 'Evaluaciones' }] : []),
-    ...(this.store.canPayroll() ? [{ value: 'configuracion', label: 'Configuración' }] : []),
+    ...(this.plan.canDecide() ? [{ value: 'solicitudes', label: tr('Solicitudes'), count: this.plan.pending().length || null, attention: true }] : []),
+    ...(this.plan.canRoster() ? [{ value: 'turnos', label: tr('Turnos') }] : []),
+    ...(this.store.canAttendance() ? [{ value: 'asistencia', label: tr('Asistencia'), count: this.store.flags().length || null, attention: true }] : []),
+    ...(this.store.canSeePayroll() ? [{ value: 'nomina', label: tr('Nómina'), count: this.store.current() ? 1 : null, attention: true }] : []),
+    ...(this.store.canDiscipline() ? [{ value: 'disciplina', label: tr('Disciplina'), count: this.store.pendingAck() || null }] : []),
+    ...(this.evals.canEvaluate() ? [{ value: 'evaluaciones', label: tr('Evaluaciones') }] : []),
+    ...(this.store.canPayroll() ? [{ value: 'configuracion', label: tr('Configuración') }] : []),
   ]);
   protected readonly tab = computed(() => {
     const t = this.tabParam();
@@ -408,11 +409,11 @@ export class HrComponent {
     const pending = this.plan.pending().length;
     if (pending) parts.push(plural(pending, 'solicitud por decidir', 'solicitudes por decidir'));
     const p = this.store.current();
-    if (p) parts.push(`Nómina de ${p.name.toLowerCase()} ${p.status === 'review' ? 'en revisión' : 'abierta'}`);
+    if (p) parts.push(tr('Nómina de {0} {1}', LANG === 'es' ? p.name.toLowerCase() : p.name, p.status === 'review' ? tr('en revisión') : tr('abierta')));
     if (this.store.pendingAck()) parts.push(plural(this.store.pendingAck(), 'acción esperando acuse', 'acciones esperando acuse'));
     const noOut = this.store.flags().filter((f) => f.flag === 'no_out').length;
-    if (this.store.canAttendance() && noOut) parts.push(plural(noOut, 'día sin salida', 'días sin salida') + ' este mes');
-    return parts.join(' · ') || (this.store.canSeePayroll() ? 'Solicitudes, turnos, asistencia, nómina, disciplina y evaluaciones del equipo.' : 'Solicitudes, turnos y evaluaciones de tu equipo.');
+    if (this.store.canAttendance() && noOut) parts.push(tr('{0} este mes', plural(noOut, 'día sin salida', 'días sin salida')));
+    return parts.join(' · ') || (this.store.canSeePayroll() ? tr('Solicitudes, turnos, asistencia, nómina, disciplina y evaluaciones del equipo.') : tr('Solicitudes, turnos y evaluaciones de tu equipo.'));
   });
 
   private readonly att = computed(() => {
@@ -466,7 +467,7 @@ export class HrComponent {
   protected readonly fOut = signal('15:00');
   protected readonly mEmp = signal('');
   protected readonly mDate = signal(dayKey());
-  protected readonly fixError = computed(() => (this.fOut() <= this.fIn() ? 'Debe ser después de la entrada.' : (this.store.saveError()?.errors.find((e) => e.location === 'body.out')?.message ?? null)));
+  protected readonly fixError = computed(() => (this.fOut() <= this.fIn() ? tr('Debe ser después de la entrada.') : (this.store.saveError()?.errors.find((e) => e.location === 'body.out')?.message ?? null)));
 
   private rosterLoaded = false;
   private evalsLoaded = false;
@@ -551,16 +552,16 @@ export class HrComponent {
   protected totalHours(emp: string): string {
     let t = 0;
     for (const a of this.store.attendance()?.days ?? []) if (a.employee_id === emp) t += a.hours;
-    return t.toLocaleString('es-GT', { maximumFractionDigits: 0 });
+    return t.toLocaleString(LOCALE, { maximumFractionDigits: 0 });
   }
 
   /** Lo que todavía no viene de otros módulos, dicho en palabras. */
   protected sourceNote(p: PeriodDetail): string | null {
     if (p.status === 'closed' || !p.entries.length) return null;
     const notes: string[] = [];
-    if (!p.sources.attendance) notes.push('días y horas salen del horario semanal de cada ficha (los marcajes de la app aún no están conectados)');
-    if (!p.sources.tasks && p.entries.some((e) => e.pay_type === 'per_cleaning')) notes.push('las limpiezas quedan en 0 hasta conectar el itinerario: corrígelas en revisión');
-    return notes.length ? `Mientras tanto, ${notes.join('; ')}.` : null;
+    if (!p.sources.attendance) notes.push(tr('días y horas salen del horario semanal de cada ficha (los marcajes de la app aún no están conectados)'));
+    if (!p.sources.tasks && p.entries.some((e) => e.pay_type === 'per_cleaning')) notes.push(tr('las limpiezas quedan en 0 hasta conectar el itinerario: corrígelas en revisión'));
+    return notes.length ? tr('Mientras tanto, {0}.', notes.join('; ')) : null;
   }
 
   protected onEdit(p: PeriodDetail, e: LineEdit): void {
@@ -568,20 +569,20 @@ export class HrComponent {
   }
 
   protected async remove(p: PayrollPeriod): Promise<void> {
-    const ok = await this.confirm.ask({ title: `Borrar ${p.name}`, message: 'Se borran el período y sus líneas. Solo se puede mientras está en borrador.', confirmLabel: 'Borrar', tone: 'danger' });
+    const ok = await this.confirm.ask({ title: tr('Borrar {0}', p.name), message: tr('Se borran el período y sus líneas. Solo se puede mientras está en borrador.'), confirmLabel: tr('Borrar'), tone: 'danger' });
     if (ok && (await this.store.deletePeriod(p))) this.go({ periodo: null, linea: null });
   }
 
   protected async reopen(p: PayrollPeriod): Promise<void> {
-    const ok = await this.confirm.ask({ title: 'Volver a borrador', message: 'Podrás recalcular con la asistencia y las limpiezas al día. Al recalcular se pierden las correcciones hechas en revisión.', confirmLabel: 'Volver a borrador' });
+    const ok = await this.confirm.ask({ title: tr('Volver a borrador'), message: tr('Podrás recalcular con la asistencia y las limpiezas al día. Al recalcular se pierden las correcciones hechas en revisión.'), confirmLabel: tr('Volver a borrador') });
     if (ok) await this.store.run(p, 'reopen');
   }
 
   protected async close(p: PeriodDetail): Promise<void> {
     const ok = await this.confirm.ask({
-      title: `Cerrar ${p.name}`,
-      message: `${plural(p.entries.length, 'colaborador', 'colaboradores')} · líquido ${gtq(p.totals.net, 2)} · IGSS ${gtq(p.totals.igss, 2)}. Se guardan el Excel y las boletas, y cada colaborador recibe la suya por correo. Después ya no se puede cambiar.`,
-      confirmLabel: 'Cerrar período',
+      title: tr('Cerrar {0}', p.name),
+      message: tr('{0} · líquido {1} · IGSS {2}. Se guardan el Excel y las boletas, y cada colaborador recibe la suya por correo. Después ya no se puede cambiar.', plural(p.entries.length, 'colaborador', 'colaboradores'), gtq(p.totals.net, 2), gtq(p.totals.igss, 2)),
+      confirmLabel: tr('Cerrar período'),
     });
     if (ok) await this.store.run(p, 'close');
   }
@@ -596,10 +597,10 @@ export class HrComponent {
   protected async saveFix(employee: string, date: string): Promise<void> {
     if (this.fOut() <= this.fIn() || !employee) return;
     const reason = await this.confirm.askReason({
-      title: 'Motivo de la corrección',
-      message: 'Queda junto al marcaje y en la bitácora. El colaborador ve el cambio en su asistencia.',
-      confirmLabel: 'Guardar',
-      reasons: ['Olvidó marcar la salida', 'Sin señal en la propiedad', 'Error de la app', 'Autorizado por supervisor'],
+      title: tr('Motivo de la corrección'),
+      message: tr('Queda junto al marcaje y en la bitácora. El colaborador ve el cambio en su asistencia.'),
+      confirmLabel: tr('Guardar'),
+      reasons: [tr('Olvidó marcar la salida'), tr('Sin señal en la propiedad'), tr('Error de la app'), tr('Autorizado por supervisor')],
     });
     if (!reason) return;
     if (await this.store.fix({ employee_id: employee, date, in: this.fIn(), out: this.fOut(), reason })) this.go({ marca: null, manual: null });

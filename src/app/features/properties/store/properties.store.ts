@@ -4,6 +4,7 @@ import { ToastService } from '../../../core/services/toast.service';
 import { ApiError, toApiError } from '../../../core/http/api-error';
 import { PropertiesApi } from '../services/properties-api.service';
 import { AccessInfo, Building, ChecklistTemplate, Property, PropertyDraft, TodayStatus } from '../models/property.model';
+import { tr } from '../../../core/i18n/i18n';
 
 /** Filtros de la lista: estado de hoy (cuando exista), datos que faltan o activas. */
 export type StatusFilter = 'all' | 'active' | 'inactive' | 'unassigned' | 'no-checklist' | 'no-access' | TodayStatus | 'incident';
@@ -114,7 +115,7 @@ export class PropertiesStore {
       this._items.update((list) => [...list, created].sort((a, b) => a.code.localeCompare(b.code)));
       this._justCreated.set(created.id);
       setTimeout(() => this._justCreated.set(null), 2600);
-      this.toast.success(`Propiedad ${created.code} creada.`);
+      this.toast.success(tr('Propiedad {0} creada.', created.code));
       return created;
     } catch (err) {
       this._saveError.set(toApiError(err));

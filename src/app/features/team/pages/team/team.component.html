@@ -1,23 +1,23 @@
 @let s = store.summary();
 <app-page-header
-  title="Colaboradores"
-  eyebrow="Equipo"
+  [title]="tr('Colaboradores')"
+  [eyebrow]="tr('Equipo')"
   [subtitle]="
     store.loading()
-      ? 'Cargando a tu equipo…'
-      : s.active + ' con acceso · ' + s.pending + (s.pending === 1 ? ' invitación pendiente' : ' invitaciones pendientes') + (s.suspended ? ' · ' + s.suspended + ' sin acceso' : '')
+      ? tr('Cargando a tu equipo…')
+      : tr('{0} con acceso · {1}{2}{3}', s.active, s.pending, (s.pending === 1 ? tr(' invitación pendiente') : tr(' invitaciones pendientes')), (s.suspended ? tr(' · {0} sin acceso', s.suspended) : ''))
   "
 >
   <app-button *argosCan="'users.manage'" variant="primary" (pressed)="openInvite()">
-    <app-icon name="user-plus" [size]="17" /> Invitar
+    <app-icon name="user-plus" [size]="17" /> {{ tr('Invitar') }}
   </app-button>
 </app-page-header>
-<app-demo-data-note module="team" label="Colaboradores" />
+<app-demo-data-note module="team" [label]="tr('Colaboradores')" />
 
 @if (store.error(); as err) {
   <div class="mt-8 rounded-card border border-border-card bg-surface shadow-e1">
-    <app-empty-state kind="error" title="No pudimos cargar a tu equipo" [message]="err">
-      <app-button variant="secondary" (pressed)="store.load()"><app-icon name="refresh" [size]="16" /> Reintentar</app-button>
+    <app-empty-state kind="error" [title]="tr('No pudimos cargar a tu equipo')" [message]="err">
+      <app-button variant="secondary" (pressed)="store.load()"><app-icon name="refresh" [size]="16" /> {{ tr('Reintentar') }}</app-button>
     </app-empty-state>
   </div>
 } @else {
@@ -35,12 +35,12 @@
   </div>
 
   <div class="reveal mt-7 flex flex-col gap-3 md:flex-row md:items-center md:justify-between" style="--i: 2">
-    <app-segmented [options]="tabs()" [value]="tab()" (valueChange)="setTab($event)" ariaLabel="Miembros o invitaciones" />
+    <app-segmented [options]="tabs()" [value]="tab()" (valueChange)="setTab($event)" [ariaLabel]="tr('Miembros o invitaciones')" />
     @if (tab() === 'miembros') {
       <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <app-filter-chips [options]="statusChips()" [value]="statusFilter()" (valueChange)="setParam('estado', $event === 'all' ? null : $event)" ariaLabel="Estado" />
+        <app-filter-chips [options]="statusChips()" [value]="statusFilter()" (valueChange)="setParam('estado', $event === 'all' ? null : $event)" [ariaLabel]="tr('Estado')" />
         <div class="w-full sm:w-[240px]">
-          <app-input type="search" icon="search" [compact]="true" placeholder="Buscar persona" ariaLabel="Buscar colaboradores" [(value)]="search" />
+          <app-input type="search" icon="search" [compact]="true" [placeholder]="tr('Buscar persona')" [ariaLabel]="tr('Buscar colaboradores')" [(value)]="search" />
         </div>
       </div>
     }
@@ -50,7 +50,7 @@
     @if (tab() === 'miembros') {
       @if (!store.loading() && results().length === 0) {
         <div class="rounded-card border border-border-card bg-surface shadow-e1">
-          <app-empty-state kind="team" title="Nadie coincide" message="Prueba con otro nombre o quita el filtro de rol o estado." />
+          <app-empty-state kind="team" [title]="tr('Nadie coincide')" [message]="tr('Prueba con otro nombre o quita el filtro de rol o estado.')" />
         </div>
       } @else {
         <app-data-table [columns]="columns" [rows]="results()" [rowKey]="rowKey" [loading]="store.loading()" [activeKey]="ver() ?? null" (rowClick)="openMember($event)">
@@ -61,7 +61,7 @@
                 <div class="flex items-center gap-1.5 truncate text-[13px] font-bold text-primary">
                   {{ m.full_name }}
                   @if (m.user_id === store.meId()) {
-                    <span class="rounded-xs bg-warning-soft px-1.5 text-[10px] text-warning">Tú</span>
+                    <span class="rounded-xs bg-warning-soft px-1.5 text-[10px] text-warning">{{ tr('Tú') }}</span>
                   }
                 </div>
                 <div class="truncate text-[11.5px] text-text-secondary">{{ m.email }}</div>
@@ -70,24 +70,24 @@
           </ng-template>
           <ng-template appCell="role" let-m><span class="text-[12.5px] text-text-body">{{ m.role_name }}</span></ng-template>
           <ng-template appCell="props" let-m><span class="tabular font-bold text-primary">{{ m.properties_count || '—' }}</span></ng-template>
-          <ng-template appCell="seen" let-m>{{ m.last_seen_at | relativeDate: 'time' : 'Nunca' }}</ng-template>
+          <ng-template appCell="seen" let-m>{{ m.last_seen_at | relativeDate: 'time' : tr('Nunca') }}</ng-template>
           <ng-template appCell="status" let-m>
             <app-badge [tone]="m.status === 'active' ? 'success' : 'danger'" [icon]="m.status === 'active' ? 'check-circle' : 'ban'" size="sm">
-              {{ m.status === 'active' ? 'Con acceso' : 'Sin acceso' }}
+              {{ m.status === 'active' ? tr('Con acceso') : tr('Sin acceso') }}
             </app-badge>
           </ng-template>
           <ng-template appCell="actions" let-m>
             @if (store.canManage() && m.user_id !== store.meId()) {
               <app-menu [open]="rowMenu() === m.id" (openChange)="rowMenu.set($event ? m.id : null)" (click)="stop($event)">
-                <button trigger type="button" class="press flex h-8 w-8 items-center justify-center rounded-sm text-text-secondary hover:bg-primary/[0.06] hover:text-primary" [attr.aria-label]="'Acciones para ' + m.full_name">
+                <button trigger type="button" class="press flex h-8 w-8 items-center justify-center rounded-sm text-text-secondary hover:bg-primary/[0.06] hover:text-primary" [attr.aria-label]="tr('Acciones para {0}', m.full_name)">
                   <app-icon name="more" [size]="18" />
                 </button>
-                <button type="button" class="menu-item" role="menuitem" (click)="openMember(m)"><app-icon name="badge" [size]="16" /> Ver y cambiar rol</button>
-                <button type="button" class="menu-item" role="menuitem" (click)="store.revokeSessions(m)"><app-icon name="logout" [size]="16" /> Cerrar sesiones</button>
+                <button type="button" class="menu-item" role="menuitem" (click)="openMember(m)"><app-icon name="badge" [size]="16" /> {{ tr('Ver y cambiar rol') }}</button>
+                <button type="button" class="menu-item" role="menuitem" (click)="store.revokeSessions(m)"><app-icon name="logout" [size]="16" /> {{ tr('Cerrar sesiones') }}</button>
                 <div class="menu-sep"></div>
                 <button type="button" class="menu-item" [class.is-danger]="m.status === 'active'" role="menuitem" (click)="store.toggleSuspend(m)">
                   <app-icon [name]="m.status === 'active' ? 'ban' : 'check'" [size]="16" />
-                  {{ m.status === 'active' ? 'Suspender acceso' : 'Reactivar acceso' }}
+                  {{ m.status === 'active' ? tr('Suspender acceso') : tr('Reactivar acceso') }}
                 </button>
               </app-menu>
             }
@@ -98,12 +98,12 @@
       <!-- Invitaciones pendientes -->
       @if (store.invitations().length === 0) {
         <div class="rounded-card border border-border-card bg-surface shadow-e1">
-          <app-empty-state kind="done" title="Sin invitaciones pendientes" message="Cuando invites a alguien, verás aquí si ya aceptó o si hay que reenviar el correo.">
-            <app-button *argosCan="'users.manage'" variant="secondary" (pressed)="openInvite()"><app-icon name="user-plus" [size]="16" /> Invitar</app-button>
+          <app-empty-state kind="done" [title]="tr('Sin invitaciones pendientes')" [message]="tr('Cuando invites a alguien, verás aquí si ya aceptó o si hay que reenviar el correo.')">
+            <app-button *argosCan="'users.manage'" variant="secondary" (pressed)="openInvite()"><app-icon name="user-plus" [size]="16" /> {{ tr('Invitar') }}</app-button>
           </app-empty-state>
         </div>
       } @else {
-        <div class="grid gap-4 md:grid-cols-2">
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
           @for (inv of store.invitations(); track inv.id; let i = $index) {
             <div
               class="inv reveal flex flex-col rounded-card border border-border-card bg-surface p-5 shadow-e1"
@@ -117,10 +117,10 @@
                 </span>
                 <div class="min-w-0 flex-1">
                   <div class="truncate text-[14px] font-bold text-primary">{{ inv.email }}</div>
-                  <div class="mt-0.5 text-[12px] text-text-body">{{ inv.role_name }} · invitó {{ inv.invited_by }}</div>
+                  <div class="mt-0.5 text-[12px] text-text-body">{{ tr('{0} · invitó {1}', inv.role_name, inv.invited_by) }}</div>
                 </div>
                 <app-badge [tone]="daysLeft(inv) <= 1 ? 'danger' : 'warning'" icon="clock" size="sm">
-                  {{ daysLeft(inv) <= 1 ? 'Vence pronto' : 'Vence en ' + daysLeft(inv) + ' días' }}
+                  {{ daysLeft(inv) <= 1 ? tr('Vence pronto') : tr('Vence en {0} días', daysLeft(inv)) }}
                 </app-badge>
               </div>
               @if (inv.property_ids.length) {
@@ -133,15 +133,15 @@
                 <p class="mt-3 rounded-sm bg-background px-3 py-2 text-[12px] italic text-text-body">“{{ inv.message }}”</p>
               }
               <div class="mt-4 flex items-center justify-between border-t border-divider pt-3.5">
-                <span class="text-[11.5px] text-text-secondary">Enviada {{ inv.created_at | relativeDate }}</span>
+                <span class="text-[11.5px] text-text-secondary">{{ tr('Enviada {0}', (inv.created_at | relativeDate)) }}</span>
                 @if (store.canManage()) {
                   <div class="flex gap-1.5">
-                    <app-button variant="ghost" size="sm" [disabled]="store.busy() === inv.id" (pressed)="store.revoke(inv)">Revocar</app-button>
+                    <app-button variant="ghost" size="sm" [disabled]="store.busy() === inv.id" (pressed)="store.revoke(inv)">{{ tr('Revocar') }}</app-button>
                     <app-button variant="tertiary" size="sm" [loading]="store.busy() === inv.id" (pressed)="store.resend(inv)">
                       @if (store.busy() !== inv.id) {
                         <app-icon name="send" [size]="14" />
                       }
-                      Reenviar
+                      {{ tr('Reenviar') }}
                     </app-button>
                   </div>
                 }
@@ -155,7 +155,7 @@
 }
 
 <!-- Detalle de colaborador -->
-<app-drawer [open]="!!selected()" (openChange)="closeMember($event)" label="Detalle de colaborador">
+<app-drawer [open]="!!selected()" (openChange)="closeMember($event)" [label]="tr('Detalle de colaborador')">
   @if (selected(); as m) {
     <app-member-detail
       [member]="m"
@@ -170,13 +170,13 @@
   }
   <div drawer-footer class="material-glass flex justify-end gap-2.5 border-t border-divider px-6 py-4">
     @if (selected(); as m) {
-      <app-button variant="secondary" (pressed)="openFicha(m)">Abrir ficha <app-icon name="arrow-right" [size]="16" /></app-button>
+      <app-button variant="secondary" (pressed)="openFicha(m)">{{ tr('Abrir ficha') }} <app-icon name="arrow-right" [size]="16" /></app-button>
     }
   </div>
 </app-drawer>
 
 <!-- Invitar -->
-<app-drawer [(open)]="inviting" label="Invitar a alguien" [width]="520">
+<app-drawer [(open)]="inviting" [label]="tr('Invitar a alguien')" [width]="520">
   @if (inviting()) {
     <app-invite-form
       [roles]="store.roles()"

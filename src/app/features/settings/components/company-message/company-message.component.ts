@@ -4,12 +4,13 @@ import { addDays } from '../../../../shared/utils/time';
 import { MESSAGE_VARS, MessageVar, changedFields, fillMessage } from '../../models/company';
 import { CompanySettings } from '../../services/settings-api.service';
 import { SettingsStore } from '../../store/settings.store';
+import { LOCALE, tr } from '../../../../core/i18n/i18n';
 
 /** El próximo sábado, como lo escribe el correo: "sábado 5 de diciembre". */
 function sampleDay(): string {
   const today = new Date();
   const d = addDays(today, (6 - today.getDay() + 7) % 7 || 7);
-  return d.toLocaleDateString('es-GT', { weekday: 'long', day: 'numeric', month: 'long' }).replace(',', '');
+  return d.toLocaleDateString(LOCALE, { weekday: 'long', day: 'numeric', month: 'long' }).replace(',', '');
 }
 
 /**
@@ -25,14 +26,14 @@ function sampleDay(): string {
     @if (editing()) {
       <form novalidate (submit)="$event.preventDefault(); save()" (keydown.escape)="editing.set(false)">
         <div class="mb-2 flex flex-wrap items-center gap-1.5">
-          <span class="mr-1 text-[13px] text-text-body">Insertar:</span>
+          <span class="mr-1 text-[13px] text-text-body">{{ tr('Insertar:') }}</span>
           @for (v of vars; track v.key) { <button type="button" class="var" (click)="insert(v.key)">{{ v.label }}</button> }
         </div>
-        <textarea #box rows="5" maxlength="2000" class="field-native" aria-label="Mensaje al huésped" [value]="draft()" (input)="draft.set(box.value)"></textarea>
+        <textarea #box rows="5" maxlength="2000" class="field-native" [attr.aria-label]="tr('Mensaje al huésped')" [value]="draft()" (input)="draft.set(box.value)"></textarea>
         @if (error(); as e) { <p class="mt-1.5 text-[12px] text-danger" role="alert">{{ e }}</p> }
         <div class="mt-3 flex items-center gap-2">
-          <app-button size="sm" type="submit" [loading]="store.busy() === 'company'">Guardar</app-button>
-          <app-button size="sm" variant="ghost" (pressed)="editing.set(false)">Cancelar</app-button>
+          <app-button size="sm" type="submit" [loading]="store.busy() === 'company'">{{ tr('Guardar') }}</app-button>
+          <app-button size="sm" variant="ghost" (pressed)="editing.set(false)">{{ tr('Cancelar') }}</app-button>
         </div>
       </form>
     }
@@ -40,13 +41,13 @@ function sampleDay(): string {
       <figure [class.mt-5]="editing()">
         <blockquote class="letter">@for (p of parts(); track $index) {@if (p.filled) {<mark>{{ p.text }}</mark>} @else {{{ p.text }}}}</blockquote>
         <figcaption class="mt-2.5 flex items-center justify-between gap-4 text-[12.5px] text-text-secondary">
-          <span>Ejemplo: lo resaltado cambia en cada reserva.</span>
-          @if (canEdit() && !editing()) { <button type="button" class="link-action" (click)="edit()">Editar mensaje</button> }
+          <span>{{ tr('Ejemplo: lo resaltado cambia en cada reserva.') }}</span>
+          @if (canEdit() && !editing()) { <button type="button" class="link-action" (click)="edit()">{{ tr('Editar mensaje') }}</button> }
         </figcaption>
       </figure>
     } @else if (!editing()) {
-      <p class="text-[14px] text-text-secondary">Sin mensaje: los correos salen solo con los datos de la reserva.</p>
-      @if (canEdit()) { <button type="button" class="link-action mt-2" (click)="edit()">Escribir mensaje</button> }
+      <p class="text-[14px] text-text-secondary">{{ tr('Sin mensaje: los correos salen solo con los datos de la reserva.') }}</p>
+      @if (canEdit()) { <button type="button" class="link-action mt-2" (click)="edit()">{{ tr('Escribir mensaje') }}</button> }
     }
   `,
   styles: `
@@ -60,6 +61,7 @@ function sampleDay(): string {
   `,
 })
 export class CompanyMessageComponent {
+  protected readonly tr = tr;
   protected readonly store = inject(SettingsStore);
 
   readonly company = input.required<CompanySettings>();
@@ -74,7 +76,7 @@ export class CompanyMessageComponent {
   protected readonly parts = computed(() =>
     fillMessage((this.editing() ? this.draft() : this.company().guest_instructions).trim(), {
       huesped: 'Ana',
-      propiedad: 'Apartamento 3B',
+      propiedad: tr('Apartamento 3B'),
       fecha_entrada: this.day,
       hora_entrada: this.company().checkin_time,
     }),

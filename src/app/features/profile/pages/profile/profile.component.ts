@@ -18,6 +18,9 @@ import { PageHeaderComponent } from '../../../../shared/molecules/page-header/pa
 import { TabOption, TabsComponent } from '../../../../shared/molecules/tabs/tabs.component';
 import { PasswordMeterComponent } from '../../../auth/components/password-meter/password-meter.component';
 import { passwordError } from '../../../auth/utils/password';
+import { LANG, LANGS, Lang, tr } from '../../../../core/i18n/i18n';
+import { LanguageService } from '../../../../core/i18n/language.service';
+import { SegmentedComponent } from '../../../../shared/molecules/segmented/segmented.component';
 
 type Tab = 'datos' | 'seguridad' | 'sesiones';
 
@@ -41,11 +44,12 @@ type Tab = 'datos' | 'seguridad' | 'sesiones';
     FormFieldComponent,
     OtpInputComponent,
     PasswordMeterComponent,
+    SegmentedComponent,
   ],
   template: `
     @if (user(); as u) {
       <app-page-header [title]="u.nombre" [subtitle]="u.email">
-        <app-tabs headerTabs [options]="tabs()" [value]="current()" (valueChange)="go($event)" ariaLabel="Secciones del perfil" />
+        <app-tabs headerTabs [options]="tabs()" [value]="current()" (valueChange)="go($event)" [ariaLabel]="tr('Secciones del perfil')" />
       </app-page-header>
 
       @switch (current()) {
@@ -56,28 +60,31 @@ type Tab = 'datos' | 'seguridad' | 'sesiones';
                 <app-avatar [initials]="u.iniciales" [name]="u.nombre" [size]="64" />
                 <div class="min-w-0">
                   <div class="font-display text-[20px] font-semibold text-primary">{{ u.nombre }}</div>
-                  <div class="text-[12.5px] text-text-secondary">Tu retrato se genera con tu nombre en toda la plataforma.</div>
+                  <div class="text-[12.5px] text-text-secondary">{{ tr('Tu retrato se genera con tu nombre en toda la plataforma.') }}</div>
                 </div>
               </div>
               <div class="grid gap-5 sm:grid-cols-2">
-                <app-form-field label="Nombre completo" for="pf-name" [error]="nameError()">
+                <app-form-field [label]="tr('Nombre completo')" for="pf-name" [error]="nameError()">
                   <app-input inputId="pf-name" autocomplete="name" [invalid]="!!nameError()" [value]="name()" (valueChange)="name.set($event)" />
                 </app-form-field>
-                <app-form-field label="Teléfono" for="pf-phone" [optional]="true" hint="Lo ve tu equipo para coordinar.">
+                <app-form-field [label]="tr('Teléfono')" for="pf-phone" [optional]="true" [hint]="tr('Lo ve tu equipo para coordinar.')">
                   <app-input type="tel" icon="phone" inputId="pf-phone" autocomplete="tel" placeholder="+502 5555 0000" [value]="phone()" (valueChange)="phone.set($event)" />
                 </app-form-field>
-                <app-form-field label="Correo electrónico" for="pf-email" hint="Es tu usuario; para cambiarlo, habla con el administrador." class="sm:col-span-2">
+                <app-form-field [label]="tr('Correo electrónico')" for="pf-email" [hint]="tr('Es tu usuario; para cambiarlo, habla con el administrador.')" class="sm:col-span-2">
                   <app-input type="email" icon="mail" inputId="pf-email" [value]="u.email" [disabled]="true" />
+                </app-form-field>
+                <app-form-field [label]="tr('Idioma')" [hint]="tr('El del panel, tus avisos y tus correos.')" class="sm:col-span-2">
+                  <app-segmented [options]="languages" [(value)]="lang" [ariaLabel]="tr('Idioma')" class="w-full max-w-[280px]" />
                 </app-form-field>
               </div>
               <div class="mt-6 flex justify-end">
-                <app-button type="submit" [loading]="savingProfile()" [disabled]="!profileDirty()">Guardar cambios</app-button>
+                <app-button type="submit" [loading]="savingProfile()" [disabled]="!profileDirty()">{{ tr('Guardar cambios') }}</app-button>
               </div>
             </form>
 
             <div class="card p-6">
-              <h2 class="mb-1 text-[15px] font-bold text-primary">Tus empresas</h2>
-              <p class="mb-4 text-[12.5px] text-text-secondary">La misma cuenta sirve en todas; cambias desde la barra superior.</p>
+              <h2 class="mb-1 text-[15px] font-bold text-primary">{{ tr('Tus empresas') }}</h2>
+              <p class="mb-4 text-[12.5px] text-text-secondary">{{ tr('La misma cuenta sirve en todas; cambias desde la barra superior.') }}</p>
               <ul class="flex flex-col gap-3">
                 @for (m of memberships(); track m.tenant_id) {
                   <li class="flex items-center gap-3">
@@ -92,8 +99,8 @@ type Tab = 'datos' | 'seguridad' | 'sesiones';
                   <li class="flex items-center gap-3">
                     <app-tenant-mark name="ARGOS" logo="/brand/argos-mark.svg" [size]="36" />
                     <div class="min-w-0">
-                      <div class="truncate text-[13px] font-bold text-primary">Administración ARGOS</div>
-                      <div class="text-[11.5px] text-text-secondary">Empresas y bitácora de la plataforma</div>
+                      <div class="truncate text-[13px] font-bold text-primary">{{ tr('Administración ARGOS') }}</div>
+                      <div class="text-[11.5px] text-text-secondary">{{ tr('Empresas y bitácora de la plataforma') }}</div>
                     </div>
                   </li>
                 }
@@ -105,41 +112,41 @@ type Tab = 'datos' | 'seguridad' | 'sesiones';
         @case ('seguridad') {
           <div class="grid gap-5 lg:grid-cols-2">
             <form novalidate class="card p-6" (submit)="changePassword($event)">
-              <h2 class="text-[15px] font-bold text-primary">Contraseña</h2>
-              <p class="mb-5 mt-1 text-[12.5px] text-text-secondary">Al cambiarla cerramos tus sesiones en otros equipos; esta sigue abierta.</p>
-              <app-form-field label="Contraseña actual" for="pw-current" [error]="pwErrors()['current_password'] ?? null" class="mb-4">
+              <h2 class="text-[15px] font-bold text-primary">{{ tr('Contraseña') }}</h2>
+              <p class="mb-5 mt-1 text-[12.5px] text-text-secondary">{{ tr('Al cambiarla cerramos tus sesiones en otros equipos; esta sigue abierta.') }}</p>
+              <app-form-field [label]="tr('Contraseña actual')" for="pw-current" [error]="pwErrors()['current_password'] ?? null" class="mb-4">
                 <app-input type="password" icon="lock" inputId="pw-current" autocomplete="current-password" [value]="pwCurrent()" (valueChange)="pwCurrent.set($event)" />
               </app-form-field>
-              <app-form-field label="Contraseña nueva" for="pw-new" [error]="pwNewError()" class="mb-2">
+              <app-form-field [label]="tr('Contraseña nueva')" for="pw-new" [error]="pwNewError()" class="mb-2">
                 <app-input type="password" icon="lock" inputId="pw-new" autocomplete="new-password" [value]="pwNew()" (valueChange)="pwNew.set($event)" />
               </app-form-field>
               <app-password-meter [value]="pwNew()" class="mb-4" />
-              <app-form-field label="Repite la contraseña nueva" for="pw-confirm" [error]="pwConfirmError()" class="mb-6">
+              <app-form-field [label]="tr('Repite la contraseña nueva')" for="pw-confirm" [error]="pwConfirmError()" class="mb-6">
                 <app-input type="password" icon="lock" inputId="pw-confirm" autocomplete="new-password" [value]="pwConfirm()" (valueChange)="pwConfirm.set($event)" />
               </app-form-field>
               <div class="flex justify-end">
-                <app-button type="submit" [loading]="savingPassword()">Cambiar contraseña</app-button>
+                <app-button type="submit" [loading]="savingPassword()">{{ tr('Cambiar contraseña') }}</app-button>
               </div>
             </form>
 
             <div class="card p-6">
               <div class="flex items-start justify-between gap-3">
                 <div>
-                  <h2 class="text-[15px] font-bold text-primary">Verificación en dos pasos</h2>
-                  <p class="mt-1 text-[12.5px] text-text-secondary">Además de tu contraseña, un código de tu teléfono que cambia cada 30 segundos.</p>
+                  <h2 class="text-[15px] font-bold text-primary">{{ tr('Verificación en dos pasos') }}</h2>
+                  <p class="mt-1 text-[12.5px] text-text-secondary">{{ tr('Además de tu contraseña, un código de tu teléfono que cambia cada 30 segundos.') }}</p>
                 </div>
                 <span class="shrink-0 rounded-pill px-2.5 py-1 text-[11px] font-bold" [class]="u.totpEnabled ? 'bg-success-soft text-success' : 'bg-warning-soft text-warning'">
-                  {{ u.totpEnabled ? 'Activa' : 'Inactiva' }}
+                  {{ u.totpEnabled ? tr('Activa') : tr('Inactiva') }}
                 </span>
               </div>
 
               @if (!u.totpEnabled && !setup()) {
                 <ul class="mb-6 mt-5 flex flex-col gap-2.5 text-[13px] text-text-body">
-                  <li class="flex gap-2.5"><app-icon name="check" [size]="16" class="mt-0.5 text-success" /> Funciona con Google Authenticator, Microsoft Authenticator, 1Password o Authy.</li>
-                  <li class="flex gap-2.5"><app-icon name="check" [size]="16" class="mt-0.5 text-success" /> Te lo pediremos al iniciar sesión en la web y en la app.</li>
+                  <li class="flex gap-2.5"><app-icon name="check" [size]="16" class="mt-0.5 text-success" /> {{ tr('Funciona con Google Authenticator, Microsoft Authenticator, 1Password o Authy.') }}</li>
+                  <li class="flex gap-2.5"><app-icon name="check" [size]="16" class="mt-0.5 text-success" /> {{ tr('Te lo pediremos al iniciar sesión en la web y en la app.') }}</li>
                 </ul>
                 <app-button [loading]="settingUp()" (pressed)="startSetup()">
-                  <app-icon name="shield" [size]="17" /> Activar
+                  <app-icon name="shield" [size]="17" /> {{ tr('Activar') }}
                 </app-button>
               }
 
@@ -147,17 +154,17 @@ type Tab = 'datos' | 'seguridad' | 'sesiones';
                 <div class="reveal mt-5 grid gap-5 sm:grid-cols-[176px_minmax(0,1fr)]">
                   <div class="flex h-[176px] w-[176px] items-center justify-center rounded-tile border border-border-card bg-white p-2">
                     @if (qr(); as src) {
-                      <img [src]="src" alt="Código QR para tu app de autenticación" width="160" height="160" />
+                      <img [src]="src" [alt]="tr('Código QR para tu app de autenticación')" width="160" height="160" />
                     } @else {
                       <app-spinner [size]="20" class="text-secondary" />
                     }
                   </div>
                   <div class="min-w-0">
                     <ol class="flex flex-col gap-2 text-[13px] text-text-body">
-                      <li><span class="font-bold text-primary">1.</span> Escanea el código con tu app de autenticación.</li>
-                      <li><span class="font-bold text-primary">2.</span> Escribe el código de 6 dígitos que te muestra.</li>
+                      <li><span class="font-bold text-primary">1.</span> {{ tr('Escanea el código con tu app de autenticación.') }}</li>
+                      <li><span class="font-bold text-primary">2.</span> {{ tr('Escribe el código de 6 dígitos que te muestra.') }}</li>
                     </ol>
-                    <div class="mt-3 text-[11.5px] text-text-secondary">¿No puedes escanear? Escribe esta clave:</div>
+                    <div class="mt-3 text-[11.5px] text-text-secondary">{{ tr('¿No puedes escanear? Escribe esta clave:') }}</div>
                     <button type="button" class="mt-1 flex items-center gap-2 rounded-field bg-background px-3 py-2 font-mono text-[12.5px] font-bold tracking-[1px] text-primary hover:bg-divider" (click)="copySecret(s.secret)">
                       <span class="break-all text-left">{{ grouped(s.secret) }}</span>
                       <app-icon name="copy" [size]="15" class="shrink-0 text-text-secondary" />
@@ -170,29 +177,29 @@ type Tab = 'datos' | 'seguridad' | 'sesiones';
                     <p class="mt-2 text-[12.5px] text-danger" role="alert">{{ err }}</p>
                   }
                   <div class="mt-5 flex justify-end gap-2">
-                    <app-button variant="tertiary" (pressed)="cancelSetup()">Cancelar</app-button>
-                    <app-button type="submit" [loading]="confirming()">Activar</app-button>
+                    <app-button variant="tertiary" (pressed)="cancelSetup()">{{ tr('Cancelar') }}</app-button>
+                    <app-button type="submit" [loading]="confirming()">{{ tr('Activar') }}</app-button>
                   </div>
                 </form>
               }
 
               @if (u.totpEnabled) {
                 @if (!disabling()) {
-                  <p class="mb-5 mt-5 text-[13px] text-text-body">Si cambias de teléfono, desactívala aquí y vuelve a activarla con el nuevo.</p>
-                  <app-button variant="tertiary" (pressed)="disabling.set(true)">Desactivar</app-button>
+                  <p class="mb-5 mt-5 text-[13px] text-text-body">{{ tr('Si cambias de teléfono, desactívala aquí y vuelve a activarla con el nuevo.') }}</p>
+                  <app-button variant="tertiary" (pressed)="disabling.set(true)">{{ tr('Desactivar##2fa') }}</app-button>
                 } @else {
                   <form novalidate class="reveal mt-5" (submit)="disableTotp($event)">
-                    <app-form-field label="Tu contraseña" for="tf-password" [error]="disableErrors()['password'] ?? null" class="mb-4">
+                    <app-form-field [label]="tr('Tu contraseña')" for="tf-password" [error]="disableErrors()['password'] ?? null" class="mb-4">
                       <app-input type="password" icon="lock" inputId="tf-password" autocomplete="current-password" [value]="disablePassword()" (valueChange)="disablePassword.set($event)" />
                     </app-form-field>
-                    <div class="mb-1.5 text-[12.5px] font-bold text-text-body">Código de tu app</div>
+                    <div class="mb-1.5 text-[12.5px] font-bold text-text-body">{{ tr('Código de tu app') }}</div>
                     <app-otp-input [value]="code()" (valueChange)="code.set($event)" [invalid]="!!disableErrors()['code']" />
                     @if (disableErrors()['code']; as err) {
                       <p class="mt-2 text-[12.5px] text-danger" role="alert">{{ err }}</p>
                     }
                     <div class="mt-5 flex justify-end gap-2">
-                      <app-button variant="tertiary" (pressed)="disabling.set(false)">Cancelar</app-button>
-                      <app-button type="submit" variant="danger" [loading]="confirming()">Desactivar</app-button>
+                      <app-button variant="tertiary" (pressed)="disabling.set(false)">{{ tr('Cancelar') }}</app-button>
+                      <app-button type="submit" variant="danger" [loading]="confirming()">{{ tr('Desactivar##2fa') }}</app-button>
                     </div>
                   </form>
                 }
@@ -205,15 +212,15 @@ type Tab = 'datos' | 'seguridad' | 'sesiones';
           <div class="card overflow-hidden">
             <div class="flex flex-wrap items-center justify-between gap-3 border-b border-divider px-6 py-4">
               <div>
-                <h2 class="text-[15px] font-bold text-primary">Dónde tienes la sesión abierta</h2>
-                <p class="mt-0.5 text-[12.5px] text-text-secondary">Si no reconoces un dispositivo, ciérralo y cambia tu contraseña.</p>
+                <h2 class="text-[15px] font-bold text-primary">{{ tr('Dónde tienes la sesión abierta') }}</h2>
+                <p class="mt-0.5 text-[12.5px] text-text-secondary">{{ tr('Si no reconoces un dispositivo, ciérralo y cambia tu contraseña.') }}</p>
               </div>
               @if (sessions().length > 1) {
-                <app-button variant="tertiary" [loading]="revokingAll()" (pressed)="revokeOthers()">Cerrar las demás</app-button>
+                <app-button variant="tertiary" [loading]="revokingAll()" (pressed)="revokeOthers()">{{ tr('Cerrar las demás') }}</app-button>
               }
             </div>
             @if (loadingSessions()) {
-              <div class="flex items-center gap-3 px-6 py-8 text-[13px] text-text-secondary"><app-spinner [size]="18" /> Cargando sesiones…</div>
+              <div class="flex items-center gap-3 px-6 py-8 text-[13px] text-text-secondary"><app-spinner [size]="18" /> {{ tr('Cargando sesiones…') }}</div>
             } @else {
               <ul>
                 @for (s of sessions(); track s.id) {
@@ -225,15 +232,15 @@ type Tab = 'datos' | 'seguridad' | 'sesiones';
                       <div class="flex flex-wrap items-center gap-2">
                         <span class="truncate text-[13.5px] font-bold text-primary">{{ deviceName(s) }}</span>
                         @if (s.current) {
-                          <span class="rounded-pill bg-success-soft px-2 py-0.5 text-[10.5px] font-bold text-success">Esta sesión</span>
+                          <span class="rounded-pill bg-success-soft px-2 py-0.5 text-[10.5px] font-bold text-success">{{ tr('Esta sesión') }}</span>
                         }
                       </div>
                       <div class="truncate text-[12px] text-text-secondary">
-                        {{ s.tenant_name ?? 'Administración ARGOS' }} · {{ ago(s.last_used_at ?? s.created_at) }}@if (s.ip) { · {{ s.ip }} }
+                        {{ s.tenant_name ?? tr('Administración ARGOS') }} · {{ ago(s.last_used_at ?? s.created_at) }}@if (s.ip) { · {{ s.ip }} }
                       </div>
                     </div>
                     @if (!s.current) {
-                      <app-button variant="tertiary" size="sm" [loading]="revoking() === s.id" (pressed)="revoke(s)">Cerrar</app-button>
+                      <app-button variant="tertiary" size="sm" [loading]="revoking() === s.id" (pressed)="revoke(s)">{{ tr('Cerrar') }}</app-button>
                     }
                   </li>
                 }
@@ -250,11 +257,13 @@ type Tab = 'datos' | 'seguridad' | 'sesiones';
   `,
 })
 export class ProfileComponent {
+  protected readonly tr = tr;
   private readonly api = inject(AuthApi);
   private readonly session = inject(SessionStore);
   private readonly toast = inject(ToastService);
   private readonly confirm = inject(ConfirmService);
   private readonly router = inject(Router);
+  private readonly language = inject(LanguageService);
 
   /** `?tab=` (withComponentInputBinding). */
   readonly tab = input<string | undefined>();
@@ -270,11 +279,13 @@ export class ProfileComponent {
   // Datos
   protected readonly name = signal(this.session.user()?.nombre ?? '');
   protected readonly phone = signal(this.session.user()?.phone ?? '');
+  protected readonly lang = signal<string>(LANG);
+  protected readonly languages = LANGS.map((l) => ({ value: l.code, label: l.label }));
   protected readonly savingProfile = signal(false);
-  protected readonly nameError = computed(() => (this.name().trim() ? null : 'Escribe tu nombre.'));
+  protected readonly nameError = computed(() => (this.name().trim() ? null : tr('Escribe tu nombre.')));
   protected readonly profileDirty = computed(() => {
     const u = this.user();
-    return !!u && (this.name().trim() !== u.nombre || this.phone().trim() !== (u.phone ?? ''));
+    return !!u && (this.name().trim() !== u.nombre || this.phone().trim() !== (u.phone ?? '') || this.lang() !== LANG);
   });
 
   // Contraseña
@@ -288,7 +299,7 @@ export class ProfileComponent {
     () => this.pwErrors()['new_password'] ?? (this.pwTouched() ? passwordError(this.pwNew()) : null),
   );
   protected readonly pwConfirmError = computed(() =>
-    this.pwTouched() && this.pwConfirm() !== this.pwNew() ? 'Las dos contraseñas no coinciden.' : null,
+    this.pwTouched() && this.pwConfirm() !== this.pwNew() ? tr('Las dos contraseñas no coinciden.') : null,
   );
 
   // 2FA
@@ -309,9 +320,9 @@ export class ProfileComponent {
   protected readonly revokingAll = signal(false);
 
   protected readonly tabs = computed<TabOption[]>(() => [
-    { value: 'datos', label: 'Datos' },
-    { value: 'seguridad', label: 'Seguridad' },
-    { value: 'sesiones', label: 'Sesiones', count: this.sessions().length || null },
+    { value: 'datos', label: tr('Datos') },
+    { value: 'seguridad', label: tr('Seguridad') },
+    { value: 'sesiones', label: tr('Sesiones'), count: this.sessions().length || null },
   ]);
 
   constructor() {
@@ -333,7 +344,9 @@ export class ProfileComponent {
     try {
       const user = await this.api.updateMe({ full_name: this.name().trim(), phone: this.phone().trim() });
       this.session.patchUser(user);
-      this.toast.success('Guardamos tus datos.');
+      // Con otro idioma la página se recarga; lo demás ya quedó guardado.
+      if (this.lang() !== LANG) await this.language.choose(this.lang() as Lang);
+      else this.toast.success(tr('Guardamos tus datos.'));
     } catch (err) {
       this.toast.error(toApiError(err).detail);
     } finally {
@@ -346,7 +359,7 @@ export class ProfileComponent {
     this.pwTouched.set(true);
     this.pwErrors.set({});
     if (!this.pwCurrent()) {
-      this.pwErrors.set({ current_password: 'Escribe tu contraseña actual.' });
+      this.pwErrors.set({ current_password: tr('Escribe tu contraseña actual.') });
       return;
     }
     if (passwordError(this.pwNew()) || this.pwConfirm() !== this.pwNew()) return;
@@ -357,7 +370,7 @@ export class ProfileComponent {
       this.pwNew.set('');
       this.pwConfirm.set('');
       this.pwTouched.set(false);
-      this.toast.success('Tu contraseña cambió. Cerramos tus otras sesiones.');
+      this.toast.success(tr('Tu contraseña cambió. Cerramos tus otras sesiones.'));
       void this.loadSessions();
     } catch (err) {
       const apiErr = toApiError(err);
@@ -398,7 +411,7 @@ export class ProfileComponent {
   protected async confirmSetup(e?: Event): Promise<void> {
     e?.preventDefault();
     if (this.code().length !== 6) {
-      this.codeError.set('El código tiene 6 dígitos.');
+      this.codeError.set(tr('El código tiene 6 dígitos.'));
       return;
     }
     this.confirming.set(true);
@@ -407,7 +420,7 @@ export class ProfileComponent {
       await this.api.totpConfirm(this.code());
       this.session.patchUser({ totp_enabled: true });
       this.cancelSetup();
-      this.toast.success('Verificación en dos pasos activa. Te la pediremos al iniciar sesión.');
+      this.toast.success(tr('Verificación en dos pasos activa. Te la pediremos al iniciar sesión.'));
     } catch (err) {
       const apiErr = toApiError(err);
       this.codeError.set(apiErr.field('code') ?? apiErr.detail);
@@ -422,8 +435,8 @@ export class ProfileComponent {
     this.disableErrors.set({});
     if (!this.disablePassword() || this.code().length !== 6) {
       this.disableErrors.set({
-        ...(this.disablePassword() ? {} : { password: 'Escribe tu contraseña.' }),
-        ...(this.code().length === 6 ? {} : { code: 'Escribe el código de 6 dígitos.' }),
+        ...(this.disablePassword() ? {} : { password: tr('Escribe tu contraseña.') }),
+        ...(this.code().length === 6 ? {} : { code: tr('Escribe el código de 6 dígitos.') }),
       });
       return;
     }
@@ -434,7 +447,7 @@ export class ProfileComponent {
       this.disabling.set(false);
       this.disablePassword.set('');
       this.code.set('');
-      this.toast.show('Desactivaste la verificación en dos pasos.');
+      this.toast.show(tr('Desactivaste la verificación en dos pasos.'));
     } catch (err) {
       const apiErr = toApiError(err);
       const fields: Record<string, string> = {};
@@ -453,9 +466,9 @@ export class ProfileComponent {
   protected async copySecret(secret: string): Promise<void> {
     try {
       await navigator.clipboard.writeText(secret);
-      this.toast.show('Copiamos la clave.');
+      this.toast.show(tr('Copiamos la clave.'));
     } catch {
-      this.toast.show('Selecciona la clave y cópiala a mano.');
+      this.toast.show(tr('Selecciona la clave y cópiala a mano.'));
     }
   }
 
@@ -476,9 +489,9 @@ export class ProfileComponent {
 
   protected async revoke(s: SessionInfo): Promise<void> {
     const ok = await this.confirm.ask({
-      title: `¿Cerrar la sesión en ${this.deviceName(s)}?`,
-      message: 'Ese dispositivo tendrá que iniciar sesión de nuevo.',
-      confirmLabel: 'Cerrar sesión',
+      title: tr('¿Cerrar la sesión en {0}?', this.deviceName(s)),
+      message: tr('Ese dispositivo tendrá que iniciar sesión de nuevo.'),
+      confirmLabel: tr('Cerrar sesión'),
       tone: 'danger',
     });
     if (!ok) return;
@@ -486,7 +499,7 @@ export class ProfileComponent {
     try {
       await this.api.revokeSession(s.id);
       this.sessions.update((list) => list.filter((x) => x.id !== s.id));
-      this.toast.show('Cerramos esa sesión.');
+      this.toast.show(tr('Cerramos esa sesión.'));
     } catch (err) {
       this.toast.error(toApiError(err).detail);
     } finally {
@@ -496,9 +509,9 @@ export class ProfileComponent {
 
   protected async revokeOthers(): Promise<void> {
     const ok = await this.confirm.ask({
-      title: '¿Cerrar todas las demás sesiones?',
-      message: 'Se cierra en los otros navegadores y en la app. Esta sesión sigue abierta.',
-      confirmLabel: 'Cerrar las demás',
+      title: tr('¿Cerrar todas las demás sesiones?'),
+      message: tr('Se cierra en los otros navegadores y en la app. Esta sesión sigue abierta.'),
+      confirmLabel: tr('Cerrar las demás'),
       tone: 'danger',
     });
     if (!ok) return;
@@ -506,7 +519,7 @@ export class ProfileComponent {
     try {
       await this.api.revokeOtherSessions();
       this.sessions.update((list) => list.filter((x) => x.current));
-      this.toast.show('Cerramos tus otras sesiones.');
+      this.toast.show(tr('Cerramos tus otras sesiones.'));
     } catch (err) {
       this.toast.error(toApiError(err).detail);
     } finally {
@@ -516,16 +529,16 @@ export class ProfileComponent {
 
   protected deviceName(s: SessionInfo): string {
     if (s.device_name) return s.device_name;
-    return s.platform === 'web' ? 'Navegador' : s.platform === 'ios' ? 'iPhone' : 'Android';
+    return s.platform === 'web' ? tr('Navegador') : s.platform === 'ios' ? 'iPhone' : 'Android';
   }
 
   protected ago(iso: string): string {
     const min = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
-    if (min < 1) return 'activa ahora';
-    if (min < 60) return `hace ${min} min`;
+    if (min < 1) return tr('activa ahora');
+    if (min < 60) return tr('hace {0} min', min);
     const h = Math.round(min / 60);
-    if (h < 24) return `hace ${h} h`;
+    if (h < 24) return tr('hace {0} h', h);
     const d = Math.round(h / 24);
-    return d === 1 ? 'ayer' : `hace ${d} días`;
+    return d === 1 ? tr('ayer') : tr('hace {0} días', d);
   }
 }

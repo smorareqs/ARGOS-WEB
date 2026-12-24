@@ -6,12 +6,13 @@ import { DimIconComponent } from '../../../../shared/atoms/dim-icon/dim-icon.com
 import { PropertyCoverComponent } from '../../../properties/components/property-cover/property-cover.component';
 import { TYPE_LABEL } from '../../../properties/models/property.model';
 import { plural } from '../../../../shared/utils/plural';
+import { tr } from '../../../../core/i18n/i18n';
 
 const STATUS: Record<PinStatus, { label: string; color: string }> = {
-  incident: { label: 'Incidencia abierta', color: 'var(--color-danger)' },
-  cleaning: { label: 'En limpieza', color: 'var(--color-secondary)' },
-  occupied: { label: 'Ocupada', color: 'var(--color-primary)' },
-  ready: { label: 'Lista para recibir', color: 'var(--color-success)' },
+  incident: { label: tr('Incidencia abierta'), color: 'var(--color-danger)' },
+  cleaning: { label: tr('En limpieza'), color: 'var(--color-secondary)' },
+  occupied: { label: tr('Ocupada'), color: 'var(--color-primary)' },
+  ready: { label: tr('Lista para recibir'), color: 'var(--color-success)' },
 };
 
 /**
@@ -31,7 +32,7 @@ const STATUS: Record<PinStatus, { label: string; color: string }> = {
           <span class="absolute bottom-2 left-2 flex items-center gap-1.5 rounded-xs bg-white/95 px-2 py-1 text-[11px] font-bold text-primary shadow-e1">
             <span class="h-2 w-2 rounded-pill" [style.background]="status(p.status).color"></span>{{ status(p.status).label }}
           </span>
-          <button type="button" class="close" aria-label="Cerrar" (click)="closed.emit()"><app-icon name="x" [size]="14" /></button>
+          <button type="button" class="close" [attr.aria-label]="tr('Cerrar')" (click)="closed.emit()"><app-icon name="x" [size]="14" /></button>
         </div>
         <div class="flex items-start gap-3 p-3.5">
           <app-dim-icon [name]="p.type" [size]="40" class="-ml-1 -mt-0.5" />
@@ -48,7 +49,7 @@ const STATUS: Record<PinStatus, { label: string; color: string }> = {
         </div>
         <div class="px-3.5 pb-3.5">
           <app-button variant="secondary" size="sm" [full]="true" (pressed)="opened.emit(p)">
-            Ver propiedad <app-icon name="arrow-right" [size]="14" />
+            {{ tr('Ver propiedad') }} <app-icon name="arrow-right" [size]="14" />
           </app-button>
         </div>
       } @else {
@@ -58,7 +59,7 @@ const STATUS: Record<PinStatus, { label: string; color: string }> = {
             <div class="truncate font-display text-[15.5px] font-semibold text-primary">{{ title() }}</div>
             <div class="text-[11px] text-text-secondary">{{ units() }}</div>
           </div>
-          <button type="button" class="close static" aria-label="Cerrar" (click)="closed.emit()"><app-icon name="x" [size]="14" /></button>
+          <button type="button" class="close static" [attr.aria-label]="tr('Cerrar')" (click)="closed.emit()"><app-icon name="x" [size]="14" /></button>
         </div>
         <ul class="max-h-[232px] overflow-y-auto py-1">
           @for (p of pins(); track p.id; let i = $index) {
@@ -94,6 +95,7 @@ const STATUS: Record<PinStatus, { label: string; color: string }> = {
   `,
 })
 export class MapCardComponent {
+  protected readonly tr = tr;
   readonly pins = input.required<readonly MapPin[]>();
   readonly title = input<string | null>(null);
   readonly closed = output<void>();
@@ -118,7 +120,7 @@ export class MapCardComponent {
     return TYPE_LABEL[p.type];
   }
   protected place(p: MapPin): string {
-    return [p.building, p.zone].filter(Boolean).join(' · ') || 'Sin zona';
+    return [p.building, p.zone].filter(Boolean).join(' · ') || tr('Sin zona');
   }
   protected tickets(n: number): string {
     return plural(n, 'incidencia abierta', 'incidencias abiertas');

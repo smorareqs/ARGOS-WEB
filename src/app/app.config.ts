@@ -26,6 +26,7 @@ import { MockAuditApi } from './core/mocks/mock-audit-api';
 import { HttpNotificationsApi, MockNotificationsApi, NotificationsApi } from './core/http/notifications-api';
 import { HttpPropertiesApi, PropertiesApi } from './features/properties/services/properties-api.service';
 import { MockPropertiesApi } from './features/properties/services/properties-api.mock';
+import { LANG } from './core/i18n/i18n';
 import { SessionStore } from './core/store/session.store';
 import { environment } from '../environments/environment';
 
@@ -34,7 +35,7 @@ import { environment } from '../environments/environment';
  * La URL de la API y la bandera de mocks se exponen vía InjectionToken —
  * nunca se importan en features.
  */
-// Fechas y cifras de los pipes en español de Guatemala (ux-ui.md §3.7).
+// Fechas y cifras de los pipes en español de Guatemala (ux-ui.md §3.7); el inglés ya viene en Angular.
 registerLocaleData(localeEsGt);
 
 export const appConfig: ApplicationConfig = {
@@ -48,7 +49,7 @@ export const appConfig: ApplicationConfig = {
       withInMemoryScrolling({ scrollPositionRestoration: 'top', anchorScrolling: 'enabled' }),
     ),
     provideHttpClient(withInterceptors([authInterceptor])),
-    { provide: LOCALE_ID, useValue: 'es-GT' },
+    { provide: LOCALE_ID, useValue: LANG === 'en' ? 'en' : 'es-GT' },
     { provide: API_BASE_URL, useValue: environment.apiBaseUrl },
     { provide: MOCK_MODULES, useValue: environment.mocks },
     { provide: DEMO_TENANT_LOGOS, useValue: environment.demoTenantLogos },

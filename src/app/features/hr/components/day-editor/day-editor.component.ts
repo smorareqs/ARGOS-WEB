@@ -5,9 +5,10 @@ import { FormFieldComponent } from '../../../../shared/molecules/form-field/form
 import { FormSheetComponent } from '../../../../shared/molecules/form-sheet/form-sheet.component';
 import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
 import { minutes } from '../../../../shared/utils/time';
+import { tr } from '../../../../core/i18n/i18n';
 
-const WD = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
-const MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const WD = [tr('domingo'), tr('lunes'), tr('martes'), tr('miércoles'), tr('jueves'), tr('viernes'), tr('sábado')];
+const MONTHS = [tr('enero'), tr('febrero'), tr('marzo'), tr('abril'), tr('mayo'), tr('junio'), tr('julio'), tr('agosto'), tr('septiembre'), tr('octubre'), tr('noviembre'), tr('diciembre')];
 
 /** Lo elegido en el día: un turno de la leyenda, solo horario, un día sin turno o su horario de siempre. */
 type Pick = { kind: 'shift'; templateId: string | null } | { kind: 'rest' | 'leave' | 'holiday' | 'clear' };
@@ -22,11 +23,11 @@ type Pick = { kind: 'shift'; templateId: string | null } | { kind: 'rest' | 'lea
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormFieldComponent, FormSheetComponent, IconComponent],
   template: `
-    <app-form-sheet eyebrow="Cuadro de turnos" [title]="person().full_name" [subtitle]="dateLabel()" spot="roles"
-      submitLabel="Guardar día" [saving]="saving()" (submitted)="save()" (cancel)="closed.emit()">
+    <app-form-sheet [eyebrow]="tr('Cuadro de turnos')" [title]="person().full_name" [subtitle]="dateLabel()" spot="roles"
+      [submitLabel]="tr('Guardar día')" [saving]="saving()" (submitted)="save()" (cancel)="closed.emit()">
       <fieldset>
-        <legend class="mb-2 text-[12.5px] font-bold text-primary">Ese día</legend>
-        <div class="grid grid-cols-2 gap-1.5" role="radiogroup" aria-label="Qué hace ese día">
+        <legend class="mb-2 text-[12.5px] font-bold text-primary">{{ tr('Ese día') }}</legend>
+        <div class="grid grid-cols-2 gap-1.5" role="radiogroup" [attr.aria-label]="tr('Qué hace ese día')">
           @for (s of legend(); track s.id) {
             <button type="button" role="radio" class="opt" [attr.aria-checked]="isPick({ kind: 'shift', templateId: s.id })" (click)="choose({ kind: 'shift', templateId: s.id })">
               <span class="sw" [style.background]="tone(s.color).bg" [style.color]="tone(s.color).fg">{{ s.code }}</span>
@@ -35,7 +36,7 @@ type Pick = { kind: 'shift'; templateId: string | null } | { kind: 'rest' | 'lea
           }
           <button type="button" role="radio" class="opt" [attr.aria-checked]="isPick({ kind: 'shift', templateId: null })" (click)="choose({ kind: 'shift', templateId: null })">
             <span class="sw" [style.background]="tone('teal').bg" [style.color]="tone('teal').fg"><app-icon name="clock" [size]="12" /></span>
-            <span class="min-w-0"><span class="block truncate">Otro horario</span><span class="block text-[11px] font-normal text-text-secondary">Sin turno de la leyenda</span></span>
+            <span class="min-w-0"><span class="block truncate">{{ tr('Otro horario') }}</span><span class="block text-[11px] font-normal text-text-secondary">{{ tr('Sin turno de la leyenda') }}</span></span>
           </button>
           @for (k of statuses; track k) {
             <button type="button" role="radio" class="opt" [attr.aria-checked]="isPick({ kind: k })" (click)="choose({ kind: k })">
@@ -44,23 +45,23 @@ type Pick = { kind: 'shift'; templateId: string | null } | { kind: 'rest' | 'lea
           }
           <button type="button" role="radio" class="opt col-span-2" [attr.aria-checked]="isPick({ kind: 'clear' })" (click)="choose({ kind: 'clear' })">
             <span class="sw sw-clear"><app-icon name="undo" [size]="12" /></span>
-            <span class="min-w-0"><span class="block truncate">Su horario de siempre</span><span class="block text-[11px] font-normal text-text-secondary">Quita lo armado: vale su rotación u horario semanal</span></span>
+            <span class="min-w-0"><span class="block truncate">{{ tr('Su horario de siempre') }}</span><span class="block text-[11px] font-normal text-text-secondary">{{ tr('Quita lo armado: vale su rotación u horario semanal') }}</span></span>
           </button>
         </div>
       </fieldset>
 
       @if (pick().kind === 'shift') {
         <div class="grid grid-cols-2 gap-3">
-          <app-form-field label="Entra" for="de-start" [required]="true" [error]="timeError()">
+          <app-form-field [label]="tr('Entra')" for="de-start" [required]="true" [error]="timeError()">
             <input id="de-start" type="time" class="field-native" [value]="start()" (input)="start.set($any($event.target).value)" />
           </app-form-field>
-          <app-form-field label="Sale" for="de-end" [required]="true">
+          <app-form-field [label]="tr('Sale')" for="de-end" [required]="true">
             <input id="de-end" type="time" class="field-native" [value]="end()" (input)="end.set($any($event.target).value)" />
           </app-form-field>
         </div>
         @if (halves().length) {
           <div class="-mt-1 flex flex-wrap items-center gap-1.5 text-[12px] text-text-secondary">
-            <span>Atajos:</span>
+            <span>{{ tr('Atajos:') }}</span>
             @for (h of halves(); track h.label) {
               <button type="button" class="chip" (click)="start.set(h.start); end.set(h.end)">{{ h.label }}</button>
             }
@@ -70,7 +71,7 @@ type Pick = { kind: 'shift'; templateId: string | null } | { kind: 'rest' | 'lea
       }
 
       @if (pick().kind !== 'clear') {
-        <app-form-field label="Nota" for="de-note" [optional]="true" hint="Se ve en la celda: «Repone 3 horas», «Breogán»…">
+        <app-form-field [label]="tr('Nota')" for="de-note" [optional]="true" [hint]="tr('Se ve en la celda: «Repone 3 horas», «Breogán»…')">
           <input id="de-note" class="field-native" maxlength="120" [value]="note()" (input)="note.set($any($event.target).value)" />
         </app-form-field>
       }
@@ -88,6 +89,7 @@ type Pick = { kind: 'shift'; templateId: string | null } | { kind: 'rest' | 'lea
   `,
 })
 export class DayEditorComponent {
+  protected readonly tr = tr;
   protected readonly store = inject(PlanStore);
   readonly person = input.required<RosterPerson>();
   readonly day = input.required<RosterDay>();
@@ -103,7 +105,7 @@ export class DayEditorComponent {
 
   protected readonly dateLabel = computed(() => {
     const d = new Date(`${this.day().date}T12:00:00`);
-    return `${WD[d.getDay()]} ${d.getDate()} de ${MONTHS[d.getMonth()]}`.replace(/^./, (c) => c.toUpperCase());
+    return tr('{0} {1} de {2}', WD[d.getDay()], d.getDate(), MONTHS[d.getMonth()]).replace(/^./, (c) => c.toUpperCase());
   });
   private readonly template = computed(() => {
     const p = this.pick();
@@ -123,18 +125,18 @@ export class DayEditorComponent {
     const cut = minutes(full.starts_at) + 240;
     const hm = `${String(Math.floor(cut / 60)).padStart(2, '0')}:${String(cut % 60).padStart(2, '0')}`;
     return [
-      { label: `Mañana ${full.starts_at}–${hm}`, start: full.starts_at, end: hm },
-      { label: `Tarde ${hm}–${full.ends_at}`, start: hm, end: full.ends_at },
+      { label: tr('Mañana {0}–{1}', full.starts_at, hm), start: full.starts_at, end: hm },
+      { label: tr('Tarde {0}–{1}', hm, full.ends_at), start: hm, end: full.ends_at },
     ];
   });
   protected readonly length = computed(() => {
     if (!this.start() || !this.end()) return '';
     let m = minutes(this.end()) - minutes(this.start());
     if (m <= 0) m += 24 * 60;
-    const span = `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`;
-    return this.end() <= this.start() ? `${span}, termina al día siguiente.` : `${span} ese día.`;
+    const span = `${Math.floor(m / 60)} h${m % 60 ? tr(' {0} min', m % 60) : ''}`;
+    return this.end() <= this.start() ? tr('{0}, termina al día siguiente.', span) : tr('{0} ese día.', span);
   });
-  protected readonly timeError = computed(() => (!this.start() || !this.end() ? 'Indica la entrada y la salida.' : null));
+  protected readonly timeError = computed(() => (!this.start() || !this.end() ? tr('Indica la entrada y la salida.') : null));
 
   constructor() {
     effect(() => {

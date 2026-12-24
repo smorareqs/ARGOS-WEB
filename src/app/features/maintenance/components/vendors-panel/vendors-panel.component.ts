@@ -7,6 +7,7 @@ import { DimIconComponent } from '../../../../shared/atoms/dim-icon/dim-icon.com
 import { BadgeComponent } from '../../../../shared/atoms/badge/badge.component';
 import { EmptyStateComponent } from '../../../../shared/molecules/empty-state/empty-state.component';
 import { gtq } from '../../../../shared/utils/time';
+import { tr } from '../../../../core/i18n/i18n';
 
 /**
  * W-G4 · Proveedores: tarjetas con especialidad, contacto y lo que han
@@ -20,7 +21,7 @@ import { gtq } from '../../../../shared/utils/time';
   template: `
     @if (!store.loading() && !store.vendors().length) {
       <div class="rounded-card border border-border-card bg-surface shadow-e1">
-        <app-empty-state kind="team" title="Sin proveedores" message="Agrega a quienes atienden elevadores, A/C, plomería o piscinas para asignarles incidencias y preventivos." />
+        <app-empty-state kind="team" [title]="tr('Sin proveedores')" [message]="tr('Agrega a quienes atienden elevadores, A/C, plomería o piscinas para asignarles incidencias y preventivos.')" />
       </div>
     } @else {
       <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -30,9 +31,9 @@ import { gtq } from '../../../../shared/utils/time';
               <span class="tile h-[60px] w-[60px] rounded-[16px]" [style.background]="kind(v).bg"><app-dim-icon [name]="kind(v).dim" [size]="44" /></span>
               <div class="min-w-0 flex-1">
                 <div class="flex items-center justify-between gap-2">
-                  <span class="truncate text-[11px] uppercase tracking-[1.2px] text-secondary">{{ v.service_type ?? 'Servicio general' }}</span>
-                  @if (!v.is_active) { <app-badge tone="muted" size="sm">Inactivo</app-badge> }
-                  @if (v.open_tickets) { <app-badge tone="warning" size="sm">{{ v.open_tickets }} {{ v.open_tickets === 1 ? 'abierta' : 'abiertas' }}</app-badge> }
+                  <span class="truncate text-[11px] uppercase tracking-[1.2px] text-secondary">{{ v.service_type ?? tr('Servicio general') }}</span>
+                  @if (!v.is_active) { <app-badge tone="muted" size="sm">{{ tr('Inactivo') }}</app-badge> }
+                  @if (v.open_tickets) { <app-badge tone="warning" size="sm">{{ v.open_tickets }} {{ v.open_tickets === 1 ? tr('abierta') : tr('abiertas') }}</app-badge> }
                 </div>
                 <h3 class="mt-0.5 font-display text-[19px] font-semibold leading-tight text-primary">{{ v.name }}</h3>
                 <p class="mt-1 flex flex-wrap gap-x-3 text-[12.5px] text-text-secondary">
@@ -42,11 +43,11 @@ import { gtq } from '../../../../shared/utils/time';
               </div>
             </div>
             <dl class="mt-4 grid grid-cols-3 gap-2 border-t border-divider pt-4 text-center">
-              <div><dt class="text-[10.5px] uppercase tracking-[0.8px] text-text-secondary">Activos</dt><dd class="tabular mt-1 font-display text-[20px] font-semibold text-primary">{{ v.assets_count }}</dd></div>
-              <div><dt class="text-[10.5px] uppercase tracking-[0.8px] text-text-secondary">Atendidas</dt><dd class="tabular mt-1 font-display text-[20px] font-semibold text-primary">{{ v.tickets_done }}</dd></div>
-              <div><dt class="text-[10.5px] uppercase tracking-[0.8px] text-text-secondary">Resuelve en</dt><dd class="tabular mt-1 font-display text-[20px] font-semibold text-primary">{{ v.avg_hours === null ? '—' : hours(v.avg_hours) }}</dd></div>
+              <div><dt class="text-[10.5px] uppercase tracking-[0.8px] text-text-secondary">{{ tr('Activos') }}</dt><dd class="tabular mt-1 font-display text-[20px] font-semibold text-primary">{{ v.assets_count }}</dd></div>
+              <div><dt class="text-[10.5px] uppercase tracking-[0.8px] text-text-secondary">{{ tr('Atendidas') }}</dt><dd class="tabular mt-1 font-display text-[20px] font-semibold text-primary">{{ v.tickets_done }}</dd></div>
+              <div><dt class="text-[10.5px] uppercase tracking-[0.8px] text-text-secondary">{{ tr('Resuelve en') }}</dt><dd class="tabular mt-1 font-display text-[20px] font-semibold text-primary">{{ v.avg_hours === null ? '—' : hours(v.avg_hours) }}</dd></div>
             </dl>
-            <p class="mt-3 text-[12px] text-text-secondary">Gasto en el año: <b class="tabular text-primary">{{ money(v.spend_year) }}</b></p>
+            <p class="mt-3 text-[12px] text-text-secondary">{{ tr('Gasto en el año:') }} <b class="tabular text-primary">{{ money(v.spend_year) }}</b></p>
           </button>
         }
       </div>
@@ -63,6 +64,7 @@ import { gtq } from '../../../../shared/utils/time';
   `,
 })
 export class VendorsPanelComponent {
+  protected readonly tr = tr;
   protected readonly store = inject(MaintenanceStore);
   readonly opened = output<string>();
   protected readonly money = (v: number) => gtq(v, 0);
@@ -88,14 +90,14 @@ export class VendorsPanelComponent {
 
 function guess(service: string | null): AssetCategory {
   const s = (service ?? '').toLowerCase();
-  if (/aire|a\/c|clima|refriger/.test(s)) return 'hvac';
-  if (/agua|bomba|piscina/.test(s)) return 'water';
-  if (/plom|fontan/.test(s)) return 'plumbing';
+  if (/aire|a\/c|clima|refriger|air con|hvac|cooling/.test(s)) return 'hvac';
+  if (/agua|bomba|piscina|water|pump|pool/.test(s)) return 'water';
+  if (/plom|fontan|plumb/.test(s)) return 'plumbing';
   if (/electr/.test(s)) return 'electrical';
-  if (/elevador|ascensor/.test(s)) return 'elevator';
-  if (/pint/.test(s)) return 'paint';
-  if (/c[aá]mara|segur/.test(s)) return 'camera';
-  if (/mueble|tapic/.test(s)) return 'furniture';
+  if (/elevador|ascensor|elevator|lift/.test(s)) return 'elevator';
+  if (/pint|paint/.test(s)) return 'paint';
+  if (/c[aá]mara|segur|camera|secur/.test(s)) return 'camera';
+  if (/mueble|tapic|furnit|uphol/.test(s)) return 'furniture';
   return 'other';
 }
 
@@ -111,7 +113,7 @@ function guess(service: string | null): AssetCategory {
     @let v = vendor();
     <div class="flex min-h-full flex-col">
       <div class="flex-1 px-6 pb-6 pt-1">
-        <div class="text-[11px] uppercase tracking-[1.4px] text-secondary">{{ v.service_type ?? 'Servicio general' }}</div>
+        <div class="text-[11px] uppercase tracking-[1.4px] text-secondary">{{ v.service_type ?? tr('Servicio general') }}</div>
         <h2 class="mt-0.5 font-display text-[22px] font-semibold text-primary">{{ v.name }}</h2>
         <div class="mt-3 flex flex-col gap-1.5 text-[13px] text-text-body">
           @if (v.contact_name) { <span class="inline-flex items-center gap-2"><app-icon name="user-plus" [size]="15" class="text-text-secondary" />{{ v.contact_name }}</span> }
@@ -120,7 +122,7 @@ function guess(service: string | null): AssetCategory {
         </div>
         @if (v.notes) { <p class="mt-3 whitespace-pre-line text-[13px] text-text-body">{{ v.notes }}</p> }
 
-        <h3 class="mb-2 mt-7 text-[12px] font-bold uppercase tracking-[1px] text-text-secondary">Activos a su cargo</h3>
+        <h3 class="mb-2 mt-7 text-[12px] font-bold uppercase tracking-[1px] text-text-secondary">{{ tr('Activos a su cargo') }}</h3>
         <ul class="divide-y divide-divider rounded-card border border-border-card">
           @for (a of assets(); track a.id) {
             <li>
@@ -131,11 +133,11 @@ function guess(service: string | null): AssetCategory {
               </button>
             </li>
           } @empty {
-            <li class="px-3.5 py-3 text-[12.5px] text-text-secondary">Ningún activo lo tiene como proveedor.</li>
+            <li class="px-3.5 py-3 text-[12.5px] text-text-secondary">{{ tr('Ningún activo lo tiene como proveedor.') }}</li>
           }
         </ul>
 
-        <h3 class="mb-2 mt-7 text-[12px] font-bold uppercase tracking-[1px] text-text-secondary">Incidencias</h3>
+        <h3 class="mb-2 mt-7 text-[12px] font-bold uppercase tracking-[1px] text-text-secondary">{{ tr('Incidencias') }}</h3>
         <ul class="divide-y divide-divider rounded-card border border-border-card">
           @for (t of tickets(); track t.id) {
             <li>
@@ -147,14 +149,14 @@ function guess(service: string | null): AssetCategory {
               </button>
             </li>
           } @empty {
-            <li class="px-3.5 py-3 text-[12.5px] text-text-secondary">Todavía no atiende incidencias.</li>
+            <li class="px-3.5 py-3 text-[12.5px] text-text-secondary">{{ tr('Todavía no atiende incidencias.') }}</li>
           }
         </ul>
       </div>
       @if (store.canManage()) {
         <div class="material-glass sticky bottom-0 flex justify-end gap-2.5 border-t border-divider px-6 py-4">
-          <app-button variant="ghost" (pressed)="toggle()">{{ v.is_active ? 'Desactivar' : 'Reactivar' }}</app-button>
-          <app-button variant="secondary" (pressed)="edit.emit(v)"><app-icon name="pencil" [size]="15" /> Editar</app-button>
+          <app-button variant="ghost" (pressed)="toggle()">{{ v.is_active ? tr('Desactivar') : tr('Reactivar') }}</app-button>
+          <app-button variant="secondary" (pressed)="edit.emit(v)"><app-icon name="pencil" [size]="15" /> {{ tr('Editar') }}</app-button>
         </div>
       }
     </div>
@@ -166,6 +168,7 @@ function guess(service: string | null): AssetCategory {
   `,
 })
 export class VendorDetailComponent {
+  protected readonly tr = tr;
   protected readonly store = inject(MaintenanceStore);
   readonly vendor = input.required<Vendor>();
   readonly edit = output<Vendor>();

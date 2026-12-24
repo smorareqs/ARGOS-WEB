@@ -1,5 +1,6 @@
 import { CompanyChanges, CompanySettings } from '../services/settings-api.service';
 import { hhmm, minutes } from '../../../shared/utils/time';
+import { tr } from '../../../core/i18n/i18n';
 
 /** Campos de texto y número que se editan en la pestaña Empresa. */
 export type CompanyFields = Partial<Omit<CompanySettings, 'logo_url' | 'wordmark_url' | 'brand' | 'features'>>;
@@ -12,7 +13,7 @@ export function changedFields(c: CompanySettings, next: CompanyFields): CompanyC
 /** "4 h", "3 h 30 min", "45 min". */
 export function durationLabel(min: number): string {
   const [h, m] = [Math.floor(min / 60), min % 60];
-  return [h ? `${h} h` : '', m || !h ? `${m} min` : ''].filter(Boolean).join(' ');
+  return [h ? `${h} h` : '', m || !h ? tr('{0} min', m) : ''].filter(Boolean).join(' ');
 }
 
 export interface StayLine {
@@ -38,10 +39,10 @@ export function stayLine(checkout: string, checkin: string, alarmMinutes: number
 
 /** Variables del mensaje al huésped (las llena el backend en correos y en "Mi reserva"). */
 export const MESSAGE_VARS = [
-  { key: 'huesped', label: 'Nombre' },
-  { key: 'propiedad', label: 'Propiedad' },
-  { key: 'fecha_entrada', label: 'Día de entrada' },
-  { key: 'hora_entrada', label: 'Hora de entrada' },
+  { key: 'huesped', label: tr('Nombre') },
+  { key: 'propiedad', label: tr('Propiedad') },
+  { key: 'fecha_entrada', label: tr('Día de entrada') },
+  { key: 'hora_entrada', label: tr('Hora de entrada') },
 ] as const;
 
 export type MessageVar = (typeof MESSAGE_VARS)[number]['key'];

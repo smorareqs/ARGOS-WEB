@@ -15,6 +15,7 @@ import { TenantSwitchComponent } from '../../components/tenant-switch/tenant-swi
 import { DemoRequestComponent } from '../../components/demo-request/demo-request.component';
 import { SpotIconComponent, SpotIconName } from '../../../../shared/atoms/spot-icon/spot-icon.component';
 import { TopoLinesComponent } from '../../components/topo-lines/topo-lines.component';
+import { LANG, tr } from '../../../../core/i18n/i18n';
 
 interface OpsCard {
   readonly title: string;
@@ -98,6 +99,7 @@ interface Point {
   `,
 })
 export class LandingComponent {
+  protected readonly tr = tr;
   protected readonly session = inject(SessionStore);
   protected readonly demoOpen = signal(false);
   protected readonly markDrawn = signal(false);
@@ -117,56 +119,58 @@ export class LandingComponent {
   ];
 
   protected readonly heroFacts: readonly Point[] = [
-    { icon: 'offline', title: 'Funciona sin señal', text: 'La app guarda todo y sincroniza al volver la conexión.' },
-    { icon: 'evidence', title: 'Evidencia en cada tarea', text: 'Fotos, hora y ubicación al cerrar.' },
-    { icon: 'companies', title: 'Multiempresa', text: 'Cada empresa en su propio espacio.' },
+    { icon: 'offline', title: tr('Funciona sin señal'), text: tr('La app guarda todo y sincroniza al volver la conexión.') },
+    { icon: 'evidence', title: tr('Evidencia en cada tarea'), text: tr('Fotos, hora y ubicación al cerrar.') },
+    { icon: 'companies', title: tr('Multiempresa'), text: tr('Cada empresa en su propio espacio.') },
   ];
 
   protected readonly ops: readonly OpsCard[] = [
     {
-      title: 'Limpieza',
+      title: tr('Limpieza##módulo'),
       photo: PHOTOS.cleaning,
-      status: 'En progreso · inició 14:05',
+      status: tr('En progreso · inició 14:05'),
       tone: 'warning',
-      text: 'Checklist por propiedad y por tipo de limpieza. Al terminar, fotos de cierre y la propiedad queda lista para el siguiente huésped.',
-      facts: ['Llegada y salida con GPS', 'Fotos obligatorias por área', 'Faltantes reportados al momento'],
+      text: tr('Checklist por propiedad y por tipo de limpieza. Al terminar, fotos de cierre y la propiedad queda lista para el siguiente huésped.'),
+      facts: [tr('Llegada y salida con GPS'), tr('Fotos obligatorias por área'), tr('Faltantes reportados al momento')],
     },
     {
-      title: 'Mantenimiento',
+      title: tr('Mantenimiento'),
       photo: PHOTOS.maintenance,
-      status: 'Prioridad alta · asignada',
+      status: tr('Prioridad alta · asignada'),
       tone: 'danger',
-      text: 'Las incidencias llegan con foto, prioridad y propiedad. Se asignan al técnico indicado y queda el historial de cada reparación.',
-      facts: ['Preventivos programados', 'Historial por propiedad', 'Aviso si algo se retrasa'],
+      text: tr('Las incidencias llegan con foto, prioridad y propiedad. Se asignan al técnico indicado y queda el historial de cada reparación.'),
+      facts: [tr('Preventivos programados'), tr('Historial por propiedad'), tr('Aviso si algo se retrasa')],
     },
     {
-      title: 'Huéspedes',
+      title: tr('Huéspedes'),
       photo: PHOTOS.checkin,
-      status: 'Check-in 15:00 · lista',
+      status: tr('Check-in 15:00 · lista'),
       tone: 'success',
-      text: 'Llegadas y salidas del día, registro de documentos y aviso cuando la propiedad está lista para recibir.',
-      facts: ['Registro con DPI o pasaporte', 'Documentos borrados a los 90 días', 'Alarma si no hay check-out'],
+      text: tr('Llegadas y salidas del día, registro de documentos y aviso cuando la propiedad está lista para recibir.'),
+      facts: [tr('Registro con DPI o pasaporte'), tr('Documentos borrados a los 90 días'), tr('Alarma si no hay check-out')],
     },
   ];
 
+  /** Captura real del panel en el idioma de quien visita. */
+  protected readonly panelShot = LANG === 'en' ? 'images/producto/panel-inicio-en.webp' : 'images/producto/panel-inicio.webp';
   protected readonly panelPoints: readonly Point[] = [
-    { icon: 'alerts', title: 'Requiere tu atención', text: 'Retrasos, incidencias y preventivos vencidos, por prioridad. Se resuelven desde ahí mismo.' },
-    { icon: 'compliance', title: 'Cumplimiento del día', text: 'Cuántas limpiezas van, cuáles se retrasan y quién necesita apoyo.' },
-    { icon: 'map', title: 'Mapa de propiedades', text: 'Cada propiedad con su estado: lista, en limpieza, ocupada o con incidencia.' },
+    { icon: 'alerts', title: tr('Requiere tu atención'), text: tr('Retrasos, incidencias y preventivos vencidos, por prioridad. Se resuelven desde ahí mismo.') },
+    { icon: 'compliance', title: tr('Cumplimiento del día'), text: tr('Cuántas limpiezas van, cuáles se retrasan y quién necesita apoyo.') },
+    { icon: 'map', title: tr('Mapa de propiedades'), text: tr('Cada propiedad con su estado: lista, en limpieza, ocupada o con incidencia.') },
   ];
 
   protected readonly tenantPoints: readonly Point[] = [
-    { icon: 'isolated', title: 'Datos aislados', text: 'Una empresa nunca ve la información de otra.' },
-    { icon: 'roles', title: 'Roles a tu medida', text: 'Siete roles listos y los que quieras crear, con permisos por módulo.' },
-    { icon: 'switch', title: 'Un acceso, varias empresas', text: 'Quien trabaja para varias cambia de empresa sin cerrar sesión.' },
-    { icon: 'features', title: 'Funciones por empresa', text: 'Activa reservas, parqueos, áreas comunes o chat según tu operación.' },
+    { icon: 'isolated', title: tr('Datos aislados'), text: tr('Una empresa nunca ve la información de otra.') },
+    { icon: 'roles', title: tr('Roles a tu medida'), text: tr('Siete roles listos y los que quieras crear, con permisos por módulo.') },
+    { icon: 'switch', title: tr('Un acceso, varias empresas'), text: tr('Quien trabaja para varias cambia de empresa sin cerrar sesión.') },
+    { icon: 'features', title: tr('Funciones por empresa'), text: tr('Activa reservas, parqueos, áreas comunes o chat según tu operación.') },
   ];
 
   protected readonly security: readonly Point[] = [
-    { icon: 'two-step', title: 'Verificación en dos pasos', text: 'Opcional para todos y obligatoria para administradores si tu empresa lo decide.' },
-    { icon: 'retention', title: 'Documentos que se borran solos', text: 'Las fotos de DPI y pasaporte se eliminan 90 días después del check-out.' },
-    { icon: 'logbook', title: 'Bitácora de cada cambio', text: 'Cada acción queda registrada con su autor, fecha y origen.' },
-    { icon: 'sessions', title: 'Sesiones por dispositivo', text: 'Cierra el acceso de un teléfono perdido sin tocar los demás.' },
+    { icon: 'two-step', title: tr('Verificación en dos pasos'), text: tr('Opcional para todos y obligatoria para administradores si tu empresa lo decide.') },
+    { icon: 'retention', title: tr('Documentos que se borran solos'), text: tr('Las fotos de DPI y pasaporte se eliminan 90 días después del check-out.') },
+    { icon: 'logbook', title: tr('Bitácora de cada cambio'), text: tr('Cada acción queda registrada con su autor, fecha y origen.') },
+    { icon: 'sessions', title: tr('Sesiones por dispositivo'), text: tr('Cierra el acceso de un teléfono perdido sin tocar los demás.') },
   ];
 
   constructor() {

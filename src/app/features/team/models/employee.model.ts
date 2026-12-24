@@ -1,4 +1,5 @@
 import { AREA_LABEL, Area } from '../../hr/models/plan.model';
+import { tr } from '../../../core/i18n/i18n';
 /**
  * Ficha laboral (fase02.md §2 `employees`, contrato `/employees`). La lee y
  * escribe quien tiene `users.manage`. Los datos de RRHH (asistencia, nómina,
@@ -65,29 +66,29 @@ export interface EmployeeDraft {
 }
 
 export const PAY_TYPE_LABEL: Record<PayType, string> = {
-  fixed_monthly: 'Mensual fijo',
-  per_day: 'Por día',
-  per_hour: 'Por hora',
-  per_cleaning: 'Por limpieza',
+  fixed_monthly: tr('Mensual fijo'),
+  per_day: tr('Por día'),
+  per_hour: tr('Por hora'),
+  per_cleaning: tr('Por limpieza'),
 };
 
 /** Unidad de la tarifa ("Q 165 por limpieza"). */
 export const PAY_UNIT: Record<PayType, string> = {
-  fixed_monthly: 'al mes',
-  per_day: 'por día',
-  per_hour: 'por hora',
-  per_cleaning: 'por limpieza',
+  fixed_monthly: tr('al mes'),
+  per_day: tr('por día'),
+  per_hour: tr('por hora'),
+  per_cleaning: tr('por limpieza'),
 };
 
 /** Días en el orden de la semana laboral (lunes primero). */
 export const WEEKDAYS: readonly { readonly value: number; readonly label: string; readonly short: string }[] = [
-  { value: 1, label: 'Lunes', short: 'Lun' },
-  { value: 2, label: 'Martes', short: 'Mar' },
-  { value: 3, label: 'Miércoles', short: 'Mié' },
-  { value: 4, label: 'Jueves', short: 'Jue' },
-  { value: 5, label: 'Viernes', short: 'Vie' },
-  { value: 6, label: 'Sábado', short: 'Sáb' },
-  { value: 0, label: 'Domingo', short: 'Dom' },
+  { value: 1, label: tr('Lunes'), short: tr('Lun') },
+  { value: 2, label: tr('Martes'), short: tr('Mar') },
+  { value: 3, label: tr('Miércoles'), short: tr('Mié') },
+  { value: 4, label: tr('Jueves'), short: tr('Jue') },
+  { value: 5, label: tr('Viernes'), short: tr('Vie') },
+  { value: 6, label: tr('Sábado'), short: tr('Sáb') },
+  { value: 0, label: tr('Domingo'), short: tr('Dom') },
 ];
 
 /** Horas por semana del horario. */

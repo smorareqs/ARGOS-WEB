@@ -12,6 +12,7 @@ import {
 } from '@angular/core';
 import { ConfirmService } from '../../core/services/confirm.service';
 import { ButtonComponent } from '../../shared/atoms/button/button.component';
+import { tr } from '../../core/i18n/i18n';
 
 /**
  * Diálogo de confirmación (ux-ui.md §3.5): nombra el objeto y el efecto,
@@ -37,20 +38,20 @@ import { ButtonComponent } from '../../shared/atoms/button/button.component';
           <p class="mt-2.5 text-[13.5px] leading-relaxed text-text-body">{{ c.message }}</p>
           @if (c.reasons) {
             <fieldset class="mt-4">
-              <legend class="mb-2 text-[12px] font-bold text-primary">Motivo <span class="font-normal text-text-secondary">(queda en la bitácora)</span></legend>
+              <legend class="mb-2 text-[12px] font-bold text-primary">{{ tr('Motivo') }} <span class="font-normal text-text-secondary">{{ tr('(queda en la bitácora)') }}</span></legend>
               <div class="flex flex-wrap gap-2">
                 @for (r of c.reasons; track r) {
                   <button type="button" class="reason" [class.is-on]="reason() === r" [attr.aria-pressed]="reason() === r" (click)="reason.set(r)">{{ r }}</button>
                 }
-                <button type="button" class="reason" [class.is-on]="reason() === other" [attr.aria-pressed]="reason() === other" (click)="reason.set(other)">Otro</button>
+                <button type="button" class="reason" [class.is-on]="reason() === other" [attr.aria-pressed]="reason() === other" (click)="reason.set(other)">{{ tr('Otro') }}</button>
               </div>
               @if (reason() === other) {
-                <input class="mt-2.5 h-10 w-full rounded-field border border-border-field px-3 text-[13.5px] text-primary" placeholder="Escribe el motivo" aria-label="Otro motivo" [value]="otherText()" (input)="otherText.set($any($event.target).value)" />
+                <input class="mt-2.5 h-10 w-full rounded-field border border-border-field px-3 text-[13.5px] text-primary" [placeholder]="tr('Escribe el motivo')" [attr.aria-label]="tr('Otro motivo')" [value]="otherText()" (input)="otherText.set($any($event.target).value)" />
               }
             </fieldset>
           }
           <div class="mt-6 flex justify-end gap-2.5">
-            <app-button variant="tertiary" (pressed)="confirm.settle(false)">{{ c.cancelLabel ?? 'Cancelar' }}</app-button>
+            <app-button variant="tertiary" (pressed)="confirm.settle(false)">{{ c.cancelLabel ?? tr('Cancelar') }}</app-button>
             <app-button [variant]="c.tone === 'danger' ? 'danger' : 'primary'" [disabled]="!!c.reasons && !finalReason()" (pressed)="confirm.settle(true, finalReason() ?? undefined)">
               {{ c.confirmLabel }}
             </app-button>
@@ -74,6 +75,7 @@ import { ButtonComponent } from '../../shared/atoms/button/button.component';
   `,
 })
 export class ConfirmOutletComponent {
+  protected readonly tr = tr;
   protected readonly confirm = inject(ConfirmService);
   private readonly box = viewChild<ElementRef<HTMLElement>>('box');
   protected readonly other = '__otro__';

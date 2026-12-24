@@ -1,6 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { ApiClient } from '../http/http-api';
 import { MOCK_MODULES } from '../tokens/api.tokens';
+import { LANG, tr } from '../i18n/i18n';
 
 export interface MapsConfig {
   readonly provider: 'google' | 'none';
@@ -65,10 +66,10 @@ export class MapsService {
       window.gm_authFailure = () => this.authFailed.set(true);
       window.__argosMapsReady = () => (window.google?.maps ? resolve(window.google.maps) : reject(new Error('maps')));
       const s = document.createElement('script');
-      const q = new URLSearchParams({ key, v: 'beta', libraries: 'maps3d', language: 'es', region: 'GT', loading: 'async', callback: '__argosMapsReady' });
+      const q = new URLSearchParams({ key, v: 'beta', libraries: 'maps3d', language: LANG, region: 'GT', loading: 'async', callback: '__argosMapsReady' });
       s.src = `https://maps.googleapis.com/maps/api/js?${q}`;
       s.async = true;
-      s.onerror = () => reject(new Error('No se pudo cargar Google Maps'));
+      s.onerror = () => reject(new Error(tr('No se pudo cargar Google Maps')));
       document.head.append(s);
     });
     return this.scriptLoad;

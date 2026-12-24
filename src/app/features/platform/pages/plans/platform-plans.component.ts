@@ -13,6 +13,7 @@ import { EmptyStateComponent } from '../../../../shared/molecules/empty-state/em
 import { FormFieldComponent } from '../../../../shared/molecules/form-field/form-field.component';
 import { PageHeaderComponent } from '../../../../shared/molecules/page-header/page-header.component';
 import { DrawerComponent } from '../../../../shared/organisms/drawer/drawer.component';
+import { tr } from '../../../../core/i18n/i18n';
 
 /**
  * Screen · Planes de la plataforma (W-P2): precio mensual y anual, límites
@@ -34,12 +35,12 @@ import { DrawerComponent } from '../../../../shared/organisms/drawer/drawer.comp
     DrawerComponent,
   ],
   template: `
-    <app-page-header title="Planes" eyebrow="ARGOS" [subtitle]="subtitle()">
-      <app-button (pressed)="open(null)"><app-icon name="plus" [size]="16" /> Nuevo plan</app-button>
+    <app-page-header [title]="tr('Planes')" eyebrow="ARGOS" [subtitle]="subtitle()">
+      <app-button (pressed)="open(null)"><app-icon name="plus" [size]="16" /> {{ tr('Nuevo plan') }}</app-button>
     </app-page-header>
 
     @if (error(); as err) {
-      <div class="rounded-card border border-border-card bg-surface"><app-empty-state kind="error" title="No pudimos cargar los planes" [message]="err" /></div>
+      <div class="rounded-card border border-border-card bg-surface"><app-empty-state kind="error" [title]="tr('No pudimos cargar los planes')" [message]="err" /></div>
     } @else if (plans(); as list) {
       <div class="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3">
         @for (p of list; track p.id; let i = $index) {
@@ -49,16 +50,16 @@ import { DrawerComponent } from '../../../../shared/organisms/drawer/drawer.comp
                 <div class="font-display text-[22px] font-semibold text-primary">{{ p.name }}</div>
                 <div class="font-mono text-[11.5px] text-text-secondary">{{ p.key }}</div>
               </div>
-              @if (!p.is_active) { <app-badge size="sm" tone="muted">No se ofrece</app-badge> }
+              @if (!p.is_active) { <app-badge size="sm" tone="muted">{{ tr('No se ofrece') }}</app-badge> }
             </div>
             <p class="mt-2 text-[12.5px] text-text-secondary">{{ p.description }}</p>
             <div class="mt-4 flex items-baseline gap-2">
               <span class="tabular font-display text-[24px] font-semibold text-primary">{{ money(p.price_monthly) }}</span>
-              <span class="text-[12px] text-text-secondary">{{ p.price_monthly === null && p.price_yearly === null ? 'Precio por definir' : '/mes · ' + money(p.price_yearly) + '/año' }}</span>
+              <span class="text-[12px] text-text-secondary">{{ p.price_monthly === null && p.price_yearly === null ? tr('Precio por definir') : tr('/mes · {0}/año', money(p.price_yearly)) }}</span>
             </div>
             <div class="mt-3 grid grid-cols-2 gap-2 text-[12px]">
-              <div class="rounded-[8px] bg-surface-soft px-3 py-2"><div class="text-text-secondary">Propiedades</div><b class="text-primary">{{ limit(p.limits.max_properties) }}</b></div>
-              <div class="rounded-[8px] bg-surface-soft px-3 py-2"><div class="text-text-secondary">Personas</div><b class="text-primary">{{ limit(p.limits.max_users) }}</b></div>
+              <div class="rounded-[8px] bg-surface-soft px-3 py-2"><div class="text-text-secondary">{{ tr('Propiedades') }}</div><b class="text-primary">{{ limit(p.limits.max_properties) }}</b></div>
+              <div class="rounded-[8px] bg-surface-soft px-3 py-2"><div class="text-text-secondary">{{ tr('Personas') }}</div><b class="text-primary">{{ limit(p.limits.max_users) }}</b></div>
             </div>
             <div class="mt-3 flex flex-wrap gap-1.5">
               @for (f of p.limits.features; track f) { <span class="rounded-pill bg-teal-washed px-2 py-0.5 text-[11px] text-primary">{{ featureLabel(f) }}</span> }
@@ -71,35 +72,35 @@ import { DrawerComponent } from '../../../../shared/organisms/drawer/drawer.comp
       <div class="grid grid-cols-1 gap-4 md:grid-cols-3"><div class="skeleton h-[300px] !rounded-card"></div><div class="skeleton h-[300px] !rounded-card"></div><div class="skeleton h-[300px] !rounded-card"></div></div>
     }
 
-    <app-drawer [open]="editing() !== undefined" (openChange)="$event || editing.set(undefined)" [label]="editing() ? 'Editar plan' : 'Nuevo plan'" [width]="520">
+    <app-drawer [open]="editing() !== undefined" (openChange)="$event || editing.set(undefined)" [label]="editing() ? tr('Editar plan') : tr('Nuevo plan')" [width]="520">
       @if (editing() !== undefined) {
         <form class="flex h-full flex-col" novalidate (submit)="$event.preventDefault(); save()">
           <div class="border-b border-divider px-6 py-5">
-            <h2 class="font-display text-[20px] font-semibold text-primary">{{ editing() ? editing()!.name : 'Nuevo plan' }}</h2>
-            <p class="mt-1 text-[12.5px] text-text-secondary">Los límites nuevos aplican desde la siguiente alta o invitación; no le quitan nada a quien ya tiene el plan.</p>
+            <h2 class="font-display text-[20px] font-semibold text-primary">{{ editing() ? editing()!.name : tr('Nuevo plan') }}</h2>
+            <p class="mt-1 text-[12.5px] text-text-secondary">{{ tr('Los límites nuevos aplican desde la siguiente alta o invitación; no le quitan nada a quien ya tiene el plan.') }}</p>
           </div>
           <div class="flex-1 space-y-4 overflow-y-auto px-6 py-5">
             @if (!editing()) {
-              <app-form-field label="Clave" for="pl-key" hint="Minúsculas, números y guion bajo. No cambia después." [error]="field('key')">
+              <app-form-field [label]="tr('Clave')" for="pl-key" [hint]="tr('Minúsculas, números y guion bajo. No cambia después.')" [error]="field('key')">
                 <app-input inputId="pl-key" placeholder="operacion_plus" [value]="fKey()" (valueChange)="fKey.set($event)" />
               </app-form-field>
             }
-            <app-form-field label="Nombre" for="pl-name" [error]="field('name')">
-              <app-input inputId="pl-name" placeholder="Operación Plus" [value]="fName()" (valueChange)="fName.set($event)" />
+            <app-form-field [label]="tr('Nombre')" for="pl-name" [error]="field('name')">
+              <app-input inputId="pl-name" [placeholder]="tr('Operación Plus')" [value]="fName()" (valueChange)="fName.set($event)" />
             </app-form-field>
-            <app-form-field label="Descripción" for="pl-desc" [optional]="true">
-              <app-input inputId="pl-desc" placeholder="Para quién es, en una línea" [value]="fDesc()" (valueChange)="fDesc.set($event)" />
+            <app-form-field [label]="tr('Descripción')" for="pl-desc" [optional]="true">
+              <app-input inputId="pl-desc" [placeholder]="tr('Para quién es, en una línea')" [value]="fDesc()" (valueChange)="fDesc.set($event)" />
             </app-form-field>
             <div class="grid grid-cols-2 items-start gap-3">
-              <app-form-field label="Precio mensual (Q)" for="pl-m" hint="Vacío = por definir" [error]="field('price_monthly')"><app-input inputId="pl-m" type="number" [value]="fMonthly()" (valueChange)="fMonthly.set($event)" /></app-form-field>
-              <app-form-field label="Precio anual (Q)" for="pl-y" hint="Vacío = por definir" [error]="field('price_yearly')"><app-input inputId="pl-y" type="number" [value]="fYearly()" (valueChange)="fYearly.set($event)" /></app-form-field>
+              <app-form-field [label]="tr('Precio mensual (Q)')" for="pl-m" [hint]="tr('Vacío = por definir')" [error]="field('price_monthly')"><app-input inputId="pl-m" type="number" [value]="fMonthly()" (valueChange)="fMonthly.set($event)" /></app-form-field>
+              <app-form-field [label]="tr('Precio anual (Q)')" for="pl-y" [hint]="tr('Vacío = por definir')" [error]="field('price_yearly')"><app-input inputId="pl-y" type="number" [value]="fYearly()" (valueChange)="fYearly.set($event)" /></app-form-field>
             </div>
             <div class="grid grid-cols-2 gap-3">
-              <app-form-field label="Máx. propiedades" for="pl-p" hint="Vacío = sin límite"><app-input inputId="pl-p" type="number" [value]="fProps()" (valueChange)="fProps.set($event)" /></app-form-field>
-              <app-form-field label="Máx. personas" for="pl-u" hint="Vacío = sin límite"><app-input inputId="pl-u" type="number" [value]="fUsers()" (valueChange)="fUsers.set($event)" /></app-form-field>
+              <app-form-field [label]="tr('Máx. propiedades')" for="pl-p" [hint]="tr('Vacío = sin límite')"><app-input inputId="pl-p" type="number" [value]="fProps()" (valueChange)="fProps.set($event)" /></app-form-field>
+              <app-form-field [label]="tr('Máx. personas')" for="pl-u" [hint]="tr('Vacío = sin límite')"><app-input inputId="pl-u" type="number" [value]="fUsers()" (valueChange)="fUsers.set($event)" /></app-form-field>
             </div>
             <fieldset>
-              <legend class="mb-2 text-[12.5px] font-bold text-primary">Funcionalidades incluidas</legend>
+              <legend class="mb-2 text-[12.5px] font-bold text-primary">{{ tr('Funcionalidades incluidas') }}</legend>
               <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 @for (f of features; track f) {
                   <app-checkbox [checked]="fFeatures().includes(f)" (checkedChange)="toggle(f, $event)">{{ featureLabel(f) }}</app-checkbox>
@@ -107,13 +108,13 @@ import { DrawerComponent } from '../../../../shared/organisms/drawer/drawer.comp
               </div>
             </fieldset>
             @if (editing()) {
-              <app-checkbox [checked]="fActive()" (checkedChange)="fActive.set($event)">Se ofrece a las empresas</app-checkbox>
+              <app-checkbox [checked]="fActive()" (checkedChange)="fActive.set($event)">{{ tr('Se ofrece a las empresas') }}</app-checkbox>
             }
             @if (formError(); as e) { <p class="text-[12.5px] text-danger">{{ e }}</p> }
           </div>
           <div class="flex justify-end gap-2.5 border-t border-divider px-6 py-4">
-            <app-button variant="tertiary" (pressed)="editing.set(undefined)">Cancelar</app-button>
-            <app-button type="submit" [loading]="busy()">{{ editing() ? 'Guardar' : 'Crear plan' }}</app-button>
+            <app-button variant="tertiary" (pressed)="editing.set(undefined)">{{ tr('Cancelar') }}</app-button>
+            <app-button type="submit" [loading]="busy()">{{ editing() ? tr('Guardar') : tr('Crear plan') }}</app-button>
           </div>
         </form>
       }
@@ -126,6 +127,7 @@ import { DrawerComponent } from '../../../../shared/organisms/drawer/drawer.comp
   `,
 })
 export class PlatformPlansComponent {
+  protected readonly tr = tr;
   private readonly api = inject(BillingApi);
   private readonly toast = inject(ToastService);
 
@@ -148,13 +150,13 @@ export class PlatformPlansComponent {
   protected readonly features = ALL_FEATURES;
   protected readonly money = (v: number | null) => priceLabel(v);
   protected readonly featureLabel = (f: string) => FEATURE_LABEL[f] ?? f;
-  protected readonly limit = (n: number | null) => (n === null ? 'Sin límite' : String(n));
-  protected readonly companies = (n: number) => (n ? plural(n, 'empresa lo usa', 'empresas lo usan') : 'Ninguna empresa lo usa');
+  protected readonly limit = (n: number | null) => (n === null ? tr('Sin límite') : String(n));
+  protected readonly companies = (n: number) => (n ? plural(n, 'empresa lo usa', 'empresas lo usan') : tr('Ninguna empresa lo usa'));
   protected readonly subtitle = computed(() => {
     const l = this.plans();
-    if (!l) return 'Precios, límites y funcionalidades';
+    if (!l) return tr('Precios, límites y funcionalidades');
     const pending = l.filter((p) => p.is_active && p.price_monthly === null).length;
-    return `${plural(l.filter((p) => p.is_active).length, 'plan a la venta', 'planes a la venta')} · ${pending ? `${pending} sin precio: no se factura` : 'precios con IVA incluido'}`;
+    return `${plural(l.filter((p) => p.is_active).length, 'plan a la venta', 'planes a la venta')} · ${pending ? tr('{0} sin precio: no se factura', pending) : tr('precios con IVA incluido')}`;
   });
 
   constructor() {
@@ -197,10 +199,10 @@ export class PlatformPlansComponent {
     const p = this.editing();
     const [m, y] = [this.fMonthly().trim(), this.fYearly().trim()];
     const unpriced = !m && !y;
-    if (!p && !/^[a-z0-9_]{2,32}$/.test(this.fKey().trim())) errors['key'] = 'Minúsculas, números y guion bajo (2 a 32).';
-    if (this.fName().trim().length < 2) errors['name'] = 'Ponle un nombre.';
-    if (!unpriced && (!m || !(Number(m) >= 0))) errors['price_monthly'] = 'Escribe los dos precios o deja los dos vacíos.';
-    if (!unpriced && (!y || !(Number(y) >= 0))) errors['price_yearly'] = 'Escribe los dos precios o deja los dos vacíos.';
+    if (!p && !/^[a-z0-9_]{2,32}$/.test(this.fKey().trim())) errors['key'] = tr('Minúsculas, números y guion bajo (2 a 32).');
+    if (this.fName().trim().length < 2) errors['name'] = tr('Ponle un nombre.');
+    if (!unpriced && (!m || !(Number(m) >= 0))) errors['price_monthly'] = tr('Escribe los dos precios o deja los dos vacíos.');
+    if (!unpriced && (!y || !(Number(y) >= 0))) errors['price_yearly'] = tr('Escribe los dos precios o deja los dos vacíos.');
     this.fields.set(errors);
     if (Object.keys(errors).length) return;
     const num = (v: string) => (v.trim() === '' ? null : Math.max(0, Math.round(Number(v))));
@@ -214,7 +216,7 @@ export class PlatformPlansComponent {
     try {
       const saved = p ? await this.api.updatePlan(p.id, draft) : await this.api.createPlan({ ...draft, key: this.fKey().trim() });
       this.plans.update((l) => (p ? (l ?? []).map((x) => (x.id === saved.id ? saved : x)) : [...(l ?? []), saved]));
-      this.toast.success(p ? `Guardamos ${saved.name}.` : `Creaste el plan ${saved.name}.`);
+      this.toast.success(p ? tr('Guardamos {0}.', saved.name) : tr('Creaste el plan {0}.', saved.name));
       this.editing.set(undefined);
     } catch (e) {
       const err = toApiError(e);

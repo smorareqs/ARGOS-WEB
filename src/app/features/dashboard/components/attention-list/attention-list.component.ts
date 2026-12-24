@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
 import { InkIconComponent, InkIconName } from '../../../../shared/atoms/ink-icon/ink-icon.component';
 import { AlertKind, DashboardAlert } from '../../models/dashboard.model';
+import { tr } from '../../../../core/i18n/i18n';
 
 const KIND_ICON: Record<AlertKind, InkIconName> = {
   incident: 'wrench',
@@ -31,7 +32,7 @@ const KIND_ICON: Record<AlertKind, InkIconName> = {
           <div class="acts">
             <button type="button" class="act" (click)="act.emit(a)">{{ a.action }}</button>
             @if (canManage()) {
-              <button type="button" class="ack" title="Reconocer" [attr.aria-label]="'Reconocer: ' + a.title" (click)="ack.emit(a)">
+              <button type="button" class="ack" [title]="tr('Reconocer')" [attr.aria-label]="tr('Reconocer: {0}', a.title)" (click)="ack.emit(a)">
                 <app-icon name="check" [size]="16" />
               </button>
             }
@@ -40,7 +41,7 @@ const KIND_ICON: Record<AlertKind, InkIconName> = {
       } @empty {
         <li class="row">
           <app-ink-icon class="shrink-0" name="sun" [size]="34" />
-          <p class="title">Todo al día. No hay nada pendiente.</p>
+          <p class="title">{{ tr('Todo al día. No hay nada pendiente.') }}</p>
         </li>
       }
     </ul>
@@ -66,6 +67,7 @@ const KIND_ICON: Record<AlertKind, InkIconName> = {
   `,
 })
 export class AttentionListComponent {
+  protected readonly tr = tr;
   readonly alerts = input.required<readonly DashboardAlert[]>();
   readonly canManage = input<boolean>(false);
 

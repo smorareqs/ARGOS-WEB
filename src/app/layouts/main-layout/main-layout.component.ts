@@ -20,6 +20,8 @@ import { BrandService } from '../../core/brand/brand.service';
 import { ToastService } from '../../core/services/toast.service';
 import { buildNav } from './navigation';
 import { BillingBannerComponent } from '../../shared/molecules/billing-banner/billing-banner.component';
+import { tr } from '../../core/i18n/i18n';
+import { LanguageService } from '../../core/i18n/language.service';
 
 /** closed · peek (abierto por pasar el cursor) · open (abierto con clic). */
 type NavMode = 'closed' | 'peek' | 'open';
@@ -41,7 +43,7 @@ type NavMode = 'closed' | 'peek' | 'open';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterOutlet, SidebarComponent, TopbarComponent, NotificationTrayComponent, BillingBannerComponent],
   template: `
-    <a href="#contenido" class="skip">Saltar al contenido</a>
+    <a href="#contenido" class="skip">{{ tr('Saltar al contenido') }}</a>
     <div class="min-h-dvh bg-background font-sans">
       <app-topbar
         [title]="title()"
@@ -61,6 +63,7 @@ type NavMode = 'closed' | 'peek' | 'open';
         (notifications)="toggleTray()"
         (profile)="router.navigateByUrl('/perfil')"
         (sessions)="router.navigateByUrl('/perfil?tab=sesiones')"
+        (language)="languages.choose($event)"
       />
       @if (navMode() === 'open') {
         <div class="scrim fixed inset-0 z-40 md:hidden" (click)="closeNav()" animate.enter="fade-in" animate.leave="fade-out"></div>
@@ -102,8 +105,10 @@ type NavMode = 'closed' | 'peek' | 'open';
   },
 })
 export class MainLayoutComponent {
+  protected readonly tr = tr;
   private readonly session = inject(SessionStore);
   protected readonly router = inject(Router);
+  protected readonly languages = inject(LanguageService);
   private readonly toast = inject(ToastService);
   protected readonly notifications = inject(NotificationsStore);
   protected readonly trayOpen = signal(false);
@@ -150,6 +155,9 @@ export class MainLayoutComponent {
 
   constructor() {
     inject(DestroyRef).onDestroy(() => clearTimeout(this.hoverTimer));
+
+    // El idioma de la cuenta manda sobre el del navegador.
+    this.languages.sync();
 
     // Colores de la empresa mientras se está en el panel.
     inject(BrandService).start(inject(DestroyRef));
@@ -228,17 +236,17 @@ export class MainLayoutComponent {
     try {
       if (platform) await this.session.enterPlatform();
       else await this.session.switchTenant(id);
-      this.toast.success(`Ahora estás en ${this.tenantName()}.`);
+      this.toast.success(tr('Ahora estás en {0}.', this.tenantName()));
       await this.router.navigateByUrl(this.session.home());
     } catch {
-      this.toast.error('No se pudo cambiar de empresa. Intenta de nuevo.');
+      this.toast.error(tr('No se pudo cambiar de empresa. Intenta de nuevo.'));
     }
   }
 
   protected async signOut(): Promise<void> {
     await this.session.signOut();
     await this.router.navigateByUrl('/login');
-    this.toast.show('Cerraste sesión en este equipo.');
+    this.toast.show(tr('Cerraste sesión en este equipo.'));
   }
 
   protected toggleTray(): void {

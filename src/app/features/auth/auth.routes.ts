@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { tr } from '../../core/i18n/i18n';
 
 /**
  * Rutas internas del dominio de autenticación.
@@ -7,7 +8,7 @@ import { Routes } from '@angular/router';
 export const AUTH_ROUTES: Routes = [
   {
     path: '',
-    title: 'Iniciar sesión · ARGOS',
+    title: tr('Iniciar sesión · ARGOS'),
     loadComponent: () => import('./pages/login/login.component').then((m) => m.LoginComponent),
   },
 ];

@@ -7,6 +7,7 @@ import { ButtonComponent } from '../../../../shared/atoms/button/button.componen
 import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
 import { InviteDraft, PropertyOption, Role } from '../../models/team.model';
 import { RolePickerComponent } from '../role-picker/role-picker.component';
+import { tr } from '../../../../core/i18n/i18n';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -22,21 +23,21 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   template: `
     <form novalidate class="flex min-h-full flex-col" (submit)="submit($event)">
       <div class="px-6 pb-2 pt-7">
-        <div class="text-[11px] uppercase tracking-[1.6px] text-secondary">Colaboradores</div>
-        <h2 class="mt-1 font-display text-[30px] font-semibold leading-tight tracking-display text-primary">Invitar a alguien</h2>
+        <div class="text-[11px] uppercase tracking-[1.6px] text-secondary">{{ tr('Colaboradores') }}</div>
+        <h2 class="mt-1 font-display text-[30px] font-semibold leading-tight tracking-display text-primary">{{ tr('Invitar a alguien') }}</h2>
         <p class="mt-1 text-[13px] leading-relaxed text-text-body">
-          Recibirá un correo con un enlace para crear su contraseña. La invitación vence en 7 días.
+          {{ tr('Recibirá un correo con un enlace para crear su contraseña. La invitación vence en 7 días.') }}
         </p>
       </div>
 
       <div class="flex flex-1 flex-col gap-6 px-6 py-6">
-        <app-form-field label="Correo electrónico" for="inv-email" [required]="true" [error]="emailError()">
+        <app-form-field [label]="tr('Correo electrónico')" for="inv-email" [required]="true" [error]="emailError()">
           <app-input
             inputId="inv-email"
             type="email"
             icon="mail"
             [compact]="true"
-            placeholder="nombre@empresa.com"
+            [placeholder]="tr('nombre@empresa.com')"
             autocomplete="off"
             [invalid]="!!emailError()"
             [value]="email()"
@@ -46,22 +47,22 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
         </app-form-field>
 
         <div>
-          <div class="mb-2 text-[10.5px] uppercase tracking-[1px] text-text-secondary">Rol <span class="text-secondary">*</span></div>
-          <app-role-picker [roles]="roles()" [(value)]="role" label="Rol de la persona invitada" />
+          <div class="mb-2 text-[10.5px] uppercase tracking-[1px] text-text-secondary">{{ tr('Rol') }} <span class="text-secondary">*</span></div>
+          <app-role-picker [roles]="roles()" [(value)]="role" [label]="tr('Rol de la persona invitada')" />
         </div>
 
         @if (scoped() && !properties().length) {
           <p class="reveal-soft rounded-tile bg-background px-4 py-3 text-[12px] leading-snug text-text-body">
-            Este rol solo verá las propiedades que le asignes. Las asignas desde la ficha de cada propiedad cuando la persona acepte.
+            {{ tr('Este rol solo verá las propiedades que le asignes. Las asignas desde la ficha de cada propiedad cuando la persona acepte.') }}
           </p>
         }
         @if (scoped() && properties().length) {
           <div class="reveal-soft">
             <div class="mb-2 flex items-baseline justify-between">
-              <span class="text-[10.5px] uppercase tracking-[1px] text-text-secondary">Propiedades asignadas</span>
-              <span class="text-[11.5px] text-text-secondary">{{ selected().size }} de {{ properties().length }}</span>
+              <span class="text-[10.5px] uppercase tracking-[1px] text-text-secondary">{{ tr('Propiedades asignadas') }}</span>
+              <span class="text-[11.5px] text-text-secondary">{{ tr('{0} de {1}', selected().size, properties().length) }}</span>
             </div>
-            <p class="mb-3 text-[11.5px] leading-snug text-text-body">Este rol solo ve las propiedades que le asignes. Puedes cambiarlas después.</p>
+            <p class="mb-3 text-[11.5px] leading-snug text-text-body">{{ tr('Este rol solo ve las propiedades que le asignes. Puedes cambiarlas después.') }}</p>
             <div class="flex flex-wrap gap-2">
               @for (p of properties(); track p.id) {
                 <button
@@ -82,13 +83,13 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
           </div>
         }
 
-        <app-form-field label="Mensaje" for="inv-msg" [optional]="true">
+        <app-form-field [label]="tr('Mensaje')" for="inv-msg" [optional]="true">
           <textarea
             id="inv-msg"
             rows="3"
             maxlength="280"
             class="ta w-full resize-none rounded-field border bg-surface px-4 py-3 text-[13.5px] text-primary outline-none placeholder:text-text-muted"
-            placeholder="Unas palabras de bienvenida (aparecen en el correo)"
+            [placeholder]="tr('Unas palabras de bienvenida (aparecen en el correo)')"
             [value]="message()"
             (input)="message.set($any($event.target).value)"
           ></textarea>
@@ -102,12 +103,12 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
       </div>
 
       <div class="material-glass sticky bottom-0 flex justify-end gap-2.5 border-t border-divider px-6 py-4">
-        <app-button variant="tertiary" (pressed)="cancel.emit()">Cancelar</app-button>
+        <app-button variant="tertiary" (pressed)="cancel.emit()">{{ tr('Cancelar') }}</app-button>
         <app-button variant="primary" type="submit" [loading]="saving()">
           @if (!saving()) {
             <app-icon name="send" [size]="16" />
           }
-          {{ saving() ? 'Enviando…' : 'Enviar invitación' }}
+          {{ saving() ? tr('Enviando…') : tr('Enviar invitación') }}
         </app-button>
       </div>
     </form>
@@ -123,6 +124,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   `,
 })
 export class InviteFormComponent {
+  protected readonly tr = tr;
   readonly roles = input.required<readonly Role[]>();
   readonly properties = input.required<readonly PropertyOption[]>();
   readonly saving = input<boolean>(false);
@@ -152,8 +154,8 @@ export class InviteFormComponent {
     if (server && !this.serverDismissed()) return server;
     if (!this.touched()) return null;
     const v = this.email().trim();
-    if (!v) return 'Escribe el correo de la persona.';
-    return EMAIL_RE.test(v) ? null : 'Revisa el correo: falta algo como nombre@empresa.com.';
+    if (!v) return tr('Escribe el correo de la persona.');
+    return EMAIL_RE.test(v) ? null : tr('Revisa el correo: falta algo como nombre@empresa.com.');
   });
 
   protected toggle(id: string): void {

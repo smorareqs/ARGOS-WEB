@@ -1,4 +1,5 @@
 import { Device } from './auth.models';
+import { tr } from '../i18n/i18n';
 
 /**
  * Persistencia del refresh token (fase01.md §5): en `localStorage` con
@@ -67,7 +68,7 @@ function browserName(): string {
         ? 'Chrome'
         : /Safari\//.test(ua)
           ? 'Safari'
-          : 'Navegador';
+          : tr('Navegador');
   const os = /Windows/.test(ua) ? 'Windows' : /Mac OS/.test(ua) ? 'macOS' : /Android/.test(ua) ? 'Android' : /Linux/.test(ua) ? 'Linux' : '';
-  return os ? `${browser} en ${os}` : browser;
+  return os ? tr('{0} en {1}', browser, os) : browser;
 }

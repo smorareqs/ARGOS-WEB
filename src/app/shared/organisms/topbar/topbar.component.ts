@@ -7,6 +7,7 @@ import { TenantMarkComponent } from '../../atoms/tenant-mark/tenant-mark.compone
 import { CompanyLockupComponent } from '../../molecules/company-lockup/company-lockup.component';
 import { SearchBarComponent } from '../../molecules/search-bar/search-bar.component';
 import { MenuComponent } from '../../molecules/menu/menu.component';
+import { LANG, LANGS, Lang, tr } from '../../../core/i18n/i18n';
 
 /** Lo que emite switchTenant al elegir la administración de ARGOS. */
 export const PLATFORM_KEY = '__platform__';
@@ -54,7 +55,7 @@ export interface TopbarUser {
         type="button"
         class="nav-toggle press flex h-10 w-10 shrink-0 items-center justify-center rounded-field text-primary hover:bg-primary/[0.06]"
         [class.is-on]="menuOpen()"
-        [attr.aria-label]="menuOpen() ? 'Cerrar menú' : 'Abrir menú'"
+        [attr.aria-label]="menuOpen() ? tr('Cerrar menú') : tr('Abrir menú')"
         [attr.aria-expanded]="menuOpen()"
         aria-controls="argos-nav"
         (click)="menu.emit($event)"
@@ -63,7 +64,7 @@ export interface TopbarUser {
       >
         <app-icon [name]="menuOpen() ? 'x' : 'menu'" [size]="22" />
       </button>
-      <a routerLink="/inicio" [attr.aria-label]="(brand()?.name ?? 'ARGOS') + ' · Inicio'" class="-ml-1 shrink-0 rounded-sm">
+      <a routerLink="/inicio" [attr.aria-label]="tr('{0} · Inicio', (brand()?.name ?? 'ARGOS'))" class="-ml-1 shrink-0 rounded-sm">
         @if (brand(); as b) {
           <app-company-lockup [name]="b.name" [wordmark]="b.wordmark" [mark]="b.mark" />
         } @else {
@@ -78,7 +79,7 @@ export interface TopbarUser {
       </div>
 
       <div class="ml-auto hidden w-full max-w-[360px] sm:block">
-        <app-search-bar placeholder="Buscar propiedad, colaborador…" [shortcut]="true" />
+        <app-search-bar [placeholder]="tr('Buscar propiedad, colaborador…')" [shortcut]="true" />
       </div>
 
       <div class="ml-auto flex items-center gap-1.5 sm:ml-2">
@@ -88,13 +89,13 @@ export interface TopbarUser {
               trigger
               type="button"
               class="press hidden h-10 items-center gap-2 rounded-field border border-border-field bg-surface/70 pl-1.5 pr-2.5 text-[12.5px] font-bold text-primary hover:bg-surface md:flex"
-              aria-label="Cambiar de empresa"
+              [attr.aria-label]="tr('Cambiar de empresa')"
             >
               <app-tenant-mark [name]="tenantName()" [logo]="currentLogo()" [size]="26" />
               <span class="max-w-[170px] truncate">{{ tenantName() }}</span>
               <app-icon name="chevron-up-down" [size]="16" class="text-text-muted" />
             </button>
-            <div class="menu-label">Cambiar de empresa</div>
+            <div class="menu-label">{{ tr('Cambiar de empresa') }}</div>
             @for (t of tenants(); track t.id) {
               <button type="button" class="menu-item" role="menuitem" (click)="switchTenant.emit(t.id)">
                 <app-tenant-mark [name]="t.name" [logo]="t.logo" [size]="32" />
@@ -112,8 +113,8 @@ export interface TopbarUser {
               <button type="button" class="menu-item" role="menuitem" (click)="switchTenant.emit(platformKey)">
                 <app-tenant-mark name="ARGOS" [logo]="argosMark" [size]="32" />
                 <span class="min-w-0 flex-1">
-                  <span class="block truncate font-bold">Administración ARGOS</span>
-                  <span class="block text-[11px] text-text-secondary">Empresas y bitácora de la plataforma</span>
+                  <span class="block truncate font-bold">{{ tr('Administración ARGOS') }}</span>
+                  <span class="block text-[11px] text-text-secondary">{{ tr('Empresas y bitácora de la plataforma') }}</span>
                 </span>
                 @if (platformMode()) {
                   <app-icon name="check" [size]="16" class="text-secondary" />
@@ -126,7 +127,7 @@ export interface TopbarUser {
         <button
           type="button"
           class="press relative flex h-10 w-10 items-center justify-center rounded-field text-text-body hover:bg-primary/[0.06] hover:text-primary"
-          [attr.aria-label]="hasAlerts() ? 'Notificaciones, hay nuevas' : 'Notificaciones'"
+          [attr.aria-label]="hasAlerts() ? tr('Notificaciones, hay nuevas') : tr('Notificaciones')"
           (click)="notifications.emit()"
         >
           <app-icon name="bell" [size]="21" />
@@ -139,7 +140,7 @@ export interface TopbarUser {
         </button>
 
         <app-menu [(open)]="userMenu">
-          <button trigger type="button" class="press ml-1 rounded-pill" aria-label="Menú de usuario">
+          <button trigger type="button" class="press ml-1 rounded-pill" [attr.aria-label]="tr('Menú de usuario')">
             <app-avatar [initials]="user().iniciales" [name]="user().nombre" tone="primary" [size]="36" />
           </button>
           <div class="px-3 pb-2 pt-2.5">
@@ -149,14 +150,19 @@ export interface TopbarUser {
           </div>
           <div class="menu-sep"></div>
           <button type="button" class="menu-item" role="menuitem" (click)="profile.emit()">
-            <app-icon name="badge" [size]="17" class="text-text-secondary" /> Mi perfil
+            <app-icon name="badge" [size]="17" class="text-text-secondary" /> {{ tr('Mi perfil') }}
           </button>
           <button type="button" class="menu-item" role="menuitem" (click)="sessions.emit()">
-            <app-icon name="shield" [size]="17" class="text-text-secondary" /> Sesiones activas
+            <app-icon name="shield" [size]="17" class="text-text-secondary" /> {{ tr('Sesiones activas') }}
           </button>
+          @for (l of languages; track l.code) {
+            <button type="button" class="menu-item" role="menuitem" [attr.lang]="l.code" [attr.title]="tr('Cambiar idioma')" (click)="language.emit(l.code)">
+              <app-icon name="globe" [size]="17" class="text-text-secondary" /> {{ l.label }}
+            </button>
+          }
           <div class="menu-sep"></div>
           <button type="button" class="menu-item is-danger" role="menuitem" (click)="signOut.emit()">
-            <app-icon name="logout" [size]="17" /> Cerrar sesión
+            <app-icon name="logout" [size]="17" /> {{ tr('Cerrar sesión') }}
           </button>
         </app-menu>
       </div>
@@ -173,6 +179,7 @@ export interface TopbarUser {
   `,
 })
 export class TopbarComponent {
+  protected readonly tr = tr;
   readonly title = input<string>('');
   readonly scrolled = input<boolean>(false);
   readonly user = input.required<TopbarUser>();
@@ -204,6 +211,9 @@ export class TopbarComponent {
   readonly notifications = output<void>();
   readonly profile = output<void>();
   readonly sessions = output<void>();
+  readonly language = output<Lang>();
+  /** Los otros idiomas, cada uno en su propia lengua. */
+  protected readonly languages = LANGS.filter((l) => l.code !== LANG);
 
   protected readonly tenantMenu = signal(false);
   protected readonly userMenu = signal(false);

@@ -5,6 +5,7 @@ import { FormFieldComponent } from '../../../../shared/molecules/form-field/form
 import { InputComponent } from '../../../../shared/atoms/input/input.component';
 import { SelectComponent } from '../../../../shared/atoms/select/select.component';
 import { CATEGORY_LABEL, ItemCategory, ItemDraft } from '../../models/inventory.model';
+import { tr } from '../../../../core/i18n/i18n';
 
 /** Formulario "Nuevo artículo" (W-F1). */
 @Component({
@@ -12,23 +13,23 @@ import { CATEGORY_LABEL, ItemCategory, ItemDraft } from '../../models/inventory.
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormSheetComponent, FormFieldComponent, InputComponent, SelectComponent],
   template: `
-    <app-form-sheet eyebrow="Inventario" title="Nuevo artículo" subtitle="El mínimo dispara la alerta de reposición." spot="inventory" submitLabel="Crear artículo" [saving]="saving()" (submitted)="submit()" (cancel)="cancel.emit()">
+    <app-form-sheet [eyebrow]="tr('Inventario')" [title]="tr('Nuevo artículo')" [subtitle]="tr('El mínimo dispara la alerta de reposición.')" spot="inventory" [submitLabel]="tr('Crear artículo')" [saving]="saving()" (submitted)="submit()" (cancel)="cancel.emit()">
       <div class="grid grid-cols-[130px_1fr] gap-3">
         <app-form-field label="SKU" for="if-sku" [required]="true" [error]="skuError()">
           <app-input inputId="if-sku" [compact]="true" [mono]="true" [uppercase]="true" [maxlength]="12" placeholder="AM-ACO" [invalid]="!!skuError()" [(value)]="sku" />
         </app-form-field>
-        <app-form-field label="Nombre" for="if-name" [required]="true" [error]="tried() && !name().trim() ? 'Escribe el nombre.' : null">
-          <app-input inputId="if-name" [compact]="true" placeholder="Acondicionador 30 ml" [(value)]="name" />
+        <app-form-field [label]="tr('Nombre')" for="if-name" [required]="true" [error]="tried() && !name().trim() ? tr('Escribe el nombre.') : null">
+          <app-input inputId="if-name" [compact]="true" [placeholder]="tr('Acondicionador 30 ml')" [(value)]="name" />
         </app-form-field>
       </div>
-      <app-form-field label="Categoría" [required]="true">
-        <app-select [compact]="true" [options]="categories" [(value)]="category" ariaLabel="Categoría" />
+      <app-form-field [label]="tr('Categoría')" [required]="true">
+        <app-select [compact]="true" [options]="categories" [(value)]="category" [ariaLabel]="tr('Categoría')" />
       </app-form-field>
       <div class="grid grid-cols-2 gap-3">
-        <app-form-field label="Unidad" for="if-unit" [required]="true">
-          <app-input inputId="if-unit" [compact]="true" placeholder="unidades" [(value)]="unit" />
+        <app-form-field [label]="tr('Unidad')" for="if-unit" [required]="true">
+          <app-input inputId="if-unit" [compact]="true" [placeholder]="tr('unidades')" [(value)]="unit" />
         </app-form-field>
-        <app-form-field label="Mínimo" for="if-min" [required]="true" hint="0 = sin alerta">
+        <app-form-field [label]="tr('Mínimo')" for="if-min" [required]="true" [hint]="tr('0 = sin alerta')">
           <input id="if-min" type="number" min="0" class="field-native tabular" [value]="min()" (input)="min.set($any($event.target).value)" />
         </app-form-field>
       </div>
@@ -36,6 +37,7 @@ import { CATEGORY_LABEL, ItemCategory, ItemDraft } from '../../models/inventory.
   `,
 })
 export class ItemFormComponent {
+  protected readonly tr = tr;
   readonly saving = input<boolean>(false);
   readonly serverError = input<ApiError | null>(null);
   readonly submitted = output<ItemDraft>();
@@ -45,13 +47,13 @@ export class ItemFormComponent {
   protected readonly sku = signal('');
   protected readonly name = signal('');
   protected readonly category = signal<string>('amenities');
-  protected readonly unit = signal('unidades');
+  protected readonly unit = signal(tr('unidades'));
   protected readonly min = signal('10');
   protected readonly tried = signal(false);
   protected readonly skuError = computed(() => {
     const s = this.serverError()?.errors.find((e) => e.location === 'body.sku')?.message;
     if (s) return s;
-    return this.tried() && !/^[A-Z0-9-]{2,12}$/.test(this.sku().trim().toUpperCase()) ? 'De 2 a 12 letras, números o guiones.' : null;
+    return this.tried() && !/^[A-Z0-9-]{2,12}$/.test(this.sku().trim().toUpperCase()) ? tr('De 2 a 12 letras, números o guiones.') : null;
   });
 
   protected submit(): void {

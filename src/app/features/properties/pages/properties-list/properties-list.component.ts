@@ -25,6 +25,7 @@ import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
 import { InputComponent } from '../../../../shared/atoms/input/input.component';
 import { SelectComponent } from '../../../../shared/atoms/select/select.component';
 import { BadgeComponent } from '../../../../shared/atoms/badge/badge.component';
+import { tr } from '../../../../core/i18n/i18n';
 
 type Tab = 'propiedades' | 'checklists';
 type View = 'edificios' | 'fotos' | 'tabla';
@@ -68,6 +69,7 @@ type View = 'edificios' | 'fotos' | 'tabla';
   templateUrl: './properties-list.component.html',
 })
 export class PropertiesListComponent {
+  protected readonly tr = tr;
   protected readonly store = inject(PropertiesStore);
   private readonly router = inject(Router);
 
@@ -88,25 +90,25 @@ export class PropertiesListComponent {
 
   protected readonly tab = computed<Tab>(() => (this.seccion() === 'checklists' ? 'checklists' : 'propiedades'));
   protected readonly tabOptions = computed<TabOption[]>(() => [
-    { value: 'propiedades', label: 'Propiedades', count: this.store.loading() ? null : this.store.items().length },
-    { value: 'checklists', label: 'Checklists', count: this.store.loading() ? null : this.store.templates().length },
+    { value: 'propiedades', label: tr('Propiedades'), count: this.store.loading() ? null : this.store.items().length },
+    { value: 'checklists', label: tr('Checklists'), count: this.store.loading() ? null : this.store.templates().length },
   ]);
 
   protected readonly facts = computed<HeaderFact[]>(() => {
-    if (this.store.loading()) return [{ label: 'Cargando tus propiedades…' }];
+    if (this.store.loading()) return [{ label: tr('Cargando tus propiedades…') }];
     const s = this.store.summary();
     const facts: HeaderFact[] = [
-      { value: s.active, label: s.active === 1 ? 'activa' : 'activas' },
-      { value: s.buildings, label: s.buildings === 1 ? 'edificio' : 'edificios' },
+      { value: s.active, label: s.active === 1 ? tr('activa') : tr('activas') },
+      { value: s.buildings, label: s.buildings === 1 ? tr('edificio') : tr('edificios') },
     ];
-    if (s.unassigned) facts.push({ value: s.unassigned, label: 'sin asignar', tone: 'warn' });
+    if (s.unassigned) facts.push({ value: s.unassigned, label: tr('sin asignar'), tone: 'warn' });
     return facts;
   });
 
   protected readonly emptyMessage = computed(() =>
     this.store.canManage()
-      ? 'Crea la primera para empezar a programar limpiezas y asignar a tu equipo.'
-      : 'Todavía no tienes propiedades asignadas. Pídele a tu supervisor que te asigne.',
+      ? tr('Crea la primera para empezar a programar limpiezas y asignar a tu equipo.')
+      : tr('Todavía no tienes propiedades asignadas. Pídele a tu supervisor que te asigne.'),
   );
 
   protected readonly filters = computed<PropertyFilters>(() => ({
@@ -125,20 +127,20 @@ export class PropertiesListComponent {
   protected readonly chips = computed<ChipOption[]>(() => {
     const today: [StatusFilter, string, string][] = this.store.hasToday()
       ? [
-          ['ready', 'Listas', STATUS_META.ready.dot],
-          ['cleaning', 'En limpieza', STATUS_META.cleaning.dot],
-          ['pending', 'Por limpiar', STATUS_META.pending.dot],
-          ['occupied', 'Ocupadas', STATUS_META.occupied.dot],
+          ['ready', tr('Listas'), STATUS_META.ready.dot],
+          ['cleaning', tr('En limpieza'), STATUS_META.cleaning.dot],
+          ['pending', tr('Por limpiar'), STATUS_META.pending.dot],
+          ['occupied', tr('Ocupadas'), STATUS_META.occupied.dot],
         ]
       : [];
     const all: [StatusFilter, string, string?][] = [
-      ['all', 'Todas'],
+      ['all', tr('Todas')],
       ...today,
-      ['active', 'Activas', STATUS_META.active.dot],
-      ['unassigned', 'Sin asignados', 'var(--color-warning)'],
-      ['no-checklist', 'Sin checklist', 'var(--color-warning)'],
-      ['no-access', 'Sin acceso'],
-      ['inactive', 'Inactivas'],
+      ['active', tr('Activas'), STATUS_META.active.dot],
+      ['unassigned', tr('Sin asignados'), 'var(--color-warning)'],
+      ['no-checklist', tr('Sin checklist'), 'var(--color-warning)'],
+      ['no-access', tr('Sin acceso##propiedad')],
+      ['inactive', tr('Inactivas')],
     ];
     const counts = this.store.counts(this.filters(), all.map(([k]) => k));
     return all
@@ -147,14 +149,14 @@ export class PropertiesListComponent {
   });
 
   protected readonly buildingOptions = computed(() => [
-    { value: 'all', label: 'Todos los edificios' },
+    { value: 'all', label: tr('Todos los edificios') },
     ...this.store.buildings().map((b) => ({ value: b.id, label: b.name })),
   ]);
 
   protected readonly viewOptions = [
-    { value: 'edificios', label: 'Por edificio', icon: 'building' as const },
-    { value: 'fotos', label: 'Fotos', icon: 'grid' as const },
-    { value: 'tabla', label: 'Tabla', icon: 'list' as const },
+    { value: 'edificios', label: tr('Por edificio'), icon: 'building' as const },
+    { value: 'fotos', label: tr('Fotos'), icon: 'grid' as const },
+    { value: 'tabla', label: tr('Tabla'), icon: 'list' as const },
   ];
 
   protected readonly selected = computed(() => {
@@ -163,12 +165,12 @@ export class PropertiesListComponent {
   });
 
   protected readonly columns: TableColumn<Property>[] = [
-    { key: 'name', label: 'Propiedad', sortable: true, value: (p) => p.code },
-    { key: 'building', label: 'Edificio o zona', sortable: true, priority: 'lg', value: (p) => placeOf(p) },
-    { key: 'assigned', label: 'Asignados', priority: 'md', sortable: true, value: (p) => p.assigned.length },
-    { key: 'checklist', label: 'Checklist', priority: 'lg', sortable: true, value: (p) => p.checklist_template_name ?? '' },
-    { key: 'access', label: 'Acceso', priority: 'md', align: 'center' },
-    { key: 'status', label: 'Estado', sortable: true, value: (p) => statusOf(p).label },
+    { key: 'name', label: tr('Propiedad'), sortable: true, value: (p) => p.code },
+    { key: 'building', label: tr('Edificio o zona'), sortable: true, priority: 'lg', value: (p) => placeOf(p) },
+    { key: 'assigned', label: tr('Asignados'), priority: 'md', sortable: true, value: (p) => p.assigned.length },
+    { key: 'checklist', label: tr('Checklist'), priority: 'lg', sortable: true, value: (p) => p.checklist_template_name ?? '' },
+    { key: 'access', label: tr('Acceso'), priority: 'md', align: 'center' },
+    { key: 'status', label: tr('Estado'), sortable: true, value: (p) => statusOf(p).label },
   ];
   protected readonly rowKey = (p: Property) => p.code;
   protected readonly statusOf = statusOf;

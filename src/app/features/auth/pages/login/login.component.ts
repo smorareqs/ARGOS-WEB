@@ -23,6 +23,8 @@ import { FormFieldComponent } from '../../../../shared/molecules/form-field/form
 import { OtpInputComponent } from '../../../../shared/molecules/otp-input/otp-input.component';
 import { SpinnerComponent } from '../../../../shared/atoms/spinner/spinner.component';
 import { TenantMarkComponent } from '../../../../shared/atoms/tenant-mark/tenant-mark.component';
+import { LangSwitchComponent } from '../../../../shared/molecules/lang-switch/lang-switch.component';
+import { tr } from '../../../../core/i18n/i18n';
 
 /**
  * Screen · Acceso (W-A1 iniciar sesión, W-A2 elegir empresa, W-A3 olvidé mi
@@ -44,6 +46,7 @@ import { TenantMarkComponent } from '../../../../shared/atoms/tenant-mark/tenant
     OtpInputComponent,
     SpinnerComponent,
     TenantMarkComponent,
+    LangSwitchComponent,
   ],
   providers: [AuthStore],
   templateUrl: './login.component.html',
@@ -60,6 +63,7 @@ import { TenantMarkComponent } from '../../../../shared/atoms/tenant-mark/tenant
   `,
 })
 export class LoginComponent {
+  protected readonly tr = tr;
   protected readonly store = inject(AuthStore);
   private readonly router = inject(Router);
   private readonly session = inject(SessionStore);

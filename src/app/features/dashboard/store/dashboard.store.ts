@@ -4,6 +4,7 @@ import { ToastService } from '../../../core/services/toast.service';
 import { toApiError } from '../../../core/http/api-error';
 import { DashboardApi } from '../services/dashboard-api.service';
 import { DashboardAlert, DashboardData } from '../models/dashboard.model';
+import { tr } from '../../../core/i18n/i18n';
 
 /**
  * Tienda del Inicio. Vive con la pantalla (providers del componente): al
@@ -31,7 +32,7 @@ export class DashboardStore {
     const h = Number(
       new Intl.DateTimeFormat('es-GT', { hour: 'numeric', hour12: false, timeZone: 'America/Guatemala' }).format(new Date()),
     );
-    const salute = h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches';
+    const salute = h < 12 ? tr('Buenos días') : h < 19 ? tr('Buenas tardes') : tr('Buenas noches');
     return `${salute}, ${this.firstName()}`;
   });
 
@@ -54,7 +55,7 @@ export class DashboardStore {
     this.patchAlerts((list) => list.filter((a) => a.id !== alert.id), 0);
     try {
       await this.api.acknowledge(alert.id);
-      this.toast.success('Alerta reconocida: el equipo ve que ya la estás atendiendo.');
+      this.toast.success(tr('Alerta reconocida: el equipo ve que ya la estás atendiendo.'));
     } catch (err) {
       this._data.set(before);
       this.toast.error(toApiError(err).detail);

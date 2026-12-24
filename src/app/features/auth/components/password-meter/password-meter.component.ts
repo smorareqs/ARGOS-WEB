@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { PASSWORD_MIN, STRENGTH_LABEL, passwordStrength } from '../../utils/password';
+import { tr } from '../../../../core/i18n/i18n';
 
 /**
  * Componente · fuerza de la contraseña: tres segmentos y una frase. Solo
@@ -16,13 +17,14 @@ import { PASSWORD_MIN, STRENGTH_LABEL, passwordStrength } from '../../utils/pass
         }
       </div>
       <span class="shrink-0 whitespace-nowrap text-right text-[11.5px] text-text-secondary">
-        {{ value() ? label() : 'Mínimo ' + min + ' caracteres' }}
+        {{ value() ? label() : tr('Mínimo {0} caracteres', min) }}
       </span>
     </div>
   `,
   styles: `:host { display: block; } .seg { transition: background-color var(--dur-base) var(--ease-standard); }`,
 })
 export class PasswordMeterComponent {
+  protected readonly tr = tr;
   readonly value = input<string>('');
   protected readonly min = PASSWORD_MIN;
   protected readonly score = computed(() => passwordStrength(this.value()));

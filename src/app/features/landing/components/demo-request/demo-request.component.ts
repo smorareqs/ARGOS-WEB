@@ -7,6 +7,7 @@ import { ButtonComponent } from '../../../../shared/atoms/button/button.componen
 import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
 import { LogoComponent } from '../../../../shared/atoms/logo/logo.component';
 import { DemoApi, FleetSize } from '../../services/demo-api.service';
+import { tr } from '../../../../core/i18n/i18n';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -20,29 +21,29 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
       <form novalidate class="flex min-h-full flex-col" (submit)="submit($event)">
         <div class="px-6 pb-2 pt-8">
           <app-logo [size]="16" [intro]="true" />
-          <h2 class="mt-6 font-display text-[30px] font-semibold leading-tight tracking-display text-primary">Solicita una demo</h2>
+          <h2 class="mt-6 font-display text-[30px] font-semibold leading-tight tracking-display text-primary">{{ tr('Solicita una demo') }}</h2>
           <p class="mt-1.5 text-[13px] leading-relaxed text-text-body">
-            Te mostramos ARGOS con datos como los de tu operación y preparamos el espacio de tu empresa.
+            {{ tr('Te mostramos ARGOS con datos como los de tu operación y preparamos el espacio de tu empresa.') }}
           </p>
         </div>
         <div class="flex flex-1 flex-col gap-5 px-6 py-6">
-          <app-form-field label="Tu nombre" for="dm-name" [required]="true" [error]="err('name')">
-            <app-input inputId="dm-name" [compact]="true" autocomplete="name" placeholder="Nombre y apellido"
+          <app-form-field [label]="tr('Tu nombre')" for="dm-name" [required]="true" [error]="err('name')">
+            <app-input inputId="dm-name" [compact]="true" autocomplete="name" [placeholder]="tr('Nombre y apellido')"
               [invalid]="!!err('name')" [(value)]="name" (blurred)="touch('name')" />
           </app-form-field>
-          <app-form-field label="Empresa" for="dm-company" [required]="true" [error]="err('company')">
-            <app-input inputId="dm-company" icon="building" [compact]="true" autocomplete="organization" placeholder="Nombre de tu empresa"
+          <app-form-field [label]="tr('Empresa')" for="dm-company" [required]="true" [error]="err('company')">
+            <app-input inputId="dm-company" icon="building" [compact]="true" autocomplete="organization" [placeholder]="tr('Nombre de tu empresa')"
               [invalid]="!!err('company')" [(value)]="company" (blurred)="touch('company')" />
           </app-form-field>
-          <app-form-field label="Correo de trabajo" for="dm-email" [required]="true" [error]="err('email')">
-            <app-input inputId="dm-email" type="email" icon="mail" [compact]="true" autocomplete="email" placeholder="nombre@empresa.com"
+          <app-form-field [label]="tr('Correo de trabajo')" for="dm-email" [required]="true" [error]="err('email')">
+            <app-input inputId="dm-email" type="email" icon="mail" [compact]="true" autocomplete="email" [placeholder]="tr('nombre@empresa.com')"
               [invalid]="!!err('email')" [(value)]="email" (blurred)="touch('email')" />
           </app-form-field>
-          <app-form-field label="Teléfono" for="dm-phone" [optional]="true">
+          <app-form-field [label]="tr('Teléfono')" for="dm-phone" [optional]="true">
             <app-input inputId="dm-phone" type="tel" icon="phone" [compact]="true" autocomplete="tel" placeholder="+502 5555 0000" [(value)]="phone" />
           </app-form-field>
-          <app-form-field label="¿Cuántas propiedades administran?">
-            <app-segmented class="w-full" [options]="sizes" [(value)]="fleet" ariaLabel="Número de propiedades" />
+          <app-form-field [label]="tr('¿Cuántas propiedades administran?')">
+            <app-segmented class="w-full" [options]="sizes" [(value)]="fleet" [ariaLabel]="tr('Número de propiedades')" />
           </app-form-field>
           @if (error()) {
             <p class="flex items-start gap-2 rounded-sm bg-danger-soft px-3.5 py-2.5 text-[12.5px] text-danger" role="alert">
@@ -51,8 +52,8 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
           }
         </div>
         <div class="material-glass sticky bottom-0 flex justify-end gap-2.5 border-t border-divider px-6 py-4">
-          <app-button variant="tertiary" (pressed)="closed.emit()">Cancelar</app-button>
-          <app-button variant="primary" type="submit" [loading]="saving()">{{ saving() ? 'Enviando…' : 'Solicitar demo' }}</app-button>
+          <app-button variant="tertiary" (pressed)="closed.emit()">{{ tr('Cancelar') }}</app-button>
+          <app-button variant="primary" type="submit" [loading]="saving()">{{ saving() ? tr('Enviando…') : tr('Solicitar demo') }}</app-button>
         </div>
       </form>
     } @else {
@@ -62,12 +63,12 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
             <path class="tick" d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
         </div>
-        <h2 class="mt-6 font-display text-[30px] font-semibold leading-tight tracking-display text-primary">¡Gracias, {{ firstName() }}!</h2>
+        <h2 class="mt-6 font-display text-[30px] font-semibold leading-tight tracking-display text-primary">{{ tr('¡Gracias, {0}!', firstName()) }}</h2>
         <p class="mt-2 max-w-[340px] text-[14px] leading-relaxed text-text-body">
-          Recibimos tu solicitud para <b class="text-primary">{{ company().trim() }}</b>. Te escribiremos a
-          <b class="text-primary">{{ email().trim() }}</b> para agendar la demo.
+          {{ tr('Recibimos tu solicitud para') }} <b class="text-primary">{{ company().trim() }}</b>{{ tr('. Te escribiremos a') }}
+          <b class="text-primary">{{ email().trim() }}</b> {{ tr('para agendar la demo.') }}
         </p>
-        <app-button class="mt-8" variant="secondary" (pressed)="closed.emit()">Volver al sitio</app-button>
+        <app-button class="mt-8" variant="secondary" (pressed)="closed.emit()">{{ tr('Volver al sitio') }}</app-button>
       </div>
     }
   `,
@@ -79,6 +80,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   `,
 })
 export class DemoRequestComponent {
+  protected readonly tr = tr;
   private readonly api = inject(DemoApi);
   readonly closed = output<void>();
 
@@ -103,9 +105,9 @@ export class DemoRequestComponent {
 
   protected err(field: 'name' | 'company' | 'email'): string | null {
     if (!this.touched()[field]) return null;
-    if (field === 'name') return this.name().trim().length >= 2 ? null : 'Escribe tu nombre.';
-    if (field === 'company') return this.company().trim().length >= 2 ? null : 'Escribe el nombre de tu empresa.';
-    return EMAIL_RE.test(this.email().trim()) ? null : 'Escribe un correo válido, como nombre@empresa.com.';
+    if (field === 'name') return this.name().trim().length >= 2 ? null : tr('Escribe tu nombre.');
+    if (field === 'company') return this.company().trim().length >= 2 ? null : tr('Escribe el nombre de tu empresa.');
+    return EMAIL_RE.test(this.email().trim()) ? null : tr('Escribe un correo válido, como nombre@empresa.com.');
   }
 
   protected touch(field: string): void {

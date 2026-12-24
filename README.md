@@ -67,6 +67,7 @@ npm start            # http://localhost:4200 · acceso contra la API en :8000 (l
 npm run start:mock   # http://localhost:4200 · todo simulado, sin backend ("Modo demo" en el login)
 npm run build        # producción en dist/ (todo contra la API real)
 npm test             # vitest
+npm run i18n         # textos sin traducir, sobrantes o con huecos distintos
 ```
 
 ## Qué es real y qué es simulado
@@ -137,6 +138,7 @@ src/app/
 ├── core/
 │   ├── auth/                # contrato de auth, permisos, TokenStorage, *argosCan
 │   ├── guards/              # authGuard, guestGuard, permissionGuard
+│   ├── i18n/                # idiomas: tr(), diccionario en inglés, LanguageService
 │   ├── http/                # ApiError (RFC 9457), Page<T>
 │   ├── interceptors/        # Bearer + refresh único ante 401
 │   ├── mocks/               # backend simulado: semillas y MockAuthApi

@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, model, output, signal } from '@angular/core';
 import { IconComponent, IconName } from '../icon/icon.component';
+import { tr } from '../../../core/i18n/i18n';
 
 /**
  * Átomo · campo de texto (§03 Campos de formulario). Altura 52 px (o 44 en
@@ -51,11 +52,11 @@ import { IconComponent, IconName } from '../icon/icon.component';
         <button
           type="button"
           class="flex shrink-0 items-center gap-1.5 rounded-xs text-[11px] uppercase tracking-[0.5px] text-text-muted transition-colors hover:text-text-body"
-          [attr.aria-label]="revealed() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+          [attr.aria-label]="revealed() ? tr('Ocultar contraseña') : tr('Mostrar contraseña')"
           (click)="revealed.set(!revealed())"
         >
           <app-icon [name]="revealed() ? 'eye-off' : 'eye'" [size]="16" />
-          <span class="hidden sm:inline">{{ revealed() ? 'Ocultar' : 'Ver' }}</span>
+          <span class="hidden sm:inline">{{ revealed() ? tr('Ocultar') : tr('Ver##clave') }}</span>
         </button>
       }
 
@@ -78,6 +79,7 @@ import { IconComponent, IconName } from '../icon/icon.component';
   `,
 })
 export class InputComponent {
+  protected readonly tr = tr;
   readonly value = model<string>('');
   readonly type = input<'text' | 'email' | 'password' | 'search' | 'tel' | 'number'>('text');
   readonly placeholder = input<string>('');

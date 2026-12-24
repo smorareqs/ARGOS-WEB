@@ -6,6 +6,7 @@ import { FormFieldComponent } from '../../../../shared/molecules/form-field/form
 import { SelectComponent } from '../../../../shared/atoms/select/select.component';
 import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
 import { dayKey } from '../../../../shared/utils/time';
+import { tr } from '../../../../core/i18n/i18n';
 
 const MAX_FILES = 10;
 const ACCEPT = ['application/pdf', 'image/png', 'image/jpeg', 'image/webp'];
@@ -20,33 +21,33 @@ const ACCEPT = ['application/pdf', 'image/png', 'image/jpeg', 'image/webp'];
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormSheetComponent, FormFieldComponent, SelectComponent, IconComponent],
   template: `
-    <app-form-sheet eyebrow="Disciplina" title="Nueva acción" subtitle="Le llega por correo y la ve en la app para dar su acuse. No cambia su salario."
-      submitLabel="Registrar" [saving]="store.busy() === 'action'" [error]="generalError()" (submitted)="save()" (cancel)="cancel.emit()">
-      <app-form-field label="Colaborador" [required]="true" [error]="tried() && !emp() ? 'Elige a quién va.' : fieldError('body.employee_id')">
-        <app-select [compact]="true" placeholder="Elige un colaborador" [options]="staffOptions()" [(value)]="emp" ariaLabel="Colaborador" />
+    <app-form-sheet [eyebrow]="tr('Disciplina')" [title]="tr('Nueva acción')" [subtitle]="tr('Le llega por correo y la ve en la app para dar su acuse. No cambia su salario.')"
+      [submitLabel]="tr('Registrar')" [saving]="store.busy() === 'action'" [error]="generalError()" (submitted)="save()" (cancel)="cancel.emit()">
+      <app-form-field [label]="tr('Colaborador')" [required]="true" [error]="tried() && !emp() ? tr('Elige a quién va.') : fieldError('body.employee_id')">
+        <app-select [compact]="true" [placeholder]="tr('Elige un colaborador')" [options]="staffOptions()" [(value)]="emp" [ariaLabel]="tr('Colaborador')" />
       </app-form-field>
       <div class="grid grid-cols-2 gap-3">
-        <app-form-field label="Tipo" [required]="true"><app-select [compact]="true" [options]="types" [(value)]="type" ariaLabel="Tipo" /></app-form-field>
-        <app-form-field label="Fecha de los hechos" for="ac-date" [required]="true" [error]="fieldError('body.occurred_on')">
+        <app-form-field [label]="tr('Tipo')" [required]="true"><app-select [compact]="true" [options]="types" [(value)]="type" [ariaLabel]="tr('Tipo')" /></app-form-field>
+        <app-form-field [label]="tr('Fecha de los hechos')" for="ac-date" [required]="true" [error]="fieldError('body.occurred_on')">
           <input id="ac-date" type="date" class="field-native" [max]="today" [value]="date()" (input)="date.set($any($event.target).value)" />
         </app-form-field>
       </div>
       @if (type() === 'suspension') {
         <div class="grid grid-cols-2 gap-3">
-          <app-form-field label="Suspensión desde" for="ac-from" [required]="true" [error]="fieldError('body.suspension_from')">
+          <app-form-field [label]="tr('Suspensión desde')" for="ac-from" [required]="true" [error]="fieldError('body.suspension_from')">
             <input id="ac-from" type="date" class="field-native" [value]="from()" (input)="from.set($any($event.target).value)" />
           </app-form-field>
-          <app-form-field label="Hasta" for="ac-to" [required]="true" [error]="tried() && to() < from() ? 'Debe ser igual o después del inicio.' : fieldError('body.suspension_to')">
+          <app-form-field [label]="tr('Hasta')" for="ac-to" [required]="true" [error]="tried() && to() < from() ? tr('Debe ser igual o después del inicio.') : fieldError('body.suspension_to')">
             <input id="ac-to" type="date" class="field-native" [min]="from()" [value]="to()" (input)="to.set($any($event.target).value)" />
           </app-form-field>
         </div>
       }
-      <app-form-field label="Qué pasó" for="ac-desc" [required]="true" [error]="tried() && desc().trim().length < 10 ? 'Describe los hechos en al menos una frase.' : fieldError('body.description')">
-        <textarea id="ac-desc" rows="4" class="field-native" maxlength="4000" placeholder="Hechos, fecha y a quién afectó" [value]="desc()" (input)="desc.set($any($event.target).value)"></textarea>
+      <app-form-field [label]="tr('Qué pasó')" for="ac-desc" [required]="true" [error]="tried() && desc().trim().length < 10 ? tr('Describe los hechos en al menos una frase.') : fieldError('body.description')">
+        <textarea id="ac-desc" rows="4" class="field-native" maxlength="4000" [placeholder]="tr('Hechos, fecha y a quién afectó')" [value]="desc()" (input)="desc.set($any($event.target).value)"></textarea>
       </app-form-field>
-      <app-form-field label="Adjuntos" [optional]="true" hint="Acta firmada, fotos o capturas. PDF o imagen, hasta 15 MB." [error]="fieldError('body.attachment_file_ids')">
+      <app-form-field [label]="tr('Adjuntos')" [optional]="true" [hint]="tr('Acta firmada, fotos o capturas. PDF o imagen, hasta 15 MB.')" [error]="fieldError('body.attachment_file_ids')">
         <label class="drop flex cursor-pointer items-center justify-center gap-2 rounded-field px-3 py-3 text-[12.5px] font-bold" [class.opacity-50]="files().length >= max">
-          <app-icon name="upload" [size]="16" /> Elegir archivos
+          <app-icon name="upload" [size]="16" /> {{ tr('Elegir archivos') }}
           <input type="file" class="sr-only" multiple [accept]="accept" [disabled]="files().length >= max" (change)="add($event)" />
         </label>
         @if (files().length) {
@@ -55,7 +56,7 @@ const ACCEPT = ['application/pdf', 'image/png', 'image/jpeg', 'image/webp'];
               <li class="flex items-center gap-2 rounded-field bg-surface-soft px-3 py-2 text-[12.5px]">
                 <app-icon name="file" [size]="14" class="text-text-secondary" />
                 <span class="min-w-0 flex-1 truncate">{{ f.name }}</span>
-                <button type="button" class="text-text-secondary hover:text-danger" [attr.aria-label]="'Quitar ' + f.name" (click)="remove($index)"><app-icon name="x" [size]="14" /></button>
+                <button type="button" class="text-text-secondary hover:text-danger" [attr.aria-label]="tr('Quitar {0}', f.name)" (click)="remove($index)"><app-icon name="x" [size]="14" /></button>
               </li>
             }
           </ul>
@@ -69,6 +70,7 @@ const ACCEPT = ['application/pdf', 'image/png', 'image/jpeg', 'image/webp'];
   `,
 })
 export class ActionFormComponent implements OnInit {
+  protected readonly tr = tr;
   protected readonly store = inject(HrStore);
   /** Colaborador fijo (desde su ficha). */
   readonly employeeId = input<string | null>(null);

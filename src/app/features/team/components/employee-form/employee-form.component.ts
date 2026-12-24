@@ -7,6 +7,7 @@ import { SelectComponent } from '../../../../shared/atoms/select/select.componen
 import { CheckboxComponent } from '../../../../shared/atoms/checkbox/checkbox.component';
 import { ButtonComponent } from '../../../../shared/atoms/button/button.component';
 import { AREA_LABEL, Area, DocumentType, Employee, EmployeeDraft, PAY_TYPE_LABEL, PAY_UNIT, PayType } from '../../models/employee.model';
+import { tr } from '../../../../core/i18n/i18n';
 
 /**
  * Formulario de la ficha laboral (W-D2 · Laboral): puesto y fechas,
@@ -20,73 +21,73 @@ import { AREA_LABEL, Area, DocumentType, Employee, EmployeeDraft, PAY_TYPE_LABEL
   template: `
     <form novalidate class="flex flex-col gap-6" (submit)="submit($event)">
       <section class="rounded-card border border-border-card bg-surface p-5 shadow-e1">
-        <h2 class="font-display text-[17px] font-semibold text-primary">Puesto</h2>
+        <h2 class="font-display text-[17px] font-semibold text-primary">{{ tr('Puesto') }}</h2>
         <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <app-form-field label="Puesto" for="ef-pos" [required]="true" [error]="err('position')" class="lg:col-span-2">
-            <app-input inputId="ef-pos" [compact]="true" placeholder="Colaboradora de limpieza" [invalid]="!!err('position')" [(value)]="position" />
+          <app-form-field [label]="tr('Puesto')" for="ef-pos" [required]="true" [error]="err('position')" class="lg:col-span-2">
+            <app-input inputId="ef-pos" [compact]="true" [placeholder]="tr('Colaboradora de limpieza')" [invalid]="!!err('position')" [(value)]="position" />
           </app-form-field>
-          <app-form-field label="Código" for="ef-code" [optional]="true" [error]="err('employee_code')" [hint]="initial() ? null : 'Vacío = EMP-0001…'">
+          <app-form-field [label]="tr('Código')" for="ef-code" [optional]="true" [error]="err('employee_code')" [hint]="initial() ? null : tr('Vacío = EMP-0001…')">
             <app-input inputId="ef-code" [compact]="true" [mono]="true" [uppercase]="true" placeholder="EMP-0007" [(value)]="code" />
           </app-form-field>
-          <app-form-field label="Área" for="ef-area" [error]="err('area')" hint="Decide quién aprueba sus vacaciones y permisos.">
+          <app-form-field [label]="tr('Área')" for="ef-area" [error]="err('area')" [hint]="tr('Decide quién aprueba sus vacaciones y permisos.')">
             <app-select selectId="ef-area" [compact]="true" [options]="areas()" [(value)]="area" />
           </app-form-field>
-          <app-form-field label="Ingreso" for="ef-hire" [required]="true" [error]="err('hire_date')">
+          <app-form-field [label]="tr('Ingreso')" for="ef-hire" [required]="true" [error]="err('hire_date')">
             <input id="ef-hire" type="date" class="field-native" [value]="hireDate()" (change)="hireDate.set($any($event.target).value)" />
           </app-form-field>
-          <app-form-field label="Baja" for="ef-end" [optional]="true" [error]="err('termination_date')">
+          <app-form-field [label]="tr('Baja##ficha')" for="ef-end" [optional]="true" [error]="err('termination_date')">
             <input id="ef-end" type="date" class="field-native" [min]="hireDate()" [value]="endDate()" (change)="endDate.set($any($event.target).value)" />
           </app-form-field>
         </div>
       </section>
 
       <section class="rounded-card border border-border-card bg-surface p-5 shadow-e1">
-        <h2 class="font-display text-[17px] font-semibold text-primary">Documentos</h2>
-        <p class="mt-1 text-[12.5px] text-text-body">Son datos personales: la bitácora dice que cambiaron, nunca su valor.</p>
+        <h2 class="font-display text-[17px] font-semibold text-primary">{{ tr('Documentos') }}</h2>
+        <p class="mt-1 text-[12.5px] text-text-body">{{ tr('Son datos personales: la bitácora dice que cambiaron, nunca su valor.') }}</p>
         <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <app-form-field label="Tipo" for="ef-doct" [error]="err('document_type')">
+          <app-form-field [label]="tr('Tipo')" for="ef-doct" [error]="err('document_type')">
             <app-select selectId="ef-doct" [compact]="true" [options]="docTypes" [(value)]="docType" />
           </app-form-field>
-          <app-form-field label="Número" for="ef-docn" [error]="err('document_number')" [hint]="docType() === 'dpi' ? '13 dígitos' : null">
+          <app-form-field [label]="tr('Número')" for="ef-docn" [error]="err('document_number')" [hint]="docType() === 'dpi' ? tr('13 dígitos') : null">
             <app-input inputId="ef-docn" [compact]="true" [mono]="true" [placeholder]="docType() === 'dpi' ? '2547 89654 0101' : ''" [invalid]="!!err('document_number')" [(value)]="docNumber" />
           </app-form-field>
-          <app-form-field label="Afiliación IGSS" for="ef-igss" [optional]="true">
+          <app-form-field [label]="tr('Afiliación IGSS')" for="ef-igss" [optional]="true">
             <app-input inputId="ef-igss" [compact]="true" [mono]="true" [(value)]="igss" />
           </app-form-field>
-          <app-form-field label="NIT" for="ef-nit" [optional]="true" [error]="err('nit')">
-            <app-input inputId="ef-nit" [compact]="true" [mono]="true" [uppercase]="true" placeholder="1234567-8 o CF" [invalid]="!!err('nit')" [(value)]="nit" />
+          <app-form-field [label]="tr('NIT')" for="ef-nit" [optional]="true" [error]="err('nit')">
+            <app-input inputId="ef-nit" [compact]="true" [mono]="true" [uppercase]="true" [placeholder]="tr('1234567-8 o CF')" [invalid]="!!err('nit')" [(value)]="nit" />
           </app-form-field>
         </div>
       </section>
 
       <section class="rounded-card border border-border-card bg-surface p-5 shadow-e1">
-        <h2 class="font-display text-[17px] font-semibold text-primary">Pago</h2>
+        <h2 class="font-display text-[17px] font-semibold text-primary">{{ tr('Pago') }}</h2>
         <div class="mt-4 flex flex-col gap-4">
-          <app-form-field label="Esquema">
-            <app-segmented [options]="payTypes" [(value)]="payType" ariaLabel="Esquema de pago" class="w-full" />
+          <app-form-field [label]="tr('Esquema')">
+            <app-segmented [options]="payTypes" [(value)]="payType" [ariaLabel]="tr('Esquema de pago')" class="w-full" />
           </app-form-field>
           <div class="grid gap-4 sm:grid-cols-[220px_1fr] sm:items-end">
-            <app-form-field label="Tarifa" for="ef-rate" [required]="true" [error]="err('pay_rate') ?? rateError()" [hint]="'Quetzales ' + unit()">
+            <app-form-field [label]="tr('Tarifa')" for="ef-rate" [required]="true" [error]="err('pay_rate') ?? rateError()" [hint]="tr('Quetzales {0}', unit())">
               <app-input inputId="ef-rate" type="number" inputmode="decimal" [compact]="true" placeholder="165.00" [(value)]="rate" />
             </app-form-field>
-            <app-checkbox [(checked)]="onPayroll">En planilla (IGSS y prestaciones)</app-checkbox>
+            <app-checkbox [(checked)]="onPayroll">{{ tr('En planilla (IGSS y prestaciones)') }}</app-checkbox>
           </div>
         </div>
       </section>
 
       <section class="rounded-card border border-border-card bg-surface p-5 shadow-e1">
-        <h2 class="font-display text-[17px] font-semibold text-primary">Emergencias y notas</h2>
+        <h2 class="font-display text-[17px] font-semibold text-primary">{{ tr('Emergencias y notas') }}</h2>
         <div class="mt-4 grid gap-4 sm:grid-cols-3">
-          <app-form-field label="Contacto" for="ef-en" [optional]="true">
+          <app-form-field [label]="tr('Contacto')" for="ef-en" [optional]="true">
             <app-input inputId="ef-en" [compact]="true" placeholder="Rosa Ramos" [(value)]="emName" />
           </app-form-field>
-          <app-form-field label="Teléfono" for="ef-ep" [optional]="true" [error]="err('emergency_phone')">
+          <app-form-field [label]="tr('Teléfono')" for="ef-ep" [optional]="true" [error]="err('emergency_phone')">
             <app-input inputId="ef-ep" type="tel" [compact]="true" placeholder="+502 5555 1234" [invalid]="!!err('emergency_phone')" [(value)]="emPhone" />
           </app-form-field>
-          <app-form-field label="Relación" for="ef-er" [optional]="true">
-            <app-input inputId="ef-er" [compact]="true" placeholder="Hermana" [(value)]="emRelation" />
+          <app-form-field [label]="tr('Relación')" for="ef-er" [optional]="true">
+            <app-input inputId="ef-er" [compact]="true" [placeholder]="tr('Hermana')" [(value)]="emRelation" />
           </app-form-field>
-          <app-form-field label="Notas" for="ef-notes" [optional]="true" class="sm:col-span-3">
+          <app-form-field [label]="tr('Notas')" for="ef-notes" [optional]="true" class="sm:col-span-3">
             <textarea id="ef-notes" rows="2" class="field-native" [value]="notes()" (input)="notes.set($any($event.target).value)"></textarea>
           </app-form-field>
         </div>
@@ -97,15 +98,16 @@ import { AREA_LABEL, Area, DocumentType, Employee, EmployeeDraft, PAY_TYPE_LABEL
       }
       <div class="flex justify-end gap-2">
         @if (initial()) {
-          <app-button variant="tertiary" (pressed)="reset()">Deshacer cambios</app-button>
+          <app-button variant="tertiary" (pressed)="reset()">{{ tr('Deshacer cambios') }}</app-button>
         }
-        <app-button variant="primary" type="submit" [loading]="saving()">{{ initial() ? 'Guardar ficha' : 'Crear ficha laboral' }}</app-button>
+        <app-button variant="primary" type="submit" [loading]="saving()">{{ initial() ? tr('Guardar ficha') : tr('Crear ficha laboral') }}</app-button>
       </div>
     </form>
   `,
   styles: `:host { display: block; }`,
 })
 export class EmployeeFormComponent {
+  protected readonly tr = tr;
   readonly initial = input<Employee | null>(null);
   readonly userId = input.required<string>();
   readonly saving = input<boolean>(false);
@@ -131,13 +133,13 @@ export class EmployeeFormComponent {
   private readonly tried = signal(false);
 
   protected readonly docTypes = [
-    { value: '', label: 'Sin documento' },
+    { value: '', label: tr('Sin documento') },
     { value: 'dpi', label: 'DPI' },
-    { value: 'passport', label: 'Pasaporte' },
+    { value: 'passport', label: tr('Pasaporte') },
   ];
   /** Al crear, vacío = la del rol (ama de llaves → limpieza, jefe de mantenimiento → mantenimiento…). */
   protected readonly areas = computed(() => [
-    ...(this.initial() ? [] : [{ value: '', label: 'Según su rol' }]),
+    ...(this.initial() ? [] : [{ value: '', label: tr('Según su rol') }]),
     ...(Object.keys(AREA_LABEL) as Area[]).map((a) => ({ value: a, label: AREA_LABEL[a] })),
   ]);
   protected readonly payTypes = (Object.keys(PAY_TYPE_LABEL) as PayType[]).map((v) => ({ value: v, label: PAY_TYPE_LABEL[v] }));
@@ -146,7 +148,7 @@ export class EmployeeFormComponent {
   protected readonly rateError = computed(() => {
     if (!this.tried()) return null;
     const n = Number(this.rate());
-    return this.rate() !== '' && Number.isFinite(n) && n >= 0 ? null : 'Escribe la tarifa (0 o más).';
+    return this.rate() !== '' && Number.isFinite(n) && n >= 0 ? null : tr('Escribe la tarifa (0 o más).');
   });
 
   protected readonly generalError = computed(() => {

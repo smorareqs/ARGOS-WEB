@@ -27,6 +27,7 @@ import { PropertyCoverComponent } from '../../../properties/components/property-
 import { placeOf } from '../../../properties/components/property-card/property-card.component';
 import { EmployeeHrComponent } from '../../../hr/components/employee-hr/employee-hr.component';
 import { EmployeeEvaluationsComponent } from '../../../hr/components/employee-evaluations/employee-evaluations.component';
+import { LOCALE, tr } from '../../../../core/i18n/i18n';
 
 type Tab = 'perfil' | 'laboral' | 'horario' | 'propiedades' | 'nomina' | 'disciplina' | 'evaluaciones';
 
@@ -74,6 +75,7 @@ type Tab = 'perfil' | 'laboral' | 'horario' | 'propiedades' | 'nomina' | 'discip
   `,
 })
 export class MemberPageComponent {
+  protected readonly tr = tr;
   protected readonly store = inject(TeamStore);
   private readonly employees = inject(EmployeesApi);
   private readonly propertiesApi = inject(PropertiesApi);
@@ -127,17 +129,17 @@ export class MemberPageComponent {
   });
 
   protected readonly tabOptions = computed<TabOption[]>(() => [
-    { value: 'perfil', label: 'Perfil' },
-    ...(this.canLabor() ? [{ value: 'laboral', label: 'Laboral' }, { value: 'horario', label: 'Horario' }] : []),
-    ...(this.canSeeProps() ? [{ value: 'propiedades', label: 'Propiedades', count: this.member()?.properties_count ?? null }] : []),
-    ...(this.employee() && this.canPayrollTab() ? [{ value: 'nomina', label: 'Nómina' }] : []),
-    ...(this.employee() && this.canDisciplineTab() ? [{ value: 'disciplina', label: 'Disciplina' }] : []),
-    ...(this.employee() && this.canEvaluationsTab() ? [{ value: 'evaluaciones', label: 'Evaluaciones' }] : []),
+    { value: 'perfil', label: tr('Perfil') },
+    ...(this.canLabor() ? [{ value: 'laboral', label: tr('Laboral') }, { value: 'horario', label: tr('Horario') }] : []),
+    ...(this.canSeeProps() ? [{ value: 'propiedades', label: tr('Propiedades'), count: this.member()?.properties_count ?? null }] : []),
+    ...(this.employee() && this.canPayrollTab() ? [{ value: 'nomina', label: tr('Nómina') }] : []),
+    ...(this.employee() && this.canDisciplineTab() ? [{ value: 'disciplina', label: tr('Disciplina') }] : []),
+    ...(this.employee() && this.canEvaluationsTab() ? [{ value: 'evaluaciones', label: tr('Evaluaciones') }] : []),
   ]);
 
   protected readonly pay = computed(() => {
     const e = this.employee();
-    return e ? `Q ${e.pay_rate.toLocaleString('es-GT', { minimumFractionDigits: 2 })} ${PAY_UNIT[e.pay_type]}` : null;
+    return e ? `Q ${e.pay_rate.toLocaleString(LOCALE, { minimumFractionDigits: 2 })} ${PAY_UNIT[e.pay_type]}` : null;
   });
 
   protected readonly propertyOptions = computed<PickerPerson[]>(() =>
@@ -200,7 +202,7 @@ export class MemberPageComponent {
     try {
       const cur = this.employee();
       this.employee.set(cur ? await this.employees.update(cur.id, draft) : await this.employees.create(draft));
-      this.toast.success(cur ? 'Ficha laboral guardada.' : 'Ficha laboral creada. Ya puedes cargar su horario.');
+      this.toast.success(cur ? tr('Ficha laboral guardada.') : tr('Ficha laboral creada. Ya puedes cargar su horario.'));
     } catch (e) {
       this.employeeError.set(toApiError(e));
     } finally {
@@ -214,7 +216,7 @@ export class MemberPageComponent {
     this.scheduleSaving.set(true);
     try {
       this.employee.set(await this.employees.setSchedule(e.id, blocks));
-      this.toast.success('Horario guardado.');
+      this.toast.success(tr('Horario guardado.'));
     } catch (err) {
       this.toast.error(toApiError(err).detail);
     } finally {
@@ -230,7 +232,7 @@ export class MemberPageComponent {
       const ids = this.draftProps();
       if (this.isOwner()) await this.propertiesApi.setUserOwnerships(m.user_id, ids);
       else await this.propertiesApi.setUserAssignments(m.user_id, ids);
-      this.toast.success(this.isOwner() ? 'Propiedades del propietario guardadas.' : 'Propiedades asignadas guardadas.');
+      this.toast.success(this.isOwner() ? tr('Propiedades del propietario guardadas.') : tr('Propiedades asignadas guardadas.'));
       await this.store.load();
     } catch (e) {
       this.toast.error(toApiError(e).detail);

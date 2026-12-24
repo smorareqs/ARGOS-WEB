@@ -7,6 +7,7 @@ import { FormFieldComponent } from '../../../../shared/molecules/form-field/form
 import { PhotoPickerComponent } from '../../../../shared/molecules/photo-picker/photo-picker.component';
 import { InputComponent } from '../../../../shared/atoms/input/input.component';
 import { SelectComponent } from '../../../../shared/atoms/select/select.component';
+import { tr } from '../../../../core/i18n/i18n';
 
 const URGENCIES: readonly Urgency[] = ['low', 'medium', 'high', 'critical'];
 
@@ -20,20 +21,20 @@ const URGENCIES: readonly Urgency[] = ['low', 'medium', 'high', 'critical'];
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormSheetComponent, FormFieldComponent, PhotoPickerComponent, InputComponent, SelectComponent],
   template: `
-    <app-form-sheet eyebrow="Mantenimiento" title="Reportar incidencia" subtitle="Administración la ve al instante en el tablero y en alertas." spot="maintenance"
-      submitLabel="Reportar" [saving]="saving()" [error]="uploadError() ?? store.saveError()?.detail ?? null" (submitted)="submit()" (cancel)="cancel.emit()">
-      <app-form-field label="Qué pasa" for="tf-title" [required]="true" [error]="tried() && fTitle().trim().length < 3 ? 'Describe el problema en una línea.' : null">
-        <app-input inputId="tf-title" [compact]="true" [maxlength]="160" placeholder="Ej.: no hay agua caliente en el baño" [(value)]="fTitle" />
+    <app-form-sheet [eyebrow]="tr('Mantenimiento')" [title]="tr('Reportar incidencia')" [subtitle]="tr('Administración la ve al instante en el tablero y en alertas.')" spot="maintenance"
+      [submitLabel]="tr('Reportar')" [saving]="saving()" [error]="uploadError() ?? store.saveError()?.detail ?? null" (submitted)="submit()" (cancel)="cancel.emit()">
+      <app-form-field [label]="tr('Qué pasa')" for="tf-title" [required]="true" [error]="tried() && fTitle().trim().length < 3 ? tr('Describe el problema en una línea.') : null">
+        <app-input inputId="tf-title" [compact]="true" [maxlength]="160" [placeholder]="tr('Ej.: no hay agua caliente en el baño')" [(value)]="fTitle" />
       </app-form-field>
-      <app-form-field label="Propiedad" [required]="true" [error]="tried() && !fProp() ? 'Elige dónde pasa.' : null">
-        <app-select [compact]="true" placeholder="Elige una propiedad" [options]="propOptions()" [(value)]="fProp" ariaLabel="Propiedad" />
+      <app-form-field [label]="tr('Propiedad')" [required]="true" [error]="tried() && !fProp() ? tr('Elige dónde pasa.') : null">
+        <app-select [compact]="true" [placeholder]="tr('Elige una propiedad')" [options]="propOptions()" [(value)]="fProp" [ariaLabel]="tr('Propiedad')" />
       </app-form-field>
-      <app-form-field label="Activo" [optional]="true" [hint]="fProp() && assetOptions().length === 1 ? 'Esta propiedad aún no tiene activos registrados.' : null">
-        <app-select [compact]="true" [options]="assetOptions()" [(value)]="fAsset" [disabled]="!fProp()" ariaLabel="Activo" />
+      <app-form-field [label]="tr('Activo')" [optional]="true" [hint]="fProp() && assetOptions().length === 1 ? tr('Esta propiedad aún no tiene activos registrados.') : null">
+        <app-select [compact]="true" [options]="assetOptions()" [(value)]="fAsset" [disabled]="!fProp()" [ariaLabel]="tr('Activo')" />
       </app-form-field>
       <fieldset>
-        <legend class="mb-1.5 text-[12.5px] font-bold text-primary">Urgencia</legend>
-        <div class="grid grid-cols-4 gap-2" role="radiogroup" aria-label="Urgencia">
+        <legend class="mb-1.5 text-[12.5px] font-bold text-primary">{{ tr('Urgencia') }}</legend>
+        <div class="grid grid-cols-4 gap-2" role="radiogroup" [attr.aria-label]="tr('Urgencia')">
           @for (u of urgencies; track u) {
             <button type="button" role="radio" class="urg flex h-10 items-center justify-center gap-1.5 rounded-field text-[12.5px] font-bold" [attr.aria-checked]="fUrg() === u" [style.--c]="meta[u].dot" (click)="fUrg.set(u)">
               <span class="h-2 w-2 rounded-pill" [style.background]="meta[u].dot"></span>{{ meta[u].label }}
@@ -41,10 +42,10 @@ const URGENCIES: readonly Urgency[] = ['low', 'medium', 'high', 'critical'];
           }
         </div>
       </fieldset>
-      <app-form-field label="Detalle" for="tf-desc" [optional]="true">
-        <textarea id="tf-desc" rows="3" class="field-native" maxlength="4000" placeholder="Desde cuándo pasa, qué se intentó, si afecta al huésped" [value]="fDesc()" (input)="fDesc.set($any($event.target).value)"></textarea>
+      <app-form-field [label]="tr('Detalle')" for="tf-desc" [optional]="true">
+        <textarea id="tf-desc" rows="3" class="field-native" maxlength="4000" [placeholder]="tr('Desde cuándo pasa, qué se intentó, si afecta al huésped')" [value]="fDesc()" (input)="fDesc.set($any($event.target).value)"></textarea>
       </app-form-field>
-      <app-photo-picker label="Fotos" [(files)]="fPhotos" />
+      <app-photo-picker [label]="tr('Fotos')" [(files)]="fPhotos" />
     </app-form-sheet>
   `,
   styles: `
@@ -55,6 +56,7 @@ const URGENCIES: readonly Urgency[] = ['low', 'medium', 'high', 'critical'];
   `,
 })
 export class TicketFormComponent {
+  protected readonly tr = tr;
   protected readonly store = inject(MaintenanceStore);
 
   /** Propiedad y activo precargados (desde la ficha de un activo). */
@@ -97,7 +99,7 @@ export class TicketFormComponent {
   protected readonly assetOptions = computed(() => {
     const prop = this.store.properties().find((p) => p.id === this.fProp());
     const list = this.store.assets().filter((a) => a.is_active && (a.property_id === this.fProp() || (!a.property_id && !!prop?.building_id && a.building_id === prop.building_id)));
-    return [{ value: '', label: 'Ninguno en particular' }, ...list.map((a) => ({ value: a.id, label: `${a.name} · ${CATEGORY_META[a.category].label}` }))];
+    return [{ value: '', label: tr('Ninguno en particular') }, ...list.map((a) => ({ value: a.id, label: `${a.name} · ${CATEGORY_META[a.category].label}` }))];
   });
 
   protected async submit(): Promise<void> {

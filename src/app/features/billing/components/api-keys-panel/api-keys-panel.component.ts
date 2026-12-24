@@ -16,6 +16,7 @@ import { FormFieldComponent } from '../../../../shared/molecules/form-field/form
 import { EmptyStateComponent } from '../../../../shared/molecules/empty-state/empty-state.component';
 import { SettingSectionComponent } from '../../../../shared/molecules/setting-section/setting-section.component';
 import { addDays, toDayKey } from '../../../../shared/utils/time';
+import { tr } from '../../../../core/i18n/i18n';
 
 /**
  * Integraciones: por dónde entran reservas a ARGOS. El sitio web de la empresa
@@ -27,17 +28,17 @@ import { addDays, toDayKey } from '../../../../shared/utils/time';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DatePipe, RouterLink, ButtonComponent, IconComponent, InkIconComponent, InputComponent, FormFieldComponent, EmptyStateComponent, SettingSectionComponent],
   template: `
-    <app-setting-section title="Tu sitio web" hint="Las reservas de tu página entran solas a ARGOS, por confirmar, y te avisamos por correo.">
+    <app-setting-section [title]="tr('Tu sitio web')" [hint]="tr('Las reservas de tu página entran solas a ARGOS, por confirmar, y te avisamos por correo.')">
       @if (error(); as err) {
-        <app-empty-state kind="error" title="No pudimos cargar las claves" [message]="err" />
+        <app-empty-state kind="error" [title]="tr('No pudimos cargar las claves')" [message]="err" />
       } @else if (keys()) {
         @if (created(); as k) {
           <div class="fresh surface-lead" role="status">
-            <p class="text-[14px] font-bold text-primary">Copia ahora la clave de «{{ k.name }}»: no se vuelve a mostrar.</p>
+            <p class="text-[14px] font-bold text-primary">{{ tr('Copia ahora la clave de «{0}»: no se vuelve a mostrar.', k.name) }}</p>
             <code class="key">{{ k.key }}</code>
             <div class="flex items-center gap-2">
-              <app-button size="sm" (pressed)="copy(k.key, 'Clave copiada.')"><app-icon name="copy" [size]="15" /> Copiar clave</app-button>
-              <app-button size="sm" variant="ghost" (pressed)="created.set(null)">Ya la guardé</app-button>
+              <app-button size="sm" (pressed)="copy(k.key, tr('Clave copiada.'))"><app-icon name="copy" [size]="15" /> {{ tr('Copiar clave') }}</app-button>
+              <app-button size="sm" variant="ghost" (pressed)="created.set(null)">{{ tr('Ya la guardé') }}</app-button>
             </div>
           </div>
         }
@@ -48,9 +49,9 @@ import { addDays, toDayKey } from '../../../../shared/utils/time';
                 <app-ink-icon name="key" [size]="36" />
                 <span class="min-w-0 flex-1 basis-[200px]">
                   <b class="block truncate text-[14px] font-bold text-primary">{{ k.name }}</b>
-                  <span class="block text-[13px] text-text-body">{{ k.last_used_at ? 'Último uso ' + (k.last_used_at | date: "d 'de' MMMM, HH:mm") : 'Todavía sin usar' }} · <span class="font-mono text-[12px]">{{ k.prefix }}…</span></span>
+                  <span class="block text-[13px] text-text-body">{{ k.last_used_at ? tr('Último uso {0}', (k.last_used_at | date: tr("d 'de' MMMM, HH:mm"))) : tr('Todavía sin usar') }} · <span class="font-mono text-[12px]">{{ k.prefix }}…</span></span>
                 </span>
-                <button type="button" class="link-action is-quiet" [disabled]="busy() === k.id" [attr.aria-label]="'Revocar ' + k.name" (click)="revoke(k)">Revocar</button>
+                <button type="button" class="link-action is-quiet" [disabled]="busy() === k.id" [attr.aria-label]="tr('Revocar {0}', k.name)" (click)="revoke(k)">{{ tr('Revocar') }}</button>
               </li>
             }
           </ul>
@@ -58,35 +59,35 @@ import { addDays, toDayKey } from '../../../../shared/utils/time';
         @if (adding()) {
           <form class="mt-5 flex max-w-[560px] flex-wrap items-start gap-3" novalidate (submit)="$event.preventDefault(); create()" (keydown.escape)="adding.set(false)">
             <div class="min-w-0 flex-1 basis-[240px]">
-              <app-form-field label="Dónde se usa" for="ak-name" [error]="nameError()"><app-input inputId="ak-name" [compact]="true" placeholder="Página web" [maxlength]="64" [(value)]="name" /></app-form-field>
+              <app-form-field [label]="tr('Dónde se usa')" for="ak-name" [error]="nameError()"><app-input inputId="ak-name" [compact]="true" [placeholder]="tr('Página web')" [maxlength]="64" [(value)]="name" /></app-form-field>
             </div>
             <div class="flex gap-2 sm:pt-[24px]">
-              <app-button type="submit" [loading]="busy() === 'create'">Crear clave</app-button>
-              <app-button variant="ghost" (pressed)="adding.set(false)">Cancelar</app-button>
+              <app-button type="submit" [loading]="busy() === 'create'">{{ tr('Crear clave') }}</app-button>
+              <app-button variant="ghost" (pressed)="adding.set(false)">{{ tr('Cancelar') }}</app-button>
             </div>
           </form>
         } @else if (active().length) {
-          <button type="button" class="link-action mt-4" (click)="open()">Conectar otro sitio</button>
+          <button type="button" class="link-action mt-4" (click)="open()">{{ tr('Conectar otro sitio') }}</button>
         } @else {
           <div class="group flex flex-wrap items-center gap-x-5 gap-y-3">
             <app-ink-icon name="key" [size]="52" />
-            <p class="min-w-0 flex-1 basis-[220px] text-[14px] leading-relaxed text-text-body"><b class="block text-primary">Tu página aún no está conectada.</b> Crea una clave y pásasela a quien programa el sitio.</p>
-            <app-button (pressed)="open()">Crear clave</app-button>
+            <p class="min-w-0 flex-1 basis-[220px] text-[14px] leading-relaxed text-text-body"><b class="block text-primary">{{ tr('Tu página aún no está conectada.') }}</b> {{ tr('Crea una clave y pásasela a quien programa el sitio.') }}</p>
+            <app-button (pressed)="open()">{{ tr('Crear clave') }}</app-button>
           </div>
         }
         @if (revoked().length) {
           <details class="mt-5 text-[13px] text-text-body">
-            <summary class="cursor-pointer font-bold">Revocadas ({{ revoked().length }})</summary>
-            <ul class="mt-2 space-y-1">@for (k of revoked(); track k.id) { <li>{{ k.name }}, el {{ k.revoked_at | date: "d 'de' MMMM" }}</li> }</ul>
+            <summary class="cursor-pointer font-bold">{{ tr('Revocadas ({0})', revoked().length) }}</summary>
+            <ul class="mt-2 space-y-1">@for (k of revoked(); track k.id) { <li>{{ tr('{0}, el {1}', k.name, (k.revoked_at | date: tr("d 'de' MMMM"))) }}</li> }</ul>
           </details>
         }
 
         <details class="dev">
-          <summary>Para quien programa tu sitio</summary>
-          <p>Una petición por reserva. Responde con el código de la reserva; el máximo es de 60 por minuto con cada clave.</p>
+          <summary>{{ tr('Para quien programa tu sitio') }}</summary>
+          <p>{{ tr('Una petición por reserva. Responde con el código de la reserva; el máximo es de 60 por minuto con cada clave.') }}</p>
           <div class="relative">
-            <pre tabindex="0" aria-label="Ejemplo de petición">{{ snippet }}</pre>
-            <button type="button" class="copy" (click)="copy(snippet, 'Ejemplo copiado.')"><app-icon name="copy" [size]="14" /> Copiar</button>
+            <pre tabindex="0" [attr.aria-label]="tr('Ejemplo de petición')">{{ snippet }}</pre>
+            <button type="button" class="copy" (click)="copy(snippet, tr('Ejemplo copiado.'))"><app-icon name="copy" [size]="14" /> {{ tr('Copiar') }}</button>
           </div>
         </details>
       } @else {
@@ -95,11 +96,11 @@ import { addDays, toDayKey } from '../../../../shared/utils/time';
     </app-setting-section>
 
     @if (canChannels) {
-      <app-setting-section title="Airbnb, Booking y otros" hint="Sus calendarios se conectan por iCal, uno por propiedad.">
+      <app-setting-section [title]="tr('Airbnb, Booking y otros')" [hint]="tr('Sus calendarios se conectan por iCal, uno por propiedad.')">
         <div class="group flex flex-wrap items-center gap-x-5 gap-y-3">
           <app-ink-icon name="suitcase" [size]="52" />
-          <p class="min-w-0 flex-1 basis-[220px] text-[14px] leading-relaxed text-text-body">Cada canal bloquea sus fechas en el calendario de ARGOS, para que nadie reserve dos veces la misma noche.</p>
-          <a routerLink="/reservas" [queryParams]="{ tab: 'canales' }" class="link-action">Abrir canales e iCal</a>
+          <p class="min-w-0 flex-1 basis-[220px] text-[14px] leading-relaxed text-text-body">{{ tr('Cada canal bloquea sus fechas en el calendario de ARGOS, para que nadie reserve dos veces la misma noche.') }}</p>
+          <a routerLink="/reservas" [queryParams]="{ tab: 'canales' }" class="link-action">{{ tr('Abrir canales e iCal') }}</a>
         </div>
       </app-setting-section>
     }
@@ -119,6 +120,7 @@ import { addDays, toDayKey } from '../../../../shared/utils/time';
   `,
 })
 export class ApiKeysPanelComponent {
+  protected readonly tr = tr;
   private readonly api = inject(BillingApi);
   private readonly toast = inject(ToastService);
   private readonly confirm = inject(ConfirmService);
@@ -159,7 +161,7 @@ export class ApiKeysPanelComponent {
   protected async create(): Promise<void> {
     const name = this.name().trim();
     if (name.length < 2) {
-      this.nameError.set('Ponle un nombre que diga dónde se usa.');
+      this.nameError.set(tr('Ponle un nombre que diga dónde se usa.'));
       return;
     }
     this.nameError.set(null);
@@ -179,9 +181,9 @@ export class ApiKeysPanelComponent {
 
   protected async revoke(k: ApiKey): Promise<void> {
     const ok = await this.confirm.ask({
-      title: `Revocar «${k.name}»`,
-      message: 'Deja de funcionar al momento: el sitio que la usa ya no podrá mandar reservas hasta que le pongas una nueva.',
-      confirmLabel: 'Revocar',
+      title: tr('Revocar «{0}»', k.name),
+      message: tr('Deja de funcionar al momento: el sitio que la usa ya no podrá mandar reservas hasta que le pongas una nueva.'),
+      confirmLabel: tr('Revocar'),
       tone: 'danger',
     });
     if (!ok) return;
@@ -189,7 +191,7 @@ export class ApiKeysPanelComponent {
     try {
       const r = await this.api.revokeApiKey(k.id);
       this.keys.update((l) => (l ?? []).map((x) => (x.id === r.id ? r : x)));
-      this.toast.show(`Revocaste «${k.name}».`);
+      this.toast.show(tr('Revocaste «{0}».', k.name));
     } catch (e) {
       this.toast.error(toApiError(e).detail);
     } finally {
@@ -202,7 +204,7 @@ export class ApiKeysPanelComponent {
       await navigator.clipboard.writeText(text);
       this.toast.success(done);
     } catch {
-      this.toast.error('No pudimos copiar: selecciónala y cópiala a mano.');
+      this.toast.error(tr('No pudimos copiar: selecciónala y cópiala a mano.'));
     }
   }
 }

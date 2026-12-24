@@ -1,3 +1,5 @@
+import { tr } from '../../../core/i18n/i18n';
+
 /**
  * Turnos, cuadro de turnos y solicitudes del colaborador (fase07.md §4.3 y
  * §4.4, API de Persona A). Mismos nombres que la API.
@@ -156,52 +158,52 @@ export interface VacationBalance {
 }
 
 export const AREA_LABEL: Record<Area, string> = {
-  housekeeping: 'Limpieza',
-  maintenance: 'Mantenimiento',
-  front_desk: 'Recepción',
-  security: 'Seguridad',
-  admin: 'Administración',
-  other: 'Otra área',
+  housekeeping: tr('Limpieza'),
+  maintenance: tr('Mantenimiento'),
+  front_desk: tr('Recepción'),
+  security: tr('Seguridad'),
+  admin: tr('Administración'),
+  other: tr('Otra área'),
 };
 
 export const REQUEST_LABEL: Record<RequestType, string> = {
-  vacation: 'Vacaciones',
-  leave: 'Permiso',
-  shift_swap: 'Cambio de turno',
+  vacation: tr('Vacaciones'),
+  leave: tr('Permiso'),
+  shift_swap: tr('Cambio de turno'),
 };
 
 export const REQUEST_STATUS: Record<RequestStatus, { label: string; tone: 'warning' | 'info' | 'success' | 'danger' | 'muted' }> = {
-  awaiting_peer: { label: 'Espera al compañero', tone: 'info' },
-  pending: { label: 'Por decidir', tone: 'warning' },
-  approved: { label: 'Aprobada', tone: 'success' },
-  rejected: { label: 'Rechazada', tone: 'danger' },
-  cancelled: { label: 'Cancelada', tone: 'muted' },
+  awaiting_peer: { label: tr('Espera al compañero'), tone: 'info' },
+  pending: { label: tr('Por decidir'), tone: 'warning' },
+  approved: { label: tr('Aprobada'), tone: 'success' },
+  rejected: { label: tr('Rechazada'), tone: 'danger' },
+  cancelled: { label: tr('Cancelada'), tone: 'muted' },
 };
 
 export const LEAVE_LABEL: Record<LeaveReason, string> = {
-  medical: 'Cita médica',
+  medical: tr('Cita médica'),
   igss: 'IGSS',
-  personal: 'Asunto personal',
-  bereavement: 'Fallecimiento de familiar',
-  marriage: 'Matrimonio',
-  birth: 'Nacimiento de hijo',
-  court: 'Citación judicial',
-  study: 'Estudios',
-  other: 'Otro motivo',
+  personal: tr('Asunto personal'),
+  bereavement: tr('Fallecimiento de familiar'),
+  marriage: tr('Matrimonio'),
+  birth: tr('Nacimiento de hijo'),
+  court: tr('Citación judicial'),
+  study: tr('Estudios'),
+  other: tr('Otro motivo'),
 };
 
 /** Colores de turno: fondo suave y tinta (fase07.md §4.3). */
 export const SHIFT_COLORS: Record<ShiftColor, { readonly bg: string; readonly fg: string; readonly label: string }> = {
-  sun: { bg: '#f8e5bd', fg: '#7a4f0e', label: 'Sol' },
-  sky: { bg: '#dbe8f0', fg: '#2c5874', label: 'Cielo' },
-  night: { bg: '#1f3f47', fg: '#e9f1ef', label: 'Noche' },
+  sun: { bg: '#f8e5bd', fg: '#7a4f0e', label: tr('Sol') },
+  sky: { bg: '#dbe8f0', fg: '#2c5874', label: tr('Cielo') },
+  night: { bg: '#1f3f47', fg: '#e9f1ef', label: tr('Noche') },
   teal: { bg: '#dfeae7', fg: '#003841', label: 'Teal' },
-  terracotta: { bg: '#f2d9cb', fg: '#86391a', label: 'Terracota' },
-  sage: { bg: '#d7ead0', fg: '#2f5b33', label: 'Salvia' },
-  sand: { bg: '#ece6d8', fg: '#5a5a52', label: 'Arena' },
-  aqua: { bg: '#c9eef0', fg: '#155e64', label: 'Agua' },
-  olive: { bg: '#e3dbbd', fg: '#5b5220', label: 'Oliva' },
-  slate: { bg: '#d2d7db', fg: '#2f373e', label: 'Pizarra' },
+  terracotta: { bg: '#f2d9cb', fg: '#86391a', label: tr('Terracota') },
+  sage: { bg: '#d7ead0', fg: '#2f5b33', label: tr('Salvia') },
+  sand: { bg: '#ece6d8', fg: '#5a5a52', label: tr('Arena') },
+  aqua: { bg: '#c9eef0', fg: '#155e64', label: tr('Agua') },
+  olive: { bg: '#e3dbbd', fg: '#5b5220', label: tr('Oliva') },
+  slate: { bg: '#d2d7db', fg: '#2f373e', label: tr('Pizarra') },
 };
 
 /**
@@ -209,9 +211,9 @@ export const SHIFT_COLORS: Record<ShiftColor, { readonly bg: string; readonly fg
  * descanso rosado, permiso lila, asueto azul). No se editan en la leyenda.
  */
 export const DAY_STATUS: Record<Exclude<DayKind, 'shift'>, { readonly label: string; readonly short: string; readonly bg: string; readonly fg: string }> = {
-  rest: { label: 'Descanso', short: 'Desc', bg: '#f6d5d3', fg: '#8a2c33' },
-  leave: { label: 'Permiso', short: 'Perm', bg: '#e2d8f0', fg: '#4f3a7a' },
-  holiday: { label: 'Asueto', short: 'Asu', bg: '#cde0f4', fg: '#24507a' },
+  rest: { label: tr('Descanso'), short: tr('Desc'), bg: '#f6d5d3', fg: '#8a2c33' },
+  leave: { label: tr('Permiso'), short: tr('Perm'), bg: '#e2d8f0', fg: '#4f3a7a' },
+  holiday: { label: tr('Asueto'), short: tr('Asu'), bg: '#cde0f4', fg: '#24507a' },
 };
 
 /** Sigla corta de un turno; los del horario semanal no tienen: su hora. */

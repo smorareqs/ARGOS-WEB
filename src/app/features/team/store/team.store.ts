@@ -6,6 +6,7 @@ import { ApiError, toApiError } from '../../../core/http/api-error';
 import { RoleKey } from '../../../core/auth/permissions';
 import { TeamApi } from '../services/team-api.service';
 import { Invitation, InviteDraft, Member, PropertyOption, Role } from '../models/team.model';
+import { tr } from '../../../core/i18n/i18n';
 
 const norm = (s: string) =>
   s
@@ -99,8 +100,8 @@ export class TeamStore {
     const previous = member.role_key;
     await this.run(member.id, async () => {
       this.replace(await this.api.changeRole(member.id, role));
-      this.toast.success(`${firstName(member)} ahora es ${this.roleName(role)}.`, {
-        label: 'Deshacer',
+      this.toast.success(tr('{0} ahora es {1}.', firstName(member), this.roleName(role)), {
+        label: tr('Deshacer'),
         run: () => void this.run(member.id, async () => this.replace(await this.api.changeRole(member.id, previous))),
       });
     });
@@ -110,10 +111,10 @@ export class TeamStore {
     const suspend = member.status === 'active';
     if (suspend) {
       const ok = await this.confirm.ask({
-        title: `¿Suspender a ${member.full_name}?`,
+        title: tr('¿Suspender a {0}?', member.full_name),
         message:
-          'Perderá el acceso a la app y a la web de inmediato y se cerrarán sus sesiones. Sus tareas asignadas quedan sin responsable. Puedes reactivar su acceso después.',
-        confirmLabel: 'Suspender',
+          tr('Perderá el acceso a la app y a la web de inmediato y se cerrarán sus sesiones. Sus tareas asignadas quedan sin responsable. Puedes reactivar su acceso después.'),
+        confirmLabel: tr('Suspender'),
         tone: 'danger',
       });
       if (!ok) return;
@@ -121,27 +122,27 @@ export class TeamStore {
     await this.run(member.id, async () => {
       this.replace(await this.api.setSuspended(member.id, suspend));
       if (suspend) {
-        this.toast.success(`Se suspendió el acceso de ${member.full_name}.`, {
-          label: 'Deshacer',
+        this.toast.success(tr('Se suspendió el acceso de {0}.', member.full_name), {
+          label: tr('Deshacer'),
           run: () => void this.run(member.id, async () => this.replace(await this.api.setSuspended(member.id, false))),
         });
       } else {
-        this.toast.success(`${member.full_name} vuelve a tener acceso.`);
+        this.toast.success(tr('{0} vuelve a tener acceso.', member.full_name));
       }
     });
   }
 
   async revokeSessions(member: Member): Promise<void> {
     const ok = await this.confirm.ask({
-      title: 'Cerrar todas sus sesiones',
-      message: `${member.full_name} tendrá que iniciar sesión de nuevo en todos sus dispositivos.`,
-      confirmLabel: 'Cerrar sesiones',
+      title: tr('Cerrar todas sus sesiones'),
+      message: tr('{0} tendrá que iniciar sesión de nuevo en todos sus dispositivos.', member.full_name),
+      confirmLabel: tr('Cerrar sesiones'),
       tone: 'danger',
     });
     if (!ok) return;
     await this.run(member.id, async () => {
       await this.api.revokeSessions(member.id);
-      this.toast.success('Sesiones cerradas.');
+      this.toast.success(tr('Sesiones cerradas.'));
     });
   }
 
@@ -153,7 +154,7 @@ export class TeamStore {
       this._invitations.update((list) => [inv, ...list]);
       this._justInvited.set(inv.id);
       setTimeout(() => this._justInvited.set(null), 2600);
-      this.toast.success(`Invitación enviada a ${inv.email}.`);
+      this.toast.success(tr('Invitación enviada a {0}.', inv.email));
       return true;
     } catch (err) {
       this._inviteError.set(toApiError(err));
@@ -171,22 +172,22 @@ export class TeamStore {
     await this.run(inv.id, async () => {
       const updated = await this.api.resend(inv.id);
       this._invitations.update((list) => list.map((i) => (i.id === inv.id ? updated : i)));
-      this.toast.success(`Reenviamos la invitación a ${inv.email}. Vence en 7 días.`);
+      this.toast.success(tr('Reenviamos la invitación a {0}. Vence en 7 días.', inv.email));
     });
   }
 
   async revoke(inv: Invitation): Promise<void> {
     const ok = await this.confirm.ask({
-      title: '¿Revocar la invitación?',
-      message: `El enlace que recibió ${inv.email} dejará de funcionar. Podrás invitarle de nuevo cuando quieras.`,
-      confirmLabel: 'Revocar',
+      title: tr('¿Revocar la invitación?'),
+      message: tr('El enlace que recibió {0} dejará de funcionar. Podrás invitarle de nuevo cuando quieras.', inv.email),
+      confirmLabel: tr('Revocar'),
       tone: 'danger',
     });
     if (!ok) return;
     await this.run(inv.id, async () => {
       await this.api.revoke(inv.id);
       this._invitations.update((list) => list.filter((i) => i.id !== inv.id));
-      this.toast.show('Invitación revocada.');
+      this.toast.show(tr('Invitación revocada.'));
     });
   }
 

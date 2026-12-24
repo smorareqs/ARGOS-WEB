@@ -3,6 +3,8 @@ import { ToastService } from '../../../core/services/toast.service';
 import { SessionStore } from '../../../core/store/session.store';
 import { toApiError } from '../../../core/http/api-error';
 import { Goal, Incentive, MetricsApi, MetricsBoard, MetricsRange } from '../services/metrics-api.service';
+import { tr } from '../../../core/i18n/i18n';
+import { plural } from '../../../shared/utils/plural';
 
 /** Tienda de Métricas (W-K1, W-K2). Vive con la pantalla. */
 @Injectable()
@@ -56,7 +58,7 @@ export class MetricsStore {
     this._busy.set(true);
     try {
       this._incentives.set(await this.api.decide(ids, status));
-      this.toast.success(`${ids.length} ${ids.length === 1 ? 'incentivo' : 'incentivos'} ${status === 'approved' ? 'aprobados: entran en la próxima nómina' : 'rechazados'}.`);
+      this.toast.success(`${plural(ids.length, 'incentivo', 'incentivos')} ${status === 'approved' ? tr('aprobados: entran en la próxima nómina') : tr('rechazados')}.`);
       return true;
     } catch (err) {
       this.toast.error(toApiError(err).detail);

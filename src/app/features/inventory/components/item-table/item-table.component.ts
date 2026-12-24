@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
 import { CATEGORY_LABEL, Item, ItemCategory } from '../../models/inventory.model';
 import { DimIconComponent, DimIconName } from '../../../../shared/atoms/dim-icon/dim-icon.component';
 import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
+import { tr } from '../../../../core/i18n/i18n';
 
 /** Color y objeto de cada categoría (también los usan los filtros de la página). */
 export const CATEGORY_META: Record<ItemCategory, { dim: DimIconName; bg: string; ink: string; dot: string }> = {
@@ -15,10 +16,10 @@ export const CATEGORY_META: Record<ItemCategory, { dim: DimIconName; bg: string;
 type Level = 'out' | 'low' | 'ok' | 'free';
 export type ItemSort = 'urgency' | 'name' | 'stock';
 const LEVEL: Record<Level, { label: string; rank: number }> = {
-  out: { label: 'Agotado', rank: 0 },
-  low: { label: 'Bajo mínimo', rank: 1 },
-  ok: { label: 'En orden', rank: 2 },
-  free: { label: 'Sin mínimo', rank: 3 },
+  out: { label: tr('Agotado'), rank: 0 },
+  low: { label: tr('Bajo mínimo'), rank: 1 },
+  ok: { label: tr('En orden'), rank: 2 },
+  free: { label: tr('Sin mínimo'), rank: 3 },
 };
 
 /**
@@ -35,10 +36,10 @@ const LEVEL: Record<Level, { label: string; rank: number }> = {
   template: `
     <div class="box overflow-hidden rounded-card border border-border-card bg-surface shadow-e1">
       <div class="head flex items-center gap-4 border-b border-divider px-5 py-2.5 text-[10.5px] uppercase tracking-[1px] text-text-secondary">
-        <span class="flex-1">Artículo</span>
-        <span class="hidden w-[150px] lg:block">Categoría</span>
-        <span class="hidden w-[260px] md:block">Nivel</span>
-        <span class="w-[92px] text-right">Existencia</span>
+        <span class="flex-1">{{ tr('Artículo') }}</span>
+        <span class="hidden w-[150px] lg:block">{{ tr('Categoría') }}</span>
+        <span class="hidden w-[260px] md:block">{{ tr('Nivel') }}</span>
+        <span class="w-[92px] text-right">{{ tr('Existencia') }}</span>
         <span class="hidden w-4 sm:block"></span>
       </div>
       @if (loading()) {
@@ -114,6 +115,7 @@ const LEVEL: Record<Level, { label: string; rank: number }> = {
   `,
 })
 export class ItemTableComponent {
+  protected readonly tr = tr;
   readonly items = input.required<readonly Item[]>();
   readonly loading = input(false);
   readonly clickable = input(true);
@@ -128,12 +130,12 @@ export class ItemTableComponent {
         item,
         level,
         label: LEVEL[level].label,
-        note: item.min > 0 ? (item.total < item.min ? `faltan ${item.min - item.total} · mín ${item.min}` : `mín ${item.min}`) : '',
+        note: item.min > 0 ? (item.total < item.min ? tr('faltan {0} · mín {1}', item.min - item.total, item.min) : tr('mín {0}', item.min)) : '',
         fill: (item.total / max) * 100,
         tick: (item.min / max) * 100,
         meta: CATEGORY_META[item.category],
         cat: CATEGORY_LABEL[item.category],
-        short: level === 'low' ? `faltan ${item.min - item.total}` : LEVEL[level].label,
+        short: level === 'low' ? tr('faltan {0}', item.min - item.total) : LEVEL[level].label,
       };
     });
     const s = this.sort();
