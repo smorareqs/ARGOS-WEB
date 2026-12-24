@@ -18,7 +18,7 @@ import { ButtonComponent } from '../../../../shared/atoms/button/button.componen
 import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
 import { SelectComponent } from '../../../../shared/atoms/select/select.component';
 import { addDays, mondayOf, toDayKey } from '../../../../shared/utils/time';
-import { tr } from '../../../../core/i18n/i18n';
+import { isOne, tr } from '../../../../core/i18n/i18n';
 
 const WEEKDAYS = [tr('lun'), tr('mar'), tr('mié'), tr('jue'), tr('vie'), tr('sáb'), tr('dom')];
 const MOVE_REASONS = [tr('Cambio de turno'), tr('Huésped salió tarde'), tr('Llegada adelantada'), tr('Balancear carga')];
@@ -53,7 +53,7 @@ const MOVE_REASONS = [tr('Cambio de turno'), tr('Huésped salió tarde'), tr('Ll
     <app-page-header
       [title]="tr('Itinerario')"
       [eyebrow]="tr('Operación')"
-      [subtitle]="store.loading() ? tr('Cargando el plan de la semana…') : tr('Hoy: {0} de {1} tareas hechas · {2}{3} · {4} por validar', s.done, s.total, s.late, (s.late === 1 ? tr(' retrasada') : tr(' retrasadas')), s.toValidate)"
+      [subtitle]="store.loading() ? tr('Cargando el plan de la semana…') : tr('Hoy: {0} de {1} tareas hechas · {2}{3} · {4} por validar', s.done, s.total, s.late, (isOne(s.late) ? tr(' retrasada') : tr(' retrasadas')), s.toValidate)"
     >
       <app-button *argosCan="'tasks.manage'" variant="tertiary" [loading]="store.busy() === 'generate'" (pressed)="store.generate(monday())">
         <app-icon name="refresh" [size]="16" /> {{ tr('Generar desde reservas') }}
@@ -171,6 +171,7 @@ const MOVE_REASONS = [tr('Cambio de turno'), tr('Huésped salió tarde'), tr('Ll
 })
 export class ItineraryComponent {
   protected readonly tr = tr;
+  protected readonly isOne = isOne;
   protected readonly store = inject(ItineraryStore);
   private readonly router = inject(Router);
   private readonly confirm = inject(ConfirmService);
@@ -253,7 +254,7 @@ export class ItineraryComponent {
     const unassigned = count(null);
     return [
       { id: null, title: tr('Sin asignar'), subtitle: unassigned ? tr('{0} por asignar', unassigned) : tr('Todo asignado'), kind: 'unassigned' as const },
-      ...this.store.people().map((p) => ({ id: p.id, title: p.name, subtitle: `${count(p.id)} ${count(p.id) === 1 ? tr('tarea') : tr('tareas')} · ${p.role}`, initials: p.initials, kind: 'person' as const })),
+      ...this.store.people().map((p) => ({ id: p.id, title: p.name, subtitle: `${count(p.id)} ${isOne(count(p.id)) ? tr('tarea') : tr('tareas')} · ${p.role}`, initials: p.initials, kind: 'person' as const })),
     ];
   });
 

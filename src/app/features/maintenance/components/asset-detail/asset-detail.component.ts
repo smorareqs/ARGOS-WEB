@@ -221,6 +221,6 @@ export class AssetDetailComponent {
   }
 
   protected size(bytes: number): string {
-    return bytes >= 1_048_576 ? `${(bytes / 1_048_576).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
+    return bytes >= 1_048_576 ? `${(bytes / 1_048_576).toFixed(1)} ${tr('MB')}` : `${Math.max(1, Math.round(bytes / 1024))} ${tr('KB')}`;
   }
 }

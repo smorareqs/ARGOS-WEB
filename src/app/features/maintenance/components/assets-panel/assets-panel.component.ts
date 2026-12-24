@@ -66,7 +66,7 @@ import { tr } from '../../../../core/i18n/i18n';
                 <span class="hidden w-[160px] md:block">
                   <span class="pill"><span class="dot"></span>{{ s(a).label }}</span>
                   @if (a.open_tickets) {
-                    <span class="mt-1 flex items-center gap-1 text-[11px] font-bold text-danger"><app-icon name="maintenance" [size]="12" />{{ a.open_tickets }} {{ a.open_tickets === 1 ? tr('abierta') : tr('abiertas') }}</span>
+                    <span class="mt-1 flex items-center gap-1 text-[11px] font-bold text-danger"><app-icon name="maintenance" [size]="12" />{{ a.open_tickets }} {{ a.open_tickets === 1 ? tr('abierta##incidencia') : tr('abiertas') }}</span>
                   }
                 </span>
                 <span class="hidden w-[150px] md:block">

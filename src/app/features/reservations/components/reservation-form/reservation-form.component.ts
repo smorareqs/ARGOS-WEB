@@ -170,7 +170,7 @@ export class ReservationFormComponent implements OnInit {
   protected readonly channelHint = computed(() => {
     const c = this.channel();
     if (!c) return null;
-    const dep = c.requires_deposit ? tr('pide depósito{0}', c.default_deposit_amount ? tr(' de {0}', gtq(c.default_deposit_amount, 0)) : '') : tr('sin depósito');
+    const dep = c.requires_deposit ? tr('pide depósito{0}', c.default_deposit_amount ? tr(' de {0}##reservas', gtq(c.default_deposit_amount, 0)) : '') : tr('sin depósito');
     return `${dep[0].toUpperCase()}${dep.slice(1)} · ${c.has_checkin ? tr('registro de huéspedes en el check-in') : tr('sin check-in formal')}`;
   });
   protected readonly nights = computed(() => nightsBetween(this.fIn(), this.fOut()));
@@ -187,7 +187,7 @@ export class ReservationFormComponent implements OnInit {
     const me = this.editing()?.id;
     const hit = this.store.reservations().find((r) => r.id !== me && r.property_id === prop && isLive(r)
       && overlaps(r, { check_in_date: this.fIn(), check_out_date: this.fOut() }));
-    return hit ? tr('Se cruza con {0}{1}.', hit.code, hit.guest_name ? tr(' de {0}', hit.guest_name) : '') : null;
+    return hit ? tr('Se cruza con {0}{1}.', hit.code, hit.guest_name ? tr(' de {0}##reservas', hit.guest_name) : '') : null;
   });
 
   protected readonly generalError = computed(() => {

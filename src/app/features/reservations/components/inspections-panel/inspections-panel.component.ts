@@ -74,7 +74,7 @@ const AREAS = [tr('Sala'), tr('Cocina'), tr('Comedor'), tr('Dormitorio principal
             @if (findingFor() === insp.id) {
               <div class="mt-3 grid gap-3 border-t border-divider pt-3">
                 <div class="grid grid-cols-[1fr_auto] gap-3">
-                  <app-form-field [label]="tr('Área')" for="if-area">
+                  <app-form-field [label]="tr('Área##de la propiedad')" for="if-area">
                     <input id="if-area" class="field-native" list="if-areas" maxlength="64" [placeholder]="tr('Sala, cocina, baño…')" [value]="fArea()" (input)="fArea.set($any($event.target).value)" />
                     <datalist id="if-areas">@for (a of areas; track a) { <option [value]="a"></option> }</datalist>
                   </app-form-field>

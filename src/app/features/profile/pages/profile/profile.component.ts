@@ -74,7 +74,7 @@ type Tab = 'datos' | 'seguridad' | 'sesiones';
                   <app-input type="email" icon="mail" inputId="pf-email" [value]="u.email" [disabled]="true" />
                 </app-form-field>
                 <app-form-field [label]="tr('Idioma')" [hint]="tr('El del panel, tus avisos y tus correos.')" class="sm:col-span-2">
-                  <app-segmented [options]="languages" [(value)]="lang" [ariaLabel]="tr('Idioma')" class="w-full max-w-[280px]" />
+                  <app-segmented [options]="languages" [(value)]="lang" [ariaLabel]="tr('Idioma')" class="w-full max-w-[400px]" />
                 </app-form-field>
               </div>
               <div class="mt-6 flex justify-end">

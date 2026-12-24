@@ -105,7 +105,7 @@ const COL = 92;
                       <span class="mt-0.5 block truncate text-[10.5px] opacity-80">{{ tr('{0} · sale {1}', a.property_code, (asDate(a.to) | date: 'EEE d')) }}</span>
                     </span>
                   } @else {
-                    <span class="text-[10.5px] opacity-70">{{ s.blocked ? tr('Bloqueado') : s.kind === 'visitor' ? tr('Visitas') : s.kind === 'staff' ? tr('Personal') : tr('Libre') }}</span>
+                    <span class="block max-w-full truncate text-[10.5px] opacity-70">{{ s.blocked ? tr('Bloqueado') : s.kind === 'visitor' ? tr('Visitas') : s.kind === 'staff' ? tr('Personal') : tr('Libre') }}</span>
                   }
                 </button>
               }
@@ -210,7 +210,9 @@ const COL = 92;
     </app-drawer>
   `,
   styles: `
-    .lot { padding: 14px; border-radius: 10px; background: #eceae3; }
+    /* En teléfono el plano se desliza de lado: con seis plazas por fila no caben la placa ni el estado. */
+    .lot { padding: 14px; border-radius: 10px; background: #eceae3; overflow-x: auto; }
+    .lot > * { min-width: 480px; }
     .lane { height: 34px; border-top: 2px dashed #d6d2c6; border-bottom: 2px dashed #d6d2c6; }
     .space { min-height: 88px; background: #fff; border: 1.5px dashed #cfcabd; color: var(--color-text-body); transition: transform var(--spring-snappy-dur) var(--spring-snappy), box-shadow var(--dur-fast); }
     .space.is-top { border-bottom-width: 4px; border-bottom-style: solid; border-bottom-color: #d9d4c8; }

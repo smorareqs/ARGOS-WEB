@@ -3,7 +3,7 @@ import { AvatarComponent } from '../../../../shared/atoms/avatar/avatar.componen
 import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
 import { DimIconComponent } from '../../../../shared/atoms/dim-icon/dim-icon.component';
 import { STATUS_META, TYPE_META, Task, TaskType, isLate, progress } from '../../models/task.model';
-import { tr } from '../../../../core/i18n/i18n';
+import { isOne, tr } from '../../../../core/i18n/i18n';
 
 export interface WeekRow {
   /** id de persona o propiedad; `null` = fila "Sin asignar". */
@@ -68,7 +68,7 @@ type Badge = 'late' | 'validated' | 'done' | 'progress' | 'returned' | 'none';
             <div class="flex items-baseline gap-2">
               <span class="font-display text-[24px] font-semibold leading-tight text-primary">{{ d.day }}</span>
               @if (perDay()[d.key]; as n) {
-                <span class="text-[11px] text-text-secondary">{{ n }} {{ n === 1 ? tr('tarea') : tr('tareas') }}</span>
+                <span class="text-[11px] text-text-secondary">{{ n }} {{ isOne(n) ? tr('tarea') : tr('tareas') }}</span>
               }
             </div>
           </div>
@@ -190,6 +190,7 @@ type Badge = 'late' | 'validated' | 'done' | 'progress' | 'returned' | 'none';
 })
 export class WeekBoardComponent {
   protected readonly tr = tr;
+  protected readonly isOne = isOne;
   readonly days = input.required<readonly WeekDay[]>();
   readonly rows = input.required<readonly WeekRow[]>();
   readonly tasks = input.required<readonly Task[]>();

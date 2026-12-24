@@ -13,9 +13,11 @@ export interface HeaderFact {
 }
 
 /** Frases que, en un subtítulo partido por " · ", piden atención (en cada idioma). */
-const WARN = LANG === 'en'
-  ? /unassigned|overdue|to decide|\blate\b|below minimum|awaiting|without access|to approve|pending/i
-  : /sin responsable|sin asignar|vencid|por decidir|retrasad|bajo m[ií]nimo|esperando|sin acceso|por validar|pendiente/i;
+const WARN = {
+  es: /sin responsable|sin asignar|vencid|por decidir|retrasad|bajo m[ií]nimo|esperando|sin acceso|por validar|pendiente/i,
+  en: /unassigned|overdue|to decide|\blate\b|below minimum|awaiting|without access|to approve|pending/i,
+  fr: /sans responsable|sans équipe|à attribuer|non attribué|dépassé|à décider|en retard|sous le minimum|en attente|sans accès|à valider|à approuver/i,
+}[LANG];
 
 /**
  * Molécula · cabecera de página (2026-12-07). Es una banda blanca a todo el

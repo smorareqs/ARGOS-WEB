@@ -159,7 +159,7 @@ cargar, sin saltos de layout).
   Solo las de Commons llevan lugar ("Antigua Guatemala").
 * La captura del panel (`public/images/producto/panel-inicio.webp`) es la pantalla real de
   `/inicio` con datos de demo, tomada a 2x. Hay que volver a tomarla cuando cambie el panel, y también la
-  de la landing en inglés (`panel-inicio-en.webp`).
+  de la landing en inglés y en francés (`panel-inicio-en.webp`, `panel-inicio-fr.webp`).
 
 ## Ilustraciones de propiedades
 
@@ -756,18 +756,23 @@ casillas, agrupadas por área, solo para editarlo.
 
 ## Idiomas (2026-12-23)
 
-El cliente pidió poder cambiar de idioma. El panel, la landing y el acceso están en español e inglés.
+El cliente pidió poder cambiar de idioma. El panel, la landing y el acceso están en español, inglés y francés.
 
-* **El botón dice el otro idioma, en su propia lengua** ("English", "Español") con un globo. No hay banderas:
-  un idioma no es un país. Está en la cabecera de la landing, en el acceso, en el menú de la persona y en
-  Mi perfil.
+* **Un globo con el idioma actual abre la lista**, cada uno en su propia lengua y con una marca en el que se usa.
+  Con dos idiomas bastaba un botón que decía el otro; con tres hace falta elegir. No hay banderas: un idioma no
+  es un país. Está en la cabecera de la landing y en el acceso; en el menú de la persona salen los otros dos, y
+  en Mi perfil se escoge entre los tres.
 * **Lo que manda es la cuenta.** El idioma elegido se guarda en ella y vale en cualquier navegador, en los
   avisos y en los correos. Antes de entrar se guarda en el navegador y pasa a la cuenta al iniciar sesión.
 * **Inglés sencillo y con las mismas reglas:** frases cortas, verbo en el botón. Escritura estadounidense,
   con reloj de 24 horas y el día antes del mes, como el resto del panel. Bono 14, Aguinaldo e IGSS no se traducen.
 * **No se traduce lo que escribe la empresa**: nombres, notas, tareas y formatos quedan como los escribieron.
-* **El inglés suele ser más corto, pero no siempre.** Las etiquetas de estado se cortan con "…" en vez de
-  empujar la ficha.
+* **Francés de "vous"**, con palabras del oficio: logement, voyageur, ménage, caution, prestataire. No lo ha
+  revisado una persona de lengua francesa.
+* **El inglés suele ser más corto; el francés, más largo.** Las etiquetas de estado se cortan con "…" en vez de
+  empujar la ficha. El menú de la landing aparece desde 1280 px, porque en francés no cabía a 1024.
+* **El plano de Parqueos se desliza de lado en el teléfono** (2026-12-23): con seis plazas por fila no cabían la
+  placa ni el estado en ningún idioma.
 
 ## Pendiente de decidir
 

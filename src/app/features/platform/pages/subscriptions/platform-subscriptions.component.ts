@@ -171,7 +171,7 @@ export class PlatformSubscriptionsComponent {
   protected readonly invoices = signal<readonly Invoice[] | null>(null);
   protected readonly money = (v: number) => priceLabel(v);
   protected readonly filters = [
-    { value: '', label: tr('Todas') },
+    { value: '', label: tr('Todas##suscripciones') },
     { value: 'suspended', label: tr('Suspendidas') },
     { value: 'past_due', label: tr('Vencidas') },
     { value: 'trialing', label: tr('En prueba') },

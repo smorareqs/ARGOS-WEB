@@ -316,7 +316,7 @@ export const TICKET_STATUS: Record<TicketStatus, { label: string; column: string
   open: { label: tr('Nueva'), column: tr('Nuevas'), tone: 'danger', color: 'var(--color-danger)' },
   assigned: { label: tr('Asignada'), column: tr('Asignadas'), tone: 'info', color: 'var(--color-teal-muted)' },
   in_progress: { label: tr('En curso'), column: tr('En curso'), tone: 'warning', color: 'var(--color-secondary)' },
-  resolved: { label: tr('Resuelta'), column: tr('Resueltas'), tone: 'success', color: 'var(--color-success)' },
+  resolved: { label: tr('Resuelta'), column: tr('Resueltas##incidencias'), tone: 'success', color: 'var(--color-success)' },
   closed: { label: tr('Cerrada'), column: tr('Cerradas'), tone: 'muted', color: 'var(--color-text-muted)' },
   rejected: { label: tr('Rechazada##incidencia'), column: tr('Rechazadas'), tone: 'muted', color: 'var(--color-text-muted)' },
 };

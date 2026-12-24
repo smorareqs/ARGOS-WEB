@@ -34,8 +34,8 @@ const MONTHS = [tr('enero'), tr('febrero'), tr('marzo'), tr('abril'), tr('mayo')
       <app-form-field [label]="tr('Horas por día')" for="c-hours" [hint]="tr('Jornada cuando alguien no tiene horario cargado.')">
         <input id="c-hours" type="number" min="1" max="24" class="field-native tabular" [value]="hours()" (input)="hours.set($any($event.target).value)" />
       </app-form-field>
-      <div class="flex items-center justify-between gap-3 md:col-span-2">
-        <p class="text-[12px] text-text-secondary">{{ tr('Aplica desde el próximo cálculo; los períodos cerrados no cambian.') }}</p>
+      <div class="flex flex-wrap items-center justify-between gap-3 md:col-span-2">
+        <p class="min-w-[220px] flex-1 text-[12px] text-text-secondary">{{ tr('Aplica desde el próximo cálculo; los períodos cerrados no cambian.') }}</p>
         <app-button variant="primary" type="submit" [loading]="store.busy() === 'settings'">{{ tr('Guardar configuración') }}</app-button>
       </div>
     </form>
