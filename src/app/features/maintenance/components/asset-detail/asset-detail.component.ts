@@ -8,6 +8,7 @@ import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
 import { BadgeComponent } from '../../../../shared/atoms/badge/badge.component';
 import { SelectComponent } from '../../../../shared/atoms/select/select.component';
 import { dayKey, gtq } from '../../../../shared/utils/time';
+import { LOCALE, tr } from '../../../../core/i18n/i18n';
 
 /**
  * Ficha del activo (drawer de W-G2): datos y garantía, estado (cambiarlo
@@ -27,17 +28,17 @@ import { dayKey, gtq } from '../../../../shared/utils/time';
           <div class="min-w-0 flex-1">
             <div class="text-[11px] uppercase tracking-[1.4px] text-secondary">{{ cat[a.category].label }}</div>
             <h2 class="mt-0.5 font-display text-[22px] font-semibold leading-tight text-primary">{{ a.name }}</h2>
-            <p class="mt-1 text-[12.5px] text-text-secondary"><span class="font-bold text-primary" [class.font-mono]="!!a.property_code">{{ where(a) }}</span>{{ a.property_name ? ' · ' + a.property_name : a.building_name && !a.property_id ? ' · edificio completo' : '' }}</p>
+            <p class="mt-1 text-[12.5px] text-text-secondary"><span class="font-bold text-primary" [class.font-mono]="!!a.property_code">{{ where(a) }}</span>{{ a.property_name ? ' · ' + a.property_name : a.building_name && !a.property_id ? tr(' · edificio completo') : '' }}</p>
           </div>
         </div>
 
         <div class="mt-5 flex flex-wrap items-center gap-3">
           @if (store.canManage()) {
-            <app-select class="w-[220px]" [compact]="true" [options]="statusOptions" [value]="a.status" (changed)="setStatus($any($event))" ariaLabel="Estado del activo" />
+            <app-select class="w-[220px]" [compact]="true" [options]="statusOptions" [value]="a.status" (changed)="setStatus($any($event))" [ariaLabel]="tr('Estado del activo')" />
           } @else {
             <app-badge [tone]="st[a.status].tone">{{ st[a.status].label }}</app-badge>
           }
-          @if (a.status !== 'operational') { <span class="text-[12px] text-text-secondary">Tiene una alerta abierta mientras no opere.</span> }
+          @if (a.status !== 'operational') { <span class="text-[12px] text-text-secondary">{{ tr('Tiene una alerta abierta mientras no opere.') }}</span> }
         </div>
 
         <dl class="mt-5 grid grid-cols-2 gap-x-5 gap-y-3.5 rounded-card border border-border-card p-4 text-[13px]">
@@ -46,19 +47,19 @@ import { dayKey, gtq } from '../../../../shared/utils/time';
           }
         </dl>
         <div class="mt-3 grid grid-cols-3 gap-3 text-center">
-          <div class="rounded-card bg-surface-soft p-3"><div class="tabular font-display text-[20px] font-semibold text-primary">{{ a.open_tickets }}</div><div class="text-[11px] text-text-secondary">abiertas</div></div>
-          <div class="rounded-card bg-surface-soft p-3"><div class="tabular font-display text-[20px] font-semibold text-primary">{{ a.tickets_count }}</div><div class="text-[11px] text-text-secondary">incidencias</div></div>
-          <div class="rounded-card bg-surface-soft p-3"><div class="tabular font-display text-[20px] font-semibold text-primary">{{ money(a.cost_year) }}</div><div class="text-[11px] text-text-secondary">gasto del año</div></div>
+          <div class="rounded-card bg-surface-soft p-3"><div class="tabular font-display text-[20px] font-semibold text-primary">{{ a.open_tickets }}</div><div class="text-[11px] text-text-secondary">{{ tr('abiertas') }}</div></div>
+          <div class="rounded-card bg-surface-soft p-3"><div class="tabular font-display text-[20px] font-semibold text-primary">{{ a.tickets_count }}</div><div class="text-[11px] text-text-secondary">{{ tr('incidencias') }}</div></div>
+          <div class="rounded-card bg-surface-soft p-3"><div class="tabular font-display text-[20px] font-semibold text-primary">{{ money(a.cost_year) }}</div><div class="text-[11px] text-text-secondary">{{ tr('gasto del año') }}</div></div>
         </div>
         @if (a.notes) { <p class="mt-3 whitespace-pre-line text-[13px] text-text-body">{{ a.notes }}</p> }
 
         <!-- Documentos -->
         <section class="mt-7">
           <div class="mb-2 flex items-center justify-between">
-            <h3 class="text-[12px] font-bold uppercase tracking-[1px] text-text-secondary">Documentos</h3>
+            <h3 class="text-[12px] font-bold uppercase tracking-[1px] text-text-secondary">{{ tr('Documentos') }}</h3>
             @if (store.canManage()) {
               <label class="upload inline-flex cursor-pointer items-center gap-1.5 rounded-field px-2.5 py-1.5 text-[12px] font-bold" [class.opacity-60]="store.busy() === 'document'">
-                <app-icon name="upload" [size]="14" /> {{ store.busy() === 'document' ? 'Subiendo…' : 'Adjuntar' }}
+                <app-icon name="upload" [size]="14" /> {{ store.busy() === 'document' ? tr('Subiendo…') : tr('Adjuntar') }}
                 <input type="file" class="sr-only" accept="application/pdf,image/png,image/jpeg,image/webp" [disabled]="store.busy() === 'document'" (change)="attach($event)" />
               </label>
             }
@@ -73,21 +74,21 @@ import { dayKey, gtq } from '../../../../shared/utils/time';
                     <span class="text-[11.5px] text-text-secondary">{{ size(d.size_bytes) }} · {{ d.created_at | date: 'd MMM y' }}</span>
                   </a>
                   @if (store.canManage()) {
-                    <app-button variant="icon" size="sm" [ariaLabel]="'Quitar ' + d.name" (pressed)="remove(d.file_id, d.name)"><app-icon name="trash" [size]="15" /></app-button>
+                    <app-button variant="icon" size="sm" [ariaLabel]="tr('Quitar {0}', d.name)" (pressed)="remove(d.file_id, d.name)"><app-icon name="trash" [size]="15" /></app-button>
                   }
                 </li>
               }
             </ul>
           } @else {
-            <p class="rounded-card bg-surface-soft px-4 py-3 text-[12.5px] text-text-secondary">Sube el manual, la garantía o la factura (PDF o foto, hasta 15 MB).</p>
+            <p class="rounded-card bg-surface-soft px-4 py-3 text-[12.5px] text-text-secondary">{{ tr('Sube el manual, la garantía o la factura (PDF o foto, hasta 15 MB).') }}</p>
           }
         </section>
 
         <!-- Preventivos -->
         <section class="mt-7">
           <div class="mb-2 flex items-center justify-between">
-            <h3 class="text-[12px] font-bold uppercase tracking-[1px] text-text-secondary">Preventivos</h3>
-            @if (store.canManage()) { <app-button variant="link" size="sm" (pressed)="newPlan.emit(a.id)"><app-icon name="plus" [size]="14" /> Nuevo</app-button> }
+            <h3 class="text-[12px] font-bold uppercase tracking-[1px] text-text-secondary">{{ tr('Preventivos') }}</h3>
+            @if (store.canManage()) { <app-button variant="link" size="sm" (pressed)="newPlan.emit(a.id)"><app-icon name="plus" [size]="14" /> {{ tr('Nuevo') }}</app-button> }
           </div>
           @if (a.plans.length) {
             <ul class="flex flex-col gap-2">
@@ -107,15 +108,15 @@ import { dayKey, gtq } from '../../../../shared/utils/time';
               }
             </ul>
           } @else {
-            <p class="rounded-card bg-surface-soft px-4 py-3 text-[12.5px] text-text-secondary">Sin preventivo. Agrégale uno y el sistema crea su incidencia antes de que toque.</p>
+            <p class="rounded-card bg-surface-soft px-4 py-3 text-[12.5px] text-text-secondary">{{ tr('Sin preventivo. Agrégale uno y el sistema crea su incidencia antes de que toque.') }}</p>
           }
         </section>
 
         <!-- Incidencias -->
         <section class="mt-7">
           <div class="mb-2 flex items-center justify-between">
-            <h3 class="text-[12px] font-bold uppercase tracking-[1px] text-text-secondary">Incidencias</h3>
-            @if (store.canReport() && a.property_id) { <app-button variant="link" size="sm" (pressed)="report.emit(a)"><app-icon name="plus" [size]="14" /> Reportar</app-button> }
+            <h3 class="text-[12px] font-bold uppercase tracking-[1px] text-text-secondary">{{ tr('Incidencias') }}</h3>
+            @if (store.canReport() && a.property_id) { <app-button variant="link" size="sm" (pressed)="report.emit(a)"><app-icon name="plus" [size]="14" /> {{ tr('Reportar') }}</app-button> }
           </div>
           @if (a.tickets.length) {
             <ul class="divide-y divide-divider rounded-card border border-border-card">
@@ -131,15 +132,15 @@ import { dayKey, gtq } from '../../../../shared/utils/time';
               }
             </ul>
           } @else {
-            <p class="rounded-card bg-surface-soft px-4 py-3 text-[12.5px] text-text-secondary">Nunca ha fallado.</p>
+            <p class="rounded-card bg-surface-soft px-4 py-3 text-[12.5px] text-text-secondary">{{ tr('Nunca ha fallado.') }}</p>
           }
         </section>
       </div>
 
       @if (store.canManage()) {
         <div class="material-glass sticky bottom-0 flex flex-wrap justify-end gap-2.5 border-t border-divider px-6 py-4">
-          <app-button variant="ghost" (pressed)="toggleActive()">{{ a.is_active ? 'Dar de baja' : 'Reactivar' }}</app-button>
-          <app-button variant="secondary" (pressed)="edit.emit(a)"><app-icon name="pencil" [size]="15" /> Editar</app-button>
+          <app-button variant="ghost" (pressed)="toggleActive()">{{ a.is_active ? tr('Dar de baja') : tr('Reactivar') }}</app-button>
+          <app-button variant="secondary" (pressed)="edit.emit(a)"><app-icon name="pencil" [size]="15" /> {{ tr('Editar') }}</app-button>
         </div>
       }
     </div>
@@ -154,6 +155,7 @@ import { dayKey, gtq } from '../../../../shared/utils/time';
   `,
 })
 export class AssetDetailComponent {
+  protected readonly tr = tr;
   protected readonly store = inject(MaintenanceStore);
   private readonly confirm = inject(ConfirmService);
 
@@ -176,17 +178,17 @@ export class AssetDetailComponent {
 
   protected readonly facts = computed(() => {
     const a = this.asset();
-    const fmt = (d: string | null) => (d ? new Date(`${d}T12:00:00`).toLocaleDateString('es-GT', { day: 'numeric', month: 'short', year: 'numeric' }) : '—');
+    const fmt = (d: string | null) => (d ? new Date(`${d}T12:00:00`).toLocaleDateString(LOCALE, { day: 'numeric', month: 'short', year: 'numeric' }) : '—');
     const warrantyOver = !!a.warranty_until && a.warranty_until < dayKey();
     return [
-      { label: 'Marca', value: a.brand ?? '—', bad: false },
-      { label: 'Modelo', value: a.model ?? '—', bad: false },
-      { label: 'Serie', value: a.serial ?? '—', bad: false },
-      { label: 'Ubicación', value: a.location ?? '—', bad: false },
-      { label: 'Instalado', value: fmt(a.installed_at), bad: false },
-      { label: warrantyOver ? 'Garantía vencida' : 'Garantía hasta', value: fmt(a.warranty_until), bad: warrantyOver },
-      { label: 'Proveedor', value: a.vendor_name ?? '—', bad: false },
-      { label: 'Próximo preventivo', value: fmt(a.next_due_at), bad: !!a.next_due_at && a.next_due_at < dayKey() },
+      { label: tr('Marca'), value: a.brand ?? '—', bad: false },
+      { label: tr('Modelo'), value: a.model ?? '—', bad: false },
+      { label: tr('Serie'), value: a.serial ?? '—', bad: false },
+      { label: tr('Ubicación'), value: a.location ?? '—', bad: false },
+      { label: tr('Instalado'), value: fmt(a.installed_at), bad: false },
+      { label: warrantyOver ? tr('Garantía vencida') : tr('Garantía hasta'), value: fmt(a.warranty_until), bad: warrantyOver },
+      { label: tr('Proveedor'), value: a.vendor_name ?? '—', bad: false },
+      { label: tr('Próximo preventivo'), value: fmt(a.next_due_at), bad: !!a.next_due_at && a.next_due_at < dayKey() },
     ];
   });
 
@@ -198,8 +200,8 @@ export class AssetDetailComponent {
     const a = this.asset();
     if (a.is_active) {
       const ok = await this.confirm.ask({
-        title: `Dar de baja ${a.name}`, message: 'Deja de aparecer al reportar y sus preventivos se pausan. Conserva su historial.',
-        confirmLabel: 'Dar de baja', tone: 'danger',
+        title: tr('Dar de baja {0}', a.name), message: tr('Deja de aparecer al reportar y sus preventivos se pausan. Conserva su historial.'),
+        confirmLabel: tr('Dar de baja'), tone: 'danger',
       });
       if (!ok) return;
     }
@@ -214,7 +216,7 @@ export class AssetDetailComponent {
   }
 
   protected async remove(fileId: string, name: string): Promise<void> {
-    const ok = await this.confirm.ask({ title: 'Quitar documento', message: `${name} deja de estar en la ficha.`, confirmLabel: 'Quitar', tone: 'danger' });
+    const ok = await this.confirm.ask({ title: tr('Quitar documento'), message: tr('{0} deja de estar en la ficha.', name), confirmLabel: tr('Quitar'), tone: 'danger' });
     if (ok) void this.store.removeDocument(this.asset().id, fileId);
   }
 

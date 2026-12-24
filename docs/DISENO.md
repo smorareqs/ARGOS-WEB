@@ -158,7 +158,8 @@ cargar, sin saltos de layout).
 * Las fotos de Unsplash no muestran lugares reales de Guatemala: no se rotulan con ubicación.
   Solo las de Commons llevan lugar ("Antigua Guatemala").
 * La captura del panel (`public/images/producto/panel-inicio.webp`) es la pantalla real de
-  `/inicio` con datos de demo, tomada a 2x. Hay que volver a tomarla cuando cambie el panel.
+  `/inicio` con datos de demo, tomada a 2x. Hay que volver a tomarla cuando cambie el panel, y también la
+  de la landing en inglés (`panel-inicio-en.webp`).
 
 ## Ilustraciones de propiedades
 
@@ -752,6 +753,21 @@ casillas, agrupadas por área, solo para editarlo.
   blanca (`.surface-lead`) queda para el único bloque que manda en cada pestaña.
 * **Precio "—"** donde aún no hay precio, con una sola nota al pie: "Los precios están por definirse: por
   ahora no se cobra nada."
+
+## Idiomas (2026-12-23)
+
+El cliente pidió poder cambiar de idioma. El panel, la landing y el acceso están en español e inglés.
+
+* **El botón dice el otro idioma, en su propia lengua** ("English", "Español") con un globo. No hay banderas:
+  un idioma no es un país. Está en la cabecera de la landing, en el acceso, en el menú de la persona y en
+  Mi perfil.
+* **Lo que manda es la cuenta.** El idioma elegido se guarda en ella y vale en cualquier navegador, en los
+  avisos y en los correos. Antes de entrar se guarda en el navegador y pasa a la cuenta al iniciar sesión.
+* **Inglés sencillo y con las mismas reglas:** frases cortas, verbo en el botón. Escritura estadounidense,
+  con reloj de 24 horas y el día antes del mes, como el resto del panel. Bono 14, Aguinaldo e IGSS no se traducen.
+* **No se traduce lo que escribe la empresa**: nombres, notas, tareas y formatos quedan como los escribieron.
+* **El inglés suele ser más corto, pero no siempre.** Las etiquetas de estado se cortan con "…" en vez de
+  empujar la ficha.
 
 ## Pendiente de decidir
 

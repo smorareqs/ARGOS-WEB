@@ -6,6 +6,7 @@ import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
 import { InputComponent } from '../../../../shared/atoms/input/input.component';
 import { FormFieldComponent } from '../../../../shared/molecules/form-field/form-field.component';
 import { ChecklistTemplate, TemplateDraft } from '../../models/property.model';
+import { tr } from '../../../../core/i18n/i18n';
 
 interface EditItem {
   readonly key: number;
@@ -38,22 +39,22 @@ let seq = 0;
   template: `
     <form novalidate class="flex min-h-full flex-col" (submit)="submit($event)">
       <div class="px-6 pb-2 pt-7 pr-14">
-        <div class="text-[11px] uppercase tracking-[1.6px] text-secondary">Checklists</div>
+        <div class="text-[11px] uppercase tracking-[1.6px] text-secondary">{{ tr('Checklists') }}</div>
         <h2 class="mt-1 font-display text-[28px] font-semibold leading-tight tracking-display text-primary">
-          {{ initial() ? 'Editar plantilla' : 'Nueva plantilla' }}
+          {{ initial() ? tr('Editar plantilla') : tr('Nueva plantilla') }}
         </h2>
-        <p class="mt-1 text-[13px] text-text-body">Las tareas copian la plantilla al empezar: editarla no cambia las que ya están en curso.</p>
+        <p class="mt-1 text-[13px] text-text-body">{{ tr('Las tareas copian la plantilla al empezar: editarla no cambia las que ya están en curso.') }}</p>
       </div>
 
       <div class="grid flex-1 gap-6 px-6 py-6 lg:grid-cols-[minmax(0,1fr)_290px]">
         <div class="flex min-w-0 flex-col gap-5">
-          <app-form-field label="Nombre" for="ce-name" [required]="true" [error]="nameError()">
-            <app-input inputId="ce-name" [compact]="true" placeholder="Limpieza estándar" [invalid]="!!nameError()" [(value)]="name" />
+          <app-form-field [label]="tr('Nombre')" for="ce-name" [required]="true" [error]="nameError()">
+            <app-input inputId="ce-name" [compact]="true" [placeholder]="tr('Limpieza estándar')" [invalid]="!!nameError()" [(value)]="name" />
           </app-form-field>
-          <app-form-field label="Descripción" for="ce-desc" [optional]="true">
-            <app-input inputId="ce-desc" [compact]="true" placeholder="Entre huéspedes" [(value)]="description" />
+          <app-form-field [label]="tr('Descripción')" for="ce-desc" [optional]="true">
+            <app-input inputId="ce-desc" [compact]="true" [placeholder]="tr('Entre huéspedes')" [(value)]="description" />
           </app-form-field>
-          <app-checkbox [(checked)]="isDefault">Usarla por defecto en las propiedades nuevas</app-checkbox>
+          <app-checkbox [(checked)]="isDefault">{{ tr('Usarla por defecto en las propiedades nuevas') }}</app-checkbox>
 
           <div class="flex flex-col gap-3">
             @for (sec of sections(); track sec.key; let s = $index; let firstS = $first; let lastS = $last) {
@@ -65,13 +66,13 @@ let seq = 0;
                 (drop)="dropOn($event, s, null)"
               >
                 <div class="flex items-center gap-1.5 border-b border-divider px-2 py-2">
-                  <span class="grip" draggable="true" (dragstart)="start($event, { kind: 'section', s })" title="Arrastra para mover la sección" aria-hidden="true">
+                  <span class="grip" draggable="true" (dragstart)="start($event, { kind: 'section', s })" [title]="tr('Arrastra para mover la sección')" aria-hidden="true">
                     <app-icon name="grip" [size]="16" />
                   </span>
-                  <input class="sec-title min-w-0 flex-1" [value]="sec.title" (input)="setTitle(s, $any($event.target).value)" placeholder="Nombre de la sección" [attr.aria-label]="'Sección ' + (s + 1)" />
-                  <app-button variant="icon" size="sm" ariaLabel="Subir sección" [disabled]="firstS" (pressed)="moveSection(s, -1)"><app-icon name="chevron-up" [size]="15" /></app-button>
-                  <app-button variant="icon" size="sm" ariaLabel="Bajar sección" [disabled]="lastS" (pressed)="moveSection(s, 1)"><app-icon name="chevron-down" [size]="15" /></app-button>
-                  <app-button variant="icon" size="sm" ariaLabel="Quitar sección" (pressed)="removeSection(s)"><app-icon name="trash" [size]="15" /></app-button>
+                  <input class="sec-title min-w-0 flex-1" [value]="sec.title" (input)="setTitle(s, $any($event.target).value)" [placeholder]="tr('Nombre de la sección')" [attr.aria-label]="tr('Sección {0}', (s + 1))" />
+                  <app-button variant="icon" size="sm" [ariaLabel]="tr('Subir sección')" [disabled]="firstS" (pressed)="moveSection(s, -1)"><app-icon name="chevron-up" [size]="15" /></app-button>
+                  <app-button variant="icon" size="sm" [ariaLabel]="tr('Bajar sección')" [disabled]="lastS" (pressed)="moveSection(s, 1)"><app-icon name="chevron-down" [size]="15" /></app-button>
+                  <app-button variant="icon" size="sm" [ariaLabel]="tr('Quitar sección')" (pressed)="removeSection(s)"><app-icon name="trash" [size]="15" /></app-button>
                 </div>
                 <ul class="flex flex-col">
                   @for (it of sec.items; track it.key; let i = $index; let firstI = $first; let lastI = $last) {
@@ -81,28 +82,28 @@ let seq = 0;
                       (dragover)="allow($event, s + '.' + i)"
                       (drop)="dropOn($event, s, i)"
                     >
-                      <span class="grip" draggable="true" (dragstart)="start($event, { kind: 'item', s, i })" title="Arrastra para mover" aria-hidden="true">
+                      <span class="grip" draggable="true" (dragstart)="start($event, { kind: 'item', s, i })" [title]="tr('Arrastra para mover')" aria-hidden="true">
                         <app-icon name="grip" [size]="15" />
                       </span>
-                      <input class="item-text min-w-[160px] flex-1" [value]="it.text" (input)="setText(s, i, $any($event.target).value)" placeholder="Qué hay que hacer" [attr.aria-label]="'Punto ' + (i + 1) + ' de ' + (sec.title || 'la sección')" />
+                      <input class="item-text min-w-[160px] flex-1" [value]="it.text" (input)="setText(s, i, $any($event.target).value)" [placeholder]="tr('Qué hay que hacer')" [attr.aria-label]="tr('Punto {0} de {1}', (i + 1), (sec.title || tr('la sección')))" />
                       <span class="flex items-center gap-1">
                         <button type="button" class="tog" [class.is-on]="it.photo" [attr.aria-pressed]="it.photo" (click)="toggle(s, i, 'photo')">
-                          <app-icon name="camera" [size]="13" /> Foto
+                          <app-icon name="camera" [size]="13" /> {{ tr('Foto') }}
                         </button>
-                        <button type="button" class="tog" [class.is-on]="it.pair" [attr.aria-pressed]="it.pair" (click)="toggle(s, i, 'pair')">Antes y después</button>
-                        <app-button variant="icon" size="sm" ariaLabel="Subir punto" [disabled]="firstI" (pressed)="moveItem(s, i, -1)"><app-icon name="chevron-up" [size]="14" /></app-button>
-                        <app-button variant="icon" size="sm" ariaLabel="Bajar punto" [disabled]="lastI" (pressed)="moveItem(s, i, 1)"><app-icon name="chevron-down" [size]="14" /></app-button>
-                        <app-button variant="icon" size="sm" ariaLabel="Quitar punto" (pressed)="removeItem(s, i)"><app-icon name="x" [size]="14" /></app-button>
+                        <button type="button" class="tog" [class.is-on]="it.pair" [attr.aria-pressed]="it.pair" (click)="toggle(s, i, 'pair')">{{ tr('Antes y después') }}</button>
+                        <app-button variant="icon" size="sm" [ariaLabel]="tr('Subir punto')" [disabled]="firstI" (pressed)="moveItem(s, i, -1)"><app-icon name="chevron-up" [size]="14" /></app-button>
+                        <app-button variant="icon" size="sm" [ariaLabel]="tr('Bajar punto')" [disabled]="lastI" (pressed)="moveItem(s, i, 1)"><app-icon name="chevron-down" [size]="14" /></app-button>
+                        <app-button variant="icon" size="sm" [ariaLabel]="tr('Quitar punto')" (pressed)="removeItem(s, i)"><app-icon name="x" [size]="14" /></app-button>
                       </span>
                     </li>
                   }
                 </ul>
                 <button type="button" class="add flex w-full items-center gap-1.5 px-3 py-2 text-[12.5px] font-bold" (click)="addItem(s)">
-                  <app-icon name="plus" [size]="14" /> Agregar punto
+                  <app-icon name="plus" [size]="14" /> {{ tr('Agregar punto') }}
                 </button>
               </section>
             }
-            <app-button variant="tertiary" (pressed)="addSection()"><app-icon name="plus" [size]="16" /> Agregar sección</app-button>
+            <app-button variant="tertiary" (pressed)="addSection()"><app-icon name="plus" [size]="16" /> {{ tr('Agregar sección') }}</app-button>
           </div>
 
           @if (generalError(); as e) {
@@ -111,21 +112,21 @@ let seq = 0;
         </div>
 
         <!-- Vista previa como en la app -->
-        <aside class="lg:sticky lg:top-4 lg:self-start" aria-label="Vista previa en la app">
-          <div class="mb-2 text-[10.5px] uppercase tracking-[1px] text-text-secondary">Así la ve el colaborador</div>
+        <aside class="lg:sticky lg:top-4 lg:self-start" [attr.aria-label]="tr('Vista previa en la app')">
+          <div class="mb-2 text-[10.5px] uppercase tracking-[1px] text-text-secondary">{{ tr('Así la ve el colaborador') }}</div>
           <div class="phone rounded-[26px] border-[6px] border-primary bg-background p-3 shadow-e2">
-            <div class="font-display text-[16px] font-semibold text-primary">{{ name() || 'Plantilla' }}</div>
-            <div class="mb-3 text-[11px] text-text-secondary">{{ counts().items }} puntos · {{ counts().photos }} con foto</div>
+            <div class="font-display text-[16px] font-semibold text-primary">{{ name() || tr('Plantilla') }}</div>
+            <div class="mb-3 text-[11px] text-text-secondary">{{ tr('{0} puntos · {1} con foto', counts().items, counts().photos) }}</div>
             @for (sec of sections(); track sec.key) {
               @if (sec.items.length) {
-                <div class="mb-1.5 mt-3 text-[10px] font-bold uppercase tracking-[1px] text-teal-muted">{{ sec.title || 'Sin nombre' }}</div>
+                <div class="mb-1.5 mt-3 text-[10px] font-bold uppercase tracking-[1px] text-teal-muted">{{ sec.title || tr('Sin nombre') }}</div>
                 <div class="overflow-hidden rounded-tile bg-surface">
                   @for (it of sec.items; track it.key) {
                     <div class="flex items-center gap-2.5 border-b border-divider px-2.5 py-2 last:border-0">
                       <span class="h-[18px] w-[18px] shrink-0 rounded-pill border-2 border-border-field"></span>
                       <span class="min-w-0 flex-1 text-[11.5px] leading-snug text-text-body">{{ it.text || '…' }}</span>
                       @if (it.pair) {
-                        <span class="shrink-0 rounded-xs bg-warning-soft px-1 text-[9.5px] font-bold text-warning">ANTES · DESPUÉS</span>
+                        <span class="shrink-0 rounded-xs bg-warning-soft px-1 text-[9.5px] font-bold text-warning">{{ tr('ANTES · DESPUÉS') }}</span>
                       } @else if (it.photo) {
                         <app-icon name="camera" [size]="14" class="shrink-0 text-secondary" />
                       }
@@ -139,8 +140,8 @@ let seq = 0;
       </div>
 
       <div class="material-glass sticky bottom-0 flex justify-end gap-2.5 border-t border-divider px-6 py-4">
-        <app-button variant="tertiary" (pressed)="cancel.emit()">Cancelar</app-button>
-        <app-button variant="primary" type="submit" [loading]="saving()">{{ initial() ? 'Guardar cambios' : 'Crear plantilla' }}</app-button>
+        <app-button variant="tertiary" (pressed)="cancel.emit()">{{ tr('Cancelar') }}</app-button>
+        <app-button variant="primary" type="submit" [loading]="saving()">{{ initial() ? tr('Guardar cambios') : tr('Crear plantilla') }}</app-button>
       </div>
     </form>
   `,
@@ -161,6 +162,7 @@ let seq = 0;
   `,
 })
 export class ChecklistEditorComponent {
+  protected readonly tr = tr;
   readonly initial = input<ChecklistTemplate | null>(null);
   readonly saving = input<boolean>(false);
   readonly serverError = input<ApiError | null>(null);
@@ -182,7 +184,7 @@ export class ChecklistEditorComponent {
         this.name.set(t?.name ?? '');
         this.description.set(t?.description ?? '');
         this.isDefault.set(t?.is_default ?? false);
-        this.sections.set(t ? toSections(t) : [newSection('Habitaciones'), newSection('Baños')]);
+        this.sections.set(t ? toSections(t) : [newSection(tr('Habitaciones')), newSection(tr('Baños'))]);
       });
     });
   }
@@ -195,13 +197,13 @@ export class ChecklistEditorComponent {
   protected readonly nameError = computed(() => {
     const server = this.serverError()?.field('name');
     if (server) return server;
-    return this.tried() && this.name().trim().length < 2 ? 'Ponle un nombre (2 letras o más).' : null;
+    return this.tried() && this.name().trim().length < 2 ? tr('Ponle un nombre (2 letras o más).') : null;
   });
 
   protected readonly generalError = computed(() => {
     const e = this.serverError();
     if (e && !e.field('name')) return e.errors[0]?.message ?? e.detail;
-    if (this.tried() && !this.counts().items) return 'Agrega al menos un punto a revisar.';
+    if (this.tried() && !this.counts().items) return tr('Agrega al menos un punto a revisar.');
     return null;
   });
 
@@ -293,7 +295,7 @@ export class ChecklistEditorComponent {
       sec.items
         .filter((it) => it.text.trim())
         .map((it) => ({
-          section: sec.title.trim() || 'General',
+          section: sec.title.trim() || tr('General'),
           text: it.text.trim(),
           requires_photo: it.photo || it.pair,
           requires_before_after: it.pair,

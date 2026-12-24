@@ -1,4 +1,5 @@
 import { QueueTask, Task, TaskQueue } from './task.model';
+import { tr } from '../../../core/i18n/i18n';
 
 /** Lo que la cola necesita de una reserva (`GET /reservations`, Persona A). */
 export interface QueueBooking {
@@ -33,7 +34,7 @@ export function buildQueue(date: string, tasks: readonly Task[], bookings: reado
       return {
         ...t,
         reservation: out
-          ? { id: out.id, code: out.code, guest_name: out.guest_name ?? 'Sin huésped', check_out_time: out.check_out_time, checked_out_at: out.checked_out_at }
+          ? { id: out.id, code: out.code, guest_name: out.guest_name ?? tr('Sin huésped'), check_out_time: out.check_out_time, checked_out_at: out.checked_out_at }
           : null,
         ready_at: out ? out.checked_out_at : at(date, t.start),
         due_at: at(date, next ? next.check_in_time : t.end),

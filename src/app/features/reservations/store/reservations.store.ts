@@ -10,6 +10,7 @@ import {
   Channel, ChannelDraft, DepositTxDraft, Feed, FindingDraft, Guest, GuestDetail, GuestDraft, GuestPatch, InspectionKind,
   Reservation, ReservationDetail, ReservationDraft, ReservationPatch, SyncResult, Today,
 } from '../models/reservation.model';
+import { tr } from '../../../core/i18n/i18n';
 
 /** Ventana que se carga de una vez: 60 días atrás y 180 adelante. */
 const BACK = 60;
@@ -115,35 +116,35 @@ export class ReservationsStore {
 
   async create(d: ReservationDraft): Promise<ReservationDetail | null> {
     const r = await this.save('create', () => this.api.create(d));
-    if (r) this.toast.success(`Reserva ${r.code} creada${r.status === 'confirmed' ? ' y confirmada' : ' por confirmar'}.`);
+    if (r) this.toast.success(tr('Reserva {0} creada{1}.', r.code, r.status === 'confirmed' ? tr(' y confirmada') : tr(' por confirmar')));
     return r;
   }
 
   async update(id: string, p: ReservationPatch): Promise<ReservationDetail | null> {
     const r = await this.save('edit', () => this.api.update(id, p));
-    if (r) this.toast.success('Reserva actualizada.');
+    if (r) this.toast.success(tr('Reserva actualizada.'));
     return r;
   }
 
   confirm(r: Reservation, sendEmail: boolean): Promise<boolean> {
-    return this.step(r.id, () => this.api.confirm(r.id, sendEmail), `${r.code} confirmada${sendEmail && r.guest_email ? '; le enviamos el correo' : ''}.`);
+    return this.step(r.id, () => this.api.confirm(r.id, sendEmail), tr('{0} confirmada{1}.', r.code, sendEmail && r.guest_email ? tr('; le enviamos el correo') : ''));
   }
 
   stop(r: Reservation, action: ReservationStop, reason: string): Promise<boolean> {
-    return this.step(r.id, () => this.api.stop(r.id, action, reason), action === 'cancel' ? `${r.code} cancelada.` : `${r.code} marcada como no llegó.`);
+    return this.step(r.id, () => this.api.stop(r.id, action, reason), action === 'cancel' ? tr('{0} cancelada.', r.code) : tr('{0} marcada como no llegó.', r.code));
   }
 
   move(r: Reservation, action: ReservationMove): Promise<boolean> {
-    const msg = { 'check-in': `Check-in de ${r.guest_name ?? r.code} registrado.`, 'check-out': 'Check-out registrado.', resend: 'Correo reenviado al huésped.' }[action];
+    const msg = { 'check-in': tr('Check-in de {0} registrado.', r.guest_name ?? r.code), 'check-out': tr('Check-out registrado.'), resend: tr('Correo reenviado al huésped.') }[action];
     return this.step(r.id, () => this.api.move(r.id, action), msg);
   }
 
   addGuest(r: Reservation, link: GuestLinkDraft): Promise<boolean> {
-    return this.step(r.id, () => this.api.addGuest(r.id, link), 'Huésped agregado.', true);
+    return this.step(r.id, () => this.api.addGuest(r.id, link), tr('Huésped agregado.'), true);
   }
 
   removeGuest(r: Reservation, guestId: string): Promise<boolean> {
-    return this.step(r.id, () => this.api.removeGuest(r.id, guestId), 'Acompañante quitado.');
+    return this.step(r.id, () => this.api.removeGuest(r.id, guestId), tr('Acompañante quitado.'));
   }
 
   /** Registro del huésped: datos y fotos del documento. */
@@ -155,7 +156,7 @@ export class ReservationsStore {
       if (front) await this.api.attachDocument(guestId, 'id_front', front);
       if (back) await this.api.attachDocument(guestId, 'id_back', back);
       this.detail.set(await this.api.reservation(r.id));
-      this.toast.success('Registro guardado.');
+      this.toast.success(tr('Registro guardado.'));
       return true;
     } catch (err) {
       this.saveError.set(toApiError(err));
@@ -194,7 +195,7 @@ export class ReservationsStore {
       await this.api.addDepositTx(r.id, tx);
       this.detail.set(await this.api.reservation(r.id));
       await this.refresh();
-      this.toast.success({ received: 'Depósito registrado.', returned: 'Devolución registrada.', retained: 'Retención registrada.' }[tx.type]);
+      this.toast.success({ received: tr('Depósito registrado.'), returned: tr('Devolución registrada.'), retained: tr('Retención registrada.') }[tx.type]);
       return true;
     } catch (err) {
       this.saveError.set(toApiError(err));
@@ -205,15 +206,15 @@ export class ReservationsStore {
   }
 
   createInspection(r: Reservation, kind: InspectionKind, notes: string | null, photos: readonly File[]): Promise<boolean> {
-    return this.step(r.id, () => this.api.createInspection(r.id, kind, notes, photos), 'Inspección registrada.', true, 'inspection');
+    return this.step(r.id, () => this.api.createInspection(r.id, kind, notes, photos), tr('Inspección registrada.'), true, 'inspection');
   }
 
   addFinding(r: Reservation, inspectionId: string, d: FindingDraft, photos: readonly File[]): Promise<boolean> {
-    return this.step(r.id, () => this.api.addFinding(inspectionId, d, photos), d.create_ticket ? 'Hallazgo registrado; abrimos su incidencia.' : 'Hallazgo registrado.', true, 'finding');
+    return this.step(r.id, () => this.api.addFinding(inspectionId, d, photos), d.create_ticket ? tr('Hallazgo registrado; abrimos su incidencia.') : tr('Hallazgo registrado.'), true, 'finding');
   }
 
   removeFinding(r: Reservation, inspectionId: string, findingId: string): Promise<boolean> {
-    return this.step(r.id, () => this.api.removeFinding(inspectionId, findingId), 'Hallazgo quitado.');
+    return this.step(r.id, () => this.api.removeFinding(inspectionId, findingId), tr('Hallazgo quitado.'));
   }
 
   // --- Huéspedes -------------------------------------------------------------
@@ -242,7 +243,7 @@ export class ReservationsStore {
   async saveGuest(id: string | null, d: GuestPatch): Promise<Guest | null> {
     const g = await this.save('guest', () => (id ? this.api.updateGuest(id, d) : this.api.createGuest(d as GuestDraft)), false);
     if (!g) return null;
-    this.toast.success(id ? 'Huésped actualizado.' : `${g.full_name} agregado al directorio.`);
+    this.toast.success(id ? tr('Huésped actualizado.') : tr('{0} agregado al directorio.', g.full_name));
     this.guests.update((list) => (list ? (id ? list.map((x) => (x.id === g.id ? g : x)) : [g, ...list]) : list));
     if (id) await this.openGuest(id);
     return g;
@@ -264,7 +265,7 @@ export class ReservationsStore {
     const c = await this.save('channel', () => (id ? this.api.updateChannel(id, d) : this.api.createChannel(d as ChannelDraft)), false);
     if (!c) return false;
     this.channels.update((list) => (id ? list.map((x) => (x.id === c.id ? c : x)) : [...list, c]));
-    this.toast.success(id ? 'Canal actualizado.' : `Canal ${c.name} creado.`);
+    this.toast.success(id ? tr('Canal actualizado.') : tr('Canal {0} creado.', c.name));
     return true;
   }
 
@@ -272,7 +273,7 @@ export class ReservationsStore {
     const f = await this.save('feed', () => (id ? this.api.updateFeed(id, { url }) : this.api.createFeed(propertyId, channelId, url)), false);
     if (!f) return false;
     await this.loadFeeds();
-    this.toast.success(id ? 'Calendario actualizado.' : 'Calendario agregado. Sincronízalo para traer sus reservas.');
+    this.toast.success(id ? tr('Calendario actualizado.') : tr('Calendario agregado. Sincronízalo para traer sus reservas.'));
     return true;
   }
 
@@ -289,7 +290,7 @@ export class ReservationsStore {
     try {
       await this.api.deleteFeed(f.id);
       this.feeds.update((list) => (list ?? []).filter((x) => x.id !== f.id));
-      this.toast.success('Calendario quitado. Las reservas que importó se quedan.');
+      this.toast.success(tr('Calendario quitado. Las reservas que importó se quedan.'));
     } catch (err) {
       this.toast.error(toApiError(err).detail);
     }
@@ -306,7 +307,7 @@ export class ReservationsStore {
       const moved = res.reduce((n, r) => n + r.updated + r.cancelled, 0);
       const bad = res.filter((r) => !r.ok || r.conflicts.length).length;
       const parts = [created ? plural(created, 'reserva nueva por completar', 'reservas nuevas por completar') : '', moved ? plural(moved, 'cambio', 'cambios') : ''].filter(Boolean);
-      const msg = `${parts.length ? `Sincronizado: ${parts.join(' y ')}` : 'Sincronizado: sin cambios'}${bad ? `. ${plural(bad, 'calendario necesita', 'calendarios necesitan')} revisión` : ''}.`;
+      const msg = `${parts.length ? tr('Sincronizado: {0}', parts.join(tr(' y '))) : tr('Sincronizado: sin cambios')}${bad ? tr('. {0} revisión', plural(bad, 'calendario necesita', 'calendarios necesitan')) : ''}.`;
       if (bad) this.toast.error(msg);
       else this.toast.success(msg);
     } catch (err) {

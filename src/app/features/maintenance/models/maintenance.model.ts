@@ -1,6 +1,7 @@
 import { BadgeTone } from '../../../shared/atoms/badge/badge.component';
 import { IconName } from '../../../shared/atoms/icon/icon.component';
 import type { DimIconName } from '../../../shared/atoms/dim-icon/dim-icon.component';
+import { tr } from '../../../core/i18n/i18n';
 
 /**
  * Contrato de mantenimiento (APP/docs/plans/fase03.md §5 y §4.1 "Contrato
@@ -305,51 +306,51 @@ export interface Metrics {
 // --- Etiquetas -------------------------------------------------------------------
 
 export const URGENCY_META: Record<Urgency, { label: string; tone: BadgeTone; dot: string }> = {
-  low: { label: 'Baja', tone: 'muted', dot: 'var(--color-text-muted)' },
-  medium: { label: 'Media', tone: 'info', dot: 'var(--color-teal-muted)' },
-  high: { label: 'Alta', tone: 'warning', dot: 'var(--color-warning)' },
-  critical: { label: 'Crítica', tone: 'danger', dot: 'var(--color-danger)' },
+  low: { label: tr('Baja'), tone: 'muted', dot: 'var(--color-text-muted)' },
+  medium: { label: tr('Media'), tone: 'info', dot: 'var(--color-teal-muted)' },
+  high: { label: tr('Alta'), tone: 'warning', dot: 'var(--color-warning)' },
+  critical: { label: tr('Crítica'), tone: 'danger', dot: 'var(--color-danger)' },
 };
 
 export const TICKET_STATUS: Record<TicketStatus, { label: string; column: string; tone: BadgeTone; color: string }> = {
-  open: { label: 'Nueva', column: 'Nuevas', tone: 'danger', color: 'var(--color-danger)' },
-  assigned: { label: 'Asignada', column: 'Asignadas', tone: 'info', color: 'var(--color-teal-muted)' },
-  in_progress: { label: 'En curso', column: 'En curso', tone: 'warning', color: 'var(--color-secondary)' },
-  resolved: { label: 'Resuelta', column: 'Resueltas', tone: 'success', color: 'var(--color-success)' },
-  closed: { label: 'Cerrada', column: 'Cerradas', tone: 'muted', color: 'var(--color-text-muted)' },
-  rejected: { label: 'Rechazada', column: 'Rechazadas', tone: 'muted', color: 'var(--color-text-muted)' },
+  open: { label: tr('Nueva'), column: tr('Nuevas'), tone: 'danger', color: 'var(--color-danger)' },
+  assigned: { label: tr('Asignada'), column: tr('Asignadas'), tone: 'info', color: 'var(--color-teal-muted)' },
+  in_progress: { label: tr('En curso'), column: tr('En curso'), tone: 'warning', color: 'var(--color-secondary)' },
+  resolved: { label: tr('Resuelta'), column: tr('Resueltas'), tone: 'success', color: 'var(--color-success)' },
+  closed: { label: tr('Cerrada'), column: tr('Cerradas'), tone: 'muted', color: 'var(--color-text-muted)' },
+  rejected: { label: tr('Rechazada##incidencia'), column: tr('Rechazadas'), tone: 'muted', color: 'var(--color-text-muted)' },
 };
 
 export const ASSET_STATUS: Record<AssetStatus, { label: string; tone: BadgeTone; color: string; rank: number }> = {
-  operational: { label: 'Operando', tone: 'success', color: '#5a8a6b', rank: 3 },
-  needs_attention: { label: 'Necesita atención', tone: 'warning', color: '#d08a2e', rank: 1 },
-  in_repair: { label: 'En reparación', tone: 'info', color: '#3a7f8c', rank: 2 },
-  out_of_service: { label: 'Fuera de servicio', tone: 'danger', color: '#b8432f', rank: 0 },
+  operational: { label: tr('Operando'), tone: 'success', color: '#5a8a6b', rank: 3 },
+  needs_attention: { label: tr('Necesita atención'), tone: 'warning', color: '#d08a2e', rank: 1 },
+  in_repair: { label: tr('En reparación'), tone: 'info', color: '#3a7f8c', rank: 2 },
+  out_of_service: { label: tr('Fuera de servicio'), tone: 'danger', color: '#b8432f', rank: 0 },
 };
 
 /** Ícono de línea (filtros, gráficas), objeto con volumen y colores de su mosaico. */
 export const CATEGORY_META: Record<AssetCategory | 'none', { label: string; icon: IconName; dim: DimIconName; bg: string; ink: string }> = {
-  elevator: { label: 'Elevador', icon: 'building', dim: 'elevator', bg: '#e2edef', ink: '#2c5c64' },
-  camera: { label: 'Cámaras', icon: 'eye', dim: 'camera', bg: '#e8edf0', ink: '#3d5560' },
-  water: { label: 'Agua y bombas', icon: 'droplet', dim: 'water', bg: '#dcf0f4', ink: '#22677a' },
-  paint: { label: 'Pintura', icon: 'brush', dim: 'paint', bg: '#f8e2d6', ink: '#93421f' },
-  appliance: { label: 'Electrodoméstico', icon: 'plug', dim: 'appliance', bg: '#eceeea', ink: '#4e5e5c' },
-  plumbing: { label: 'Plomería', icon: 'wrench', dim: 'plumbing', bg: '#e2edef', ink: '#2c5c64' },
-  electrical: { label: 'Electricidad', icon: 'bolt', dim: 'electrical', bg: '#fbecd9', ink: '#93561a' },
-  hvac: { label: 'Aire acondicionado', icon: 'wind', dim: 'hvac', bg: '#dcf0f4', ink: '#22677a' },
-  hospitality: { label: 'Hotelería', icon: 'bed', dim: 'room', bg: '#f4ead0', ink: '#74560f' },
-  furniture: { label: 'Mobiliario', icon: 'sofa', dim: 'furniture', bg: '#fbecd9', ink: '#93561a' },
-  other: { label: 'Otro', icon: 'maintenance', dim: 'incident', bg: '#f6e1dc', ink: '#892f26' },
-  none: { label: 'Sin activo', icon: 'maintenance', dim: 'incident', bg: '#f6e1dc', ink: '#892f26' },
+  elevator: { label: tr('Elevador'), icon: 'building', dim: 'elevator', bg: '#e2edef', ink: '#2c5c64' },
+  camera: { label: tr('Cámaras'), icon: 'eye', dim: 'camera', bg: '#e8edf0', ink: '#3d5560' },
+  water: { label: tr('Agua y bombas'), icon: 'droplet', dim: 'water', bg: '#dcf0f4', ink: '#22677a' },
+  paint: { label: tr('Pintura'), icon: 'brush', dim: 'paint', bg: '#f8e2d6', ink: '#93421f' },
+  appliance: { label: tr('Electrodoméstico'), icon: 'plug', dim: 'appliance', bg: '#eceeea', ink: '#4e5e5c' },
+  plumbing: { label: tr('Plomería'), icon: 'wrench', dim: 'plumbing', bg: '#e2edef', ink: '#2c5c64' },
+  electrical: { label: tr('Electricidad'), icon: 'bolt', dim: 'electrical', bg: '#fbecd9', ink: '#93561a' },
+  hvac: { label: tr('Aire acondicionado'), icon: 'wind', dim: 'hvac', bg: '#dcf0f4', ink: '#22677a' },
+  hospitality: { label: tr('Hotelería'), icon: 'bed', dim: 'room', bg: '#f4ead0', ink: '#74560f' },
+  furniture: { label: tr('Mobiliario'), icon: 'sofa', dim: 'furniture', bg: '#fbecd9', ink: '#93561a' },
+  other: { label: tr('Otro'), icon: 'maintenance', dim: 'incident', bg: '#f6e1dc', ink: '#892f26' },
+  none: { label: tr('Sin activo'), icon: 'maintenance', dim: 'incident', bg: '#f6e1dc', ink: '#892f26' },
 };
 
 export const CATEGORIES = Object.keys(CATEGORY_META).filter((k) => k !== 'none') as AssetCategory[];
 
 export const DUE_META: Record<DueState, { label: string; tone: BadgeTone }> = {
-  ok: { label: 'Al día', tone: 'neutral' },
-  upcoming: { label: 'Toca pronto', tone: 'warning' },
-  overdue: { label: 'Vencido', tone: 'danger' },
-  inactive: { label: 'Pausado', tone: 'muted' },
+  ok: { label: tr('Al día'), tone: 'neutral' },
+  upcoming: { label: tr('Toca pronto'), tone: 'warning' },
+  overdue: { label: tr('Vencido'), tone: 'danger' },
+  inactive: { label: tr('Pausado'), tone: 'muted' },
 };
 
 /** Abiertas: en el tablero y en los contadores. */
@@ -357,13 +358,13 @@ export const ACTIVE_STATUSES: readonly TicketStatus[] = ['open', 'assigned', 'in
 
 /** Dónde está: código de la propiedad o nombre del edificio. */
 export function placeOf(t: { property_code: string | null; building_name: string | null }): string {
-  return t.property_code ?? t.building_name ?? 'Sin ubicación';
+  return t.property_code ?? t.building_name ?? tr('Sin ubicación');
 }
 
 /** Frecuencia en palabras ("cada 30 días", "cada 3 meses"). */
 export function frequencyLabel(days: number): string {
-  if (days % 365 === 0) return days === 365 ? 'Cada año' : `Cada ${days / 365} años`;
-  if (days % 30 === 0) return days === 30 ? 'Cada mes' : `Cada ${days / 30} meses`;
-  if (days % 7 === 0) return days === 7 ? 'Cada semana' : `Cada ${days / 7} semanas`;
-  return `Cada ${days} días`;
+  if (days % 365 === 0) return days === 365 ? tr('Cada año') : tr('Cada {0} años', days / 365);
+  if (days % 30 === 0) return days === 30 ? tr('Cada mes') : tr('Cada {0} meses', days / 30);
+  if (days % 7 === 0) return days === 7 ? tr('Cada semana') : tr('Cada {0} semanas', days / 7);
+  return tr('Cada {0} días', days);
 }

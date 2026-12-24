@@ -4,6 +4,7 @@ import { SessionStore } from '../../../core/store/session.store';
 import { ApiError, toApiError } from '../../../core/http/api-error';
 import { dayKey } from '../../../shared/utils/time';
 import { AssignableStay, AssignmentDraft, ParkingApi, ParkingAssignment, ParkingSpace } from '../services/parking-api.service';
+import { tr } from '../../../core/i18n/i18n';
 
 /** Tienda de Parqueos (W-I1). Vive con la pantalla. */
 @Injectable()
@@ -64,7 +65,7 @@ export class ParkingStore {
       const a = await this.api.assign(d);
       this._assignments.update((l) => [...l, a]);
       this._stays.update((l) => l.filter((s) => s.reservation_code !== a.reservation_code));
-      this.toast.success(`Espacio asignado a ${a.guest_name} · placa ${a.plate}. Seguridad ya lo ve.`);
+      this.toast.success(tr('Espacio asignado a {0} · placa {1}. Seguridad ya lo ve.', a.guest_name, a.plate));
       return true;
     } catch (err) {
       this._saveError.set(toApiError(err));
@@ -79,7 +80,7 @@ export class ParkingStore {
     try {
       await this.api.release(a.id);
       this._assignments.update((l) => l.filter((x) => x.id !== a.id));
-      this.toast.success(`Espacio liberado (${a.plate}).`);
+      this.toast.success(tr('Espacio liberado ({0}).', a.plate));
     } catch (err) {
       this.toast.error(toApiError(err).detail);
     } finally {
@@ -92,7 +93,7 @@ export class ParkingStore {
     try {
       await this.api.setBlocked(s.id, !s.blocked);
       this._spaces.update((l) => l.map((x) => (x.id === s.id ? { ...x, blocked: !s.blocked } : x)));
-      this.toast.success(s.blocked ? `${s.code} disponible otra vez.` : `${s.code} bloqueado.`);
+      this.toast.success(s.blocked ? tr('{0} disponible otra vez.', s.code) : tr('{0} bloqueado.', s.code));
     } catch (err) {
       this.toast.error(toApiError(err).detail);
     } finally {

@@ -6,6 +6,7 @@ import { BadgeComponent } from '../../../../shared/atoms/badge/badge.component';
 import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
 import { EmptyStateComponent } from '../../../../shared/molecules/empty-state/empty-state.component';
 import { FilterChipsComponent } from '../../../../shared/molecules/filter-chips/filter-chips.component';
+import { tr } from '../../../../core/i18n/i18n';
 
 /**
  * Lista de acciones disciplinarias (W-J4 y pestaña Disciplina de W-D2): tipo,
@@ -18,7 +19,7 @@ import { FilterChipsComponent } from '../../../../shared/molecules/filter-chips/
   imports: [DatePipe, AvatarComponent, BadgeComponent, IconComponent, EmptyStateComponent, FilterChipsComponent],
   template: `
     @if (actions().length) {
-      <app-filter-chips class="mb-4 block" [options]="chips()" [(value)]="filter" ariaLabel="Filtrar acciones" />
+      <app-filter-chips class="mb-4 block" [options]="chips()" [(value)]="filter" [ariaLabel]="tr('Filtrar acciones')" />
     }
     <div class="space-y-3">
       @for (a of shown(); track a.id; let i = $index) {
@@ -31,9 +32,9 @@ import { FilterChipsComponent } from '../../../../shared/molecules/filter-chips/
             </div>
             <p class="mt-1.5 text-[13px] leading-relaxed text-text-body">{{ a.description }}</p>
             @if (a.suspension_from && a.suspension_to) {
-              <p class="mt-1 text-[12.5px] font-bold text-danger">Suspensión del {{ asDate(a.suspension_from) | date: 'd MMM' }} al {{ asDate(a.suspension_to) | date: 'd MMM y' }}</p>
+              <p class="mt-1 text-[12.5px] font-bold text-danger">{{ tr('Suspensión del {0} al {1}', (asDate(a.suspension_from) | date: 'd MMM'), (asDate(a.suspension_to) | date: 'd MMM y')) }}</p>
             }
-            <p class="mt-1.5 text-[12px] text-text-secondary">{{ asDate(a.occurred_on) | date: 'd MMM y' }}@if (a.issued_by_name) { · registró {{ a.issued_by_name }} }</p>
+            <p class="mt-1.5 text-[12px] text-text-secondary">{{ asDate(a.occurred_on) | date: 'd MMM y' }}@if (a.issued_by_name) { {{ tr('· registró {0}', a.issued_by_name) }} }</p>
             @if (a.attachments.length) {
               <div class="mt-2 flex flex-wrap gap-3 text-[12px]">
                 @for (f of a.attachments; track f.file_id) {
@@ -46,13 +47,13 @@ import { FilterChipsComponent } from '../../../../shared/molecules/filter-chips/
             }
           </div>
           <div class="flex shrink-0 flex-col items-start gap-1 sm:items-end">
-            <app-badge [tone]="a.acknowledged_at ? 'success' : 'warning'" [icon]="a.acknowledged_at ? 'check' : 'clock'">{{ a.acknowledged_at ? 'Acuse recibido' : 'Esperando acuse' }}</app-badge>
+            <app-badge [tone]="a.acknowledged_at ? 'success' : 'warning'" [icon]="a.acknowledged_at ? 'check' : 'clock'">{{ a.acknowledged_at ? tr('Acuse recibido') : tr('Esperando acuse') }}</app-badge>
             @if (a.acknowledged_at) { <span class="text-[11.5px] text-text-secondary">{{ a.acknowledged_at | date: 'd MMM, HH:mm' }}</span> }
           </div>
         </article>
       } @empty {
         <div class="rounded-card border border-border-card bg-surface">
-          <app-empty-state kind="done" [title]="filter() === 'pending' ? 'Nada esperando acuse' : 'Sin acciones disciplinarias'" message="Cuando registres una, el colaborador recibe un correo y la ve en la app para dar su acuse. Nunca toca la nómina." />
+          <app-empty-state kind="done" [title]="filter() === 'pending' ? tr('Nada esperando acuse') : tr('Sin acciones disciplinarias')" [message]="tr('Cuando registres una, el colaborador recibe un correo y la ve en la app para dar su acuse. Nunca toca la nómina.')" />
         </div>
       }
     </div>
@@ -63,13 +64,14 @@ import { FilterChipsComponent } from '../../../../shared/molecules/filter-chips/
   `,
 })
 export class DisciplineListComponent {
+  protected readonly tr = tr;
   readonly actions = input.required<readonly DisciplinaryAction[]>();
   readonly compact = input<boolean>(false);
 
   protected readonly filter = signal('all');
   protected readonly chips = computed(() => [
-    { value: 'all', label: 'Todas', count: this.actions().length },
-    { value: 'pending', label: 'Esperando acuse', count: this.actions().filter((a) => !a.acknowledged_at).length, dot: 'var(--color-warning)' },
+    { value: 'all', label: tr('Todas'), count: this.actions().length },
+    { value: 'pending', label: tr('Esperando acuse'), count: this.actions().filter((a) => !a.acknowledged_at).length, dot: 'var(--color-warning)' },
   ]);
   protected readonly shown = computed(() => (this.filter() === 'pending' ? this.actions().filter((a) => !a.acknowledged_at) : this.actions()));
 

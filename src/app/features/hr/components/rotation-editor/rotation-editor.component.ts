@@ -7,6 +7,7 @@ import { SelectComponent } from '../../../../shared/atoms/select/select.componen
 import { FormFieldComponent } from '../../../../shared/molecules/form-field/form-field.component';
 import { FormSheetComponent } from '../../../../shared/molecules/form-sheet/form-sheet.component';
 import { addDays, dayKey, toDayKey } from '../../../../shared/utils/time';
+import { DAY_LETTERS, tr } from '../../../../core/i18n/i18n';
 
 interface Preset {
   readonly label: string;
@@ -15,9 +16,9 @@ interface Preset {
 
 /** Ciclos frecuentes; solo se ofrecen si la empresa tiene esos turnos. */
 const PRESETS: readonly Preset[] = [
-  { label: '5 × 2 de mañana', codes: ['M', 'M', 'M', 'M', 'M', null, null] },
-  { label: '2 mañanas · 2 tardes · 2 libres', codes: ['M', 'M', 'T', 'T', null, null] },
-  { label: '4 noches · 4 libres', codes: ['N', 'N', 'N', 'N', null, null, null, null] },
+  { label: tr('5 × 2 de mañana'), codes: ['M', 'M', 'M', 'M', 'M', null, null] },
+  { label: tr('2 mañanas · 2 tardes · 2 libres'), codes: ['M', 'M', 'T', 'T', null, null] },
+  { label: tr('4 noches · 4 libres'), codes: ['N', 'N', 'N', 'N', null, null, null, null] },
   { label: '24 × 48', codes: ['24', null, null] },
 ];
 
@@ -32,8 +33,8 @@ const PRESETS: readonly Preset[] = [
   imports: [ButtonComponent, IconComponent, SelectComponent, FormFieldComponent, FormSheetComponent],
   template: `
     @let p = owner();
-    <app-form-sheet eyebrow="Rotación de turnos" [title]="p.full_name" [subtitle]="p.position + ' · ' + area()" spot="roles" submitLabel="Guardar rotación" [saving]="store.busy() === 'rotation'" [error]="error()" (submitted)="save()" (cancel)="closed.emit()">
-      <p class="text-[13px] leading-relaxed text-text-body">Arma el ciclo una vez y se repite solo. Mientras tenga rotación, su horario semanal no cuenta.</p>
+    <app-form-sheet [eyebrow]="tr('Rotación de turnos')" [title]="p.full_name" [subtitle]="p.position + ' · ' + area()" spot="roles" [submitLabel]="tr('Guardar rotación')" [saving]="store.busy() === 'rotation'" [error]="error()" (submitted)="save()" (cancel)="closed.emit()">
+      <p class="text-[13px] leading-relaxed text-text-body">{{ tr('Arma el ciclo una vez y se repite solo. Mientras tenga rotación, su horario semanal no cuenta.') }}</p>
 
       @if (presets().length) {
         <div class="flex flex-wrap gap-2">
@@ -43,30 +44,30 @@ const PRESETS: readonly Preset[] = [
         </div>
       }
 
-      <app-form-field label="Día 1 del ciclo" for="rot-start" [required]="true">
+      <app-form-field [label]="tr('Día 1 del ciclo')" for="rot-start" [required]="true">
         <input id="rot-start" type="date" class="field-native" [value]="start()" (input)="start.set($any($event.target).value)" />
       </app-form-field>
 
       <div>
         <div class="mb-2 flex items-center justify-between">
-          <span class="text-[12.5px] font-bold text-primary">Ciclo de {{ slots().length }} {{ slots().length === 1 ? 'día' : 'días' }}</span>
+          <span class="text-[12.5px] font-bold text-primary">{{ tr('Ciclo de {0} {1}', slots().length, slots().length === 1 ? tr('día') : tr('días')) }}</span>
           <div class="flex gap-1">
-            <app-button variant="ghost" size="sm" [disabled]="slots().length <= 1" (pressed)="resize(-1)" ariaLabel="Quitar un día"><app-icon name="minus" [size]="15" /></app-button>
-            <app-button variant="ghost" size="sm" [disabled]="slots().length >= 56" (pressed)="resize(1)" ariaLabel="Agregar un día"><app-icon name="plus" [size]="15" /></app-button>
+            <app-button variant="ghost" size="sm" [disabled]="slots().length <= 1" (pressed)="resize(-1)" [ariaLabel]="tr('Quitar un día')"><app-icon name="minus" [size]="15" /></app-button>
+            <app-button variant="ghost" size="sm" [disabled]="slots().length >= 56" (pressed)="resize(1)" [ariaLabel]="tr('Agregar un día')"><app-icon name="plus" [size]="15" /></app-button>
           </div>
         </div>
         <ol class="grid grid-cols-2 gap-2 sm:grid-cols-3">
           @for (s of slots(); track $index; let i = $index) {
             <li class="slot" [style.--c]="color(s)">
-              <span class="n">Día {{ i + 1 }}</span>
-              <app-select [compact]="true" [options]="options()" [value]="s ?? ''" (changed)="set(i, $event)" [ariaLabel]="'Turno del día ' + (i + 1)" />
+              <span class="n">{{ tr('Día {0}', i + 1) }}</span>
+              <app-select [compact]="true" [options]="options()" [value]="s ?? ''" (changed)="set(i, $event)" [ariaLabel]="tr('Turno del día {0}', (i + 1))" />
             </li>
           }
         </ol>
       </div>
 
       <div>
-        <span class="text-[12.5px] font-bold text-primary">Así queda</span>
+        <span class="text-[12.5px] font-bold text-primary">{{ tr('Así queda') }}</span>
         <div class="mt-2 grid grid-cols-7 gap-1.5">
           @for (d of preview(); track d.key) {
             <div class="pv" [class.is-today]="d.key === today">
@@ -78,7 +79,7 @@ const PRESETS: readonly Preset[] = [
       </div>
 
       @if (p.rotation) {
-        <app-button variant="ghost" size="sm" [disabled]="store.busy() === 'rotation'" (pressed)="clear()"><app-icon name="undo" [size]="15" /> Volver a su horario semanal</app-button>
+        <app-button variant="ghost" size="sm" [disabled]="store.busy() === 'rotation'" (pressed)="clear()"><app-icon name="undo" [size]="15" /> {{ tr('Volver a su horario semanal') }}</app-button>
       }
     </app-form-sheet>
   `,
@@ -94,6 +95,7 @@ const PRESETS: readonly Preset[] = [
   `,
 })
 export class RotationEditorComponent {
+  protected readonly tr = tr;
   protected readonly store = inject(PlanStore);
   readonly owner = input.required<RotationOwner>();
   readonly shifts = input.required<readonly ShiftTemplate[]>();
@@ -109,7 +111,7 @@ export class RotationEditorComponent {
   });
   private readonly byId = computed(() => new Map(this.shifts().map((s) => [s.id, s])));
   protected readonly options = computed(() => [
-    { value: '', label: 'Descanso' },
+    { value: '', label: tr('Descanso') },
     ...this.shifts()
       .filter((s) => s.is_active || this.slots().includes(s.id))
       .map((s) => ({ value: s.id, label: `${s.code} · ${s.name}` })),
@@ -129,7 +131,7 @@ export class RotationEditorComponent {
       const id = n ? this.slots()[((k % n) + n) % n] : null;
       const s = id ? this.byId().get(id) : undefined;
       const c = s ? SHIFT_COLORS[s.color] : null;
-      out.push({ key: toDayKey(d), day: d.getDate(), wd: 'DLMMJVS'[d.getDay()], code: s?.code ?? '', bg: c?.bg ?? 'var(--color-surface-soft)', fg: c?.fg ?? 'var(--color-text-muted)' });
+      out.push({ key: toDayKey(d), day: d.getDate(), wd: DAY_LETTERS[d.getDay()], code: s?.code ?? '', bg: c?.bg ?? 'var(--color-surface-soft)', fg: c?.fg ?? 'var(--color-text-muted)' });
     }
     return out;
   });

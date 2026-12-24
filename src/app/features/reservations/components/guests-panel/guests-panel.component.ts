@@ -12,6 +12,7 @@ import { InputComponent } from '../../../../shared/atoms/input/input.component';
 import { SelectComponent } from '../../../../shared/atoms/select/select.component';
 import { FormFieldComponent } from '../../../../shared/molecules/form-field/form-field.component';
 import { EmptyStateComponent } from '../../../../shared/molecules/empty-state/empty-state.component';
+import { tr } from '../../../../core/i18n/i18n';
 
 /**
  * W-H5 · Huéspedes: directorio con búsqueda por nombre, correo o documento,
@@ -22,17 +23,17 @@ import { EmptyStateComponent } from '../../../../shared/molecules/empty-state/em
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DatePipe, DataTableComponent, CellDefDirective, AvatarComponent, BadgeComponent, InputComponent, EmptyStateComponent],
   template: `
-    <app-input class="mb-4 block min-w-0 lg:w-[360px]" type="search" icon="search" [compact]="true" placeholder="Nombre, correo o documento" ariaLabel="Buscar huéspedes" [value]="query()" (valueChange)="search($event)" />
+    <app-input class="mb-4 block min-w-0 lg:w-[360px]" type="search" icon="search" [compact]="true" [placeholder]="tr('Nombre, correo o documento')" [ariaLabel]="tr('Buscar huéspedes')" [value]="query()" (valueChange)="search($event)" />
     @if (store.guests() && !store.guests()!.length && !query()) {
       <div class="rounded-card border border-border-card bg-surface shadow-e1">
-        <app-empty-state kind="team" title="Aún no hay huéspedes" message="Se agregan solos al crear reservas o al registrarlos en el check-in." />
+        <app-empty-state kind="team" [title]="tr('Aún no hay huéspedes')" [message]="tr('Se agregan solos al crear reservas o al registrarlos en el check-in.')" />
       </div>
     } @else {
       <app-data-table [columns]="cols" [rows]="store.guests() ?? []" [rowKey]="key" [loading]="!store.guests()" [activeKey]="active()" (rowClick)="opened.emit($event.id)">
         <ng-template appCell="name" let-g>
           <div class="flex items-center gap-2.5">
             <app-avatar [initials]="g.full_name.slice(0, 1)" [name]="g.full_name" [size]="30" />
-            <div class="min-w-0"><div class="truncate text-[13px] font-bold text-primary">{{ g.full_name }}</div><div class="truncate text-[11.5px] text-text-secondary">{{ g.email ?? 'Sin correo' }}</div></div>
+            <div class="min-w-0"><div class="truncate text-[13px] font-bold text-primary">{{ g.full_name }}</div><div class="truncate text-[11.5px] text-text-secondary">{{ g.email ?? tr('Sin correo') }}</div></div>
           </div>
         </ng-template>
         <ng-template appCell="doc" let-g>
@@ -41,11 +42,11 @@ import { EmptyStateComponent } from '../../../../shared/molecules/empty-state/em
         <ng-template appCell="last" let-g>{{ g.last_stay ? (asDate(g.last_stay) | date: 'd MMM y') : '—' }}</ng-template>
         <ng-template appCell="flag" let-g>
           @if (g.blacklisted) {
-            <app-badge tone="danger" size="sm" icon="ban">Lista negra</app-badge>
+            <app-badge tone="danger" size="sm" icon="ban">{{ tr('Lista negra') }}</app-badge>
           } @else if (g.next_stay) {
-            <app-badge tone="info" size="sm">Llega {{ asDate(g.next_stay) | date: 'd MMM' }}</app-badge>
+            <app-badge tone="info" size="sm">{{ tr('Llega {0}', (asDate(g.next_stay) | date: 'd MMM')) }}</app-badge>
           } @else if (g.stays > 1) {
-            <app-badge tone="validated" size="sm" icon="star">Frecuente</app-badge>
+            <app-badge tone="validated" size="sm" icon="star">{{ tr('Frecuente') }}</app-badge>
           }
         </ng-template>
       </app-data-table>
@@ -53,6 +54,7 @@ import { EmptyStateComponent } from '../../../../shared/molecules/empty-state/em
   `,
 })
 export class GuestsPanelComponent {
+  protected readonly tr = tr;
   protected readonly store = inject(ReservationsStore);
   readonly active = input<string | null>(null);
   readonly opened = output<string>();
@@ -61,11 +63,11 @@ export class GuestsPanelComponent {
   private timer: ReturnType<typeof setTimeout> | undefined;
   protected readonly key = (g: Guest) => g.id;
   protected readonly cols: TableColumn<Guest>[] = [
-    { key: 'name', label: 'Huésped', sortable: true, value: (g) => g.full_name },
-    { key: 'nationality', label: 'País', sortable: true, priority: 'md', width: '80px', value: (g) => g.nationality ?? '' },
-    { key: 'doc', label: 'Documento', priority: 'lg' },
-    { key: 'stays', label: 'Estancias', sortable: true, align: 'right', width: '100px', value: (g) => g.stays },
-    { key: 'last', label: 'Última salida', sortable: true, priority: 'md', value: (g) => g.last_stay ?? '' },
+    { key: 'name', label: tr('Huésped'), sortable: true, value: (g) => g.full_name },
+    { key: 'nationality', label: tr('País'), sortable: true, priority: 'md', width: '80px', value: (g) => g.nationality ?? '' },
+    { key: 'doc', label: tr('Documento'), priority: 'lg' },
+    { key: 'stays', label: tr('Estancias'), sortable: true, align: 'right', width: '100px', value: (g) => g.stays },
+    { key: 'last', label: tr('Última salida'), sortable: true, priority: 'md', value: (g) => g.last_stay ?? '' },
     { key: 'flag', label: '' },
   ];
 
@@ -100,47 +102,47 @@ export class GuestsPanelComponent {
           <app-avatar [initials]="g.full_name.slice(0, 1)" [name]="g.full_name" [size]="52" />
           <div class="min-w-0">
             <h2 class="font-display text-[22px] font-semibold leading-tight text-primary">{{ g.full_name }}</h2>
-            <p class="text-[12.5px] text-text-secondary">{{ g.stays }} {{ g.stays === 1 ? 'estancia' : 'estancias' }}{{ g.nationality ? ' · ' + g.nationality : '' }}</p>
+            <p class="text-[12.5px] text-text-secondary">{{ g.stays }} {{ g.stays === 1 ? tr('estancia') : tr('estancias') }}{{ g.nationality ? ' · ' + g.nationality : '' }}</p>
           </div>
         </div>
         @if (g.blacklisted) {
           <p class="mt-4 flex gap-2 rounded-field border border-danger/30 bg-danger-soft px-3.5 py-2.5 text-[12.5px] text-danger">
-            <app-icon name="ban" [size]="16" class="mt-0.5 shrink-0" /> En lista negra{{ g.blacklist_reason ? ': ' + g.blacklist_reason : '.' }} No se le pueden crear reservas.
+            <app-icon name="ban" [size]="16" class="mt-0.5 shrink-0" /> {{ tr('En lista negra{0} No se le pueden crear reservas.', g.blacklist_reason ? ': ' + g.blacklist_reason : '.') }}
           </p>
         }
         @if (editing()) {
           <div class="mt-5 grid gap-3">
-            <app-form-field label="Nombre" for="gd-name" [required]="true"><app-input inputId="gd-name" [compact]="true" [(value)]="fName" /></app-form-field>
+            <app-form-field [label]="tr('Nombre')" for="gd-name" [required]="true"><app-input inputId="gd-name" [compact]="true" [(value)]="fName" /></app-form-field>
             <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <app-form-field label="Correo" for="gd-mail" [error]="fieldError('body.email')"><app-input inputId="gd-mail" type="email" [compact]="true" [(value)]="fEmail" /></app-form-field>
-              <app-form-field label="Teléfono" for="gd-tel"><app-input inputId="gd-tel" type="tel" [compact]="true" [(value)]="fPhone" /></app-form-field>
+              <app-form-field [label]="tr('Correo')" for="gd-mail" [error]="fieldError('body.email')"><app-input inputId="gd-mail" type="email" [compact]="true" [(value)]="fEmail" /></app-form-field>
+              <app-form-field [label]="tr('Teléfono')" for="gd-tel"><app-input inputId="gd-tel" type="tel" [compact]="true" [(value)]="fPhone" /></app-form-field>
             </div>
             <div class="grid grid-cols-[110px_1fr_70px] gap-3">
-              <app-form-field label="Documento"><app-select [compact]="true" [options]="docTypes" [(value)]="fDocType" ariaLabel="Tipo de documento" /></app-form-field>
-              <app-form-field label="Número" for="gd-doc" [error]="fieldError('body.document_number')"><app-input inputId="gd-doc" [compact]="true" [maxlength]="32" [(value)]="fDoc" /></app-form-field>
-              <app-form-field label="País" for="gd-nat"><app-input inputId="gd-nat" [compact]="true" [maxlength]="2" [(value)]="fNat" /></app-form-field>
+              <app-form-field [label]="tr('Documento')"><app-select [compact]="true" [options]="docTypes" [(value)]="fDocType" [ariaLabel]="tr('Tipo de documento')" /></app-form-field>
+              <app-form-field [label]="tr('Número')" for="gd-doc" [error]="fieldError('body.document_number')"><app-input inputId="gd-doc" [compact]="true" [maxlength]="32" [(value)]="fDoc" /></app-form-field>
+              <app-form-field [label]="tr('País')" for="gd-nat"><app-input inputId="gd-nat" [compact]="true" [maxlength]="2" [(value)]="fNat" /></app-form-field>
             </div>
-            <app-form-field label="Notas" for="gd-notes" [optional]="true">
+            <app-form-field [label]="tr('Notas')" for="gd-notes" [optional]="true">
               <textarea id="gd-notes" rows="2" class="field-native" maxlength="2000" [value]="fNotes()" (input)="fNotes.set($any($event.target).value)"></textarea>
             </app-form-field>
             @if (store.canGuestsManage()) {
-              <app-checkbox [(checked)]="fBlack">En lista negra</app-checkbox>
+              <app-checkbox [(checked)]="fBlack">{{ tr('En lista negra') }}</app-checkbox>
               @if (fBlack()) {
-                <app-input [compact]="true" [maxlength]="500" placeholder="Motivo (lo ve quien intente reservarle)" ariaLabel="Motivo de la lista negra" [(value)]="fReason" />
+                <app-input [compact]="true" [maxlength]="500" [placeholder]="tr('Motivo (lo ve quien intente reservarle)')" [ariaLabel]="tr('Motivo de la lista negra')" [(value)]="fReason" />
               }
             }
             @if (generalError(); as e) { <p class="text-[12.5px] font-bold text-danger">{{ e }}</p> }
           </div>
         } @else {
           <dl class="mt-5 grid grid-cols-1 gap-2.5 rounded-card border border-border-card p-4 text-[13px]">
-            <div class="flex justify-between gap-3"><dt class="text-text-secondary">Correo</dt><dd class="truncate text-primary">{{ g.email ?? '—' }}</dd></div>
-            <div class="flex justify-between gap-3"><dt class="text-text-secondary">Teléfono</dt><dd class="tabular text-primary">{{ g.phone ?? '—' }}</dd></div>
-            <div class="flex justify-between gap-3"><dt class="text-text-secondary">{{ g.document_type === 'passport' ? 'Pasaporte' : 'DPI' }}</dt><dd class="font-mono text-primary">{{ g.document_number ?? '—' }}</dd></div>
-            <div class="flex justify-between gap-3"><dt class="text-text-secondary">Fotos del documento</dt><dd class="text-primary">{{ g.documents.length ? 'Guardadas' : 'No hay' }}</dd></div>
+            <div class="flex justify-between gap-3"><dt class="text-text-secondary">{{ tr('Correo') }}</dt><dd class="truncate text-primary">{{ g.email ?? '—' }}</dd></div>
+            <div class="flex justify-between gap-3"><dt class="text-text-secondary">{{ tr('Teléfono') }}</dt><dd class="tabular text-primary">{{ g.phone ?? '—' }}</dd></div>
+            <div class="flex justify-between gap-3"><dt class="text-text-secondary">{{ g.document_type === 'passport' ? tr('Pasaporte') : 'DPI' }}</dt><dd class="font-mono text-primary">{{ g.document_number ?? '—' }}</dd></div>
+            <div class="flex justify-between gap-3"><dt class="text-text-secondary">{{ tr('Fotos del documento') }}</dt><dd class="text-primary">{{ g.documents.length ? tr('Guardadas') : tr('No hay') }}</dd></div>
           </dl>
           @if (g.notes) { <p class="mt-3 whitespace-pre-line text-[13px] text-text-body">{{ g.notes }}</p> }
         }
-        <h3 class="mb-2 mt-7 text-[12px] font-bold uppercase tracking-[1px] text-text-secondary">Estancias</h3>
+        <h3 class="mb-2 mt-7 text-[12px] font-bold uppercase tracking-[1px] text-text-secondary">{{ tr('Estancias') }}</h3>
         <ul class="divide-y divide-divider rounded-card border border-border-card">
           @for (r of g.reservations; track r.id) {
             <li>
@@ -151,17 +153,17 @@ export class GuestsPanelComponent {
               </button>
             </li>
           } @empty {
-            <li class="px-3.5 py-3 text-[12.5px] text-text-secondary">Todavía no tiene estancias.</li>
+            <li class="px-3.5 py-3 text-[12.5px] text-text-secondary">{{ tr('Todavía no tiene estancias.') }}</li>
           }
         </ul>
       </div>
       @if (store.canRegister()) {
         <div class="material-glass sticky bottom-0 flex justify-end gap-2.5 border-t border-divider px-6 py-4">
           @if (editing()) {
-            <app-button variant="tertiary" (pressed)="editing.set(false)">Cancelar</app-button>
-            <app-button variant="primary" [loading]="store.busy() === 'guest'" (pressed)="save()">Guardar</app-button>
+            <app-button variant="tertiary" (pressed)="editing.set(false)">{{ tr('Cancelar') }}</app-button>
+            <app-button variant="primary" [loading]="store.busy() === 'guest'" (pressed)="save()">{{ tr('Guardar') }}</app-button>
           } @else {
-            <app-button variant="secondary" (pressed)="edit()"><app-icon name="pencil" [size]="15" /> Editar</app-button>
+            <app-button variant="secondary" (pressed)="edit()"><app-icon name="pencil" [size]="15" /> {{ tr('Editar') }}</app-button>
           }
         </div>
       }
@@ -174,11 +176,12 @@ export class GuestsPanelComponent {
   `,
 })
 export class GuestDetailComponent {
+  protected readonly tr = tr;
   protected readonly store = inject(ReservationsStore);
   readonly guest = input.required<GuestDetail>();
   readonly openReservation = output<string>();
 
-  protected readonly docTypes = [{ value: 'dpi', label: 'DPI' }, { value: 'passport', label: 'Pasaporte' }];
+  protected readonly docTypes = [{ value: 'dpi', label: 'DPI' }, { value: 'passport', label: tr('Pasaporte') }];
   protected readonly editing = signal(false);
   protected readonly fName = signal('');
   protected readonly fEmail = signal('');

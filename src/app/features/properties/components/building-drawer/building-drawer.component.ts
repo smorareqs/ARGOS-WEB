@@ -11,6 +11,7 @@ import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
 import { InputComponent } from '../../../../shared/atoms/input/input.component';
 import { PropertiesApi } from '../../services/properties-api.service';
 import { Building, BuildingDraft, coordsText, parseCoords } from '../../models/property.model';
+import { tr } from '../../../../core/i18n/i18n';
 
 /**
  * Alta y edición de un edificio (W-C3) en drawer. Desde 2026-12-07 los
@@ -24,40 +25,40 @@ import { Building, BuildingDraft, coordsText, parseCoords } from '../../models/p
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormSheetComponent, FormFieldComponent, DrawerComponent, ButtonComponent, CheckboxComponent, IconComponent, InputComponent],
   template: `
-    <app-drawer [(open)]="editing" [label]="current() ? 'Editar edificio' : 'Nuevo edificio'" [width]="500">
+    <app-drawer [(open)]="editing" [label]="current() ? tr('Editar edificio') : tr('Nuevo edificio')" [width]="500">
       @if (editing()) {
         <app-form-sheet
-          eyebrow="Propiedades"
-          [title]="current() ? 'Editar edificio' : 'Nuevo edificio'"
-          subtitle="Agrupa las unidades que comparten dirección, parqueos o áreas comunes."
+          [eyebrow]="tr('Propiedades')"
+          [title]="current() ? tr('Editar edificio') : tr('Nuevo edificio')"
+          [subtitle]="tr('Agrupa las unidades que comparten dirección, parqueos o áreas comunes.')"
           spot="map"
-          [submitLabel]="current() ? 'Guardar cambios' : 'Crear edificio'"
+          [submitLabel]="current() ? tr('Guardar cambios') : tr('Crear edificio')"
           [saving]="saving()"
           [error]="generalError()"
           (submitted)="save()"
           (cancel)="editing.set(false)"
         >
-          <app-form-field label="Nombre" for="bf-name" [required]="true" [error]="err('name')">
+          <app-form-field [label]="tr('Nombre')" for="bf-name" [required]="true" [error]="err('name')">
             <app-input inputId="bf-name" [compact]="true" placeholder="Torre Botánica" [invalid]="!!err('name')" [(value)]="name" />
           </app-form-field>
           <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <app-form-field label="Zona" for="bf-zone" [optional]="true">
-              <app-input inputId="bf-zone" [compact]="true" placeholder="Zona 10, Ciudad de Guatemala" [(value)]="zone" />
+            <app-form-field [label]="tr('Zona')" for="bf-zone" [optional]="true">
+              <app-input inputId="bf-zone" [compact]="true" [placeholder]="tr('Zona 10, Ciudad de Guatemala')" [(value)]="zone" />
             </app-form-field>
-            <app-form-field label="Coordenadas" for="bf-coords" [optional]="true" [error]="coordsError()" hint="Pégalas de Google Maps.">
+            <app-form-field [label]="tr('Coordenadas')" for="bf-coords" [optional]="true" [error]="coordsError()" [hint]="tr('Pégalas de Google Maps.')">
               <app-input inputId="bf-coords" icon="map-pin" [compact]="true" placeholder="14.5986, -90.5094" [invalid]="!!coordsError()" [(value)]="coords" />
             </app-form-field>
           </div>
-          <app-form-field label="Dirección" for="bf-address" [optional]="true">
+          <app-form-field [label]="tr('Dirección')" for="bf-address" [optional]="true">
             <app-input inputId="bf-address" [compact]="true" placeholder="4a avenida 15-70" [(value)]="address" />
           </app-form-field>
-          <app-form-field label="Notas" for="bf-notes" [optional]="true">
-            <textarea id="bf-notes" rows="3" class="field-native" placeholder="Horario de la garita, quién recibe llaves…" [value]="notes()" (input)="notes.set($any($event.target).value)"></textarea>
+          <app-form-field [label]="tr('Notas')" for="bf-notes" [optional]="true">
+            <textarea id="bf-notes" rows="3" class="field-native" [placeholder]="tr('Horario de la garita, quién recibe llaves…')" [value]="notes()" (input)="notes.set($any($event.target).value)"></textarea>
           </app-form-field>
           @if (current(); as b) {
-            <app-checkbox [(checked)]="active">Edificio activo (desactívalo si ya no administras sus unidades)</app-checkbox>
+            <app-checkbox [(checked)]="active">{{ tr('Edificio activo (desactívalo si ya no administras sus unidades)') }}</app-checkbox>
             @if (!b.properties_count) {
-              <app-button variant="danger" size="sm" (pressed)="remove(b)"><app-icon name="trash" [size]="15" /> Borrar edificio</app-button>
+              <app-button variant="danger" size="sm" (pressed)="remove(b)"><app-icon name="trash" [size]="15" /> {{ tr('Borrar edificio') }}</app-button>
             }
           }
         </app-form-sheet>
@@ -66,6 +67,7 @@ import { Building, BuildingDraft, coordsText, parseCoords } from '../../models/p
   `,
 })
 export class BuildingDrawerComponent {
+  protected readonly tr = tr;
   private readonly api = inject(PropertiesApi);
   private readonly confirm = inject(ConfirmService);
   private readonly toast = inject(ToastService);
@@ -97,7 +99,7 @@ export class BuildingDrawerComponent {
 
   protected coordsError(): string | null {
     if (this.err('lat')) return this.err('lat');
-    return this.coords().trim() && !parseCoords(this.coords()) ? 'Escribe latitud y longitud, p. ej. 14.5986, -90.5094.' : null;
+    return this.coords().trim() && !parseCoords(this.coords()) ? tr('Escribe latitud y longitud, p. ej. 14.5986, -90.5094.') : null;
   }
 
   protected generalError(): string | null {
@@ -123,7 +125,7 @@ export class BuildingDrawerComponent {
       const b = this.current();
       if (b) await this.api.updateBuilding(b.id, { ...draft, is_active: this.active() });
       else await this.api.createBuilding(draft);
-      this.toast.success(b ? 'Edificio actualizado.' : `Edificio ${draft.name} creado.`);
+      this.toast.success(b ? tr('Edificio actualizado.') : tr('Edificio {0} creado.', draft.name));
       this.editing.set(false);
       this.changed.emit();
     } catch (e) {
@@ -135,15 +137,15 @@ export class BuildingDrawerComponent {
 
   protected async remove(b: Building): Promise<void> {
     const ok = await this.confirm.ask({
-      title: `¿Borrar ${b.name}?`,
-      message: 'No tiene unidades. El cambio queda en la bitácora.',
-      confirmLabel: 'Borrar edificio',
+      title: tr('¿Borrar {0}?', b.name),
+      message: tr('No tiene unidades. El cambio queda en la bitácora.'),
+      confirmLabel: tr('Borrar edificio'),
       tone: 'danger',
     });
     if (!ok) return;
     try {
       await this.api.removeBuilding(b.id);
-      this.toast.success('Edificio borrado.');
+      this.toast.success(tr('Edificio borrado.'));
       this.editing.set(false);
       this.changed.emit();
     } catch (e) {

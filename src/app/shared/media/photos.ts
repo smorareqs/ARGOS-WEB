@@ -1,3 +1,5 @@
+import { tr } from '../../core/i18n/i18n';
+
 /**
  * Fotografías del sitio público y del acceso.
  *
@@ -60,7 +62,7 @@ export const PHOTOS = {
   antiguaArch: commons(
     '0/07/Brooding_-_Arco_de_Santa_Catalina%2C_Antigua_Guatemala_2022.jpg',
     'Arco de Santa Catalina',
-    'Arco de Santa Catalina con el Volcán de Agua al fondo, Antigua Guatemala',
+    tr('Arco de Santa Catalina con el Volcán de Agua al fondo, Antigua Guatemala'),
     'Not So Dusty',
     'CC BY 2.0',
     '50% 40%',
@@ -68,7 +70,7 @@ export const PHOTOS = {
   antiguaStreet: commons(
     'c/cd/Volcano_Street%2C_Antigua_Guatemala%2C_2022-01-27.jpg',
     'Calle del Arco, Antigua',
-    'Calle empedrada de Antigua Guatemala vista a través de un arco, con el volcán al fondo',
+    tr('Calle empedrada de Antigua Guatemala vista a través de un arco, con el volcán al fondo'),
     'Not So Dusty',
     'CC BY 2.0',
     '50% 45%',
@@ -76,21 +78,21 @@ export const PHOTOS = {
   atitlan: commons(
     '6/6a/1_lake_atitlan_panorama_2009.jpg',
     'Lago de Atitlán',
-    'Lago de Atitlán con sus volcanes al amanecer',
+    tr('Lago de Atitlán con sus volcanes al amanecer'),
     'chensiyuan',
     'CC BY-SA 4.0',
     '50% 55%',
   ),
 
   /* Propiedades */
-  lakeRoom: unsplash('1596394516093-501ba68a0ba6', 'Habitación con terraza frente al lago y las montañas', '50% 60%'),
-  beachPool: unsplash('1520250497591-112f2f40a3f4', 'Piscina rodeada de palmeras en una casa de playa'),
-  brightRoom: unsplash('1615874959474-d609969a20ed', 'Dormitorio luminoso con plantas, listo para el siguiente huésped'),
+  lakeRoom: unsplash('1596394516093-501ba68a0ba6', tr('Habitación con terraza frente al lago y las montañas'), '50% 60%'),
+  beachPool: unsplash('1520250497591-112f2f40a3f4', tr('Piscina rodeada de palmeras en una casa de playa')),
+  brightRoom: unsplash('1615874959474-d609969a20ed', tr('Dormitorio luminoso con plantas, listo para el siguiente huésped')),
 
   /* Personas trabajando */
-  cleaning: unsplash('1581578731548-c64695cc6952', 'Integrante del equipo de limpieza limpiando una ventana', '40% 30%'),
-  maintenance: unsplash('1621905251189-08b45d6a269e', 'Técnico de mantenimiento revisando una instalación eléctrica', '30% 40%'),
-  checkin: unsplash('1556745757-8d76bdb6984b', 'Registro de llegada en recepción con una tablet', '50% 40%'),
+  cleaning: unsplash('1581578731548-c64695cc6952', tr('Integrante del equipo de limpieza limpiando una ventana'), '40% 30%'),
+  maintenance: unsplash('1621905251189-08b45d6a269e', tr('Técnico de mantenimiento revisando una instalación eléctrica'), '30% 40%'),
+  checkin: unsplash('1556745757-8d76bdb6984b', tr('Registro de llegada en recepción con una tablet'), '50% 40%'),
 } satisfies Record<string, Photo>;
 
 export type PhotoKey = keyof typeof PHOTOS;

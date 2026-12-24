@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, input, linkedSignal } from '@angular/core';
 import { LogoComponent } from '../../atoms/logo/logo.component';
 import { TenantMarkComponent } from '../../atoms/tenant-mark/tenant-mark.component';
+import { tr } from '../../../core/i18n/i18n';
 
 /**
  * Molécula · logo de la empresa con la firma "Con tecnología de ARGOS". Se usa
@@ -20,7 +21,7 @@ import { TenantMarkComponent } from '../../atoms/tenant-mark/tenant-mark.compone
         <span class="max-w-[130px] truncate font-display text-[16px] font-semibold tracking-display text-primary sm:max-w-[190px]">{{ name() }}</span>
       }
       <span class="by hidden flex-col gap-[3px] border-l border-border-field pl-3" [class.lg:flex]="!always()" [class.!flex]="always()">
-        <span class="whitespace-nowrap text-[9.5px] font-medium leading-none text-text-secondary">Con tecnología de</span>
+        <span class="whitespace-nowrap text-[9.5px] font-medium leading-none text-text-secondary">{{ tr('Con tecnología de') }}</span>
         <app-logo [size]="11.5" tone="dark" />
       </span>
     </span>
@@ -28,6 +29,7 @@ import { TenantMarkComponent } from '../../atoms/tenant-mark/tenant-mark.compone
   styles: `:host { display: inline-flex; min-width: 0; }`,
 })
 export class CompanyLockupComponent {
+  protected readonly tr = tr;
   readonly name = input.required<string>();
   /** Logo horizontal; null = usa el cuadrado y el nombre. */
   readonly wordmark = input<string | null>(null);

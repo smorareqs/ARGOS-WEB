@@ -114,6 +114,7 @@ Adapta esas reglas; no copies el diseño de nadie.
 ```bash
 npx tsc -p tsconfig.app.json --noEmit
 npx ng test --watch=false
+npm run i18n          # 0 frases sin traducir
 npx ng build          # sin avisos; inicial < 500 kB
 node .claude/skills/argos-redesign/scripts/panel.mjs --routes /inicio,/propiedades --out <scratchpad>/despues --mobile
 node .claude/skills/argos-redesign/scripts/panel.mjs --routes /inicio --clip "app-stat-tile" --scale 2 --out <scratchpad>/detalle
@@ -127,7 +128,8 @@ node .claude/skills/argos-redesign/scripts/panel.mjs --routes /inicio --clip "ap
 * Si cambió **Inicio**, vuelve a tomar la captura de producto de la landing:
   1. Corre `panel.mjs --routes /inicio --scale 2 --hide-notes`.
   2. Convierte el PNG a WebP 2880×1800, con calidad cerca de 82.
-  3. Guárdalo en `public/images/producto/panel-inicio.webp`.
+  3. Guárdalo en `public/images/producto/panel-inicio.webp`, y la captura en inglés en
+     `panel-inicio-en.webp`.
 
 ## 7 · Documentar y cerrar
 

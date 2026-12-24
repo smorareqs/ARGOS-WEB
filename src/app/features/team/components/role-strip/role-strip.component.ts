@@ -3,6 +3,7 @@ import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
 import { CountUpComponent } from '../../../../shared/atoms/count-up/count-up.component';
 import { RoleKey } from '../../../../core/auth/permissions';
 import { Role, roleIcon } from '../../models/team.model';
+import { tr } from '../../../../core/i18n/i18n';
 
 /**
  * Franja de roles con su conteo de miembros activos. Funciona como filtro
@@ -13,7 +14,7 @@ import { Role, roleIcon } from '../../models/team.model';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [IconComponent, CountUpComponent],
   template: `
-    <div class="strip flex gap-3 overflow-x-auto pb-1" role="radiogroup" aria-label="Filtrar por rol">
+    <div class="strip flex gap-3 overflow-x-auto pb-1" role="radiogroup" [attr.aria-label]="tr('Filtrar por rol')">
       @for (r of items(); track r.key; let i = $index) {
         <button
           type="button"
@@ -52,6 +53,7 @@ import { Role, roleIcon } from '../../models/team.model';
   `,
 })
 export class RoleStripComponent {
+  protected readonly tr = tr;
   readonly roles = input.required<readonly Role[]>();
   readonly counts = input.required<Partial<Record<RoleKey, number>>>();
   readonly value = model<string>('all');

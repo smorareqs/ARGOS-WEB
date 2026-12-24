@@ -3,6 +3,7 @@ import { AvatarComponent } from '../../../../shared/atoms/avatar/avatar.componen
 import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
 import { DimIconComponent } from '../../../../shared/atoms/dim-icon/dim-icon.component';
 import { STATUS_META, TYPE_META, Task, TaskType, isLate, progress } from '../../models/task.model';
+import { tr } from '../../../../core/i18n/i18n';
 
 export interface WeekRow {
   /** id de persona o propiedad; `null` = fila "Sin asignar". */
@@ -49,25 +50,25 @@ type Badge = 'late' | 'validated' | 'done' | 'progress' | 'returned' | 'none';
           <app-dim-icon [name]="types[k].dim" [size]="22" [animate]="false" />{{ types[k].short }}
         </span>
       }
-      <span class="legend late-chip"><span class="h-2 w-2 rounded-pill bg-danger"></span>Retrasada</span>
+      <span class="legend late-chip"><span class="h-2 w-2 rounded-pill bg-danger"></span>{{ tr('Retrasada') }}</span>
     </div>
     <div class="wrap overflow-x-auto rounded-card border border-border-card bg-surface shadow-e1">
-      <div class="wk grid" role="grid" aria-label="Semana">
+      <div class="wk grid" role="grid" [attr.aria-label]="tr('Semana')">
         <div class="head sticky left-0 z-[2] flex items-end border-b border-divider bg-surface px-4 py-3 text-[10.5px] uppercase tracking-[1px] text-text-secondary" role="columnheader">
-          {{ by() === 'person' ? 'Colaborador' : 'Propiedad' }}
+          {{ by() === 'person' ? tr('Colaborador') : tr('Propiedad') }}
         </div>
         @for (d of days(); track d.key) {
           <div class="head border-b border-l border-divider px-3 py-2.5" [class.is-today]="d.today" role="columnheader">
             <div class="flex items-center gap-1.5 text-[10.5px] uppercase tracking-[1px]" [class]="d.today ? 'text-secondary font-bold' : 'text-text-secondary'">
               {{ d.weekday }}
               @if (d.today) {
-                <span class="today">Hoy</span>
+                <span class="today">{{ tr('Hoy') }}</span>
               }
             </div>
             <div class="flex items-baseline gap-2">
               <span class="font-display text-[24px] font-semibold leading-tight text-primary">{{ d.day }}</span>
               @if (perDay()[d.key]; as n) {
-                <span class="text-[11px] text-text-secondary">{{ n }} {{ n === 1 ? 'tarea' : 'tareas' }}</span>
+                <span class="text-[11px] text-text-secondary">{{ n }} {{ n === 1 ? tr('tarea') : tr('tareas') }}</span>
               }
             </div>
           </div>
@@ -122,10 +123,10 @@ type Badge = 'late' | 'validated' | 'done' | 'progress' | 'returned' | 'none';
                     <app-dim-icon [name]="types[t.type].dim" [size]="26" class="-my-1 -ml-0.5" />
                     <span class="tabular text-[11.5px] font-bold" [style.color]="types[t.type].ink">{{ t.start }}</span>
                     @if (t.priority === 'high') {
-                      <span class="h-1.5 w-1.5 rounded-pill bg-danger" title="Prioridad alta"></span>
+                      <span class="h-1.5 w-1.5 rounded-pill bg-danger" [title]="tr('Prioridad alta')"></span>
                     }
                     @if (b !== 'none') {
-                      <span [class]="'badge ' + b" [title]="late ? 'Retrasada' : meta[t.status].label">
+                      <span [class]="'badge ' + b" [title]="late ? tr('Retrasada') : meta[t.status].label">
                         @switch (b) {
                           @case ('late') { <app-icon name="clock" [size]="11" /> }
                           @case ('validated') { <app-icon name="check-double" [size]="11" /> }
@@ -136,7 +137,7 @@ type Badge = 'late' | 'validated' | 'done' | 'progress' | 'returned' | 'none';
                       </span>
                     }
                   </span>
-                  <span class="mt-1 block truncate text-[12.5px] font-extrabold text-primary">{{ by() === 'person' ? t.property_code : (t.assignee_name ?? 'Sin asignar') }}</span>
+                  <span class="mt-1 block truncate text-[12.5px] font-extrabold text-primary">{{ by() === 'person' ? t.property_code : (t.assignee_name ?? tr('Sin asignar')) }}</span>
                   <span class="block truncate text-[11px] font-semibold" [style.color]="types[t.type].ink">{{ types[t.type].short }}</span>
                   @if (t.status === 'in_progress') {
                     <span class="bar"><span [style.width.%]="pct(t)"></span></span>
@@ -188,6 +189,7 @@ type Badge = 'late' | 'validated' | 'done' | 'progress' | 'returned' | 'none';
   `,
 })
 export class WeekBoardComponent {
+  protected readonly tr = tr;
   readonly days = input.required<readonly WeekDay[]>();
   readonly rows = input.required<readonly WeekRow[]>();
   readonly tasks = input.required<readonly Task[]>();
@@ -238,7 +240,7 @@ export class WeekBoardComponent {
   }
 
   protected label(t: Task, late: boolean): string {
-    return `${TYPE_META[t.type].label} en ${t.property_name}, ${t.start} a ${t.end}, ${STATUS_META[t.status].label}${late ? ', retrasada' : ''}`;
+    return tr('{0} en {1}, {2} a {3}, {4}{5}', TYPE_META[t.type].label, t.property_name, t.start, t.end, STATUS_META[t.status].label, late ? tr(', retrasada') : '');
   }
 
   protected onStart(e: DragEvent, t: Task): void {

@@ -1,3 +1,5 @@
+import { tr } from '../i18n/i18n';
+
 /**
  * Catálogo fijo de permisos (PRD §3.3). Debe coincidir con
  * `BACKEND/internal/modules/authz/permissions.go`.
@@ -85,13 +87,13 @@ export type RoleKey =
   | 'guest';
 
 export const ROLE_NAMES: Record<RoleKey, string> = {
-  admin: 'Administrador',
-  supervisor: 'Supervisor',
-  housekeeper: 'Ama de llaves',
-  maintenance_lead: 'Jefe de mantenimiento',
-  cleaner: 'Colaborador de limpieza',
-  maintenance: 'Mantenimiento',
-  security: 'Seguridad',
-  owner: 'Propietario',
-  guest: 'Huésped',
+  admin: tr('Administrador'),
+  supervisor: tr('Supervisor'),
+  housekeeper: tr('Ama de llaves'),
+  maintenance_lead: tr('Jefe de mantenimiento'),
+  cleaner: tr('Colaborador de limpieza'),
+  maintenance: tr('Mantenimiento'),
+  security: tr('Seguridad'),
+  owner: tr('Propietario'),
+  guest: tr('Huésped'),
 };

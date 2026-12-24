@@ -84,6 +84,8 @@ export interface MeResponse {
     readonly phone?: string | null;
     readonly totp_enabled: boolean;
     readonly is_platform_admin?: boolean;
+    /** Idioma de la cuenta (panel, avisos y correos); null = no lo ha elegido. */
+    readonly language?: string | null;
   };
   readonly tenant: MeTenant | null;
   readonly role: { readonly key: RoleKey; readonly name: string } | null;
@@ -139,4 +141,5 @@ export interface AcceptInvitationRequest {
 export interface ProfileUpdate {
   readonly full_name?: string;
   readonly phone?: string;
+  readonly language?: string;
 }

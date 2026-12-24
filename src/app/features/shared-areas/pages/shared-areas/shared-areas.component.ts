@@ -18,8 +18,9 @@ import { PhotoComponent } from '../../../../shared/atoms/photo/photo.component';
 import { PHOTOS } from '../../../../shared/media/photos';
 import { addDays, dayKey, hhmm, minutes, toDayKey } from '../../../../shared/utils/time';
 import { plural } from '../../../../shared/utils/plural';
+import { tr } from '../../../../core/i18n/i18n';
 
-const WD = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+const WD = [tr('dom'), tr('lun'), tr('mar'), tr('mié'), tr('jue'), tr('vie'), tr('sáb')];
 const HOUR_W = 64;
 
 /**
@@ -46,17 +47,17 @@ const HOUR_W = 64;
   ],
   providers: [SharedAreasStore],
   template: `
-    <app-page-header title="Áreas comunes" eyebrow="Operación" [subtitle]="store.loading() ? 'Cargando agenda…' : subtitle()">
+    <app-page-header [title]="tr('Áreas comunes')" [eyebrow]="tr('Operación')" [subtitle]="store.loading() ? tr('Cargando agenda…') : subtitle()">
       @if (store.canBook()) {
-        <app-button variant="primary" (pressed)="openBook(null, null)"><app-icon name="plus" [size]="17" /> Reservar para un huésped</app-button>
+        <app-button variant="primary" (pressed)="openBook(null, null)"><app-icon name="plus" [size]="17" /> {{ tr('Reservar para un huésped') }}</app-button>
       }
     </app-page-header>
-    <app-demo-data-note module="sharedAreas" label="Áreas comunes" />
+    <app-demo-data-note module="sharedAreas" [label]="tr('Áreas comunes')" />
 
     @if (store.error(); as err) {
       <div class="rounded-card border border-border-card bg-surface shadow-e1">
-        <app-empty-state kind="error" title="No pudimos cargar las áreas" [message]="err">
-          <app-button variant="secondary" (pressed)="store.load()"><app-icon name="refresh" [size]="16" /> Reintentar</app-button>
+        <app-empty-state kind="error" [title]="tr('No pudimos cargar las áreas')" [message]="err">
+          <app-button variant="secondary" (pressed)="store.load()"><app-icon name="refresh" [size]="16" /> {{ tr('Reintentar') }}</app-button>
         </app-empty-state>
       </div>
     } @else if (store.loading()) {
@@ -74,15 +75,15 @@ const HOUR_W = 64;
             </div>
             <div class="flex flex-1 flex-col p-4">
               <h3 class="font-display text-[18px] font-semibold leading-tight text-primary">{{ a.name }}</h3>
-              <p class="mt-1 text-[12px] text-text-secondary">{{ a.opens }}–{{ a.closes }} · bloques de {{ a.block }} min · hasta {{ a.capacity }} personas</p>
+              <p class="mt-1 text-[12px] text-text-secondary">{{ tr('{0}–{1} · bloques de {2} min · hasta {3} personas', a.opens, a.closes, a.block, a.capacity) }}</p>
               <div class="mt-3 flex items-center justify-between text-[12px]">
-                <span class="text-text-body">{{ u.used }} de {{ u.slots }} bloques {{ dayLabel() }}</span>
+                <span class="text-text-body">{{ tr('{0} de {1} bloques {2}', u.used, u.slots, dayLabel()) }}</span>
                 <span class="tabular font-bold text-primary">{{ u.pct }}%</span>
               </div>
               <div class="mt-1.5 h-[5px] overflow-hidden rounded-pill bg-track"><div class="h-full rounded-pill" [class]="u.pct > 80 ? 'bg-warning' : 'bg-teal-muted'" [style.width.%]="u.pct"></div></div>
               @if (store.canManage()) {
                 <div class="mt-auto flex justify-end pt-4">
-                  <app-button variant="ghost" size="sm" (pressed)="go({ area: a.id })"><app-icon name="settings" [size]="15" /> Configurar</app-button>
+                  <app-button variant="ghost" size="sm" (pressed)="go({ area: a.id })"><app-icon name="settings" [size]="15" /> {{ tr('Configurar') }}</app-button>
                 </div>
               }
             </div>
@@ -92,13 +93,13 @@ const HOUR_W = 64;
 
       <section class="mt-8">
         <div class="mb-3 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          <h2 class="font-display text-[22px] font-semibold text-primary">Agenda</h2>
-          <app-filter-chips [options]="dayChips()" [value]="day()" (valueChange)="go({ dia: $event === today ? null : $event })" ariaLabel="Día" />
+          <h2 class="font-display text-[22px] font-semibold text-primary">{{ tr('Agenda') }}</h2>
+          <app-filter-chips [options]="dayChips()" [value]="day()" (valueChange)="go({ dia: $event === today ? null : $event })" [ariaLabel]="tr('Día')" />
         </div>
         <div class="overflow-x-auto rounded-card border border-border-card bg-surface shadow-e1">
           <div [style.width.px]="200 + hours().length * hourW">
             <div class="flex border-b border-divider">
-              <div class="sticky left-0 z-[2] w-[200px] shrink-0 bg-surface px-4 py-2.5 text-[10.5px] uppercase tracking-[1px] text-text-secondary">Área</div>
+              <div class="sticky left-0 z-[2] w-[200px] shrink-0 bg-surface px-4 py-2.5 text-[10.5px] uppercase tracking-[1px] text-text-secondary">{{ tr('Área') }}</div>
               @for (h of hours(); track h) {
                 <div class="tabular shrink-0 border-l border-divider px-1.5 py-2.5 text-[11px] text-text-secondary" [style.width.px]="hourW">{{ h }}:00</div>
               }
@@ -107,17 +108,17 @@ const HOUR_W = 64;
               <div class="relative flex h-[62px] border-b border-divider last:border-0">
                 <div class="sticky left-0 z-[2] flex w-[200px] shrink-0 flex-col justify-center bg-surface px-4">
                   <span class="truncate text-[13px] font-bold text-primary">{{ a.name }}</span>
-                  <span class="text-[11.5px] text-text-secondary">Cupo {{ a.capacity }}</span>
+                  <span class="text-[11.5px] text-text-secondary">{{ tr('Cupo {0}', a.capacity) }}</span>
                 </div>
                 @for (h of hours(); track h) {
-                  <button type="button" class="slot shrink-0 border-l border-divider" [class.is-closed]="!isOpen(a, h)" [style.width.px]="hourW" [disabled]="!isOpen(a, h) || !store.canBook()" [attr.aria-label]="'Reservar ' + a.name + ' a las ' + h + ':00'" (click)="openBook(a.id, h)"></button>
+                  <button type="button" class="slot shrink-0 border-l border-divider" [class.is-closed]="!isOpen(a, h)" [style.width.px]="hourW" [disabled]="!isOpen(a, h) || !store.canBook()" [attr.aria-label]="tr('Reservar {0} a las {1}:00', a.name, h)" (click)="openBook(a.id, h)"></button>
                 }
                 @for (b of dayBookings()[a.id] ?? []; track b.id) {
-                  <div class="bk absolute top-[8px] flex h-[46px] flex-col justify-center overflow-hidden rounded-[7px] px-2" [style.left.px]="200 + pos(b.start)" [style.width.px]="pos(b.end) - pos(b.start) - 3" [title]="b.guest_name + ' · ' + b.property_code + ' · ' + b.people + ' personas'">
+                  <div class="bk absolute top-[8px] flex h-[46px] flex-col justify-center overflow-hidden rounded-[7px] px-2" [style.left.px]="200 + pos(b.start)" [style.width.px]="pos(b.end) - pos(b.start) - 3" [title]="tr('{0} · {1} · {2} personas', b.guest_name, b.property_code, b.people)">
                     <span class="truncate text-[11.5px] font-bold text-primary">{{ b.guest_name }}</span>
-                    <span class="tabular truncate text-[10.5px] text-text-secondary">{{ b.start }} · {{ b.people }} pers. · {{ b.property_code }}</span>
+                    <span class="tabular truncate text-[10.5px] text-text-secondary">{{ tr('{0} · {1} pers. · {2}', b.start, b.people, b.property_code) }}</span>
                     @if (store.canManage()) {
-                      <button type="button" class="x absolute right-1 top-1 rounded-xs p-0.5 text-text-secondary hover:bg-surface hover:text-danger" [attr.aria-label]="'Cancelar reserva de ' + b.guest_name" (click)="cancel(b)"><app-icon name="x" [size]="12" /></button>
+                      <button type="button" class="x absolute right-1 top-1 rounded-xs p-0.5 text-text-secondary hover:bg-surface hover:text-danger" [attr.aria-label]="tr('Cancelar reserva de {0}', b.guest_name)" (click)="cancel(b)"><app-icon name="x" [size]="12" /></button>
                     }
                   </div>
                 }
@@ -125,48 +126,48 @@ const HOUR_W = 64;
             }
           </div>
         </div>
-        <p class="mt-3 text-[12px] text-text-secondary">Toca una hora libre para reservar ese bloque. Los huéspedes también reservan desde la app y ven solo los cupos disponibles.</p>
+        <p class="mt-3 text-[12px] text-text-secondary">{{ tr('Toca una hora libre para reservar ese bloque. Los huéspedes también reservan desde la app y ven solo los cupos disponibles.') }}</p>
       </section>
     }
 
-    <app-drawer [open]="booking()" (openChange)="!$event && go({ reservar: null })" label="Reservar área" [width]="480">
+    <app-drawer [open]="booking()" (openChange)="!$event && go({ reservar: null })" [label]="tr('Reservar área')" [width]="480">
       @if (booking()) {
-        <app-form-sheet eyebrow="Áreas comunes" title="Reservar para un huésped" subtitle="El huésped recibe el aviso y las reglas del área." spot="pool" submitLabel="Reservar" [saving]="store.busy() === 'book'" [error]="generalError()" (submitted)="book()" (cancel)="go({ reservar: null })">
-          <app-form-field label="Área" [required]="true">
-            <app-select [compact]="true" [options]="areaOptions()" [(value)]="fArea" ariaLabel="Área" />
+        <app-form-sheet [eyebrow]="tr('Áreas comunes')" [title]="tr('Reservar para un huésped')" [subtitle]="tr('El huésped recibe el aviso y las reglas del área.')" spot="pool" [submitLabel]="tr('Reservar')" [saving]="store.busy() === 'book'" [error]="generalError()" (submitted)="book()" (cancel)="go({ reservar: null })">
+          <app-form-field [label]="tr('Área')" [required]="true">
+            <app-select [compact]="true" [options]="areaOptions()" [(value)]="fArea" [ariaLabel]="tr('Área')" />
           </app-form-field>
           <div class="grid grid-cols-2 gap-3">
-            <app-form-field label="Día" [required]="true"><app-select [compact]="true" [options]="dayOptions()" [(value)]="fDay" ariaLabel="Día" /></app-form-field>
-            <app-form-field label="Hora" [required]="true" [error]="fieldError('start')"><app-select [compact]="true" [options]="startOptions()" [(value)]="fStart" ariaLabel="Hora" /></app-form-field>
+            <app-form-field [label]="tr('Día')" [required]="true"><app-select [compact]="true" [options]="dayOptions()" [(value)]="fDay" [ariaLabel]="tr('Día')" /></app-form-field>
+            <app-form-field [label]="tr('Hora')" [required]="true" [error]="fieldError('start')"><app-select [compact]="true" [options]="startOptions()" [(value)]="fStart" [ariaLabel]="tr('Hora')" /></app-form-field>
           </div>
-          <app-form-field label="Huésped" [required]="true" hint="Huéspedes con estancia en curso." [error]="tried() && !fGuest() ? 'Elige al huésped.' : null">
-            <app-select [compact]="true" placeholder="Elige al huésped" [options]="guestOptions()" [(value)]="fGuest" ariaLabel="Huésped" />
+          <app-form-field [label]="tr('Huésped')" [required]="true" [hint]="tr('Huéspedes con estancia en curso.')" [error]="tried() && !fGuest() ? tr('Elige al huésped.') : null">
+            <app-select [compact]="true" [placeholder]="tr('Elige al huésped')" [options]="guestOptions()" [(value)]="fGuest" [ariaLabel]="tr('Huésped')" />
           </app-form-field>
-          <app-form-field label="Personas" for="sa-people" [required]="true" [error]="fieldError('people')">
+          <app-form-field [label]="tr('Personas')" for="sa-people" [required]="true" [error]="fieldError('people')">
             <input id="sa-people" type="number" min="1" class="field-native tabular" [value]="fPeople()" (input)="fPeople.set($any($event.target).value)" />
           </app-form-field>
           @if (selectedArea(); as a) {
-            <p class="rounded-field bg-surface px-4 py-3 text-[12.5px] leading-relaxed text-text-body"><b class="text-primary">Reglas:</b> {{ a.rules }}</p>
+            <p class="rounded-field bg-surface px-4 py-3 text-[12.5px] leading-relaxed text-text-body"><b class="text-primary">{{ tr('Reglas:') }}</b> {{ a.rules }}</p>
           }
         </app-form-sheet>
       }
     </app-drawer>
 
-    <app-drawer [open]="!!editing()" (openChange)="!$event && go({ area: null })" label="Configurar área" [width]="500">
+    <app-drawer [open]="!!editing()" (openChange)="!$event && go({ area: null })" [label]="tr('Configurar área')" [width]="500">
       @if (editing(); as a) {
-        <app-form-sheet eyebrow="Configuración" [title]="a.name" [subtitle]="a.building" spot="pool" submitLabel="Guardar" [saving]="store.busy() === 'area'" [error]="generalError()" (submitted)="saveArea(a)" (cancel)="go({ area: null })">
-          <app-form-field label="Nombre" for="ae-name" [required]="true"><app-input inputId="ae-name" [compact]="true" [(value)]="eName" /></app-form-field>
+        <app-form-sheet [eyebrow]="tr('Configuración')" [title]="a.name" [subtitle]="a.building" spot="pool" [submitLabel]="tr('Guardar')" [saving]="store.busy() === 'area'" [error]="generalError()" (submitted)="saveArea(a)" (cancel)="go({ area: null })">
+          <app-form-field [label]="tr('Nombre')" for="ae-name" [required]="true"><app-input inputId="ae-name" [compact]="true" [(value)]="eName" /></app-form-field>
           <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <app-form-field label="Abre" for="ae-o"><input id="ae-o" type="time" class="field-native" [value]="eOpens()" (input)="eOpens.set($any($event.target).value)" /></app-form-field>
-            <app-form-field label="Cierra" for="ae-c" [error]="fieldError('closes')"><input id="ae-c" type="time" class="field-native" [value]="eCloses()" (input)="eCloses.set($any($event.target).value)" /></app-form-field>
-            <app-form-field label="Capacidad" for="ae-cap"><input id="ae-cap" type="number" min="1" class="field-native tabular" [value]="eCap()" (input)="eCap.set($any($event.target).value)" /></app-form-field>
-            <app-form-field label="Bloque (min)" for="ae-b"><input id="ae-b" type="number" min="30" step="30" class="field-native tabular" [value]="eBlock()" (input)="eBlock.set($any($event.target).value)" /></app-form-field>
+            <app-form-field [label]="tr('Abre')" for="ae-o"><input id="ae-o" type="time" class="field-native" [value]="eOpens()" (input)="eOpens.set($any($event.target).value)" /></app-form-field>
+            <app-form-field [label]="tr('Cierra')" for="ae-c" [error]="fieldError('closes')"><input id="ae-c" type="time" class="field-native" [value]="eCloses()" (input)="eCloses.set($any($event.target).value)" /></app-form-field>
+            <app-form-field [label]="tr('Capacidad')" for="ae-cap"><input id="ae-cap" type="number" min="1" class="field-native tabular" [value]="eCap()" (input)="eCap.set($any($event.target).value)" /></app-form-field>
+            <app-form-field [label]="tr('Bloque (min)')" for="ae-b"><input id="ae-b" type="number" min="30" step="30" class="field-native tabular" [value]="eBlock()" (input)="eBlock.set($any($event.target).value)" /></app-form-field>
           </div>
           <div class="grid grid-cols-2 gap-3">
-            <app-form-field label="Máximo por día" for="ae-m" hint="Bloques por huésped"><input id="ae-m" type="number" min="1" class="field-native tabular" [value]="eMax()" (input)="eMax.set($any($event.target).value)" /></app-form-field>
-            <app-form-field label="Anticipación (h)" for="ae-a" hint="Mínimo para reservar"><input id="ae-a" type="number" min="0" class="field-native tabular" [value]="eAdv()" (input)="eAdv.set($any($event.target).value)" /></app-form-field>
+            <app-form-field [label]="tr('Máximo por día')" for="ae-m" [hint]="tr('Bloques por huésped')"><input id="ae-m" type="number" min="1" class="field-native tabular" [value]="eMax()" (input)="eMax.set($any($event.target).value)" /></app-form-field>
+            <app-form-field [label]="tr('Anticipación (h)')" for="ae-a" [hint]="tr('Mínimo para reservar')"><input id="ae-a" type="number" min="0" class="field-native tabular" [value]="eAdv()" (input)="eAdv.set($any($event.target).value)" /></app-form-field>
           </div>
-          <app-form-field label="Reglas" for="ae-r"><textarea id="ae-r" rows="3" class="field-native" [value]="eRules()" (input)="eRules.set($any($event.target).value)"></textarea></app-form-field>
+          <app-form-field [label]="tr('Reglas')" for="ae-r"><textarea id="ae-r" rows="3" class="field-native" [value]="eRules()" (input)="eRules.set($any($event.target).value)"></textarea></app-form-field>
         </app-form-sheet>
       }
     </app-drawer>
@@ -181,6 +182,7 @@ const HOUR_W = 64;
   `,
 })
 export class SharedAreasComponent {
+  protected readonly tr = tr;
   protected readonly store = inject(SharedAreasStore);
   private readonly router = inject(Router);
   private readonly confirm = inject(ConfirmService);
@@ -193,16 +195,16 @@ export class SharedAreasComponent {
   protected readonly hourW = HOUR_W;
   protected readonly photos = PHOTOS;
   protected readonly day = computed(() => this.dia() ?? this.today);
-  protected readonly dayLabel = computed(() => (this.day() === this.today ? 'hoy' : 'ese día'));
+  protected readonly dayLabel = computed(() => (this.day() === this.today ? tr('hoy') : tr('ese día')));
   protected readonly subtitle = computed(() => {
     const today = this.store.bookings().filter((b) => b.date === this.today);
-    return `Hoy: ${plural(today.length, 'reserva', 'reservas')} en ${plural(this.store.areas().length, 'área', 'áreas')} · ${plural(today.reduce((a, b) => a + b.people, 0), 'persona', 'personas')}`;
+    return tr('Hoy: {0} en {1} · {2}', plural(today.length, 'reserva', 'reservas'), plural(this.store.areas().length, 'área', 'áreas'), plural(today.reduce((a, b) => a + b.people, 0), 'persona', 'personas'));
   });
   protected readonly dayChips = computed(() =>
     Array.from({ length: 7 }, (_, i) => {
       const d = addDays(new Date(), i);
       const key = toDayKey(d);
-      return { value: key, label: i === 0 ? 'Hoy' : i === 1 ? 'Mañana' : `${WD[d.getDay()]} ${d.getDate()}`, count: this.store.bookings().filter((b) => b.date === key).length };
+      return { value: key, label: i === 0 ? tr('Hoy') : i === 1 ? tr('Mañana') : `${WD[d.getDay()]} ${d.getDate()}`, count: this.store.bookings().filter((b) => b.date === key).length };
     }),
   );
   protected readonly hours = computed(() => {
@@ -329,7 +331,7 @@ export class SharedAreasComponent {
   }
 
   protected async cancel(b: AreaBooking): Promise<void> {
-    const ok = await this.confirm.ask({ title: 'Cancelar reserva del área', message: `${b.guest_name} (${b.property_code}), ${b.start}–${b.end}. Le llega el aviso en la app.`, confirmLabel: 'Cancelar reserva', tone: 'danger' });
+    const ok = await this.confirm.ask({ title: tr('Cancelar reserva del área'), message: tr('{0} ({1}), {2}–{3}. Le llega el aviso en la app.', b.guest_name, b.property_code, b.start, b.end), confirmLabel: tr('Cancelar reserva'), tone: 'danger' });
     if (ok) await this.store.cancel(b);
   }
 

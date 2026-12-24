@@ -11,6 +11,7 @@ import {
   output,
   signal,
 } from '@angular/core';
+import { tr } from '../../../core/i18n/i18n';
 
 export interface BoardColumn {
   readonly key: string;
@@ -74,7 +75,7 @@ export class BoardCardDirective {
               </div>
             } @empty {
               <p class="rounded-field border border-dashed border-border-field px-3 py-5 text-center text-[12px] text-text-muted">
-                {{ col.empty ?? 'Nada por aquí' }}
+                {{ col.empty ?? tr('Nada por aquí') }}
               </p>
             }
           </div>
@@ -91,6 +92,7 @@ export class BoardCardDirective {
   `,
 })
 export class BoardComponent<T extends object> {
+  protected readonly tr = tr;
   readonly columns = input.required<readonly BoardColumn[]>();
   readonly items = input.required<readonly T[]>();
   readonly columnOf = input.required<(item: T) => string>();

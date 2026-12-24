@@ -3,8 +3,9 @@ import { HrStore } from '../../store/hr.store';
 import { FormFieldComponent } from '../../../../shared/molecules/form-field/form-field.component';
 import { SelectComponent } from '../../../../shared/atoms/select/select.component';
 import { ButtonComponent } from '../../../../shared/atoms/button/button.component';
+import { tr } from '../../../../core/i18n/i18n';
 
-const MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const MONTHS = [tr('enero'), tr('febrero'), tr('marzo'), tr('abril'), tr('mayo'), tr('junio'), tr('julio'), tr('agosto'), tr('septiembre'), tr('octubre'), tr('noviembre'), tr('diciembre')];
 
 /** Configuración de nómina (W-J5): tasas, meses de pago y la jornada. */
 @Component({
@@ -13,34 +14,35 @@ const MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 
   imports: [FormFieldComponent, SelectComponent, ButtonComponent],
   template: `
     <form class="grid max-w-[880px] grid-cols-1 gap-5 rounded-card border border-border-card bg-surface p-6 shadow-e1 md:grid-cols-2" (submit)="$event.preventDefault(); save()">
-      <app-form-field label="IGSS laboral (%)" for="c-igss" hint="Sobre base, extras y otros devengos." [error]="err('body.igss_employee_rate')">
+      <app-form-field [label]="tr('IGSS laboral (%)')" for="c-igss" [hint]="tr('Sobre base, extras y otros devengos.')" [error]="err('body.igss_employee_rate')">
         <input id="c-igss" type="number" step="0.01" min="0" max="50" class="field-native tabular" [value]="igss()" (input)="igss.set($any($event.target).value)" />
       </app-form-field>
-      <app-form-field label="Cuota patronal (%)" for="c-igssp" hint="IGSS, IRTRA e INTECAP. Solo informativa en el Excel." [error]="err('body.igss_employer_rate')">
+      <app-form-field [label]="tr('Cuota patronal (%)')" for="c-igssp" [hint]="tr('IGSS, IRTRA e INTECAP. Solo informativa en el Excel.')" [error]="err('body.igss_employer_rate')">
         <input id="c-igssp" type="number" step="0.01" min="0" max="50" class="field-native tabular" [value]="employer()" (input)="employer.set($any($event.target).value)" />
       </app-form-field>
-      <app-form-field label="Mes de pago del Bono 14"><app-select [compact]="true" [options]="months" [(value)]="bonus14" ariaLabel="Mes del Bono 14" /></app-form-field>
-      <app-form-field label="Mes de pago del aguinaldo"><app-select [compact]="true" [options]="months" [(value)]="aguinaldo" ariaLabel="Mes del aguinaldo" /></app-form-field>
-      <app-form-field label="Bonificación incentivo (Q al mes)" for="c-inc" hint="Decreto 37-2001; no paga IGSS. En quincena va la mitad.">
+      <app-form-field [label]="tr('Mes de pago del Bono 14')"><app-select [compact]="true" [options]="months" [(value)]="bonus14" [ariaLabel]="tr('Mes del Bono 14')" /></app-form-field>
+      <app-form-field [label]="tr('Mes de pago del aguinaldo')"><app-select [compact]="true" [options]="months" [(value)]="aguinaldo" [ariaLabel]="tr('Mes del aguinaldo')" /></app-form-field>
+      <app-form-field [label]="tr('Bonificación incentivo (Q al mes)')" for="c-inc" [hint]="tr('Decreto 37-2001; no paga IGSS. En quincena va la mitad.')">
         <input id="c-inc" type="number" step="10" min="0" class="field-native tabular" [value]="bonus()" (input)="bonus.set($any($event.target).value)" />
       </app-form-field>
-      <app-form-field label="Minutos para contar un día" for="c-min" hint="Esquema por día: menos que esto no cuenta.">
+      <app-form-field [label]="tr('Minutos para contar un día')" for="c-min" [hint]="tr('Esquema por día: menos que esto no cuenta.')">
         <input id="c-min" type="number" step="15" min="0" max="1440" class="field-native tabular" [value]="minutes()" (input)="minutes.set($any($event.target).value)" />
       </app-form-field>
-      <app-form-field label="Días del mes" for="c-days" hint="Para llevar a un mes lo devengado por día u hora.">
+      <app-form-field [label]="tr('Días del mes')" for="c-days" [hint]="tr('Para llevar a un mes lo devengado por día u hora.')">
         <input id="c-days" type="number" min="20" max="31" class="field-native tabular" [value]="days()" (input)="days.set($any($event.target).value)" />
       </app-form-field>
-      <app-form-field label="Horas por día" for="c-hours" hint="Jornada cuando alguien no tiene horario cargado.">
+      <app-form-field [label]="tr('Horas por día')" for="c-hours" [hint]="tr('Jornada cuando alguien no tiene horario cargado.')">
         <input id="c-hours" type="number" min="1" max="24" class="field-native tabular" [value]="hours()" (input)="hours.set($any($event.target).value)" />
       </app-form-field>
       <div class="flex items-center justify-between gap-3 md:col-span-2">
-        <p class="text-[12px] text-text-secondary">Aplica desde el próximo cálculo; los períodos cerrados no cambian.</p>
-        <app-button variant="primary" type="submit" [loading]="store.busy() === 'settings'">Guardar configuración</app-button>
+        <p class="text-[12px] text-text-secondary">{{ tr('Aplica desde el próximo cálculo; los períodos cerrados no cambian.') }}</p>
+        <app-button variant="primary" type="submit" [loading]="store.busy() === 'settings'">{{ tr('Guardar configuración') }}</app-button>
       </div>
     </form>
   `,
 })
 export class PayrollSettingsComponent {
+  protected readonly tr = tr;
   protected readonly store = inject(HrStore);
   protected readonly months = MONTHS.map((m, i) => ({ value: String(i + 1), label: m[0].toUpperCase() + m.slice(1) }));
 

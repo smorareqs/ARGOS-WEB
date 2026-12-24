@@ -1,6 +1,7 @@
 import { BadgeTone } from '../../../shared/atoms/badge/badge.component';
 import { SpotIconName } from '../../../shared/atoms/spot-icon/spot-icon.component';
 import { DimIconName } from '../../../shared/atoms/dim-icon/dim-icon.component';
+import { tr } from '../../../core/i18n/i18n';
 
 /** Contrato de tareas (fase02.md §4 · `GET /tasks`, lo sirve el módulo de Persona B). */
 
@@ -112,20 +113,20 @@ export interface TaskMove {
  * que en el calendario se distinga de un vistazo qué es cada bloque.
  */
 export const TYPE_META: Record<TaskType, { label: string; short: string; spot: SpotIconName; dim: DimIconName; bg: string; ink: string }> = {
-  checkout_cleaning: { label: 'Limpieza de salida', short: 'Salida', spot: 'cleaning', dim: 'cleaning', bg: '#fbe3d4', ink: '#a2481d' },
-  deep_cleaning: { label: 'Limpieza profunda', short: 'Profunda', spot: 'cleaning', dim: 'house', bg: '#dcece4', ink: '#2f6a52' },
-  touch_up: { label: 'Repaso antes de llegada', short: 'Repaso', spot: 'arrivals', dim: 'room', bg: '#fcefd0', ink: '#8a5a1a' },
-  inspection: { label: 'Inspección', short: 'Inspección', spot: 'evidence', dim: 'search', bg: '#dbeaf0', ink: '#2c6378' },
-  maintenance: { label: 'Mantenimiento', short: 'Manten.', spot: 'maintenance', dim: 'incident', bg: '#f6dcd8', ink: '#892f26' },
+  checkout_cleaning: { label: tr('Limpieza de salida'), short: tr('Salida##estancia'), spot: 'cleaning', dim: 'cleaning', bg: '#fbe3d4', ink: '#a2481d' },
+  deep_cleaning: { label: tr('Limpieza profunda'), short: tr('Profunda'), spot: 'cleaning', dim: 'house', bg: '#dcece4', ink: '#2f6a52' },
+  touch_up: { label: tr('Repaso antes de llegada'), short: tr('Repaso'), spot: 'arrivals', dim: 'room', bg: '#fcefd0', ink: '#8a5a1a' },
+  inspection: { label: tr('Inspección'), short: tr('Inspección'), spot: 'evidence', dim: 'search', bg: '#dbeaf0', ink: '#2c6378' },
+  maintenance: { label: tr('Mantenimiento'), short: tr('Manten.'), spot: 'maintenance', dim: 'incident', bg: '#f6dcd8', ink: '#892f26' },
 };
 
 export const STATUS_META: Record<TaskStatus, { label: string; tone: BadgeTone; color: string }> = {
-  pending: { label: 'Pendiente', tone: 'neutral', color: 'var(--color-teal-muted)' },
-  in_progress: { label: 'En progreso', tone: 'info', color: 'var(--color-secondary)' },
-  done: { label: 'Finalizada', tone: 'success', color: 'var(--color-success)' },
-  validated: { label: 'Validada', tone: 'validated', color: 'var(--color-primary)' },
-  returned: { label: 'Devuelta', tone: 'warning', color: 'var(--color-warning)' },
-  cancelled: { label: 'Cancelada', tone: 'muted', color: 'var(--color-text-muted)' },
+  pending: { label: tr('Pendiente'), tone: 'neutral', color: 'var(--color-teal-muted)' },
+  in_progress: { label: tr('En progreso'), tone: 'info', color: 'var(--color-secondary)' },
+  done: { label: tr('Finalizada'), tone: 'success', color: 'var(--color-success)' },
+  validated: { label: tr('Validada'), tone: 'validated', color: 'var(--color-primary)' },
+  returned: { label: tr('Devuelta'), tone: 'warning', color: 'var(--color-warning)' },
+  cancelled: { label: tr('Cancelada'), tone: 'muted', color: 'var(--color-text-muted)' },
 };
 
 /** Retrasada: la ventana ya terminó y la tarea no se ha finalizado. */

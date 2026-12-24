@@ -8,6 +8,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { LOCALE } from '../../../core/i18n/i18n';
 
 /**
  * Átomo · número que cuenta hasta su valor al aparecer o al cambiar
@@ -59,7 +60,7 @@ export class CountUpComponent {
   private set(v: number): void {
     this.current = v;
     this.display.set(
-      v.toLocaleString('es-GT', {
+      v.toLocaleString(LOCALE, {
         minimumFractionDigits: this.decimals(),
         maximumFractionDigits: this.decimals(),
       }),

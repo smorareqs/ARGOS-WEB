@@ -8,6 +8,7 @@ import { gapsOf, statusOf } from '../../models/property-status';
 import { PropertyCoverComponent } from '../property-cover/property-cover.component';
 import { DimIconComponent } from '../../../../shared/atoms/dim-icon/dim-icon.component';
 import { TiltDirective } from '../../../../shared/directives/tilt.directive';
+import { tr } from '../../../../core/i18n/i18n';
 
 /**
  * Tarjeta de propiedad guiada por imagen (ref. Airbnb: portada con radio,
@@ -59,16 +60,16 @@ import { TiltDirective } from '../../../../shared/directives/tilt.directive';
           <span>{{ typeLabel() }}</span>
           @if (p.bedrooms) {
             <span class="h-1 w-1 rounded-pill bg-disabled"></span>
-            <span>{{ p.bedrooms }} hab.</span>
+            <span>{{ tr('{0} hab.', p.bedrooms) }}</span>
           }
         </div>
         <div class="mt-1 truncate pr-12 font-display text-[19px] font-semibold leading-tight text-primary">{{ p.name }}</div>
         <div class="mt-0.5 truncate text-[12px] text-text-body">{{ place() }}</div>
         <div class="mt-3 flex items-center justify-between gap-2 border-t border-divider pt-3">
           <app-avatar-stack [people]="people()" [size]="26" />
-          <span class="flex min-w-0 items-center gap-1 text-[11px]" [class]="p.checklist_template_name ? 'text-text-secondary' : 'text-warning'" title="Checklist de limpieza">
+          <span class="flex min-w-0 items-center gap-1 text-[11px]" [class]="p.checklist_template_name ? 'text-text-secondary' : 'text-warning'" [title]="tr('Checklist de limpieza')">
             <app-icon name="checklist" [size]="13" class="shrink-0" />
-            <span class="truncate">{{ p.checklist_template_name ?? 'Sin checklist' }}</span>
+            <span class="truncate">{{ p.checklist_template_name ?? tr('Sin checklist') }}</span>
           </span>
         </div>
       </div>
@@ -92,6 +93,7 @@ import { TiltDirective } from '../../../../shared/directives/tilt.directive';
   `,
 })
 export class PropertyCardComponent {
+  protected readonly tr = tr;
   readonly property = input.required<Property>();
   readonly highlight = input<boolean>(false);
   readonly open = output<Property>();
@@ -108,5 +110,5 @@ export class PropertyCardComponent {
 
 /** "Torre Botánica · Zona 10" (o la dirección si no hay más). */
 export function placeOf(p: Pick<Property, 'building_name' | 'building_zone' | 'zone' | 'address'>): string {
-  return [p.building_name, p.zone ?? p.building_zone].filter(Boolean).join(' · ') || p.address || 'Sin ubicación';
+  return [p.building_name, p.zone ?? p.building_zone].filter(Boolean).join(' · ') || p.address || tr('Sin ubicación');
 }

@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { ApiClient } from '../../../core/http/http-api';
 import { Page } from '../../../core/http/page';
+import { tr } from '../../../core/i18n/i18n';
 
 /**
  * Contrato de la administración de ARGOS (fase01.md §3.7: `/platform/*`,
@@ -10,12 +11,12 @@ import { Page } from '../../../core/http/page';
 export type PlatformFeature = 'reservations' | 'parking' | 'shared_areas' | 'guest_chat' | 'payroll' | 'smart_locks';
 
 export const PLATFORM_FEATURES: readonly { readonly key: PlatformFeature; readonly label: string; readonly hint: string }[] = [
-  { key: 'reservations', label: 'Reservas', hint: 'Calendario, huéspedes, depósitos y canales' },
-  { key: 'parking', label: 'Parqueos', hint: 'Espacios, placas y asignación por reserva' },
-  { key: 'shared_areas', label: 'Áreas comunes', hint: 'Piscina, gimnasio y salones con horario' },
-  { key: 'guest_chat', label: 'Chat con huéspedes', hint: 'Mensajes desde la app del huésped' },
-  { key: 'payroll', label: 'Nómina', hint: 'Planilla quincenal, IGSS y boletas' },
-  { key: 'smart_locks', label: 'Cerraduras inteligentes', hint: 'Códigos de acceso por estancia' },
+  { key: 'reservations', label: tr('Reservas'), hint: tr('Calendario, huéspedes, depósitos y canales') },
+  { key: 'parking', label: tr('Parqueos'), hint: tr('Espacios, placas y asignación por reserva') },
+  { key: 'shared_areas', label: tr('Áreas comunes'), hint: tr('Piscina, gimnasio y salones con horario') },
+  { key: 'guest_chat', label: tr('Chat con huéspedes'), hint: tr('Mensajes desde la app del huésped') },
+  { key: 'payroll', label: tr('Nómina'), hint: tr('Planilla quincenal, IGSS y boletas') },
+  { key: 'smart_locks', label: tr('Cerraduras inteligentes'), hint: tr('Códigos de acceso por estancia') },
 ];
 
 export interface PlatformTenant {

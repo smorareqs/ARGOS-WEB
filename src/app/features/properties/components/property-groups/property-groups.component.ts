@@ -8,6 +8,7 @@ import { ButtonComponent } from '../../../../shared/atoms/button/button.componen
 import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
 import { Building, Property, TYPE_LABEL, TodayStatus, settingOf } from '../../models/property.model';
 import { STATUS_META, gapsOf } from '../../models/property-status';
+import { tr } from '../../../../core/i18n/i18n';
 
 interface GroupFact {
   readonly value: number | string;
@@ -32,12 +33,12 @@ interface Group {
 }
 
 const TODAY: [TodayStatus, string, string][] = [
-  ['ready', 'lista', 'listas'],
-  ['cleaning', 'en limpieza', 'en limpieza'],
-  ['pending', 'por limpiar', 'por limpiar'],
-  ['occupied', 'ocupada', 'ocupadas'],
+  ['ready', tr('lista'), tr('listas')],
+  ['cleaning', tr('en limpieza'), tr('en limpieza')],
+  ['pending', tr('por limpiar'), tr('por limpiar')],
+  ['occupied', tr('ocupada'), tr('ocupadas')],
 ];
-const GAP_LABEL: Record<string, string> = { 'Sin asignados': 'sin asignar', 'Sin checklist': 'sin checklist', 'Sin acceso': 'sin acceso' };
+const GAP_LABEL: Record<string, string> = { [tr('Sin asignados')]: tr('sin asignar'), [tr('Sin checklist')]: tr('sin checklist'), [tr('Sin acceso##propiedad')]: tr('sin acceso') };
 /**
  * Vista "Por edificio" de Propiedades (2026-12-07). Cada edificio con sus
  * unidades en una grilla (1102, 207, Hab. 3…), como los complejos de Guesty,
@@ -63,9 +64,9 @@ const GAP_LABEL: Record<string, string> = { 'Sin asignados': 'sin asignar', 'Sin
           </div>
           <div class="min-w-0 flex-1">
             <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-              <h2 class="name" [id]="'grupo-' + g.key">{{ g.building?.name ?? 'Casas y unidades sueltas' }}</h2>
+              <h2 class="name" [id]="'grupo-' + g.key">{{ g.building?.name ?? tr('Casas y unidades sueltas') }}</h2>
               @if (g.building && !g.building.is_active) {
-                <app-badge tone="muted" icon="ban" size="sm">Inactivo</app-badge>
+                <app-badge tone="muted" icon="ban" size="sm">{{ tr('Inactivo') }}</app-badge>
               }
             </div>
             <ul class="facts">
@@ -81,7 +82,7 @@ const GAP_LABEL: Record<string, string> = { 'Sin asignados': 'sin asignar', 'Sin
             </ul>
           </div>
           @if (canManage() && g.building; as b) {
-            <app-button variant="icon" size="sm" [ariaLabel]="'Editar ' + b.name" (pressed)="editBuilding.emit(b)"><app-icon name="pencil" [size]="16" /></app-button>
+            <app-button variant="icon" size="sm" [ariaLabel]="tr('Editar {0}', b.name)" (pressed)="editBuilding.emit(b)"><app-icon name="pencil" [size]="16" /></app-button>
           }
         </header>
 
@@ -103,10 +104,10 @@ const GAP_LABEL: Record<string, string> = { 'Sin asignados': 'sin asignar', 'Sin
           @if (canManage() && !filtered() && (!g.building || g.building.is_active)) {
             <button type="button" class="add" (click)="addUnit.emit(g.building)">
               <app-icon name="plus" [size]="18" />
-              <span>{{ g.units.length ? (g.building ? 'Agregar unidad' : 'Agregar casa') : 'Agregar la primera unidad' }}</span>
+              <span>{{ g.units.length ? (g.building ? tr('Agregar unidad') : tr('Agregar casa')) : tr('Agregar la primera unidad') }}</span>
             </button>
           } @else if (!g.units.length) {
-            <p class="py-6 text-[13px] text-text-secondary">Este edificio todavía no tiene unidades.</p>
+            <p class="py-6 text-[13px] text-text-secondary">{{ tr('Este edificio todavía no tiene unidades.') }}</p>
           }
         </div>
       </section>
@@ -136,6 +137,7 @@ const GAP_LABEL: Record<string, string> = { 'Sin asignados': 'sin asignar', 'Sin
   `,
 })
 export class PropertyGroupsComponent {
+  protected readonly tr = tr;
   /** Propiedades ya filtradas. */
   readonly properties = input.required<readonly Property[]>();
   /** Todas, para saber cuántas tiene cada edificio sin filtros. */
@@ -180,8 +182,8 @@ export class PropertyGroupsComponent {
   }
 
   protected where(b: Building | null): string {
-    if (!b) return 'Sin edificio';
-    return [b.address, b.zone].filter(Boolean).join(', ') || 'Sin dirección';
+    if (!b) return tr('Sin edificio');
+    return [b.address, b.zone].filter(Boolean).join(', ') || tr('Sin dirección');
   }
 
   private group(key: string, b: Building | null, props: readonly Property[], total: number | null): Group {
@@ -189,21 +191,21 @@ export class PropertyGroupsComponent {
       .map((p) => this.unit(p, b))
       .sort((x, y) => Number(y.p.is_active) - Number(x.p.is_active) || x.label.localeCompare(y.label, 'es', { numeric: true }));
     const n = props.length;
-    const noun = b ? (n === 1 && total === null ? 'unidad' : 'unidades') : n === 1 ? 'propiedad' : 'propiedades';
-    const facts: GroupFact[] = [{ value: total !== null && total !== n ? `${n} de ${total}` : n, label: noun }];
+    const noun = b ? (n === 1 && total === null ? tr('unidad') : tr('unidades')) : n === 1 ? tr('propiedad') : tr('propiedades');
+    const facts: GroupFact[] = [{ value: total !== null && total !== n ? tr('{0} de {1}', n, total) : n, label: noun }];
     const active = props.filter((p) => p.is_active);
     for (const [status, one, many] of TODAY) {
       const c = active.filter((p) => p.today_status === status).length;
       if (c) facts.push({ value: c, label: c === 1 ? one : many, dot: STATUS_META[status].dot });
     }
     const incidents = active.reduce((sum, p) => sum + (p.open_incidents ?? 0), 0);
-    if (incidents) facts.push({ value: incidents, label: incidents === 1 ? 'incidencia' : 'incidencias', tone: 'bad' });
+    if (incidents) facts.push({ value: incidents, label: incidents === 1 ? tr('incidencia') : tr('incidencias'), tone: 'bad' });
     for (const [gap, label] of Object.entries(GAP_LABEL)) {
       const c = active.filter((p) => gapsOf(p).includes(gap)).length;
       if (c) facts.push({ value: c, label, tone: 'warn' });
     }
     const off = n - active.length;
-    if (off) facts.push({ value: off, label: off === 1 ? 'inactiva' : 'inactivas', tone: 'muted' });
+    if (off) facts.push({ value: off, label: off === 1 ? tr('inactiva') : tr('inactivas'), tone: 'muted' });
     return { key, building: b, units, facts };
   }
 
@@ -211,9 +213,9 @@ export class PropertyGroupsComponent {
     const type = TYPE_LABEL[p.type];
     const meta = b
       ? p.bedrooms && p.type !== 'room'
-        ? `${type}, ${p.bedrooms} hab.`
+        ? tr('{0}, {1} hab.', type, p.bedrooms)
         : type
-      : [type, p.zone ?? p.building_zone].filter(Boolean).join(' en ');
+      : [type, p.zone ?? p.building_zone].filter(Boolean).join(tr(' en '));
     return {
       p,
       label: unitLabel(p.name, b?.name),
@@ -226,7 +228,7 @@ export class PropertyGroupsComponent {
 
 /** Lo que dice la ficha: estado del día, lo que falta o nada si está al día. */
 function stateOf(p: Property): UnitState | null {
-  if (!p.is_active) return { label: 'Inactiva', dot: 'var(--color-text-muted)', tone: 'muted' };
+  if (!p.is_active) return { label: tr('Inactiva'), dot: 'var(--color-text-muted)', tone: 'muted' };
   if (p.today_status) {
     const m = STATUS_META[p.today_status];
     return { label: m.label, dot: m.dot };

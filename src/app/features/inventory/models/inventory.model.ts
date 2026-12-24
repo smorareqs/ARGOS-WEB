@@ -1,3 +1,5 @@
+import { tr } from '../../../core/i18n/i18n';
+
 /** Contrato de inventario (fase02.md §4 · módulo `inventory`, lo sirve Persona B). */
 
 export type ItemCategory = 'linens' | 'amenities' | 'cleaning' | 'kitchen' | 'keys';
@@ -102,18 +104,18 @@ export interface ItemDraft {
 }
 
 export const CATEGORY_LABEL: Record<ItemCategory, string> = {
-  linens: 'Blancos',
-  amenities: 'Amenidades',
-  cleaning: 'Limpieza',
-  kitchen: 'Cocina',
-  keys: 'Llaves y controles',
+  linens: tr('Blancos'),
+  amenities: tr('Amenidades'),
+  cleaning: tr('Limpieza##artículos'),
+  kitchen: tr('Cocina'),
+  keys: tr('Llaves y controles'),
 };
 
 export const MOVEMENT_LABEL: Record<MovementType, string> = {
-  entry: 'Entrada',
-  checkout: 'Salida a custodia',
-  return: 'Devolución',
-  transfer: 'Traslado',
-  adjustment: 'Ajuste',
-  consumption: 'Consumo en tarea',
+  entry: tr('Entrada##bodega'),
+  checkout: tr('Salida a custodia'),
+  return: tr('Devolución'),
+  transfer: tr('Traslado'),
+  adjustment: tr('Ajuste'),
+  consumption: tr('Consumo en tarea'),
 };

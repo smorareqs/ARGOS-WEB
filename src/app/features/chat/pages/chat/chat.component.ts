@@ -18,9 +18,10 @@ import { EmptyStateComponent } from '../../../../shared/molecules/empty-state/em
 import { PageHeaderComponent } from '../../../../shared/molecules/page-header/page-header.component';
 import { SegmentedComponent } from '../../../../shared/molecules/segmented/segmented.component';
 import { DrawerComponent } from '../../../../shared/organisms/drawer/drawer.component';
+import { LOCALE, tr } from '../../../../core/i18n/i18n';
 
 const POLL_MS = 15_000;
-const STATUS: Record<string, string> = { pending: 'Por confirmar', confirmed: 'Confirmada', checked_in: 'Hospedado', checked_out: 'Salió', cancelled: 'Cancelada' };
+const STATUS: Record<string, string> = { pending: tr('Por confirmar'), confirmed: tr('Confirmada'), checked_in: tr('Hospedado'), checked_out: tr('Salió'), cancelled: tr('Cancelada') };
 
 /**
  * Screen · Chat (W-M1): conversaciones internas y con huéspedes a tres
@@ -48,20 +49,20 @@ const STATUS: Record<string, string> = { pending: 'Por confirmar', confirmed: 'C
     DrawerComponent,
   ],
   template: `
-    <app-page-header title="Chat" eyebrow="Operación" [subtitle]="subtitle()" />
-    <app-demo-data-note module="chat" label="El chat" />
+    <app-page-header [title]="tr('Chat')" [eyebrow]="tr('Operación')" [subtitle]="subtitle()" />
+    <app-demo-data-note module="chat" [label]="tr('El chat')" />
 
-    <div class="shell grid overflow-hidden rounded-card border border-border-card bg-surface shadow-e1 lg:grid-cols-[320px_1fr] 2xl:grid-cols-[320px_1fr_300px]">
+    <div class="shell grid grid-cols-1 overflow-hidden rounded-card border border-border-card bg-surface shadow-e1 lg:grid-cols-[320px_1fr] 2xl:grid-cols-[320px_1fr_300px]">
       <!-- Lista -->
       <aside class="min-h-0 flex-col border-divider lg:border-r" [class]="current() ? 'hidden lg:flex' : 'flex'">
         <div class="space-y-3 border-b border-divider p-4">
           <div class="flex items-center gap-2">
-            <app-segmented class="flex-1" [options]="kinds()" [value]="kind()" (valueChange)="setKind($event)" ariaLabel="Tipo de conversación" />
+            <app-segmented class="flex-1" [options]="kinds()" [value]="kind()" (valueChange)="setKind($event)" [ariaLabel]="tr('Tipo de conversación')" />
             @if (kind() === 'internal' && canInternal()) {
-              <app-button variant="icon" size="sm" ariaLabel="Nueva conversación" (pressed)="openNew()"><app-icon name="plus" [size]="16" /></app-button>
+              <app-button variant="icon" size="sm" [ariaLabel]="tr('Nueva conversación')" (pressed)="openNew()"><app-icon name="plus" [size]="16" /></app-button>
             }
           </div>
-          <app-input icon="search" placeholder="Buscar por nombre o reserva" [compact]="true" [value]="q()" (valueChange)="q.set($event)" ariaLabel="Buscar conversación" />
+          <app-input icon="search" [placeholder]="tr('Buscar por nombre o reserva')" [compact]="true" [value]="q()" (valueChange)="q.set($event)" [ariaLabel]="tr('Buscar conversación')" />
         </div>
         <ul class="min-h-0 flex-1 overflow-y-auto">
           @for (c of filtered(); track c.id) {
@@ -82,7 +83,7 @@ const STATUS: Record<string, string> = { pending: 'Por confirmar', confirmed: 'C
               </button>
             </li>
           } @empty {
-            <li class="px-4 py-10 text-center text-[12.5px] text-text-secondary">{{ list() ? 'No hay conversaciones aquí.' : 'Cargando…' }}</li>
+            <li class="px-4 py-10 text-center text-[12.5px] text-text-secondary">{{ list() ? tr('No hay conversaciones aquí.') : tr('Cargando…') }}</li>
           }
         </ul>
       </aside>
@@ -91,7 +92,7 @@ const STATUS: Record<string, string> = { pending: 'Por confirmar', confirmed: 'C
       <section class="min-h-0 flex-col" [class]="current() ? 'flex' : 'hidden lg:flex'">
         @if (current(); as c) {
           <header class="flex items-center gap-3 border-b border-divider px-4 py-3">
-            <app-button class="lg:hidden" variant="icon" size="sm" ariaLabel="Volver a la lista" (pressed)="open(null)"><app-icon name="arrow-left" [size]="16" /></app-button>
+            <app-button class="lg:hidden" variant="icon" size="sm" [ariaLabel]="tr('Volver a la lista')" (pressed)="open(null)"><app-icon name="arrow-left" [size]="16" /></app-button>
             <app-avatar [initials]="c.title.slice(0, 1)" [name]="c.title" [size]="34" [tone]="c.kind === 'guest' ? 'secondary' : 'primary'" />
             <div class="min-w-0 flex-1">
               <div class="truncate text-[14px] font-bold text-primary">{{ c.title }}</div>
@@ -100,7 +101,7 @@ const STATUS: Record<string, string> = { pending: 'Por confirmar', confirmed: 'C
                 @else { {{ names(c) }} }
               </div>
             </div>
-            @if (c.reservation; as r) { <a class="hidden text-[12.5px] font-bold text-action sm:block 2xl:hidden" routerLink="/reservas" [queryParams]="{ ver: r.code }">Ver reserva</a> }
+            @if (c.reservation; as r) { <a class="hidden text-[12.5px] font-bold text-action sm:block 2xl:hidden" routerLink="/reservas" [queryParams]="{ ver: r.code }">{{ tr('Ver reserva') }}</a> }
           </header>
           <div #scroller class="min-h-0 flex-1 space-y-1 overflow-y-auto bg-surface-soft px-4 py-4">
             @if (messages(); as list) {
@@ -121,7 +122,7 @@ const STATUS: Record<string, string> = { pending: 'Por confirmar', confirmed: 'C
                   </div>
                 </div>
               } @empty {
-                <p class="py-10 text-center text-[12.5px] text-text-secondary">Todavía no hay mensajes. Escribe el primero.</p>
+                <p class="py-10 text-center text-[12.5px] text-text-secondary">{{ tr('Todavía no hay mensajes. Escribe el primero.') }}</p>
               }
             } @else {
               <div class="skeleton mx-auto h-[120px] w-2/3 !rounded-card"></div>
@@ -132,28 +133,28 @@ const STATUS: Record<string, string> = { pending: 'Por confirmar', confirmed: 'C
               @for (r of replies(); track r) {
                 <button type="button" class="chip shrink-0" (click)="draft.set(r)">{{ r.length > 42 ? r.slice(0, 40) + '…' : r }}</button>
               }
-              <button type="button" class="chip shrink-0 !text-text-secondary" (click)="editing.set(true)"><app-icon name="pencil" [size]="12" /> Editar</button>
+              <button type="button" class="chip shrink-0 !text-text-secondary" (click)="editing.set(true)"><app-icon name="pencil" [size]="12" /> {{ tr('Editar') }}</button>
             </div>
             @if (pending().length) {
-              <ul class="mb-2 flex gap-2 overflow-x-auto pb-1" aria-label="Adjuntos por enviar">
+              <ul class="mb-2 flex gap-2 overflow-x-auto pb-1" [attr.aria-label]="tr('Adjuntos por enviar')">
                 @for (f of pending(); track f.url; let i = $index) {
                   <li class="thumb">
                     @if (f.video) { <video [src]="f.url" muted preload="metadata"></video><span class="vtag"><app-icon name="play" [size]="10" /></span> } @else { <img [src]="f.url" [alt]="f.file.name" /> }
-                    <button type="button" class="drop" (click)="unpickFile(i)" [attr.aria-label]="'Quitar ' + f.file.name"><app-icon name="x" [size]="12" /></button>
+                    <button type="button" class="drop" (click)="unpickFile(i)" [attr.aria-label]="tr('Quitar {0}', f.file.name)"><app-icon name="x" [size]="12" /></button>
                   </li>
                 }
               </ul>
             }
             <form class="flex items-end gap-2" (submit)="$event.preventDefault(); send()">
               <input #picker type="file" class="hidden" multiple [accept]="accept" (change)="pickFiles($any($event.target))" />
-              <app-button variant="ghost" ariaLabel="Adjuntar fotos o videos" [disabled]="pending().length >= maxFiles" (pressed)="picker.click()"><app-icon name="camera" [size]="18" /></app-button>
+              <app-button variant="ghost" [ariaLabel]="tr('Adjuntar fotos o videos')" [disabled]="pending().length >= maxFiles" (pressed)="picker.click()"><app-icon name="camera" [size]="18" /></app-button>
               <textarea class="composer min-h-[44px] flex-1 resize-none rounded-[10px] border border-border-field bg-surface px-3 py-2.5 text-[13.5px] outline-none" rows="1"
-                [value]="draft()" (input)="draft.set($any($event.target).value)" (keydown.enter)="enter($event)" (paste)="paste($event)" placeholder="Escribe un mensaje" aria-label="Mensaje"></textarea>
-              <app-button type="submit" [loading]="sending()" [disabled]="!draft().trim() && !pending().length" ariaLabel="Enviar"><app-icon name="send" [size]="16" /></app-button>
+                [value]="draft()" (input)="draft.set($any($event.target).value)" (keydown.enter)="enter($event)" (paste)="paste($event)" [placeholder]="tr('Escribe un mensaje')" [attr.aria-label]="tr('Mensaje')"></textarea>
+              <app-button type="submit" [loading]="sending()" [disabled]="!draft().trim() && !pending().length" [ariaLabel]="tr('Enviar')"><app-icon name="send" [size]="16" /></app-button>
             </form>
           </footer>
         } @else {
-          <div class="flex flex-1 items-center justify-center p-6"><app-empty-state kind="soon" title="Elige una conversación" message="Los mensajes de huéspedes llegan aquí en tiempo real; los no leídos van arriba." /></div>
+          <div class="flex flex-1 items-center justify-center p-6"><app-empty-state kind="soon" [title]="tr('Elige una conversación')" [message]="tr('Los mensajes de huéspedes llegan aquí en tiempo real; los no leídos van arriba.')" /></div>
         }
       </section>
 
@@ -162,24 +163,24 @@ const STATUS: Record<string, string> = { pending: 'Por confirmar', confirmed: 'C
         @if (current(); as c) {
           @if (c.reservation; as r) {
             <div class="space-y-4 p-5">
-              <div class="text-[11px] uppercase tracking-[1.4px] text-text-secondary">Reserva</div>
+              <div class="text-[11px] uppercase tracking-[1.4px] text-text-secondary">{{ tr('Reserva') }}</div>
               <div>
                 <div class="font-mono text-[13px] font-bold text-primary">{{ r.code }}</div>
                 <app-badge size="sm" [tone]="r.status === 'checked_in' ? 'success' : 'info'">{{ status(r.status) }}</app-badge>
               </div>
               <dl class="space-y-2.5 text-[12.5px]">
-                <div><dt class="text-text-secondary">Propiedad</dt><dd class="font-bold text-primary">{{ r.property_code }} · {{ r.property_name }}</dd></div>
-                <div><dt class="text-text-secondary">Fechas</dt><dd class="text-text-body">{{ asDate(r.check_in_date) | date: "EEE d 'de' MMM" }} → {{ asDate(r.check_out_date) | date: "EEE d 'de' MMM" }}</dd></div>
-                <div><dt class="text-text-secondary">Huéspedes</dt><dd class="text-text-body">{{ r.guests_count }}</dd></div>
+                <div><dt class="text-text-secondary">{{ tr('Propiedad') }}</dt><dd class="font-bold text-primary">{{ r.property_code }} · {{ r.property_name }}</dd></div>
+                <div><dt class="text-text-secondary">{{ tr('Fechas') }}</dt><dd class="text-text-body">{{ asDate(r.check_in_date) | date: tr("EEE d 'de' MMM") }} → {{ asDate(r.check_out_date) | date: tr("EEE d 'de' MMM") }}</dd></div>
+                <div><dt class="text-text-secondary">{{ tr('Huéspedes') }}</dt><dd class="text-text-body">{{ r.guests_count }}</dd></div>
               </dl>
               <div class="flex flex-col gap-2">
-                <a class="rounded-[8px] bg-teal-washed px-3 py-2 text-center text-[12.5px] font-bold text-primary" routerLink="/reservas" [queryParams]="{ ver: r.code }">Abrir la reserva</a>
-                <a class="rounded-[8px] bg-teal-washed px-3 py-2 text-center text-[12.5px] font-bold text-primary" routerLink="/mantenimiento" [queryParams]="{ nueva: 1 }">Reportar una incidencia</a>
+                <a class="rounded-[8px] bg-teal-washed px-3 py-2 text-center text-[12.5px] font-bold text-primary" routerLink="/reservas" [queryParams]="{ ver: r.code }">{{ tr('Abrir la reserva') }}</a>
+                <a class="rounded-[8px] bg-teal-washed px-3 py-2 text-center text-[12.5px] font-bold text-primary" routerLink="/mantenimiento" [queryParams]="{ nueva: 1 }">{{ tr('Reportar una incidencia') }}</a>
               </div>
             </div>
           } @else {
             <div class="p-5">
-              <div class="text-[11px] uppercase tracking-[1.4px] text-text-secondary">Participantes</div>
+              <div class="text-[11px] uppercase tracking-[1.4px] text-text-secondary">{{ tr('Participantes') }}</div>
               <ul class="mt-3 space-y-2.5">
                 @for (p of c.participants; track p.id) {
                   <li class="flex items-center gap-2.5"><app-avatar [initials]="p.name.slice(0, 1)" [name]="p.name" [size]="28" /><div><div class="text-[12.5px] font-bold text-primary">{{ p.name }}</div><div class="text-[11px] text-text-secondary">{{ p.role ?? '' }}</div></div></li>
@@ -191,34 +192,34 @@ const STATUS: Record<string, string> = { pending: 'Por confirmar', confirmed: 'C
       </aside>
     </div>
 
-    <app-drawer [open]="editing()" (openChange)="editing.set($event)" label="Respuestas rápidas" [width]="460">
+    <app-drawer [open]="editing()" (openChange)="editing.set($event)" [label]="tr('Respuestas rápidas')" [width]="460">
       @if (editing()) {
         <div class="flex h-full flex-col">
           <div class="border-b border-divider px-6 py-5">
-            <h2 class="font-display text-[20px] font-semibold text-primary">Respuestas rápidas</h2>
-            <p class="mt-1 text-[12.5px] text-text-secondary">Se guardan en este navegador para tu empresa.</p>
+            <h2 class="font-display text-[20px] font-semibold text-primary">{{ tr('Respuestas rápidas') }}</h2>
+            <p class="mt-1 text-[12.5px] text-text-secondary">{{ tr('Se guardan en este navegador para tu empresa.') }}</p>
           </div>
           <ul class="flex-1 space-y-2 overflow-y-auto px-6 py-5">
             @for (r of replies(); track r; let i = $index) {
               <li class="flex items-start gap-2 rounded-[10px] bg-surface-soft px-3 py-2.5 text-[13px]"><span class="flex-1">{{ r }}</span>
-                <app-button variant="icon" size="sm" ariaLabel="Quitar" (pressed)="removeReply(i)"><app-icon name="trash" [size]="14" /></app-button></li>
+                <app-button variant="icon" size="sm" [ariaLabel]="tr('Quitar')" (pressed)="removeReply(i)"><app-icon name="trash" [size]="14" /></app-button></li>
             }
           </ul>
           <form class="flex gap-2 border-t border-divider px-6 py-4" (submit)="$event.preventDefault(); addReply()">
-            <app-input class="flex-1" placeholder="Nueva respuesta" [value]="newReply()" (valueChange)="newReply.set($event)" ariaLabel="Nueva respuesta" />
-            <app-button type="submit" [disabled]="!newReply().trim()">Agregar</app-button>
+            <app-input class="flex-1" [placeholder]="tr('Nueva respuesta')" [value]="newReply()" (valueChange)="newReply.set($event)" [ariaLabel]="tr('Nueva respuesta')" />
+            <app-button type="submit" [disabled]="!newReply().trim()">{{ tr('Agregar') }}</app-button>
           </form>
         </div>
       }
     </app-drawer>
 
-    <app-drawer [open]="creating()" (openChange)="creating.set($event)" label="Nueva conversación" [width]="460">
+    <app-drawer [open]="creating()" (openChange)="creating.set($event)" [label]="tr('Nueva conversación')" [width]="460">
       @if (creating()) {
         <form class="flex h-full flex-col" (submit)="$event.preventDefault(); create()">
           <div class="border-b border-divider px-6 py-5">
-            <h2 class="font-display text-[20px] font-semibold text-primary">Nueva conversación</h2>
-            <p class="mt-1 text-[12.5px] text-text-secondary">Con una persona o un grupo del equipo.</p>
-            <div class="mt-3"><app-input placeholder="Nombre del grupo (opcional)" [value]="groupName()" (valueChange)="groupName.set($event)" ariaLabel="Nombre del grupo" /></div>
+            <h2 class="font-display text-[20px] font-semibold text-primary">{{ tr('Nueva conversación') }}</h2>
+            <p class="mt-1 text-[12.5px] text-text-secondary">{{ tr('Con una persona o un grupo del equipo.') }}</p>
+            <div class="mt-3"><app-input [placeholder]="tr('Nombre del grupo (opcional)')" [value]="groupName()" (valueChange)="groupName.set($event)" [ariaLabel]="tr('Nombre del grupo')" /></div>
           </div>
           <ul class="flex-1 space-y-2 overflow-y-auto px-6 py-5">
             @for (p of people(); track p.id) {
@@ -226,8 +227,8 @@ const STATUS: Record<string, string> = { pending: 'Por confirmar', confirmed: 'C
             }
           </ul>
           <div class="flex justify-end gap-2.5 border-t border-divider px-6 py-4">
-            <app-button variant="tertiary" (pressed)="creating.set(false)">Cancelar</app-button>
-            <app-button type="submit" [disabled]="!picked().length">Crear</app-button>
+            <app-button variant="tertiary" (pressed)="creating.set(false)">{{ tr('Cancelar') }}</app-button>
+            <app-button type="submit" [disabled]="!picked().length">{{ tr('Crear') }}</app-button>
           </div>
         </form>
       }
@@ -252,6 +253,7 @@ const STATUS: Record<string, string> = { pending: 'Por confirmar', confirmed: 'C
   `,
 })
 export class ChatComponent {
+  protected readonly tr = tr;
   private readonly api = inject(ChatApi);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
@@ -264,8 +266,8 @@ export class ChatComponent {
   protected readonly canInternal = computed(() => this.session.can('chat.internal'));
   protected readonly canGuest = computed(() => this.session.can('chat.guest') && this.session.hasFeature('guest_chat'));
   protected readonly kinds = computed(() => [
-    ...(this.canGuest() ? [{ value: 'guest', label: 'Huéspedes' }] : []),
-    ...(this.canInternal() ? [{ value: 'internal', label: 'Equipo' }] : []),
+    ...(this.canGuest() ? [{ value: 'guest', label: tr('Huéspedes') }] : []),
+    ...(this.canInternal() ? [{ value: 'internal', label: tr('Equipo') }] : []),
   ]);
   protected readonly kind = computed<ConversationKind>(() => {
     const t = this.tipo() === 'equipo' ? 'internal' : this.tipo() === 'huespedes' ? 'guest' : null;
@@ -289,7 +291,7 @@ export class ChatComponent {
   });
   protected readonly subtitle = computed(() => {
     const n = (this.list() ?? []).reduce((a, c) => a + c.unread, 0);
-    return n ? `${n} ${n === 1 ? 'mensaje sin leer' : 'mensajes sin leer'}` : 'Huéspedes y equipo, al día';
+    return n ? `${n} ${n === 1 ? tr('mensaje sin leer') : tr('mensajes sin leer')}` : tr('Huéspedes y equipo, al día');
   });
 
   // Respuestas rápidas (por empresa, en este navegador).
@@ -391,7 +393,7 @@ export class ChatComponent {
       if (problem) this.toast.error(problem);
       else ok.push(f);
     }
-    if (ok.length > room) this.toast.error(`Puedes mandar hasta ${this.maxFiles} fotos o videos por mensaje.`);
+    if (ok.length > room) this.toast.error(tr('Puedes mandar hasta {0} fotos o videos por mensaje.', this.maxFiles));
     this.pending.update((l) => [...l, ...ok.slice(0, Math.max(0, room)).map((file) => ({ file, url: URL.createObjectURL(file), video: file.type.startsWith('video/') }))]);
   }
 
@@ -425,8 +427,8 @@ export class ChatComponent {
 
   protected preview(c: Conversation): string {
     const m = c.last_message;
-    if (!m) return 'Sin mensajes';
-    return `${m.mine ? 'Tú: ' : c.kind === 'internal' ? m.sender_name.split(' ')[0] + ': ' : ''}${m.body ?? (m.attachments[0]?.kind === 'video' ? 'Video' : m.attachments.length > 1 ? `${m.attachments.length} fotos` : 'Foto')}`;
+    if (!m) return tr('Sin mensajes');
+    return `${m.mine ? tr('Tú: ') : c.kind === 'internal' ? m.sender_name.split(' ')[0] + ': ' : ''}${m.body ?? (m.attachments[0]?.kind === 'video' ? tr('Video') : m.attachments.length > 1 ? tr('{0} fotos', m.attachments.length) : tr('Foto'))}`;
   }
   protected names(c: Conversation): string {
     return c.participants.map((p) => p.name.split(' ')[0]).join(', ');
@@ -434,7 +436,7 @@ export class ChatComponent {
   protected when(iso: string | null): string {
     if (!iso) return '';
     const d = new Date(iso);
-    return dayLabel(iso) === 'Hoy' ? d.toLocaleTimeString('es-GT', { hour: '2-digit', minute: '2-digit', hour12: false }) : d.toLocaleDateString('es-GT', { day: 'numeric', month: 'short' });
+    return dayLabel(iso) === tr('Hoy') ? d.toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit', hour12: false }) : d.toLocaleDateString(LOCALE, { day: 'numeric', month: 'short' });
   }
   protected day(iso: string): string {
     return dayLabel(iso);

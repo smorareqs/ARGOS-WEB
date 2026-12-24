@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { AvatarStackComponent, StackPerson } from '../avatar-stack/avatar-stack.component';
 import { IconComponent } from '../../atoms/icon/icon.component';
+import { tr } from '../../../core/i18n/i18n';
 
 /** Estado que muestra la ficha: punto de color + texto (nunca solo color). */
 export interface UnitState {
@@ -36,7 +37,7 @@ export interface UnitState {
       <span class="top">
         <span class="label" [class.is-long]="label().length > 9">{{ label() }}</span>
         @if (incidents()) {
-          <span class="inc" [title]="incidents() === 1 ? '1 incidencia abierta' : incidents() + ' incidencias abiertas'">
+          <span class="inc" [title]="incidents() === 1 ? tr('1 incidencia abierta') : tr('{0} incidencias abiertas', incidents())">
             <app-icon name="alert" [size]="11" />{{ incidents() }}
           </span>
         }
@@ -80,9 +81,9 @@ export interface UnitState {
     .code { margin-top: 3px; font-family: var(--font-mono); font-size: 11px; font-weight: 700; letter-spacing: .02em; color: var(--color-teal-muted); }
     .meta { margin-top: 1px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 11.5px; color: var(--color-text-secondary); }
     .foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 30px; margin-top: auto; padding-top: 10px; }
-    .state { display: inline-flex; align-items: center; gap: 5px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+    .state { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
       font-size: 11.5px; font-weight: 600; color: var(--color-text-body); }
-    .state i { flex-shrink: 0; width: 7px; height: 7px; border-radius: 50%; }
+    .state i { display: inline-block; width: 7px; height: 7px; margin-right: 5px; border-radius: 50%; vertical-align: 1px; }
     .state.is-warn { color: var(--color-warning); }
     .state.is-bad { color: var(--color-danger); }
     .state.is-muted { color: var(--color-text-muted); }
@@ -92,6 +93,7 @@ export interface UnitState {
   `,
 })
 export class UnitTileComponent {
+  protected readonly tr = tr;
   readonly label = input.required<string>();
   readonly code = input.required<string>();
   readonly meta = input<string | null>(null);
@@ -109,7 +111,7 @@ export class UnitTileComponent {
     const s = this.state();
     if (s) parts.push(s.label);
     const n = this.incidents();
-    if (n) parts.push(n === 1 ? '1 incidencia abierta' : `${n} incidencias abiertas`);
+    if (n) parts.push(n === 1 ? tr('1 incidencia abierta') : tr('{0} incidencias abiertas', n));
     return parts.join(', ');
   }
 }

@@ -6,6 +6,7 @@ import { FormFieldComponent } from '../../../../shared/molecules/form-field/form
 import { CheckboxComponent } from '../../../../shared/atoms/checkbox/checkbox.component';
 import { InputComponent } from '../../../../shared/atoms/input/input.component';
 import { SelectComponent } from '../../../../shared/atoms/select/select.component';
+import { tr } from '../../../../core/i18n/i18n';
 
 /** Alta o edición de un canal de venta (W-H6). */
 @Component({
@@ -13,25 +14,26 @@ import { SelectComponent } from '../../../../shared/atoms/select/select.componen
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormSheetComponent, FormFieldComponent, CheckboxComponent, InputComponent, SelectComponent],
   template: `
-    <app-form-sheet eyebrow="Reservas" [title]="channel() ? 'Editar canal' : 'Nuevo canal'" subtitle="Las reglas valen para las reservas nuevas; las existentes conservan su depósito." spot="arrivals"
-      [submitLabel]="channel() ? 'Guardar cambios' : 'Crear canal'" [saving]="store.busy() === 'channel'" [error]="generalError()" (submitted)="submit()" (cancel)="cancel.emit()">
-      <app-form-field label="Nombre" for="cf-name" [required]="true" [error]="tried() && fName().trim().length < 2 ? 'Escribe el nombre.' : fieldError('body.name')">
-        <app-input inputId="cf-name" [compact]="true" [maxlength]="64" placeholder="Ej.: Agencia Maya Tours" [(value)]="fName" />
+    <app-form-sheet [eyebrow]="tr('Reservas')" [title]="channel() ? tr('Editar canal') : tr('Nuevo canal')" [subtitle]="tr('Las reglas valen para las reservas nuevas; las existentes conservan su depósito.')" spot="arrivals"
+      [submitLabel]="channel() ? tr('Guardar cambios') : tr('Crear canal')" [saving]="store.busy() === 'channel'" [error]="generalError()" (submitted)="submit()" (cancel)="cancel.emit()">
+      <app-form-field [label]="tr('Nombre')" for="cf-name" [required]="true" [error]="tried() && fName().trim().length < 2 ? tr('Escribe el nombre.') : fieldError('body.name')">
+        <app-input inputId="cf-name" [compact]="true" [maxlength]="64" [placeholder]="tr('Ej.: Agencia Maya Tours')" [(value)]="fName" />
       </app-form-field>
-      <app-form-field label="Tipo"><app-select [compact]="true" [options]="kindOptions" [(value)]="fKind" ariaLabel="Tipo de canal" /></app-form-field>
-      <app-checkbox [(checked)]="fDeposit">Pide depósito</app-checkbox>
+      <app-form-field [label]="tr('Tipo')"><app-select [compact]="true" [options]="kindOptions" [(value)]="fKind" [ariaLabel]="tr('Tipo de canal')" /></app-form-field>
+      <app-checkbox [(checked)]="fDeposit">{{ tr('Pide depósito') }}</app-checkbox>
       @if (fDeposit()) {
-        <app-form-field label="Depósito por defecto (Q)" for="cf-dep" [optional]="true">
+        <app-form-field [label]="tr('Depósito por defecto (Q)')" for="cf-dep" [optional]="true">
           <input id="cf-dep" type="number" min="0" step="50" class="field-native tabular" [value]="fAmount()" (input)="fAmount.set($any($event.target).value)" />
         </app-form-field>
       }
-      <app-checkbox [(checked)]="fCheckin">Registro de huéspedes y check-in formal</app-checkbox>
-      <p class="-mt-2 pl-7 text-[12px] text-text-secondary">Sin check-in formal, la entrada y la salida se marcan solas a su hora.</p>
-      @if (channel()) { <app-checkbox [(checked)]="fActive">Activo (se ofrece en reservas nuevas)</app-checkbox> }
+      <app-checkbox [(checked)]="fCheckin">{{ tr('Registro de huéspedes y check-in formal') }}</app-checkbox>
+      <p class="-mt-2 pl-7 text-[12px] text-text-secondary">{{ tr('Sin check-in formal, la entrada y la salida se marcan solas a su hora.') }}</p>
+      @if (channel()) { <app-checkbox [(checked)]="fActive">{{ tr('Activo (se ofrece en reservas nuevas)') }}</app-checkbox> }
     </app-form-sheet>
   `,
 })
 export class ChannelFormComponent implements OnInit {
+  protected readonly tr = tr;
   protected readonly store = inject(ReservationsStore);
   readonly channel = input<Channel | null>(null);
   readonly saved = output<void>();
@@ -84,28 +86,29 @@ export class ChannelFormComponent implements OnInit {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormSheetComponent, FormFieldComponent, InputComponent, SelectComponent],
   template: `
-    <app-form-sheet eyebrow="Reservas" [title]="feed() ? 'Editar calendario' : 'Agregar calendario iCal'" subtitle="ARGOS lo lee cada 30 minutos y trae las reservas por completar." spot="arrivals"
-      [submitLabel]="feed() ? 'Guardar' : 'Agregar'" [saving]="store.busy() === 'feed'" [error]="generalError()" (submitted)="submit()" (cancel)="cancel.emit()">
+    <app-form-sheet [eyebrow]="tr('Reservas')" [title]="feed() ? tr('Editar calendario') : tr('Agregar calendario iCal')" [subtitle]="tr('ARGOS lo lee cada 30 minutos y trae las reservas por completar.')" spot="arrivals"
+      [submitLabel]="feed() ? tr('Guardar') : tr('Agregar')" [saving]="store.busy() === 'feed'" [error]="generalError()" (submitted)="submit()" (cancel)="cancel.emit()">
       @if (!feed()) {
-        <app-form-field label="Propiedad" [required]="true" [error]="tried() && !fProp() ? 'Elige una propiedad.' : null">
-          <app-select [compact]="true" placeholder="Elige una propiedad" [options]="propOptions()" [(value)]="fProp" ariaLabel="Propiedad" />
+        <app-form-field [label]="tr('Propiedad')" [required]="true" [error]="tried() && !fProp() ? tr('Elige una propiedad.') : null">
+          <app-select [compact]="true" [placeholder]="tr('Elige una propiedad')" [options]="propOptions()" [(value)]="fProp" [ariaLabel]="tr('Propiedad')" />
         </app-form-field>
-        <app-form-field label="Canal" [error]="fieldError('body.channel_id')">
-          <app-select [compact]="true" [options]="channelOptions()" [(value)]="fChannel" ariaLabel="Canal" />
+        <app-form-field [label]="tr('Canal')" [error]="fieldError('body.channel_id')">
+          <app-select [compact]="true" [options]="channelOptions()" [(value)]="fChannel" [ariaLabel]="tr('Canal')" />
         </app-form-field>
       }
-      <app-form-field label="URL de exportación" for="ff-url" [required]="true" [error]="fieldError('body.url')">
+      <app-form-field [label]="tr('URL de exportación')" for="ff-url" [required]="true" [error]="fieldError('body.url')">
         <app-input inputId="ff-url" type="text" [compact]="true" [maxlength]="2048" placeholder="https://www.airbnb.com/calendar/ical/…" [(value)]="fUrl" />
       </app-form-field>
       <div class="rounded-field bg-surface-soft px-3.5 py-3 text-[12px] leading-relaxed text-text-body">
-        <b class="text-primary">Dónde está la URL</b><br />
-        Airbnb: Calendario › Disponibilidad › Conectar calendarios › Exportar.<br />
-        Booking.com: Tarifas y disponibilidad › Sincronizar calendarios › Exportar.
+        <b class="text-primary">{{ tr('Dónde está la URL') }}</b><br />
+        {{ tr('Airbnb: Calendario › Disponibilidad › Conectar calendarios › Exportar.') }}<br />
+        {{ tr('Booking.com: Tarifas y disponibilidad › Sincronizar calendarios › Exportar.') }}
       </div>
     </app-form-sheet>
   `,
 })
 export class FeedFormComponent implements OnInit {
+  protected readonly tr = tr;
   protected readonly store = inject(ReservationsStore);
   readonly feed = input<Feed | null>(null);
   readonly saved = output<void>();

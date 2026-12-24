@@ -7,8 +7,9 @@ import { InputComponent } from '../../../../shared/atoms/input/input.component';
 import { SelectComponent } from '../../../../shared/atoms/select/select.component';
 import { CheckboxComponent } from '../../../../shared/atoms/checkbox/checkbox.component';
 import { dayKey } from '../../../../shared/utils/time';
+import { tr } from '../../../../core/i18n/i18n';
 
-const PRESETS: readonly [number, string][] = [[7, 'Semanal'], [30, 'Mensual'], [90, 'Trimestral'], [180, 'Semestral'], [365, 'Anual']];
+const PRESETS: readonly [number, string][] = [[7, tr('Semanal')], [30, tr('Mensual')], [90, tr('Trimestral')], [180, tr('Semestral')], [365, tr('Anual')]];
 
 /**
  * Nuevo preventivo o editarlo (W-G3): cada cuánto, cuándo toca, con cuánta
@@ -19,43 +20,43 @@ const PRESETS: readonly [number, string][] = [[7, 'Semanal'], [30, 'Mensual'], [
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormSheetComponent, FormFieldComponent, InputComponent, SelectComponent, CheckboxComponent],
   template: `
-    <app-form-sheet eyebrow="Preventivos" [title]="plan() ? 'Editar preventivo' : 'Nuevo preventivo'" subtitle="Su incidencia se crea sola cuando entra en la anticipación." spot="maintenance"
-      [submitLabel]="plan() ? 'Guardar cambios' : 'Crear preventivo'" [saving]="store.busy() === 'plan'" [error]="store.saveError()?.detail ?? null" (submitted)="submit()" (cancel)="cancel.emit()">
+    <app-form-sheet [eyebrow]="tr('Preventivos')" [title]="plan() ? tr('Editar preventivo') : tr('Nuevo preventivo')" [subtitle]="tr('Su incidencia se crea sola cuando entra en la anticipación.')" spot="maintenance"
+      [submitLabel]="plan() ? tr('Guardar cambios') : tr('Crear preventivo')" [saving]="store.busy() === 'plan'" [error]="store.saveError()?.detail ?? null" (submitted)="submit()" (cancel)="cancel.emit()">
       @if (!plan()) {
-        <app-form-field label="Activo" [required]="true" [error]="tried() && !fAsset() ? 'Elige el activo.' : null">
-          <app-select [compact]="true" placeholder="Elige un activo" [options]="assetOptions()" [(value)]="fAsset" ariaLabel="Activo" />
+        <app-form-field [label]="tr('Activo')" [required]="true" [error]="tried() && !fAsset() ? tr('Elige el activo.') : null">
+          <app-select [compact]="true" [placeholder]="tr('Elige un activo')" [options]="assetOptions()" [(value)]="fAsset" [ariaLabel]="tr('Activo')" />
         </app-form-field>
       }
-      <app-form-field label="Qué se hace" for="pf-name" [required]="true" [error]="tried() && fName().trim().length < 2 ? 'Ponle un nombre.' : null">
-        <app-input inputId="pf-name" [compact]="true" [maxlength]="128" placeholder="Ej.: Limpieza de filtros" [(value)]="fName" />
+      <app-form-field [label]="tr('Qué se hace')" for="pf-name" [required]="true" [error]="tried() && fName().trim().length < 2 ? tr('Ponle un nombre.') : null">
+        <app-input inputId="pf-name" [compact]="true" [maxlength]="128" [placeholder]="tr('Ej.: Limpieza de filtros')" [(value)]="fName" />
       </app-form-field>
       <fieldset>
-        <legend class="mb-1.5 text-[12.5px] font-bold text-primary">Cada cuánto</legend>
+        <legend class="mb-1.5 text-[12.5px] font-bold text-primary">{{ tr('Cada cuánto') }}</legend>
         <div class="flex flex-wrap gap-2">
           @for (p of presets; track p[0]) {
             <button type="button" class="pill h-8 rounded-pill px-3 text-[12px] font-bold" [attr.aria-pressed]="fFreq() === p[0]" (click)="fFreq.set(p[0])">{{ p[1] }}</button>
           }
           <label class="flex items-center gap-1.5 text-[12px] text-text-secondary">
-            <input type="number" min="1" max="3650" class="field-native tabular !h-8 w-[78px]" [value]="fFreq()" (input)="fFreq.set(+$any($event.target).value)" aria-label="Días entre cada uno" /> días
+            <input type="number" min="1" max="3650" class="field-native tabular !h-8 w-[78px]" [value]="fFreq()" (input)="fFreq.set(+$any($event.target).value)" [attr.aria-label]="tr('Días entre cada uno')" /> {{ tr('días') }}
           </label>
         </div>
       </fieldset>
       <div class="grid grid-cols-2 gap-3">
-        <app-form-field label="Toca el" for="pf-next" [required]="true" [error]="tried() && !fNext() ? 'Elige la fecha.' : null">
+        <app-form-field [label]="tr('Toca el')" for="pf-next" [required]="true" [error]="tried() && !fNext() ? tr('Elige la fecha.') : null">
           <input id="pf-next" type="date" class="field-native" [value]="fNext()" (input)="fNext.set($any($event.target).value)" />
         </app-form-field>
-        <app-form-field label="Avisar con" for="pf-lead" hint="Días antes: ese día se crea la incidencia.">
+        <app-form-field [label]="tr('Avisar con')" for="pf-lead" [hint]="tr('Días antes: ese día se crea la incidencia.')">
           <input id="pf-lead" type="number" min="0" max="365" class="field-native tabular" [value]="fLead()" (input)="fLead.set(+$any($event.target).value)" />
         </app-form-field>
       </div>
-      <app-form-field label="Responsable" [optional]="true" hint="Le llega asignada (y su tarea en la app).">
-        <app-select [compact]="true" [options]="peopleOptions()" [(value)]="fResponsible" ariaLabel="Responsable" />
+      <app-form-field [label]="tr('Responsable')" [optional]="true" [hint]="tr('Le llega asignada (y su tarea en la app).')">
+        <app-select [compact]="true" [options]="peopleOptions()" [(value)]="fResponsible" [ariaLabel]="tr('Responsable')" />
       </app-form-field>
-      <app-form-field label="Proveedor" [optional]="true">
-        <app-select [compact]="true" [options]="vendorOptions()" [(value)]="fVendor" ariaLabel="Proveedor" />
+      <app-form-field [label]="tr('Proveedor')" [optional]="true">
+        <app-select [compact]="true" [options]="vendorOptions()" [(value)]="fVendor" [ariaLabel]="tr('Proveedor')" />
       </app-form-field>
       @if (plan()) {
-        <app-checkbox [(checked)]="fActive">Activo (si lo pausas, deja de crear incidencias)</app-checkbox>
+        <app-checkbox [(checked)]="fActive">{{ tr('Activo (si lo pausas, deja de crear incidencias)') }}</app-checkbox>
       }
     </app-form-sheet>
   `,
@@ -65,6 +66,7 @@ const PRESETS: readonly [number, string][] = [[7, 'Semanal'], [30, 'Mensual'], [
   `,
 })
 export class PlanFormComponent {
+  protected readonly tr = tr;
   protected readonly store = inject(MaintenanceStore);
 
   readonly plan = input<Plan | null>(null);
@@ -87,11 +89,11 @@ export class PlanFormComponent {
     this.store.assets().filter((a) => a.is_active).map((a) => ({ value: a.id, label: `${a.name} · ${placeOf(a)} · ${CATEGORY_META[a.category].label}` })),
   );
   protected readonly peopleOptions = computed(() => [
-    { value: '', label: 'Nadie en particular' },
+    { value: '', label: tr('Nadie en particular') },
     ...this.store.assignables().map((a) => ({ value: a.user_id, label: `${a.full_name} · ${a.role_name}` })),
   ]);
   protected readonly vendorOptions = computed(() => [
-    { value: '', label: 'El del activo (o ninguno)' },
+    { value: '', label: tr('El del activo (o ninguno)') },
     ...this.store.activeVendors().map((v) => ({ value: v.id, label: v.name })),
   ]);
 

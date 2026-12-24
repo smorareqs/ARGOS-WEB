@@ -187,6 +187,21 @@ La consistencia visual y la reusabilidad se garantizan mediante la estricta impl
 
 ---
 
+### Idiomas
+
+El panel está en español e inglés (`src/app/core/i18n`). No se usa ninguna librería.
+
+- La clave es la frase en español tal como se escribe en el código: `tr('Guardar')`. Con datos, `tr('Revocaste «{0}».', nombre)`; con cantidades, `plural(n, 'tarea', 'tareas')`.
+- Ningún texto visible va suelto en una plantilla o en un `.ts`: siempre pasa por `tr`, también en `placeholder`, `title` y `aria-label`.
+- La traducción va en `en.ts`. Si falta, se ve la frase en español. `npm run i18n` lista lo que falta, lo que sobra y los huecos que no coinciden: córrelo antes de cada commit.
+- Cuando una misma palabra se traduce distinto según el caso, se aclara con `##`: `tr('Entrada##turno')`. Lo que va después no se muestra.
+- El idioma se decide una vez, al abrir la página, y cambiarlo recarga. Por eso las constantes con textos también salen traducidas. El diccionario solo lo descarga quien lo usa.
+- Fechas y cifras: `LOCALE` de `i18n.ts`, nunca `'es-GT'` escrito a mano.
+- Cada petición lleva `Accept-Language`, y la API devuelve sus propios mensajes ya traducidos. No los traduzcas en la web ni compares contra su texto: usa `status` o el campo (`errors[].location`).
+- Agregar un idioma: sumarlo a `LANGS`, crear su diccionario y agregarlo también en la API.
+
+---
+
 ## 8. Convenciones de Nomenclatura Estrictas
 
 Para mantener la uniformidad en todo el repositorio:

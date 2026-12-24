@@ -17,6 +17,7 @@ import { OtpInputComponent } from '../../../../shared/molecules/otp-input/otp-in
 import { AuthShellComponent } from '../../components/auth-shell/auth-shell.component';
 import { PasswordMeterComponent } from '../../components/password-meter/password-meter.component';
 import { passwordError, stripTokenFromUrl } from '../../utils/password';
+import { tr } from '../../../../core/i18n/i18n';
 
 type Step = 'loading' | 'form' | 'totp' | 'invalid';
 
@@ -48,7 +49,7 @@ type Step = 'loading' | 'form' | 'totp' | 'invalid';
       @switch (step()) {
         @case ('loading') {
           <div class="flex items-center justify-center gap-3 py-16 text-[13px] text-text-secondary">
-            <app-spinner [size]="18" class="text-secondary" /> Revisando tu invitación…
+            <app-spinner [size]="18" class="text-secondary" /> {{ tr('Revisando tu invitación…') }}
           </div>
         }
         @case ('form') {
@@ -57,36 +58,36 @@ type Step = 'loading' | 'form' | 'totp' | 'invalid';
               <div class="mb-6 flex items-center gap-4 rounded-card border border-border-card bg-background/60 p-4">
                 <app-tenant-mark [name]="p.tenant_name" [logo]="p.tenant_logo_url" [size]="52" />
                 <div class="min-w-0">
-                  <div class="text-[11px] uppercase tracking-[1px] text-text-secondary">Te invitaron a</div>
+                  <div class="text-[11px] uppercase tracking-[1px] text-text-secondary">{{ tr('Te invitaron a') }}</div>
                   <div class="truncate font-display text-[21px] font-semibold text-primary">{{ p.tenant_name }}</div>
                   <div class="text-[12px] text-text-body">
-                    Como <span class="font-bold">{{ p.role_name }}</span>@if (p.inviter_name) { · por {{ p.inviter_name }} }
+                    {{ tr('Como') }} <span class="font-bold">{{ p.role_name }}</span>@if (p.inviter_name) { {{ tr('· por {0}', p.inviter_name) }} }
                   </div>
                 </div>
               </div>
 
               <h1 class="font-display text-[30px] font-semibold leading-tight tracking-display text-primary">
-                {{ p.user_exists ? 'Entra para sumarte' : 'Crea tu acceso' }}
+                {{ p.user_exists ? tr('Entra para sumarte') : tr('Crea tu acceso') }}
               </h1>
               <p class="mb-6 mt-2 text-[14px] leading-relaxed text-text-body">
                 @if (p.user_exists) {
-                  Ya tienes una cuenta de ARGOS con este correo. Escribe tu contraseña y la empresa aparecerá junto a las demás.
+                  {{ tr('Ya tienes una cuenta de ARGOS con este correo. Escribe tu contraseña y la empresa aparecerá junto a las demás.') }}
                 } @else {
-                  Con tu nombre y una contraseña entras al portal y a la app. La invitación vence el {{ p.expires_at | date: "d 'de' MMMM" }}.
+                  {{ tr('Con tu nombre y una contraseña entras al portal y a la app. La invitación vence el {0}.', (p.expires_at | date: tr("d 'de' MMMM"))) }}
                 }
               </p>
 
-              <app-form-field label="Correo electrónico" for="inv-email" class="mb-5">
+              <app-form-field [label]="tr('Correo electrónico')" for="inv-email" class="mb-5">
                 <app-input type="email" icon="mail" inputId="inv-email" [value]="p.email" [disabled]="true" />
               </app-form-field>
 
               @if (!p.user_exists) {
-                <app-form-field label="Tu nombre completo" for="inv-name" [error]="nameMsg()" class="mb-5">
+                <app-form-field [label]="tr('Tu nombre completo')" for="inv-name" [error]="nameMsg()" class="mb-5">
                   <app-input
                     icon="badge"
                     inputId="inv-name"
                     autocomplete="name"
-                    placeholder="Como te conocen en el equipo"
+                    [placeholder]="tr('Como te conocen en el equipo')"
                     [invalid]="!!nameMsg()"
                     [value]="fullName()"
                     (valueChange)="fullName.set($event)"
@@ -95,13 +96,13 @@ type Step = 'loading' | 'form' | 'totp' | 'invalid';
                 </app-form-field>
               }
 
-              <app-form-field [label]="p.user_exists ? 'Tu contraseña' : 'Crea una contraseña'" for="inv-password" [error]="passwordMsg()" [class]="p.user_exists ? 'mb-6' : 'mb-2'">
+              <app-form-field [label]="p.user_exists ? tr('Tu contraseña') : tr('Crea una contraseña')" for="inv-password" [error]="passwordMsg()" [class]="p.user_exists ? 'mb-6' : 'mb-2'">
                 <app-input
                   type="password"
                   icon="lock"
                   inputId="inv-password"
                   [autocomplete]="p.user_exists ? 'current-password' : 'new-password'"
-                  [placeholder]="p.user_exists ? 'La que ya usas en ARGOS' : 'Al menos 8 caracteres'"
+                  [placeholder]="p.user_exists ? tr('La que ya usas en ARGOS') : tr('Al menos 8 caracteres')"
                   [invalid]="!!passwordMsg()"
                   [value]="password()"
                   (valueChange)="password.set($event)"
@@ -118,14 +119,14 @@ type Step = 'loading' | 'form' | 'totp' | 'invalid';
                 </p>
               }
               <app-button variant="primary" size="lg" type="submit" [full]="true" [loading]="saving()">
-                <span>{{ saving() ? 'Entrando…' : 'Aceptar y entrar' }}</span>
+                <span>{{ saving() ? tr('Entrando…') : tr('Aceptar y entrar') }}</span>
                 @if (!saving()) {
                   <app-icon name="arrow-right" [size]="18" />
                 }
               </app-button>
               @if (signedIn()) {
                 <p class="mt-4 text-center text-[12px] text-text-secondary">
-                  Al aceptar se cierra la sesión abierta en este navegador ({{ signedIn() }}).
+                  {{ tr('Al aceptar se cierra la sesión abierta en este navegador ({0}).', signedIn()) }}
                 </p>
               }
             </form>
@@ -134,19 +135,19 @@ type Step = 'loading' | 'form' | 'totp' | 'invalid';
         @case ('totp') {
           <form novalidate class="reveal" (submit)="submit($event)">
             <button type="button" class="mb-6 flex items-center gap-1.5 rounded-xs text-[12.5px] font-bold text-text-secondary hover:text-primary" (click)="step.set('form')">
-              <app-icon name="arrow-left" [size]="15" /> Volver
+              <app-icon name="arrow-left" [size]="15" /> {{ tr('Volver') }}
             </button>
             <div class="mb-5 flex h-12 w-12 items-center justify-center rounded-tile bg-info-soft text-primary">
               <app-icon name="shield" [size]="24" />
             </div>
-            <h1 class="font-display text-[30px] font-semibold leading-tight tracking-display text-primary">Verificación en dos pasos</h1>
-            <p class="mb-7 mt-2 text-[14px] leading-relaxed text-text-body">Escribe el código de 6 dígitos de tu app de autenticación.</p>
+            <h1 class="font-display text-[30px] font-semibold leading-tight tracking-display text-primary">{{ tr('Verificación en dos pasos') }}</h1>
+            <p class="mb-7 mt-2 text-[14px] leading-relaxed text-text-body">{{ tr('Escribe el código de 6 dígitos de tu app de autenticación.') }}</p>
             <app-otp-input [value]="totp()" (valueChange)="totp.set($event)" [invalid]="!!error()" (completed)="submit()" />
             @if (error(); as err) {
               <p class="reveal-soft mt-3 text-[12.5px] text-danger" role="alert">{{ err }}</p>
             }
             <div class="mt-7">
-              <app-button variant="primary" size="lg" type="submit" [full]="true" [loading]="saving()">Verificar y entrar</app-button>
+              <app-button variant="primary" size="lg" type="submit" [full]="true" [loading]="saving()">{{ tr('Verificar y entrar') }}</app-button>
             </div>
           </form>
         }
@@ -155,12 +156,12 @@ type Step = 'loading' | 'form' | 'totp' | 'invalid';
             <div class="mx-auto mb-6 flex h-[72px] w-[72px] items-center justify-center rounded-pill bg-warning-soft text-warning">
               <app-icon name="mail" [size]="30" />
             </div>
-            <h1 class="font-display text-[32px] font-semibold leading-tight tracking-display text-primary">La invitación ya no sirve</h1>
+            <h1 class="font-display text-[32px] font-semibold leading-tight tracking-display text-primary">{{ tr('La invitación ya no sirve') }}</h1>
             <p class="mx-auto mb-8 mt-3 max-w-[340px] text-[14px] leading-relaxed text-text-body">
               {{ invalidReason() }}
             </p>
-            <app-button variant="primary" size="lg" [full]="true" (pressed)="router.navigateByUrl('/login')">Ir a iniciar sesión</app-button>
-            <a routerLink="/" class="mt-4 inline-block text-[12.5px] font-bold text-text-secondary hover:text-primary">Conocer ARGOS</a>
+            <app-button variant="primary" size="lg" [full]="true" (pressed)="router.navigateByUrl('/login')">{{ tr('Ir a iniciar sesión') }}</app-button>
+            <a routerLink="/" class="mt-4 inline-block text-[12.5px] font-bold text-text-secondary hover:text-primary">{{ tr('Conocer ARGOS') }}</a>
           </div>
         }
       }
@@ -168,6 +169,7 @@ type Step = 'loading' | 'form' | 'totp' | 'invalid';
   `,
 })
 export class AcceptInvitationComponent {
+  protected readonly tr = tr;
   private readonly api = inject(AuthApi);
   private readonly session = inject(SessionStore);
   private readonly toast = inject(ToastService);
@@ -185,7 +187,7 @@ export class AcceptInvitationComponent {
   protected readonly saving = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly invalidReason = signal(
-    'Las invitaciones vencen a los 7 días, sirven una sola vez y quien invita puede cancelarlas. Pide una nueva a tu empresa.',
+    tr('Las invitaciones vencen a los 7 días, sirven una sola vez y quien invita puede cancelarlas. Pide una nueva a tu empresa.'),
   );
   private readonly fieldErrors = signal<Record<string, string>>({});
 
@@ -196,13 +198,13 @@ export class AcceptInvitationComponent {
     return u && p && u.email.toLowerCase() !== p.email.toLowerCase() ? u.email : null;
   });
   protected readonly nameMsg = computed(
-    () => this.fieldErrors()['full_name'] ?? (this.touched() && !this.fullName().trim() ? 'Escribe tu nombre.' : null),
+    () => this.fieldErrors()['full_name'] ?? (this.touched() && !this.fullName().trim() ? tr('Escribe tu nombre.') : null),
   );
   protected readonly passwordMsg = computed(() => {
     const server = this.fieldErrors()['password'];
     if (server) return server;
     if (!this.touched()) return null;
-    if (this.preview()?.user_exists) return this.password() ? null : 'Escribe tu contraseña.';
+    if (this.preview()?.user_exists) return this.password() ? null : tr('Escribe tu contraseña.');
     return passwordError(this.password());
   });
 
@@ -237,7 +239,7 @@ export class AcceptInvitationComponent {
     if (this.nameMsg() && !p.user_exists) return;
     if (this.passwordMsg()) return;
     if (this.step() === 'totp' && this.totp().length !== 6) {
-      this.error.set('El código tiene 6 dígitos.');
+      this.error.set(tr('El código tiene 6 dígitos.'));
       return;
     }
     this.saving.set(true);
@@ -253,7 +255,7 @@ export class AcceptInvitationComponent {
       if (res.status !== 'authenticated') return;
       if (this.session.isAuthenticated()) await this.session.signOut();
       await this.session.establish(res, true);
-      this.toast.success(`Te damos la bienvenida a ${p.tenant_name}.`);
+      this.toast.success(tr('Te damos la bienvenida a {0}.', p.tenant_name));
       await this.router.navigateByUrl('/inicio');
     } catch (err) {
       this.handle(toApiError(err));

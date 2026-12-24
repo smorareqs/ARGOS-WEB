@@ -1,18 +1,18 @@
 @let s = store.summary();
-<app-page-header title="Propiedades" [facts]="facts()">
+<app-page-header [title]="tr('Propiedades')" [facts]="facts()">
   @if (tab() === 'propiedades') {
-    <app-button *argosCan="'properties.manage'" variant="secondary" (pressed)="buildingDrawer()?.openCreate()" ariaLabel="Nuevo edificio">
-      <app-icon name="building" [size]="17" /> <span class="sm:hidden">Edificio</span><span class="hidden sm:inline">Nuevo edificio</span>
+    <app-button *argosCan="'properties.manage'" variant="secondary" (pressed)="buildingDrawer()?.openCreate()" [ariaLabel]="tr('Nuevo edificio')">
+      <app-icon name="building" [size]="17" /> <span class="sm:hidden">{{ tr('Edificio') }}</span><span class="hidden sm:inline">{{ tr('Nuevo edificio') }}</span>
     </app-button>
     <app-button *argosCan="'properties.manage'" variant="primary" (pressed)="openCreate()">
-      <app-icon name="plus" [size]="17" /> Nueva propiedad
+      <app-icon name="plus" [size]="17" /> {{ tr('Nueva propiedad') }}
     </app-button>
   } @else {
     <app-button *argosCan="'properties.manage'" variant="primary" (pressed)="templatesPanel()?.openCreate()">
-      <app-icon name="plus" [size]="17" /> Nueva plantilla
+      <app-icon name="plus" [size]="17" /> {{ tr('Nueva plantilla') }}
     </app-button>
   }
-  <app-tabs headerTabs [options]="tabOptions()" [value]="tab()" (valueChange)="setTab($event)" ariaLabel="Secciones de propiedades" />
+  <app-tabs headerTabs [options]="tabOptions()" [value]="tab()" (valueChange)="setTab($event)" [ariaLabel]="tr('Secciones de propiedades')" />
 </app-page-header>
 
 @if (tab() === 'checklists') {
@@ -26,25 +26,25 @@
         type="search"
         icon="search"
         [compact]="true"
-        placeholder="Buscar unidad, código, edificio o persona…"
-        ariaLabel="Buscar propiedades"
+        [placeholder]="tr('Buscar unidad, código, edificio o persona…')"
+        [ariaLabel]="tr('Buscar propiedades')"
         [(value)]="search"
       />
       <div class="flex items-center gap-2.5">
         @if (store.buildings().length) {
-          <app-select class="min-w-0 flex-1 sm:w-[230px] sm:flex-none" [compact]="true" [options]="buildingOptions()" [value]="filters().building" (changed)="setBuilding($event)" ariaLabel="Edificio" />
+          <app-select class="min-w-0 flex-1 sm:w-[230px] sm:flex-none" [compact]="true" [options]="buildingOptions()" [value]="filters().building" (changed)="setBuilding($event)" [ariaLabel]="tr('Edificio')" />
         }
-        <app-segmented class="ml-auto shrink-0" [options]="viewOptions" [value]="view()" (valueChange)="setView($event)" [iconOnly]="true" [compact]="true" ariaLabel="Vista" />
+        <app-segmented class="ml-auto shrink-0" [options]="viewOptions" [value]="view()" (valueChange)="setView($event)" [iconOnly]="true" [compact]="true" [ariaLabel]="tr('Vista')" />
       </div>
     </div>
-    <app-filter-chips class="mt-3 block" [options]="chips()" [value]="filters().status" (valueChange)="setStatus($event)" ariaLabel="Estado" />
+    <app-filter-chips class="mt-3 block" [options]="chips()" [value]="filters().status" (valueChange)="setStatus($event)" [ariaLabel]="tr('Estado')" />
   </div>
 
   <div class="mt-5">
     @if (store.error(); as err) {
       <div class="rounded-card border border-border-card bg-surface shadow-e1">
-        <app-empty-state kind="error" title="No pudimos cargar las propiedades" [message]="err">
-          <app-button variant="secondary" (pressed)="store.load()"><app-icon name="refresh" [size]="16" /> Reintentar</app-button>
+        <app-empty-state kind="error" [title]="tr('No pudimos cargar las propiedades')" [message]="err">
+          <app-button variant="secondary" (pressed)="store.load()"><app-icon name="refresh" [size]="16" /> {{ tr('Reintentar') }}</app-button>
         </app-empty-state>
       </div>
     } @else if (store.loading()) {
@@ -82,14 +82,14 @@
       }
     } @else if (store.items().length === 0 && (view() !== 'edificios' || !store.buildings().length)) {
       <div class="rounded-card border border-border-card bg-surface shadow-e1">
-        <app-empty-state kind="properties" title="Aún no hay propiedades" [message]="emptyMessage()">
-          <app-button *argosCan="'properties.manage'" variant="primary" (pressed)="openCreate()"><app-icon name="plus" [size]="16" /> Nueva propiedad</app-button>
+        <app-empty-state kind="properties" [title]="tr('Aún no hay propiedades')" [message]="emptyMessage()">
+          <app-button *argosCan="'properties.manage'" variant="primary" (pressed)="openCreate()"><app-icon name="plus" [size]="16" /> {{ tr('Nueva propiedad') }}</app-button>
         </app-empty-state>
       </div>
     } @else if (results().length === 0 && (filtered() || view() !== 'edificios')) {
       <div class="rounded-card border border-border-card bg-surface shadow-e1">
-        <app-empty-state kind="search" title="Nada coincide con tu búsqueda" message="Prueba con otro nombre o código, o quita algún filtro.">
-          <app-button variant="tertiary" (pressed)="clearFilters()">Limpiar filtros</app-button>
+        <app-empty-state kind="search" [title]="tr('Nada coincide con tu búsqueda')" [message]="tr('Prueba con otro nombre o código, o quita algún filtro.')">
+          <app-button variant="tertiary" (pressed)="clearFilters()">{{ tr('Limpiar filtros') }}</app-button>
         </app-empty-state>
       </div>
     } @else {
@@ -108,11 +108,11 @@
             <ng-template appCell="building" let-p>{{ place(p) }}</ng-template>
             <ng-template appCell="assigned" let-p><app-avatar-stack [people]="stack(p)" [size]="26" /></ng-template>
             <ng-template appCell="checklist" let-p>
-              <span [class]="p.checklist_template_name ? 'text-text-body' : 'text-warning'">{{ p.checklist_template_name ?? 'Sin checklist' }}</span>
+              <span [class]="p.checklist_template_name ? 'text-text-body' : 'text-warning'">{{ p.checklist_template_name ?? tr('Sin checklist') }}</span>
             </ng-template>
             <ng-template appCell="access" let-p>
               @if (p.has_access_info) {
-                <app-icon name="lock" [size]="15" class="text-teal-muted" label="Tiene acceso cargado" />
+                <app-icon name="lock" [size]="15" class="text-teal-muted" [label]="tr('Tiene acceso cargado')" />
               } @else {
                 <span class="text-text-muted">—</span>
               }
@@ -128,7 +128,7 @@
               <app-property-card class="reveal" [style.--i]="i" [property]="p" [highlight]="store.justCreated() === p.id" (open)="openProperty($event)" />
             }
           </div>
-          <p class="mt-6 text-center text-[12px] text-text-secondary">{{ results().length }} de {{ s.total }} propiedades</p>
+          <p class="mt-6 text-center text-[12px] text-text-secondary">{{ tr('{0} de {1} propiedades', results().length, s.total) }}</p>
         }
         @default {
           <app-property-groups
@@ -151,7 +151,7 @@
 }
 
 <!-- Resumen -->
-<app-drawer [open]="!!selected()" (openChange)="closeDetail($event)" label="Detalle de propiedad">
+<app-drawer [open]="!!selected()" (openChange)="closeDetail($event)" [label]="tr('Detalle de propiedad')">
   @if (selected(); as p) {
     <app-property-detail
       [property]="p"
@@ -164,14 +164,14 @@
   }
   <div drawer-footer class="material-glass flex justify-end gap-2.5 border-t border-divider px-6 py-4">
     @if (selected(); as p) {
-      <app-button variant="tertiary" (pressed)="schedule(p)"><app-icon name="itinerary" [size]="16" /> Programar limpieza</app-button>
-      <app-button variant="secondary" (pressed)="openFicha(p)">Abrir ficha <app-icon name="arrow-right" [size]="16" /></app-button>
+      <app-button variant="tertiary" (pressed)="schedule(p)"><app-icon name="itinerary" [size]="16" /> {{ tr('Programar limpieza') }}</app-button>
+      <app-button variant="secondary" (pressed)="openFicha(p)">{{ tr('Abrir ficha') }} <app-icon name="arrow-right" [size]="16" /></app-button>
     }
   </div>
 </app-drawer>
 
 <!-- Alta -->
-<app-drawer [(open)]="creating" label="Nueva propiedad" [width]="540">
+<app-drawer [(open)]="creating" [label]="tr('Nueva propiedad')" [width]="540">
   @if (creating()) {
     <app-property-form
       [buildings]="store.buildings()"

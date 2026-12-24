@@ -8,6 +8,7 @@ import { SpotIconComponent } from '../../../../shared/atoms/spot-icon/spot-icon.
 import { dayKey } from '../../../../shared/utils/time';
 import { Task, TaskDraft, TaskType, TYPE_META } from '../../models/task.model';
 import { Assignable, PropertyOption } from '../../services/itinerary-api.service';
+import { tr } from '../../../../core/i18n/i18n';
 
 /**
  * Formulario "Nueva tarea" en drawer (W-E4). El selector de persona muestra
@@ -22,45 +23,45 @@ import { Assignable, PropertyOption } from '../../services/itinerary-api.service
       <div class="flex items-start gap-4 px-6 pb-2 pt-7">
         <app-spot-icon [name]="types[type()].spot" [size]="56" />
         <div>
-          <div class="text-[11px] uppercase tracking-[1.6px] text-secondary">Itinerario</div>
-          <h2 class="mt-1 font-display text-[28px] font-semibold leading-tight tracking-display text-primary">Nueva tarea</h2>
-          <p class="mt-1 text-[13px] text-text-body">La persona asignada la recibe en la app al guardar.</p>
+          <div class="text-[11px] uppercase tracking-[1.6px] text-secondary">{{ tr('Itinerario') }}</div>
+          <h2 class="mt-1 font-display text-[28px] font-semibold leading-tight tracking-display text-primary">{{ tr('Nueva tarea') }}</h2>
+          <p class="mt-1 text-[13px] text-text-body">{{ tr('La persona asignada la recibe en la app al guardar.') }}</p>
         </div>
       </div>
       <div class="flex flex-1 flex-col gap-5 px-6 py-6">
-        <app-form-field label="Tipo" [required]="true">
-          <app-select [compact]="true" [options]="typeOptions" [(value)]="type" ariaLabel="Tipo de tarea" />
+        <app-form-field [label]="tr('Tipo')" [required]="true">
+          <app-select [compact]="true" [options]="typeOptions" [(value)]="type" [ariaLabel]="tr('Tipo de tarea')" />
         </app-form-field>
-        <app-form-field label="Propiedad" for="tf-prop" [required]="true" [error]="propError()">
-          <app-select selectId="tf-prop" [compact]="true" [options]="propertyOptions()" placeholder="Elige una propiedad" [invalid]="!!propError()" [(value)]="property" (blurred)="touched.set(true)" />
+        <app-form-field [label]="tr('Propiedad')" for="tf-prop" [required]="true" [error]="propError()">
+          <app-select selectId="tf-prop" [compact]="true" [options]="propertyOptions()" [placeholder]="tr('Elige una propiedad')" [invalid]="!!propError()" [(value)]="property" (blurred)="touched.set(true)" />
         </app-form-field>
-        <div class="grid grid-cols-[1.3fr_1fr_1fr] gap-3">
-          <app-form-field label="Fecha" for="tf-date" [required]="true">
+        <div class="grid grid-cols-2 gap-3 sm:grid-cols-[1.3fr_1fr_1fr]">
+          <app-form-field class="col-span-2 sm:col-span-1" [label]="tr('Fecha')" for="tf-date" [required]="true">
             <input id="tf-date" type="date" class="field" [value]="date()" (input)="date.set($any($event.target).value)" />
           </app-form-field>
-          <app-form-field label="Desde" for="tf-start" [required]="true">
+          <app-form-field [label]="tr('Desde')" for="tf-start" [required]="true">
             <input id="tf-start" type="time" step="900" class="field" [value]="start()" (input)="start.set($any($event.target).value)" />
           </app-form-field>
-          <app-form-field label="Hasta" for="tf-end" [required]="true" [error]="endError()">
+          <app-form-field [label]="tr('Hasta')" for="tf-end" [required]="true" [error]="endError()">
             <input id="tf-end" type="time" step="900" class="field" [class.is-bad]="!!endError()" [value]="end()" (input)="end.set($any($event.target).value)" />
           </app-form-field>
         </div>
-        <app-form-field label="Asignar a" [optional]="true" hint="Entre paréntesis, sus tareas de ese día.">
-          <app-select [compact]="true" [options]="peopleOptions()" [(value)]="assignee" ariaLabel="Asignar a" />
+        <app-form-field [label]="tr('Asignar a')" [optional]="true" [hint]="tr('Entre paréntesis, sus tareas de ese día.')">
+          <app-select [compact]="true" [options]="peopleOptions()" [(value)]="assignee" [ariaLabel]="tr('Asignar a')" />
         </app-form-field>
-        <app-form-field label="Prioridad">
-          <app-segmented [options]="priorities" [(value)]="priority" [compact]="true" ariaLabel="Prioridad" />
+        <app-form-field [label]="tr('Prioridad')">
+          <app-segmented [options]="priorities" [(value)]="priority" [compact]="true" [ariaLabel]="tr('Prioridad')" />
         </app-form-field>
-        <app-form-field label="Notas para el colaborador" for="tf-notes" [optional]="true">
-          <textarea id="tf-notes" rows="3" class="field !h-auto py-2.5" placeholder="Ej.: el huésped pidió cuna para la llegada" [value]="notes()" (input)="notes.set($any($event.target).value)"></textarea>
+        <app-form-field [label]="tr('Notas para el colaborador')" for="tf-notes" [optional]="true">
+          <textarea id="tf-notes" rows="3" class="field !h-auto py-2.5" [placeholder]="tr('Ej.: el huésped pidió cuna para la llegada')" [value]="notes()" (input)="notes.set($any($event.target).value)"></textarea>
         </app-form-field>
         @if (serverError() && !serverError()!.errors.length) {
           <p class="rounded-field bg-danger-soft px-4 py-3 text-[13px] text-danger" role="alert">{{ serverError()!.detail }}</p>
         }
       </div>
       <div class="material-glass sticky bottom-0 flex justify-end gap-2.5 border-t border-divider px-6 py-4">
-        <app-button variant="tertiary" (pressed)="cancel.emit()">Cancelar</app-button>
-        <app-button variant="primary" type="submit" [loading]="saving()">Crear tarea</app-button>
+        <app-button variant="tertiary" (pressed)="cancel.emit()">{{ tr('Cancelar') }}</app-button>
+        <app-button variant="primary" type="submit" [loading]="saving()">{{ tr('Crear tarea') }}</app-button>
       </div>
     </form>
   `,
@@ -72,6 +73,7 @@ import { Assignable, PropertyOption } from '../../services/itinerary-api.service
   `,
 })
 export class TaskFormComponent {
+  protected readonly tr = tr;
   readonly properties = input.required<readonly PropertyOption[]>();
   readonly people = input.required<readonly Assignable[]>();
   readonly tasks = input<readonly Task[]>([]);
@@ -96,8 +98,8 @@ export class TaskFormComponent {
 
   protected readonly typeOptions: SelectOption[] = (Object.keys(TYPE_META) as TaskType[]).map((t) => ({ value: t, label: TYPE_META[t].label }));
   protected readonly priorities = [
-    { value: 'normal', label: 'Normal' },
-    { value: 'high', label: 'Alta' },
+    { value: 'normal', label: tr('Normal') },
+    { value: 'high', label: tr('Alta') },
   ];
   protected readonly propertyOptions = computed<SelectOption[]>(() =>
     this.properties().map((p) => ({ value: p.id, label: `${p.code} · ${p.name}` })),
@@ -105,10 +107,10 @@ export class TaskFormComponent {
   protected readonly peopleOptions = computed<SelectOption[]>(() => {
     const day = this.date();
     const load = (id: string) => this.tasks().filter((t) => t.assignee_id === id && t.date === day && t.status !== 'cancelled').length;
-    return [{ value: '', label: 'Sin asignar (queda arriba en el calendario)' }, ...this.people().map((p) => ({ value: p.id, label: `${p.name} · ${p.role} (${load(p.id)})` }))];
+    return [{ value: '', label: tr('Sin asignar (queda arriba en el calendario)') }, ...this.people().map((p) => ({ value: p.id, label: `${p.name} · ${p.role} (${load(p.id)})` }))];
   });
-  protected readonly propError = computed(() => ((this.touched() || this.tried()) && !this.property() ? 'Elige una propiedad.' : this.fieldError('property_id')));
-  protected readonly endError = computed(() => (this.end() <= this.start() ? 'Debe ser después del inicio.' : this.fieldError('end')));
+  protected readonly propError = computed(() => ((this.touched() || this.tried()) && !this.property() ? tr('Elige una propiedad.') : this.fieldError('property_id')));
+  protected readonly endError = computed(() => (this.end() <= this.start() ? tr('Debe ser después del inicio.') : this.fieldError('end')));
 
   constructor() {
     effect(() => {

@@ -11,6 +11,7 @@ import { TabsComponent } from '../../../../shared/molecules/tabs/tabs.component'
 import { PHOTOS, Photo } from '../../../../shared/media/photos';
 import { STATUS_META, TYPE_META, Task, TaskMove, isLate, progress } from '../../models/task.model';
 import { Assignable } from '../../services/itinerary-api.service';
+import { tr } from '../../../../core/i18n/i18n';
 
 const EVIDENCE: readonly Photo[] = [PHOTOS.brightRoom, PHOTOS.cleaning, PHOTOS.lakeRoom, PHOTOS.beachPool];
 
@@ -38,35 +39,35 @@ const EVIDENCE: readonly Photo[] = [PHOTOS.brightRoom, PHOTOS.cleaning, PHOTOS.l
       <div class="mt-4 flex flex-wrap items-center gap-2">
         <app-badge [tone]="status[t.status].tone">{{ status[t.status].label }}</app-badge>
         @if (late) {
-          <app-badge tone="warning" icon="clock">Retrasada</app-badge>
+          <app-badge tone="warning" icon="clock">{{ tr('Retrasada') }}</app-badge>
         }
         @if (t.priority === 'high') {
-          <app-badge tone="danger">Prioridad alta</app-badge>
+          <app-badge tone="danger">{{ tr('Prioridad alta') }}</app-badge>
         }
         @if (t.reservation_code) {
-          <app-badge tone="neutral" icon="calendar-check">Reserva {{ t.reservation_code }}</app-badge>
+          <app-badge tone="neutral" icon="calendar-check">{{ tr('Reserva {0}', t.reservation_code) }}</app-badge>
         }
       </div>
       <dl class="mt-5 grid grid-cols-2 gap-4 text-[12.5px]">
         <div>
-          <dt class="text-[10.5px] uppercase tracking-[1px] text-text-secondary">Asignado</dt>
+          <dt class="text-[10.5px] uppercase tracking-[1px] text-text-secondary">{{ tr('Asignado') }}</dt>
           <dd class="mt-1.5 flex items-center gap-2 font-bold text-primary">
             @if (t.assignee_name) {
               <app-avatar [initials]="initialsOf(t.assignee_name)" [name]="t.assignee_name" [size]="26" /> {{ t.assignee_name }}
             } @else {
-              <span class="text-warning">Sin asignar</span>
+              <span class="text-warning">{{ tr('Sin asignar') }}</span>
             }
           </dd>
         </div>
         <div>
-          <dt class="text-[10.5px] uppercase tracking-[1px] text-text-secondary">Ventana</dt>
+          <dt class="text-[10.5px] uppercase tracking-[1px] text-text-secondary">{{ tr('Ventana') }}</dt>
           <dd class="mt-1.5 font-bold text-primary"><span class="capitalize">{{ dateOf(t.date) | date: 'EEE d MMM' }}</span> · <span class="tabular">{{ t.start }}–{{ t.end }}</span></dd>
         </div>
       </dl>
     </header>
 
     <div class="px-6">
-      <app-tabs class="mt-2" [options]="tabs()" [(value)]="tab" ariaLabel="Secciones de la tarea" />
+      <app-tabs class="mt-2" [options]="tabs()" [(value)]="tab" [ariaLabel]="tr('Secciones de la tarea')" />
     </div>
 
     <div class="px-6 py-5">
@@ -74,7 +75,7 @@ const EVIDENCE: readonly Photo[] = [PHOTOS.brightRoom, PHOTOS.cleaning, PHOTOS.l
         @case ('resumen') {
           <div class="rounded-card border border-border-card bg-surface p-4">
             <div class="flex items-baseline justify-between">
-              <span class="text-[12.5px] font-bold text-primary">Checklist</span>
+              <span class="text-[12.5px] font-bold text-primary">{{ tr('Checklist') }}</span>
               <span class="tabular font-display text-[22px] font-semibold text-primary">{{ pct() }}%</span>
             </div>
             <div class="mt-2 h-[6px] overflow-hidden rounded-pill bg-track"><div class="h-full rounded-pill bg-primary" [style.width.%]="pct()"></div></div>
@@ -89,28 +90,28 @@ const EVIDENCE: readonly Photo[] = [PHOTOS.brightRoom, PHOTOS.cleaning, PHOTOS.l
             </ul>
           </div>
           <dl class="mt-4 grid grid-cols-2 gap-3 text-[12.5px]">
-            <div class="rounded-field bg-surface px-3.5 py-3"><dt class="text-text-secondary">Inicio real</dt><dd class="tabular mt-0.5 font-bold text-primary">{{ t.started_at ? (t.started_at | date: 'HH:mm') : '—' }}</dd></div>
-            <div class="rounded-field bg-surface px-3.5 py-3"><dt class="text-text-secondary">Fin real</dt><dd class="tabular mt-0.5 font-bold text-primary">{{ t.finished_at ? (t.finished_at | date: 'HH:mm') : '—' }}</dd></div>
+            <div class="rounded-field bg-surface px-3.5 py-3"><dt class="text-text-secondary">{{ tr('Inicio real') }}</dt><dd class="tabular mt-0.5 font-bold text-primary">{{ t.started_at ? (t.started_at | date: 'HH:mm') : '—' }}</dd></div>
+            <div class="rounded-field bg-surface px-3.5 py-3"><dt class="text-text-secondary">{{ tr('Fin real') }}</dt><dd class="tabular mt-0.5 font-bold text-primary">{{ t.finished_at ? (t.finished_at | date: 'HH:mm') : '—' }}</dd></div>
           </dl>
           @if (t.notes) {
             <p class="mt-4 rounded-field border border-border-card bg-surface px-4 py-3 text-[13px] leading-relaxed text-text-body">{{ t.notes }}</p>
           }
           @if (canAssign() && (t.status === 'pending' || t.status === 'returned')) {
             <div class="mt-5 rounded-card border border-border-card bg-surface p-4">
-              <h3 class="text-[12.5px] font-bold text-primary">Reasignar o reprogramar</h3>
+              <h3 class="text-[12.5px] font-bold text-primary">{{ tr('Reasignar o reprogramar') }}</h3>
               <div class="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                <app-select [compact]="true" [options]="peopleOptions()" [(value)]="who" ariaLabel="Asignado" />
-                <input type="date" class="date-in h-10 rounded-field border border-border-field bg-surface px-3 text-[13px] text-primary" [value]="when()" (input)="when.set($any($event.target).value)" aria-label="Fecha" />
+                <app-select [compact]="true" [options]="peopleOptions()" [(value)]="who" [ariaLabel]="tr('Asignado')" />
+                <input type="date" class="date-in h-10 rounded-field border border-border-field bg-surface px-3 text-[13px] text-primary" [value]="when()" (input)="when.set($any($event.target).value)" [attr.aria-label]="tr('Fecha')" />
               </div>
               <div class="mt-3 flex justify-end">
-                <app-button variant="secondary" size="sm" [disabled]="!changed()" [loading]="busy()" (pressed)="applyMove()">Guardar cambio</app-button>
+                <app-button variant="secondary" size="sm" [disabled]="!changed()" [loading]="busy()" (pressed)="applyMove()">{{ tr('Guardar cambio') }}</app-button>
               </div>
             </div>
           }
         }
         @case ('evidencias') {
           @if (t.photos === 0) {
-            <p class="rounded-card border border-dashed border-border-field px-4 py-10 text-center text-[13px] text-text-secondary">Las fotos aparecen aquí cuando el colaborador las toma en la app.</p>
+            <p class="rounded-card border border-dashed border-border-field px-4 py-10 text-center text-[13px] text-text-secondary">{{ tr('Las fotos aparecen aquí cuando el colaborador las toma en la app.') }}</p>
           } @else {
             @for (s of evidenceSections(); track s.name) {
               <h3 class="mb-2 mt-1 text-[12px] font-bold uppercase tracking-[0.8px] text-text-secondary">{{ s.name }}</h3>
@@ -118,7 +119,7 @@ const EVIDENCE: readonly Photo[] = [PHOTOS.brightRoom, PHOTOS.cleaning, PHOTOS.l
                 @for (p of s.photos; track $index; let i = $index) {
                   <figure class="relative overflow-hidden rounded-tile" style="aspect-ratio: 4 / 3">
                     <app-photo [photo]="p" sizes="220px" />
-                    <figcaption class="absolute left-2 top-2 rounded-xs bg-surface/90 px-1.5 py-px text-[10.5px] font-bold text-primary">{{ i % 2 === 0 ? 'Antes' : 'Después' }}</figcaption>
+                    <figcaption class="absolute left-2 top-2 rounded-xs bg-surface/90 px-1.5 py-px text-[10.5px] font-bold text-primary">{{ i % 2 === 0 ? tr('Antes') : tr('Después') }}</figcaption>
                   </figure>
                 }
               </div>
@@ -129,7 +130,7 @@ const EVIDENCE: readonly Photo[] = [PHOTOS.brightRoom, PHOTOS.cleaning, PHOTOS.l
           @if (t.discrepancy) {
             <div class="mb-4 flex items-start gap-3 rounded-field border border-warning/30 bg-warning-soft px-4 py-3 text-[13px] text-warning">
               <app-icon name="alert-triangle" [size]="17" class="mt-px" />
-              <div><b>Discrepancia de custodia.</b> {{ t.discrepancy }}. Se revisa en Inventario → Discrepancias.</div>
+              <div><b>{{ tr('Discrepancia de custodia.') }}</b> {{ tr('{0}. Se revisa en Inventario → Discrepancias.', t.discrepancy) }}</div>
             </div>
           }
           @if (t.consumption.length) {
@@ -139,7 +140,7 @@ const EVIDENCE: readonly Photo[] = [PHOTOS.brightRoom, PHOTOS.cleaning, PHOTOS.l
               }
             </ul>
           } @else {
-            <p class="rounded-card border border-dashed border-border-field px-4 py-10 text-center text-[13px] text-text-secondary">Los consumos se registran al cerrar la tarea.</p>
+            <p class="rounded-card border border-dashed border-border-field px-4 py-10 text-center text-[13px] text-text-secondary">{{ tr('Los consumos se registran al cerrar la tarea.') }}</p>
           }
         }
         @default {
@@ -159,6 +160,7 @@ const EVIDENCE: readonly Photo[] = [PHOTOS.brightRoom, PHOTOS.cleaning, PHOTOS.l
   styles: `:host { display: block; } .date-in:focus { outline: 2px solid var(--color-secondary); outline-offset: 1px; }`,
 })
 export class TaskDetailComponent {
+  protected readonly tr = tr;
   readonly task = input.required<Task>();
   readonly people = input<readonly Assignable[]>([]);
   readonly canAssign = input<boolean>(false);
@@ -174,13 +176,13 @@ export class TaskDetailComponent {
 
   protected readonly pct = computed(() => progress(this.task()));
   protected readonly tabs = computed(() => [
-    { value: 'resumen', label: 'Resumen' },
-    { value: 'evidencias', label: 'Evidencias', count: this.task().photos },
-    { value: 'consumos', label: 'Consumos', count: this.task().discrepancy ? 1 : null, attention: true },
-    { value: 'linea', label: 'Línea de tiempo' },
+    { value: 'resumen', label: tr('Resumen') },
+    { value: 'evidencias', label: tr('Evidencias'), count: this.task().photos },
+    { value: 'consumos', label: tr('Consumos'), count: this.task().discrepancy ? 1 : null, attention: true },
+    { value: 'linea', label: tr('Línea de tiempo') },
   ]);
   protected readonly peopleOptions = computed<SelectOption[]>(() => [
-    { value: '', label: 'Sin asignar' },
+    { value: '', label: tr('Sin asignar') },
     ...this.people().map((p) => ({ value: p.id, label: `${p.name} · ${p.role}` })),
   ]);
   protected readonly changed = computed(() => this.who() !== (this.task().assignee_id ?? '') || this.when() !== this.task().date);
@@ -223,7 +225,7 @@ export class TaskDetailComponent {
     this.move.emit({
       assignee_id: this.who() === (t.assignee_id ?? '') ? undefined : this.who() || null,
       date: this.when() !== t.date ? this.when() : undefined,
-      reason: 'Cambio desde la ficha',
+      reason: tr('Cambio desde la ficha'),
     });
   }
 }

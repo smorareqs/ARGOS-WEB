@@ -7,6 +7,7 @@ import { mockTenantKey } from '../../../core/mocks/demo-seed';
 import { peopleOf } from '../../../core/mocks/demo-people';
 import { SessionStore } from '../../../core/store/session.store';
 import { Employee, EmployeeDraft, ScheduleBlock } from '../models/employee.model';
+import { tr } from '../../../core/i18n/i18n';
 
 /**
  * Servicio puro de fichas laborales (`/employees`, permiso users.manage). Se
@@ -61,7 +62,7 @@ export class MockEmployeesApi extends EmployeesApi {
     await latency(500, 800);
     const rows = this.table().all();
     if (rows.some((e) => e.user_id === d.user_id)) {
-      throw new ApiError(422, 'Revisa los datos.', [{ location: 'body.user_id', message: 'Esta persona ya tiene ficha laboral.' }]);
+      throw new ApiError(422, tr('Revisa los datos.'), [{ location: 'body.user_id', message: tr('Esta persona ya tiene ficha laboral.') }]);
     }
     const person = peopleOf(mockTenantKey(this.session.tenant())).find((p) => p.id === d.user_id);
     const now = new Date().toISOString();

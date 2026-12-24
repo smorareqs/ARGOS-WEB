@@ -9,6 +9,7 @@ import { gapsOf, statusOf } from '../../models/property-status';
 import { PropertyCoverComponent } from '../property-cover/property-cover.component';
 import { placeOf } from '../property-card/property-card.component';
 import { AccessPanelComponent } from '../access-panel/access-panel.component';
+import { tr } from '../../../../core/i18n/i18n';
 
 /**
  * Contenido del drawer de propiedad (W-C1 → resumen con "Abrir ficha").
@@ -47,7 +48,7 @@ import { AccessPanelComponent } from '../access-panel/access-panel.component';
       </div>
 
       <div class="reveal mt-6" style="--i: 3">
-        <app-segmented [options]="tabs()" [(value)]="tab" ariaLabel="Secciones de la propiedad" class="w-full" />
+        <app-segmented [options]="tabs()" [(value)]="tab" [ariaLabel]="tr('Secciones de la propiedad')" class="w-full" />
       </div>
 
       <div class="mt-5">
@@ -58,21 +59,21 @@ import { AccessPanelComponent } from '../access-panel/access-panel.component';
                 <div class="flex items-start gap-3 rounded-tile bg-warning-soft px-4 py-3.5">
                   <app-icon name="alert" [size]="17" class="mt-0.5 text-warning" />
                   <div class="text-[12.5px] leading-snug text-text-body">
-                    <span class="font-bold text-warning">Le falta para operar:</span> {{ gaps().join(' · ').toLowerCase() }}.
+                    <span class="font-bold text-warning">{{ tr('Le falta para operar:') }}</span> {{ gaps().join(' · ').toLowerCase() }}.
                   </div>
                 </div>
               }
               <div class="flex items-center gap-3 rounded-tile bg-surface px-4 py-3.5 shadow-e1">
                 <span class="flex h-9 w-9 items-center justify-center rounded-sm bg-info-soft text-primary"><app-icon name="checklist" [size]="17" /></span>
                 <div class="min-w-0 flex-1">
-                  <div class="text-[12px] text-text-secondary">Checklist de limpieza</div>
-                  <div class="truncate text-[13.5px] font-bold text-primary">{{ p.checklist_template_name ?? 'Sin checklist' }}</div>
+                  <div class="text-[12px] text-text-secondary">{{ tr('Checklist de limpieza') }}</div>
+                  <div class="truncate text-[13.5px] font-bold text-primary">{{ p.checklist_template_name ?? tr('Sin checklist') }}</div>
                 </div>
               </div>
               <div class="flex items-center gap-3 rounded-tile bg-surface px-4 py-3.5 shadow-e1">
                 <span class="flex h-9 w-9 items-center justify-center rounded-sm bg-info-soft text-primary"><app-icon name="map-pin" [size]="17" /></span>
                 <div class="min-w-0 flex-1">
-                  <div class="text-[12px] text-text-secondary">Ubicación</div>
+                  <div class="text-[12px] text-text-secondary">{{ tr('Ubicación') }}</div>
                   <div class="truncate text-[13.5px] font-bold text-primary">{{ p.address ?? place() }}</div>
                 </div>
               </div>
@@ -120,6 +121,7 @@ import { AccessPanelComponent } from '../access-panel/access-panel.component';
   `,
 })
 export class PropertyDetailComponent {
+  protected readonly tr = tr;
   readonly property = input.required<Property>();
   readonly canSeeAccess = input<boolean>(false);
   readonly access = input<AccessInfo | null>(null);
@@ -135,22 +137,22 @@ export class PropertyDetailComponent {
   protected readonly ini = initials;
 
   protected readonly tabs = computed<SegmentOption[]>(() => [
-    { value: 'resumen', label: 'Resumen' },
-    ...(this.canSeeAccess() ? [{ value: 'acceso', label: 'Acceso' }] : []),
-    { value: 'equipo', label: 'Equipo' },
+    { value: 'resumen', label: tr('Resumen') },
+    ...(this.canSeeAccess() ? [{ value: 'acceso', label: tr('Acceso') }] : []),
+    { value: 'equipo', label: tr('Equipo') },
   ]);
 
   protected readonly team = computed(() => [
-    { label: 'Asignados', people: this.property().assigned, empty: 'Nadie asignado todavía.' },
-    { label: 'Propietarios', people: this.property().owners, empty: 'Sin propietario registrado.' },
+    { label: tr('Asignados'), people: this.property().assigned, empty: tr('Nadie asignado todavía.') },
+    { label: tr('Propietarios'), people: this.property().owners, empty: tr('Sin propietario registrado.') },
   ]);
 
   protected readonly facts = computed(() => {
     const p = this.property();
     return [
-      { label: 'Habitaciones', value: p.bedrooms, icon: 'bed' as const },
-      { label: 'Baños', value: p.bathrooms, icon: 'bath' as const },
-      { label: 'Huéspedes', value: p.max_guests, icon: 'guests' as const },
+      { label: tr('Habitaciones'), value: p.bedrooms, icon: 'bed' as const },
+      { label: tr('Baños'), value: p.bathrooms, icon: 'bath' as const },
+      { label: tr('Huéspedes'), value: p.max_guests, icon: 'guests' as const },
     ];
   });
 }

@@ -18,6 +18,7 @@ import { PropertiesMapComponent } from '../../components/properties-map/properti
 import { RealMapComponent } from '../../components/real-map/real-map.component';
 import { ActivityFeedComponent } from '../../components/activity-feed/activity-feed.component';
 import { UpcomingMaintenanceComponent } from '../../components/upcoming-maintenance/upcoming-maintenance.component';
+import { LOCALE, tr } from '../../../../core/i18n/i18n';
 
 const PLACE_VIEW_KEY = 'argos.inicio.vista';
 
@@ -76,6 +77,7 @@ const PLACE_VIEW_KEY = 'argos.inicio.vista';
   `,
 })
 export class InicioComponent {
+  protected readonly tr = tr;
   protected readonly store = inject(DashboardStore);
   private readonly router = inject(Router);
   private readonly maps = inject(MapsService);
@@ -84,13 +86,13 @@ export class InicioComponent {
   protected readonly realMap = computed(() => this.maps.config()?.provider === 'google' && !this.mapFailed());
 
   protected readonly placeViews = [
-    { value: 'edificios', label: 'Edificios', icon: 'building' as const },
-    { value: 'mapa', label: 'Mapa', icon: 'map-pin' as const },
+    { value: 'edificios', label: tr('Edificios'), icon: 'building' as const },
+    { value: 'mapa', label: tr('Mapa'), icon: 'map-pin' as const },
   ];
   /** Edificios o mapa; se recuerda en este navegador. */
   protected readonly placeView = signal<'edificios' | 'mapa'>(readPlaceView());
 
-  private readonly today = new Intl.DateTimeFormat('es-GT', {
+  private readonly today = new Intl.DateTimeFormat(LOCALE, {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
@@ -100,7 +102,7 @@ export class InicioComponent {
   protected readonly facts = computed<HeaderFact[]>(() => {
     const d = this.store.data();
     const facts: HeaderFact[] = [{ label: this.today.charAt(0).toUpperCase() + this.today.slice(1).replace(',', '') }];
-    if (d?.simulated?.tasks) facts.push({ label: 'limpiezas de muestra', tone: 'warn', sample: true });
+    if (d?.simulated?.tasks) facts.push({ label: tr('limpiezas de muestra'), tone: 'warn', sample: true });
     return facts;
   });
 

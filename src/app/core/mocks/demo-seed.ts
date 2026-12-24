@@ -1,5 +1,6 @@
 import { Membership } from '../auth/auth.models';
 import { FeatureFlag, PERMISSIONS, Permission, ROLE_NAMES, RoleKey } from '../auth/permissions';
+import { tr } from '../i18n/i18n';
 
 /**
  * Semilla de identidad del backend simulado. Refleja `argos seed demo-tenant`
@@ -47,7 +48,7 @@ export const DEMO_USERS: readonly DemoUser[] = [
     fullName: 'Ana López',
     totp: false,
     memberships: [{ tenantId: 'tn_garrent', role: 'admin' }],
-    hint: 'Administradora · una empresa',
+    hint: tr('Administradora · una empresa'),
   },
   {
     id: 'us_jorge',
@@ -55,7 +56,7 @@ export const DEMO_USERS: readonly DemoUser[] = [
     fullName: 'Jorge Peña',
     totp: false,
     memberships: [{ tenantId: 'tn_garrent', role: 'supervisor' }],
-    hint: 'Supervisor · menú reducido',
+    hint: tr('Supervisor · menú reducido'),
   },
   {
     id: 'us_elena',
@@ -63,7 +64,7 @@ export const DEMO_USERS: readonly DemoUser[] = [
     fullName: 'Elena Cux',
     totp: false,
     memberships: [{ tenantId: 'tn_garrent', role: 'housekeeper' }],
-    hint: 'Ama de llaves · solo limpieza',
+    hint: tr('Ama de llaves · solo limpieza'),
   },
   {
     id: 'us_mario',
@@ -71,7 +72,7 @@ export const DEMO_USERS: readonly DemoUser[] = [
     fullName: 'Mario Estrada',
     totp: false,
     memberships: [{ tenantId: 'tn_garrent', role: 'maintenance_lead' }],
-    hint: 'Jefe de mantenimiento · cronograma',
+    hint: tr('Jefe de mantenimiento · cronograma'),
   },
   {
     id: 'us_carlos',
@@ -82,7 +83,7 @@ export const DEMO_USERS: readonly DemoUser[] = [
       { tenantId: 'tn_garrent', role: 'admin' },
       { tenantId: 'tn_costa', role: 'supervisor' },
     ],
-    hint: 'Dos empresas · elige al entrar',
+    hint: tr('Dos empresas · elige al entrar'),
   },
   {
     id: 'us_marta',
@@ -90,7 +91,7 @@ export const DEMO_USERS: readonly DemoUser[] = [
     fullName: 'Marta Díaz',
     totp: true,
     memberships: [{ tenantId: 'tn_garrent', role: 'admin' }],
-    hint: `Con 2FA · código ${DEMO_TOTP_CODE}`,
+    hint: tr('Con 2FA · código {0}', DEMO_TOTP_CODE),
   },
 ];
 

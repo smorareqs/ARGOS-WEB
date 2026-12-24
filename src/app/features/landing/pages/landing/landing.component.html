@@ -6,23 +6,22 @@
     <app-topo-lines class="absolute inset-0" [seed]="11" [opacity]="0.075" [peaks]="heroPeaks" />
     <div class="relative mx-auto grid max-w-[1240px] items-center gap-14 px-5 sm:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,540px)] lg:gap-20">
       <div class="max-w-[620px]" appInView>
-        <p class="fx-up text-[13px] font-bold text-secondary">Operación de alquileres de corto plazo</p>
+        <p class="fx-up text-[13px] font-bold text-secondary">{{ tr('Operación de alquileres de corto plazo') }}</p>
         <h1
           class="fx-up mt-4 font-display text-[44px] font-semibold leading-[1.02] tracking-display text-primary sm:text-[58px] lg:text-[66px]"
           style="--d: 1"
         >
-          Cada propiedad lista para el próximo huésped.
+          {{ tr('Cada propiedad lista para el próximo huésped.') }}
         </h1>
         <p class="fx-up mt-6 max-w-[540px] text-[16px] leading-[1.7] sm:text-[17px]" style="--d: 2">
-          ARGOS coordina limpieza, mantenimiento, inventario y huéspedes en todas tus propiedades. Tu equipo trabaja
-          desde la app; tú lo ves todo desde el panel.
+          {{ tr('ARGOS coordina limpieza, mantenimiento, inventario y huéspedes en todas tus propiedades. Tu equipo trabaja desde la app; tú lo ves todo desde el panel.') }}
         </p>
         <div class="fx-up mt-9 flex flex-wrap gap-3" style="--d: 3">
-          <button type="button" class="btn btn-primary press" (click)="demoOpen.set(true)">Solicitar una demo</button>
+          <button type="button" class="btn btn-primary press" (click)="demoOpen.set(true)">{{ tr('Solicitar una demo') }}</button>
           @if (session.isAuthenticated()) {
-            <a routerLink="/inicio" class="btn btn-outline press">Ir a mi panel <app-icon name="arrow-right" [size]="16" /></a>
+            <a routerLink="/inicio" class="btn btn-outline press">{{ tr('Ir a mi panel') }} <app-icon name="arrow-right" [size]="16" /></a>
           } @else {
-            <a routerLink="/login" class="btn btn-outline press">Iniciar sesión</a>
+            <a routerLink="/login" class="btn btn-outline press">{{ tr('Iniciar sesión') }}</a>
           }
         </div>
         <ul class="fx-up mt-14 grid gap-6 border-t border-primary/10 pt-7 sm:grid-cols-3" style="--d: 4">
@@ -44,11 +43,10 @@
     <div class="mx-auto max-w-[1240px] px-5 sm:px-8">
       <div class="grid items-end gap-6 lg:grid-cols-2 lg:gap-16" appInView>
         <h2 class="fx-up font-display text-[36px] font-semibold leading-[1.06] tracking-display text-primary sm:text-[48px]">
-          Tu equipo en campo, con todo lo que necesita.
+          {{ tr('Tu equipo en campo, con todo lo que necesita.') }}
         </h2>
         <p class="fx-up max-w-[520px] text-[15.5px] leading-[1.7] lg:justify-self-end" style="--d: 1">
-          Cada persona abre la app y encuentra sus tareas del día, en orden y con las instrucciones de cada propiedad. Lo que
-          hace queda registrado al momento, con fotos, hora y ubicación.
+          {{ tr('Cada persona abre la app y encuentra sus tareas del día, en orden y con las instrucciones de cada propiedad. Lo que hace queda registrado al momento, con fotos, hora y ubicación.') }}
         </p>
       </div>
 
@@ -81,12 +79,12 @@
     <app-topo-lines class="absolute inset-0" [seed]="5" color="#ffffff" [opacity]="0.07" [peaks]="panelPeaks" />
     <div class="relative mx-auto max-w-[1240px] px-5 sm:px-8">
       <div class="mx-auto max-w-[780px] text-center" appInView>
-        <p class="fx-up text-[13px] font-bold text-secondary-light">Panel web</p>
+        <p class="fx-up text-[13px] font-bold text-secondary-light">{{ tr('Panel web') }}</p>
         <h2 class="fx-up mt-3 font-display text-[36px] font-semibold leading-[1.06] tracking-display sm:text-[48px]" style="--d: 1">
-          Lo que pasa hoy en todas tus propiedades, en una pantalla.
+          {{ tr('Lo que pasa hoy en todas tus propiedades, en una pantalla.') }}
         </h2>
         <p class="fx-up mx-auto mt-5 max-w-[600px] text-[15.5px] leading-[1.7] text-white/75" style="--d: 2">
-          Alertas, avance de limpiezas, incidencias abiertas y llegadas del día. Se actualiza solo mientras tu equipo trabaja.
+          {{ tr('Alertas, avance de limpiezas, incidencias abiertas y llegadas del día. Se actualiza solo mientras tu equipo trabaja.') }}
         </p>
       </div>
 
@@ -96,13 +94,13 @@
             <app-icon name="lock" [size]="11" /> app.argos.io/inicio
           </div>
           <img
-            src="images/producto/panel-inicio.webp"
+            [src]="panelShot"
             width="2880"
             height="1800"
             loading="lazy"
             decoding="async"
             class="block h-auto w-full"
-            alt="Pantalla de inicio del panel de ARGOS: alertas de prioridad, limpiezas del día, incidencias abiertas, llegadas, cumplimiento y mapa de propiedades."
+            [alt]="tr('Pantalla de inicio del panel de ARGOS: alertas de prioridad, limpiezas del día, incidencias abiertas, llegadas, cumplimiento y mapa de propiedades.')"
           />
         </figure>
       </div>
@@ -126,13 +124,12 @@
     <app-topo-lines class="absolute inset-0" [seed]="23" [opacity]="0.08" [peaks]="sidePeaks" />
     <div class="relative mx-auto grid max-w-[1240px] items-center gap-14 px-5 sm:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,620px)] lg:gap-20">
       <div appInView>
-        <p class="fx-up text-[13px] font-bold text-secondary">Multiempresa</p>
+        <p class="fx-up text-[13px] font-bold text-secondary">{{ tr('Multiempresa') }}</p>
         <h2 class="fx-up mt-3 font-display text-[36px] font-semibold leading-[1.06] tracking-display text-primary sm:text-[48px]" style="--d: 1">
-          Una plataforma. Cada empresa en su propio espacio.
+          {{ tr('Una plataforma. Cada empresa en su propio espacio.') }}
         </h2>
         <p class="fx-up mt-5 max-w-[500px] text-[15.5px] leading-[1.7]" style="--d: 2">
-          ARGOS atiende a muchas empresas a la vez sin mezclar nada: cada una tiene sus propiedades, su equipo, sus roles y sus
-          reglas.
+          {{ tr('ARGOS atiende a muchas empresas a la vez sin mezclar nada: cada una tiene sus propiedades, su equipo, sus roles y sus reglas.') }}
         </p>
         <ul class="mt-10 grid gap-x-8 gap-y-7 sm:grid-cols-2">
           @for (p of tenantPoints; track p.title; let i = $index) {
@@ -154,12 +151,12 @@
       <app-photo class="band-img absolute inset-0" [photo]="photos.antiguaArch" [decorative]="true" sizes="100vw" />
       <div class="band-shade absolute inset-0"></div>
       <div class="relative mx-auto flex h-full max-w-[1240px] flex-col justify-end px-5 pb-14 text-white sm:px-8 sm:pb-20" appInView>
-        <p class="fx-up text-[13px] font-bold text-secondary-light">Hecho en Guatemala</p>
+        <p class="fx-up text-[13px] font-bold text-secondary-light">{{ tr('Hecho en Guatemala') }}</p>
         <h2 id="gt-title" class="fx-up mt-3 max-w-[780px] font-display text-[38px] font-semibold leading-[1.05] tracking-display sm:text-[56px]" style="--d: 1">
-          Para operar en Antigua, Atitlán, la capital y la costa.
+          {{ tr('Para operar en Antigua, Atitlán, la capital y la costa.') }}
         </h2>
         <p class="fx-up mt-5 max-w-[560px] text-[15.5px] leading-[1.7] text-white/80" style="--d: 2">
-          La app sigue funcionando sin señal y sincroniza al volver la conexión: en un pueblo del lago o en el sótano de un edificio.
+          {{ tr('La app sigue funcionando sin señal y sincroniza al volver la conexión: en un pueblo del lago o en el sótano de un edificio.') }}
         </p>
       </div>
       <a
@@ -167,7 +164,7 @@
         target="_blank"
         rel="noopener"
         class="credit absolute bottom-3 right-4 text-[10.5px] text-white/70 hover:text-white"
-        >Foto: {{ photos.antiguaArch.credit }} · {{ photos.antiguaArch.license }}</a
+        >{{ tr('Foto: {0} · {1}', photos.antiguaArch.credit, photos.antiguaArch.license) }}</a
       >
     </div>
   </section>
@@ -176,12 +173,12 @@
   <section id="seguridad" class="scroll-mt-16 bg-surface py-24 sm:py-32">
     <div class="mx-auto grid max-w-[1240px] gap-14 px-5 sm:px-8 lg:grid-cols-[minmax(0,420px)_1fr] lg:gap-20">
       <div appInView>
-        <p class="fx-up text-[13px] font-bold text-secondary">Seguridad</p>
+        <p class="fx-up text-[13px] font-bold text-secondary">{{ tr('Seguridad') }}</p>
         <h2 class="fx-up mt-3 font-display text-[36px] font-semibold leading-[1.06] tracking-display text-primary sm:text-[48px]" style="--d: 1">
-          Tu información, bajo llave.
+          {{ tr('Tu información, bajo llave.') }}
         </h2>
         <p class="fx-up mt-5 text-[15.5px] leading-[1.7]" style="--d: 2">
-          Pensado para equipos grandes, con personal que entra y sale y datos de huéspedes que hay que proteger.
+          {{ tr('Pensado para equipos grandes, con personal que entra y sale y datos de huéspedes que hay que proteger.') }}
         </p>
       </div>
       <div class="grid gap-4 sm:grid-cols-2">
@@ -206,17 +203,15 @@
         }
       </div>
       <div>
-        <p class="fx-up text-[13px] font-bold text-secondary">Por qué ARGOS</p>
+        <p class="fx-up text-[13px] font-bold text-secondary">{{ tr('Por qué ARGOS') }}</p>
         <h2 class="fx-up mt-3 font-display text-[34px] font-semibold leading-[1.08] tracking-display text-primary sm:text-[42px]" style="--d: 1">
-          El guardián que nunca descuida lo que se le confía.
+          {{ tr('El guardián que nunca descuida lo que se le confía.') }}
         </h2>
         <p class="fx-up mt-5 text-[15px] leading-[1.75]" style="--d: 2">
-          En la mitología griega, Argos era el guardián de confianza de la diosa Hera: lo que quedaba a su cargo nunca quedaba
-          desatendido. Eso queremos ser para cada propiedad que administras.
+          {{ tr('En la mitología griega, Argos era el guardián de confianza de la diosa Hera: lo que quedaba a su cargo nunca quedaba desatendido. Eso queremos ser para cada propiedad que administras.') }}
         </p>
         <p class="fx-up mt-4 text-[15px] leading-[1.75]" style="--d: 3">
-          El símbolo es una casa trazada con la greca, el ornamento griego por excelencia, en una sola línea continua: de
-          principio a fin, sin huecos.
+          {{ tr('El símbolo es una casa trazada con la greca, el ornamento griego por excelencia, en una sola línea continua: de principio a fin, sin huecos.') }}
         </p>
       </div>
     </div>
@@ -229,14 +224,14 @@
         <app-photo class="absolute inset-0" [photo]="photos.atitlan" [decorative]="true" sizes="(min-width: 1240px) 1200px, 100vw" />
         <div class="cta-shade absolute inset-0"></div>
         <div class="relative flex min-h-[440px] max-w-[620px] flex-col justify-center px-7 py-14 text-white sm:px-14" appInView>
-          <h2 class="fx-up font-display text-[38px] font-semibold leading-[1.05] tracking-display sm:text-[52px]">Lleva tu operación a ARGOS.</h2>
+          <h2 class="fx-up font-display text-[38px] font-semibold leading-[1.05] tracking-display sm:text-[52px]">{{ tr('Lleva tu operación a ARGOS.') }}</h2>
           <p class="fx-up mt-5 max-w-[460px] text-[15.5px] leading-[1.7] text-white/80" style="--d: 1">
-            Te mostramos la plataforma con datos como los de tu empresa y preparamos tu espacio.
+            {{ tr('Te mostramos la plataforma con datos como los de tu empresa y preparamos tu espacio.') }}
           </p>
           <div class="fx-up mt-9 flex flex-wrap gap-3" style="--d: 2">
-            <button type="button" class="btn btn-white press" (click)="demoOpen.set(true)">Solicitar una demo</button>
+            <button type="button" class="btn btn-white press" (click)="demoOpen.set(true)">{{ tr('Solicitar una demo') }}</button>
             @if (!session.isAuthenticated()) {
-              <a routerLink="/login" class="btn btn-ghost-white press">Iniciar sesión</a>
+              <a routerLink="/login" class="btn btn-ghost-white press">{{ tr('Iniciar sesión') }}</a>
             }
           </div>
         </div>
@@ -245,7 +240,7 @@
           target="_blank"
           rel="noopener"
           class="credit absolute bottom-3 right-4 text-[10.5px] text-white/70 hover:text-white"
-          >Foto: {{ photos.atitlan.credit }} · {{ photos.atitlan.license }}</a
+          >{{ tr('Foto: {0} · {1}', photos.atitlan.credit, photos.atitlan.license) }}</a
         >
       </div>
     </div>
@@ -257,26 +252,26 @@
   <div class="mx-auto grid max-w-[1240px] gap-10 px-5 py-14 sm:px-8 md:grid-cols-[1.5fr_1fr_1fr_1.6fr]">
     <div>
       <app-logo [size]="17" />
-      <p class="mt-4 max-w-[280px] leading-[1.7]">Limpieza, mantenimiento, inventario y huéspedes de tus alquileres de corto plazo, en un solo lugar.</p>
+      <p class="mt-4 max-w-[280px] leading-[1.7]">{{ tr('Limpieza, mantenimiento, inventario y huéspedes de tus alquileres de corto plazo, en un solo lugar.') }}</p>
     </div>
     <div>
-      <p class="font-bold text-primary">Producto</p>
+      <p class="font-bold text-primary">{{ tr('Producto') }}</p>
       <ul class="mt-3 space-y-2.5">
-        <li><a [routerLink]="[]" fragment="operacion" class="hover:text-primary">Operación</a></li>
-        <li><a [routerLink]="[]" fragment="panel" class="hover:text-primary">Panel web</a></li>
-        <li><a [routerLink]="[]" fragment="empresas" class="hover:text-primary">Multiempresa</a></li>
-        <li><a [routerLink]="[]" fragment="seguridad" class="hover:text-primary">Seguridad</a></li>
+        <li><a [routerLink]="[]" fragment="operacion" class="hover:text-primary">{{ tr('Operación') }}</a></li>
+        <li><a [routerLink]="[]" fragment="panel" class="hover:text-primary">{{ tr('Panel web') }}</a></li>
+        <li><a [routerLink]="[]" fragment="empresas" class="hover:text-primary">{{ tr('Multiempresa') }}</a></li>
+        <li><a [routerLink]="[]" fragment="seguridad" class="hover:text-primary">{{ tr('Seguridad') }}</a></li>
       </ul>
     </div>
     <div>
-      <p class="font-bold text-primary">Acceso</p>
+      <p class="font-bold text-primary">{{ tr('Acceso') }}</p>
       <ul class="mt-3 space-y-2.5">
-        <li><a routerLink="/login" class="hover:text-primary">Iniciar sesión</a></li>
-        <li><button type="button" class="hover:text-primary" (click)="demoOpen.set(true)">Solicitar una demo</button></li>
+        <li><a routerLink="/login" class="hover:text-primary">{{ tr('Iniciar sesión') }}</a></li>
+        <li><button type="button" class="hover:text-primary" (click)="demoOpen.set(true)">{{ tr('Solicitar una demo') }}</button></li>
       </ul>
     </div>
     <div>
-      <p class="font-bold text-primary">Fotografías</p>
+      <p class="font-bold text-primary">{{ tr('Fotografías') }}</p>
       <ul class="mt-3 space-y-2.5 text-[12px] leading-[1.6]">
         @for (c of credits; track c.source) {
           <li>
@@ -284,17 +279,17 @@
             · {{ c.credit }}, {{ c.license }}
           </li>
         }
-        <li>Interiores y equipos: Unsplash</li>
+        <li>{{ tr('Interiores y equipos: Unsplash') }}</li>
       </ul>
     </div>
   </div>
   <div class="mx-auto flex max-w-[1240px] flex-wrap justify-between gap-2 border-t border-primary/10 px-5 py-6 text-[12px] sm:px-8">
-    <span>© {{ year }} ARGOS</span>
-    <span>Hecho en Guatemala</span>
+    <span>{{ tr('© {0} ARGOS', year) }}</span>
+    <span>{{ tr('Hecho en Guatemala') }}</span>
   </div>
 </footer>
 
-<app-drawer [(open)]="demoOpen" label="Solicitar una demo" [width]="500">
+<app-drawer [(open)]="demoOpen" [label]="tr('Solicitar una demo')" [width]="500">
   @if (demoOpen()) {
     <app-demo-request (closed)="demoOpen.set(false)" />
   }

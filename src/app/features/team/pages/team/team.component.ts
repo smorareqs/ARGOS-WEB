@@ -32,6 +32,7 @@ import { RelativeDatePipe } from '../../../../shared/pipes/relative-date.pipe';
  * la URL.
  */
 import { DemoDataNoteComponent } from '../../../../shared/molecules/demo-data-note/demo-data-note.component';
+import { tr } from '../../../../core/i18n/i18n';
 @Component({
   selector: 'app-team-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -68,6 +69,7 @@ import { DemoDataNoteComponent } from '../../../../shared/molecules/demo-data-no
   `,
 })
 export class TeamComponent {
+  protected readonly tr = tr;
   protected readonly store = inject(TeamStore);
   private readonly router = inject(Router);
 
@@ -87,25 +89,25 @@ export class TeamComponent {
   protected readonly selected = computed(() => this.store.members().find((m) => m.id === this.ver()) ?? null);
 
   protected readonly tabs = computed(() => [
-    { value: 'miembros', label: `Miembros · ${this.store.members().length}` },
-    { value: 'invitaciones', label: `Invitaciones · ${this.store.invitations().length}` },
+    { value: 'miembros', label: tr('Miembros · {0}', this.store.members().length) },
+    { value: 'invitaciones', label: tr('Invitaciones · {0}', this.store.invitations().length) },
   ]);
 
   protected readonly statusChips = computed(() => {
     const all = this.store.filter(this.search(), this.roleFilter(), 'all');
     return [
-      { value: 'all', label: 'Todos', count: all.length },
-      { value: 'active', label: 'Con acceso', count: all.filter((m) => m.status === 'active').length, dot: 'var(--color-success)' },
-      { value: 'suspended', label: 'Sin acceso', count: all.filter((m) => m.status === 'suspended').length, dot: 'var(--color-danger)' },
+      { value: 'all', label: tr('Todos'), count: all.length },
+      { value: 'active', label: tr('Con acceso'), count: all.filter((m) => m.status === 'active').length, dot: 'var(--color-success)' },
+      { value: 'suspended', label: tr('Sin acceso'), count: all.filter((m) => m.status === 'suspended').length, dot: 'var(--color-danger)' },
     ];
   });
 
   protected readonly columns: TableColumn<Member>[] = [
-    { key: 'name', label: 'Colaborador', sortable: true, value: (m) => m.full_name },
-    { key: 'role', label: 'Rol', sortable: true, value: (m) => m.role_name },
-    { key: 'props', label: 'Propiedades', sortable: true, align: 'right', priority: 'md', value: (m) => m.properties_count },
-    { key: 'seen', label: 'Último acceso', sortable: true, priority: 'lg', value: (m) => m.last_seen_at ?? '' },
-    { key: 'status', label: 'Estado', sortable: true, value: (m) => m.status },
+    { key: 'name', label: tr('Colaborador'), sortable: true, value: (m) => m.full_name },
+    { key: 'role', label: tr('Rol'), sortable: true, value: (m) => m.role_name },
+    { key: 'props', label: tr('Propiedades'), sortable: true, align: 'right', priority: 'md', value: (m) => m.properties_count },
+    { key: 'seen', label: tr('Último acceso'), sortable: true, priority: 'lg', value: (m) => m.last_seen_at ?? '' },
+    { key: 'status', label: tr('Estado'), sortable: true, value: (m) => m.status },
     { key: 'actions', label: '', align: 'right', width: '56px' },
   ];
   protected readonly rowKey = (m: Member) => m.id;

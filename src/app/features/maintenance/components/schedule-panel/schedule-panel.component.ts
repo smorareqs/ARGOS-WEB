@@ -9,6 +9,7 @@ import { EmptyStateComponent } from '../../../../shared/molecules/empty-state/em
 import { SegmentedComponent } from '../../../../shared/molecules/segmented/segmented.component';
 import { RelativeDatePipe } from '../../../../shared/pipes/relative-date.pipe';
 import { addDays, toDayKey } from '../../../../shared/utils/time';
+import { LOCALE, tr } from '../../../../core/i18n/i18n';
 
 /** Pedido de programar una incidencia; `date` null = que la persona elija el día. */
 export interface ScheduleRequest {
@@ -16,7 +17,7 @@ export interface ScheduleRequest {
   readonly date: string | null;
 }
 
-const WD = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+const WD = [tr('dom'), tr('lun'), tr('mar'), tr('mié'), tr('jue'), tr('vie'), tr('sáb')];
 
 /**
  * Cronograma de mantenimiento (fase07.md §4.2): preventivos proyectados y
@@ -32,12 +33,12 @@ const WD = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
     @let s = store.schedule();
     <div class="mb-4 flex flex-wrap items-center gap-2">
       <div class="flex items-center gap-1">
-        <app-button variant="icon" size="sm" [ariaLabel]="mode() === 'week' ? 'Semana anterior' : 'Mes anterior'" (pressed)="store.stepSchedule(-1)"><app-icon name="chevron-left" [size]="17" /></app-button>
-        <app-button variant="tertiary" size="sm" (pressed)="store.stepSchedule(0)">Hoy</app-button>
-        <app-button variant="icon" size="sm" [ariaLabel]="mode() === 'week' ? 'Semana siguiente' : 'Mes siguiente'" (pressed)="store.stepSchedule(1)"><app-icon name="chevron-right" [size]="17" /></app-button>
+        <app-button variant="icon" size="sm" [ariaLabel]="mode() === 'week' ? tr('Semana anterior') : tr('Mes anterior')" (pressed)="store.stepSchedule(-1)"><app-icon name="chevron-left" [size]="17" /></app-button>
+        <app-button variant="tertiary" size="sm" (pressed)="store.stepSchedule(0)">{{ tr('Hoy') }}</app-button>
+        <app-button variant="icon" size="sm" [ariaLabel]="mode() === 'week' ? tr('Semana siguiente') : tr('Mes siguiente')" (pressed)="store.stepSchedule(1)"><app-icon name="chevron-right" [size]="17" /></app-button>
       </div>
       <h2 class="mr-auto font-display text-[19px] font-semibold first-letter:uppercase text-primary">{{ title() }}</h2>
-      <app-segmented [options]="modes" [value]="mode()" (valueChange)="store.setScheduleMode($any($event))" [compact]="true" ariaLabel="Vista del cronograma" />
+      <app-segmented [options]="modes" [value]="mode()" (valueChange)="store.setScheduleMode($any($event))" [compact]="true" [ariaLabel]="tr('Vista del cronograma')" />
     </div>
 
     <div class="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_330px]">
@@ -62,7 +63,7 @@ const WD = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
                         @if (it.kind === 'ticket') {
                           <span class="dot" [style.background]="urgency(it)"></span><span class="tabular text-[10.5px] font-bold text-text-secondary">#{{ it.ticket_number }}</span>
                         } @else {
-                          <span class="text-[10px] font-bold uppercase tracking-[0.8px] text-secondary">Preventivo</span>
+                          <span class="text-[10px] font-bold uppercase tracking-[0.8px] text-secondary">{{ tr('Preventivo') }}</span>
                         }
                       </span>
                       <span class="t">{{ it.title }}</span>
@@ -73,12 +74,12 @@ const WD = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
                         } @else if (it.vendor; as v) {
                           <app-icon name="building" [size]="13" /><span class="truncate">{{ v.name }}</span>
                         } @else {
-                          <span class="text-warning-text">Sin responsable</span>
+                          <span class="text-warning-text">{{ tr('Sin responsable') }}</span>
                         }
                       </span>
                     </button>
                   } @empty {
-                    <div class="empty">@if (store.canAssign() && d.key >= s.today) { <span class="md:hidden">Libre</span><span class="hidden md:inline">Suelta aquí</span> } @else { Libre }</div>
+                    <div class="empty">@if (store.canAssign() && d.key >= s.today) { <span class="md:hidden">{{ tr('Libre') }}</span><span class="hidden md:inline">{{ tr('Suelta aquí') }}</span> } @else { {{ tr('Libre') }} }</div>
                   }
                 </div>
               </div>
@@ -93,7 +94,7 @@ const WD = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
               @let list = byDay().get(d.key) ?? [];
               <div class="mcell" [class.is-out]="!d.inMonth" [class.is-today]="d.key === s.today" [class.is-over]="over() === d.key"
                 (dragover)="allow($event, d.key)" (dragleave)="over.set(null)" (drop)="drop($event, d.key)">
-                <button type="button" class="tabular mb-0.5 block text-left text-[11.5px]" [class]="d.key === s.today ? 'font-bold text-action' : 'text-text-secondary'" (click)="week(d.key)" [attr.aria-label]="'Ver la semana del ' + d.day">{{ d.day }}</button>
+                <button type="button" class="tabular mb-0.5 block text-left text-[11.5px]" [class]="d.key === s.today ? 'font-bold text-action' : 'text-text-secondary'" (click)="week(d.key)" [attr.aria-label]="tr('Ver la semana del {0}', d.day)">{{ d.day }}</button>
                 @for (it of list.slice(0, 3); track it.kind + it.id + it.date) {
                   <button type="button" class="chip" [class.is-plan]="it.kind === 'plan'" [class.is-late]="it.overdue" [class.is-done]="done(it)" [title]="it.title + ' · ' + where(it)"
                     [attr.draggable]="draggable(it)" (dragstart)="drag($event, it)" (dragend)="over.set(null)" (click)="open(it)">
@@ -101,22 +102,22 @@ const WD = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
                     <span class="hidden truncate sm:inline">{{ it.kind === 'ticket' ? '#' + it.ticket_number + ' ' : '' }}{{ it.asset?.name ?? it.title }}</span>
                   </button>
                 }
-                @if (list.length > 3) { <button type="button" class="mt-0.5 text-[10px] font-bold text-text-secondary hover:text-action" (click)="week(d.key)">+{{ list.length - 3 }} más</button> }
+                @if (list.length > 3) { <button type="button" class="mt-0.5 text-[10px] font-bold text-text-secondary hover:text-action" (click)="week(d.key)">{{ tr('+{0} más', list.length - 3) }}</button> }
               </div>
             }
           </div>
         }
         <div class="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[11.5px] text-text-secondary">
-          <span class="flex items-center gap-1.5"><span class="key"></span>Incidencia con día</span>
-          <span class="flex items-center gap-1.5"><span class="key is-plan"></span>Preventivo (se repite)</span>
-          <span class="flex items-center gap-1.5"><span class="key is-late"></span>Vencido</span>
-          @if (store.canAssign()) { <span class="hidden md:inline">Arrastra una incidencia a otro día para moverla.</span> }
+          <span class="flex items-center gap-1.5"><span class="key"></span>{{ tr('Incidencia con día') }}</span>
+          <span class="flex items-center gap-1.5"><span class="key is-plan"></span>{{ tr('Preventivo (se repite)') }}</span>
+          <span class="flex items-center gap-1.5"><span class="key is-late"></span>{{ tr('Vencido') }}</span>
+          @if (store.canAssign()) { <span class="hidden md:inline">{{ tr('Arrastra una incidencia a otro día para moverla.') }}</span> }
         </div>
       </section>
 
       <aside class="tray self-start rounded-card border border-border-card bg-surface shadow-e1" (dragover)="allow($event, 'tray')" (dragleave)="over.set(null)" (drop)="drop($event, null)" [class.is-over]="over() === 'tray'">
         <header class="flex items-center justify-between border-b border-divider px-4 py-3">
-          <h3 class="text-[13px] font-bold text-primary">Sin programar</h3>
+          <h3 class="text-[13px] font-bold text-primary">{{ tr('Sin programar') }}</h3>
           @if (s?.unscheduled?.length) { <span class="rounded-pill bg-warning-soft px-2 py-0.5 text-[11px] font-bold text-warning-text">{{ s!.unscheduled.length }}</span> }
         </header>
         @if (!s) {
@@ -135,14 +136,14 @@ const WD = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
                   <span class="block text-[11.5px] text-text-secondary">{{ place(t) }}@if (t.asset_name) { · {{ t.asset_name }} }</span>
                 </button>
                 <div class="mt-2 flex items-center justify-between gap-2">
-                  <span class="min-w-0 truncate text-[11.5px]" [class]="t.assignee_name || t.vendor_name ? 'text-text-body' : 'font-bold text-warning-text'">{{ t.assignee_name ?? t.vendor_name ?? 'Sin responsable' }}</span>
+                  <span class="min-w-0 truncate text-[11.5px]" [class]="t.assignee_name || t.vendor_name ? 'text-text-body' : 'font-bold text-warning-text'">{{ t.assignee_name ?? t.vendor_name ?? tr('Sin responsable') }}</span>
                   @if (store.canAssign()) {
-                    <app-button variant="secondary" size="sm" (pressed)="program.emit({ id: t.id, date: null })"><app-icon name="calendar-check" [size]="14" /> Programar</app-button>
+                    <app-button variant="secondary" size="sm" (pressed)="program.emit({ id: t.id, date: null })"><app-icon name="calendar-check" [size]="14" /> {{ tr('Programar') }}</app-button>
                   }
                 </div>
               </li>
             } @empty {
-              <li><app-empty-state kind="done" title="Todo tiene día" message="Las incidencias nuevas llegan aquí hasta que alguien les pone fecha." /></li>
+              <li><app-empty-state kind="done" [title]="tr('Todo tiene día')" [message]="tr('Las incidencias nuevas llegan aquí hasta que alguien les pone fecha.')" /></li>
             }
           </ul>
         }
@@ -183,6 +184,7 @@ const WD = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
   `,
 })
 export class SchedulePanelComponent {
+  protected readonly tr = tr;
   protected readonly store = inject(MaintenanceStore);
   /** Id de la incidencia a abrir. */
   readonly opened = output<string>();
@@ -190,8 +192,8 @@ export class SchedulePanelComponent {
   readonly planOpened = output<string>();
   readonly program = output<ScheduleRequest>();
 
-  protected readonly modes = [{ value: 'week', label: 'Semana' }, { value: 'month', label: 'Mes' }];
-  protected readonly monthHead = ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'];
+  protected readonly modes = [{ value: 'week', label: tr('Semana') }, { value: 'month', label: tr('Mes') }];
+  protected readonly monthHead = [tr('lun'), tr('mar'), tr('mié'), tr('jue'), tr('vie'), tr('sáb'), tr('dom')];
   protected readonly over = signal<string | null>(null);
   protected readonly mode = computed<ScheduleMode>(() => this.store.scheduleMode());
 
@@ -213,9 +215,9 @@ export class SchedulePanelComponent {
     const { from, to } = this.store.scheduleRange();
     const f = new Date(`${from}T12:00:00`);
     const t = new Date(`${to}T12:00:00`);
-    if (this.mode() === 'month') return new Date(`${this.store.scheduleAnchor()}T12:00:00`).toLocaleDateString('es-GT', { month: 'long', year: 'numeric' });
+    if (this.mode() === 'month') return new Date(`${this.store.scheduleAnchor()}T12:00:00`).toLocaleDateString(LOCALE, { month: 'long', year: 'numeric' });
     const sameMonth = f.getMonth() === t.getMonth();
-    return `${f.getDate()}${sameMonth ? '' : ' ' + f.toLocaleDateString('es-GT', { month: 'short' })} – ${t.toLocaleDateString('es-GT', { day: 'numeric', month: 'short', year: 'numeric' })}`;
+    return `${f.getDate()}${sameMonth ? '' : ' ' + f.toLocaleDateString(LOCALE, { month: 'short' })} – ${t.toLocaleDateString(LOCALE, { day: 'numeric', month: 'short', year: 'numeric' })}`;
   });
 
   protected cat(it: ScheduleItem) {

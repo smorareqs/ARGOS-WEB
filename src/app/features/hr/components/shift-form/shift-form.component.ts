@@ -5,6 +5,7 @@ import { CheckboxComponent } from '../../../../shared/atoms/checkbox/checkbox.co
 import { FormFieldComponent } from '../../../../shared/molecules/form-field/form-field.component';
 import { FormSheetComponent } from '../../../../shared/molecules/form-sheet/form-sheet.component';
 import { minutes } from '../../../../shared/utils/time';
+import { tr } from '../../../../core/i18n/i18n';
 
 const COLORS = Object.keys(SHIFT_COLORS) as ShiftColor[];
 
@@ -17,29 +18,29 @@ const COLORS = Object.keys(SHIFT_COLORS) as ShiftColor[];
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CheckboxComponent, FormFieldComponent, FormSheetComponent],
   template: `
-    <app-form-sheet eyebrow="Turnos" [title]="shift() ? shift()!.name : 'Nuevo turno'" [subtitle]="subtitle()" spot="roles"
-      [submitLabel]="shift() ? 'Guardar cambios' : 'Crear turno'" [saving]="store.busy() === 'shift'" [error]="generalError()" (submitted)="save()" (cancel)="closed.emit()">
+    <app-form-sheet [eyebrow]="tr('Turnos')" [title]="shift() ? shift()!.name : tr('Nuevo turno')" [subtitle]="subtitle()" spot="roles"
+      [submitLabel]="shift() ? tr('Guardar cambios') : tr('Crear turno')" [saving]="store.busy() === 'shift'" [error]="generalError()" (submitted)="save()" (cancel)="closed.emit()">
       <div class="grid grid-cols-[1fr_96px] gap-3">
-        <app-form-field label="Nombre" for="sf-name" [required]="true" [error]="fieldError('body.name')">
-          <input id="sf-name" class="field-native" maxlength="40" placeholder="Mañana" [value]="name()" (input)="name.set($any($event.target).value)" />
+        <app-form-field [label]="tr('Nombre')" for="sf-name" [required]="true" [error]="fieldError('body.name')">
+          <input id="sf-name" class="field-native" maxlength="40" [placeholder]="tr('Mañana##turno')" [value]="name()" (input)="name.set($any($event.target).value)" />
         </app-form-field>
-        <app-form-field label="Sigla" for="sf-code" [required]="true" [error]="fieldError('body.code')">
+        <app-form-field [label]="tr('Sigla')" for="sf-code" [required]="true" [error]="fieldError('body.code')">
           <input id="sf-code" class="field-native uppercase" maxlength="3" placeholder="M" [value]="code()" (input)="code.set($any($event.target).value.toUpperCase())" />
         </app-form-field>
       </div>
       <div class="grid grid-cols-2 gap-3">
-        <app-form-field label="Entra" for="sf-start" [required]="true" [error]="fieldError('body.starts_at')">
+        <app-form-field [label]="tr('Entra')" for="sf-start" [required]="true" [error]="fieldError('body.starts_at')">
           <input id="sf-start" type="time" class="field-native" [value]="start()" (input)="start.set($any($event.target).value)" />
         </app-form-field>
-        <app-form-field label="Sale" for="sf-end" [required]="true" [error]="fieldError('body.ends_at')">
+        <app-form-field [label]="tr('Sale')" for="sf-end" [required]="true" [error]="fieldError('body.ends_at')">
           <input id="sf-end" type="time" class="field-native" [value]="end()" (input)="end.set($any($event.target).value)" />
         </app-form-field>
       </div>
       <p class="-mt-1 text-[12.5px] text-text-secondary">{{ length() }}</p>
 
       <fieldset>
-        <legend class="mb-2 text-[12.5px] font-bold text-primary">Color en el cuadro</legend>
-        <div class="flex flex-wrap gap-2" role="radiogroup" aria-label="Color del turno">
+        <legend class="mb-2 text-[12.5px] font-bold text-primary">{{ tr('Color en el cuadro') }}</legend>
+        <div class="flex flex-wrap gap-2" role="radiogroup" [attr.aria-label]="tr('Color del turno')">
           @for (c of colors; track c) {
             <button type="button" role="radio" class="sw" [attr.aria-checked]="color() === c" [style.background]="tone[c].bg" [style.color]="tone[c].fg" (click)="color.set(c)">
               {{ code() || 'M' }}<span class="sr-only"> {{ tone[c].label }}</span>
@@ -51,7 +52,7 @@ const COLORS = Object.keys(SHIFT_COLORS) as ShiftColor[];
       @if (shift()) {
         <label class="flex items-start gap-2.5 text-[13px] text-text-body">
           <app-checkbox [(checked)]="active" />
-          <span><b class="text-primary">Disponible</b><br />Si lo apagas, deja de salir en la nomenclatura y al armar rotaciones. Lo ya armado lo conserva.</span>
+          <span><b class="text-primary">{{ tr('Disponible') }}</b><br />{{ tr('Si lo apagas, deja de salir en la nomenclatura y al armar rotaciones. Lo ya armado lo conserva.') }}</span>
         </label>
       }
     </app-form-sheet>
@@ -63,6 +64,7 @@ const COLORS = Object.keys(SHIFT_COLORS) as ShiftColor[];
   `,
 })
 export class ShiftFormComponent {
+  protected readonly tr = tr;
   protected readonly store = inject(PlanStore);
   /** null = turno nuevo. */
   readonly shift = input<ShiftTemplate | null>(null);
@@ -79,8 +81,8 @@ export class ShiftFormComponent {
 
   protected readonly subtitle = computed(() => {
     const s = this.shift();
-    if (!s) return 'Es un valor de la nomenclatura: se usa al armar el cuadro y las rotaciones.';
-    return s.people_count === 1 ? '1 persona lo tiene en su rotación.' : `${s.people_count} personas lo tienen en su rotación.`;
+    if (!s) return tr('Es un valor de la nomenclatura: se usa al armar el cuadro y las rotaciones.');
+    return s.people_count === 1 ? tr('1 persona lo tiene en su rotación.') : tr('{0} personas lo tienen en su rotación.', s.people_count);
   });
   protected readonly length = computed(() => {
     if (!this.start() || !this.end()) return '';
@@ -88,8 +90,8 @@ export class ShiftFormComponent {
     if (m <= 0) m += 24 * 60;
     const h = Math.floor(m / 60);
     const rest = m % 60;
-    const span = `${h} h${rest ? ` ${rest} min` : ''}`;
-    return this.end() <= this.start() ? `${span}, termina al día siguiente.` : `${span} de turno.`;
+    const span = `${h} h${rest ? tr(' {0} min', rest) : ''}`;
+    return this.end() <= this.start() ? tr('{0}, termina al día siguiente.', span) : tr('{0} de turno.', span);
   });
   protected readonly generalError = computed(() => {
     const e = this.store.saveError();

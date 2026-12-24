@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnDestroy, computed, input, model } from '@angular/core';
 import { IconComponent } from '../../atoms/icon/icon.component';
+import { tr } from '../../../core/i18n/i18n';
 
 /**
  * Molecule · elegir fotos antes de subirlas: botón "Agregar fotos" y
@@ -14,13 +15,13 @@ import { IconComponent } from '../../atoms/icon/icon.component';
     <div>
       <div class="mb-1.5 flex items-baseline justify-between">
         <span class="text-[12.5px] font-bold text-primary">{{ label() }}</span>
-        <span class="text-[11.5px] text-text-secondary">{{ files().length }} de {{ max() }}</span>
+        <span class="text-[11.5px] text-text-secondary">{{ tr('{0} de {1}', files().length, max()) }}</span>
       </div>
       <div class="grid grid-cols-4 gap-2">
         @for (p of previews(); track p.url; let i = $index) {
           <div class="thumb relative overflow-hidden rounded-tile">
             <img [src]="p.url" alt="" class="aspect-square w-full object-cover" />
-            <button type="button" class="remove absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-pill" [attr.aria-label]="'Quitar foto ' + (i + 1)" (click)="remove(i)">
+            <button type="button" class="remove absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-pill" [attr.aria-label]="tr('Quitar foto {0}', (i + 1))" (click)="remove(i)">
               <app-icon name="x" [size]="13" />
             </button>
           </div>
@@ -28,7 +29,7 @@ import { IconComponent } from '../../atoms/icon/icon.component';
         @if (files().length < max()) {
           <label class="add flex aspect-square cursor-pointer flex-col items-center justify-center gap-1 rounded-tile text-[11px] font-bold">
             <app-icon name="camera" [size]="18" />
-            Agregar
+            {{ tr('Agregar') }}
             <input type="file" accept="image/png,image/jpeg,image/webp" multiple class="sr-only" (change)="add($event)" />
           </label>
         }
@@ -46,8 +47,9 @@ import { IconComponent } from '../../atoms/icon/icon.component';
   `,
 })
 export class PhotoPickerComponent implements OnDestroy {
+  protected readonly tr = tr;
   readonly files = model<readonly File[]>([]);
-  readonly label = input<string>('Fotos');
+  readonly label = input<string>(tr('Fotos'));
   readonly max = input<number>(10);
 
   private urls = new Map<File, string>();

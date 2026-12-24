@@ -1,4 +1,5 @@
 import { gtq } from '../../../shared/utils/time';
+import { tr } from '../../../core/i18n/i18n';
 
 /**
  * Facturación de la empresa y administración de planes (fase06.md §3,
@@ -139,28 +140,28 @@ export const STATUS_TONE: Record<SubscriptionStatus, 'success' | 'info' | 'warni
 };
 
 export const STATUS_LABEL: Record<SubscriptionStatus, string> = {
-  trialing: 'En prueba',
-  active: 'Al día',
-  past_due: 'Pago vencido',
-  suspended: 'Suspendida',
-  cancelled: 'Cancelada',
+  trialing: tr('En prueba'),
+  active: tr('Al día'),
+  past_due: tr('Pago vencido'),
+  suspended: tr('Suspendida'),
+  cancelled: tr('Cancelada'),
 };
 
 export const INVOICE_LABEL: Record<InvoiceStatus, { readonly label: string; readonly tone: 'success' | 'warning' | 'neutral' | 'danger' }> = {
-  draft: { label: 'Borrador', tone: 'neutral' },
-  open: { label: 'Pendiente', tone: 'warning' },
-  paid: { label: 'Pagada', tone: 'success' },
-  void: { label: 'Anulada', tone: 'neutral' },
-  uncollectible: { label: 'Incobrable', tone: 'danger' },
+  draft: { label: tr('Borrador'), tone: 'neutral' },
+  open: { label: tr('Pendiente'), tone: 'warning' },
+  paid: { label: tr('Pagada'), tone: 'success' },
+  void: { label: tr('Anulada'), tone: 'neutral' },
+  uncollectible: { label: tr('Incobrable'), tone: 'danger' },
 };
 
 export const FEATURE_LABEL: Record<string, string> = {
-  reservations: 'Reservas',
-  parking: 'Parqueos',
-  shared_areas: 'Áreas comunes',
-  guest_chat: 'Chat con huéspedes',
-  payroll: 'Nómina',
-  smart_locks: 'Cerraduras',
+  reservations: tr('Reservas'),
+  parking: tr('Parqueos'),
+  shared_areas: tr('Áreas comunes'),
+  guest_chat: tr('Chat con huéspedes'),
+  payroll: tr('Nómina'),
+  smart_locks: tr('Cerraduras'),
 };
 
 export const ALL_FEATURES = Object.keys(FEATURE_LABEL);
@@ -185,9 +186,9 @@ export function priceLabel(v: number | null, decimals = 0): string {
 export function overLimits(p: Plan, u: Usage): string[] {
   const out: string[] = [];
   if (p.limits.max_properties !== null && u.properties > p.limits.max_properties) {
-    out.push(`${u.properties} propiedades (permite ${p.limits.max_properties})`);
+    out.push(tr('{0} propiedades (permite {1})', u.properties, p.limits.max_properties));
   }
-  if (p.limits.max_users !== null && u.users > p.limits.max_users) out.push(`${u.users} personas (permite ${p.limits.max_users})`);
+  if (p.limits.max_users !== null && u.users > p.limits.max_users) out.push(tr('{0} personas (permite {1})', u.users, p.limits.max_users));
   return out;
 }
 

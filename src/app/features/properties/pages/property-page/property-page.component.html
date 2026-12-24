@@ -6,21 +6,21 @@
   <div class="skeleton mt-8 h-[240px] !rounded-card"></div>
 } @else if (store.error(); as err) {
   <div class="mt-6 rounded-card border border-border-card bg-surface shadow-e1">
-    <app-empty-state kind="error" title="No pudimos cargar la propiedad" [message]="err">
-      <app-button variant="secondary" (pressed)="reload()"><app-icon name="refresh" [size]="16" /> Reintentar</app-button>
+    <app-empty-state kind="error" [title]="tr('No pudimos cargar la propiedad')" [message]="err">
+      <app-button variant="secondary" (pressed)="reload()"><app-icon name="refresh" [size]="16" /> {{ tr('Reintentar') }}</app-button>
     </app-empty-state>
   </div>
 } @else if (store.notFound() || !store.property()) {
   <div class="mt-6 rounded-card border border-border-card bg-surface shadow-e1">
-    <app-empty-state kind="search" title="No encontramos esa propiedad" message="Puede que la hayan borrado o que no esté entre tus propiedades asignadas.">
-      <app-button variant="secondary" (pressed)="back()"><app-icon name="arrow-left" [size]="16" /> Volver a Propiedades</app-button>
+    <app-empty-state kind="search" [title]="tr('No encontramos esa propiedad')" [message]="tr('Puede que la hayan borrado o que no esté entre tus propiedades asignadas.')">
+      <app-button variant="secondary" (pressed)="back()"><app-icon name="arrow-left" [size]="16" /> {{ tr('Volver a Propiedades') }}</app-button>
     </app-empty-state>
   </div>
 } @else {
   @let p = store.property()!;
   <app-page-header [title]="p.name" [facts]="headerFacts()">
-    <nav headerCrumbs class="crumbs" aria-label="Ruta">
-      <a routerLink="/propiedades">Propiedades</a>
+    <nav headerCrumbs class="crumbs" [attr.aria-label]="tr('Ruta')">
+      <a routerLink="/propiedades">{{ tr('Propiedades') }}</a>
       @if (p.building_id && p.building_name) {
         <app-icon name="chevron-right" [size]="13" />
         <a routerLink="/propiedades" [queryParams]="{ edificio: p.building_id }">{{ p.building_name }}</a>
@@ -31,7 +31,7 @@
       <app-property-cover class="absolute inset-0" [property]="p" [eager]="true" />
       @if (store.canManage()) {
         <input #photo type="file" accept="image/png,image/jpeg,image/webp" class="hidden" (change)="pickPhoto($event)" />
-        <button type="button" class="thumb-btn" [attr.aria-label]="p.cover_url ? 'Cambiar foto' : 'Subir foto'" [title]="p.cover_url ? 'Cambiar foto' : 'Subir foto'" (click)="photo.click()">
+        <button type="button" class="thumb-btn" [attr.aria-label]="p.cover_url ? tr('Cambiar foto') : tr('Subir foto')" [title]="p.cover_url ? tr('Cambiar foto') : tr('Subir foto')" (click)="photo.click()">
           @if (store.saving() === 'foto') {
             <app-spinner [size]="18" />
           } @else {
@@ -49,28 +49,28 @@
     </div>
 
     @if (store.all().length > 1) {
-      <app-select class="w-full sm:w-[260px]" [compact]="true" [options]="switchOptions()" [value]="p.code" (changed)="go($event)" ariaLabel="Ir a otra propiedad" />
+      <app-select class="w-full sm:w-[260px]" [compact]="true" [options]="switchOptions()" [value]="p.code" (changed)="go($event)" [ariaLabel]="tr('Ir a otra propiedad')" />
     }
     @if (store.canManage()) {
-      <app-button variant="secondary" (pressed)="openEdit()"><app-icon name="pencil" [size]="16" /> Editar</app-button>
+      <app-button variant="secondary" (pressed)="openEdit()"><app-icon name="pencil" [size]="16" /> {{ tr('Editar') }}</app-button>
       <app-menu [(open)]="menu">
-        <app-button trigger variant="icon" ariaLabel="Más acciones"><app-icon name="more" [size]="18" /></app-button>
+        <app-button trigger variant="icon" [ariaLabel]="tr('Más acciones')"><app-icon name="more" [size]="18" /></app-button>
         @if (p.cover_file_id) {
           <button type="button" class="menu-item" role="menuitem" (click)="removePhoto()">
-            <app-icon name="camera" [size]="17" class="text-text-secondary" /> Quitar la foto
+            <app-icon name="camera" [size]="17" class="text-text-secondary" /> {{ tr('Quitar la foto') }}
           </button>
         }
         <button type="button" class="menu-item" role="menuitem" (click)="toggleActive()">
           <app-icon [name]="p.is_active ? 'ban' : 'check-circle'" [size]="17" class="text-text-secondary" />
-          {{ p.is_active ? 'Desactivar' : 'Activar' }}
+          {{ p.is_active ? tr('Desactivar') : tr('Activar##propiedad') }}
         </button>
         <div class="menu-sep"></div>
         <button type="button" class="menu-item is-danger" role="menuitem" (click)="remove()">
-          <app-icon name="trash" [size]="17" /> Borrar propiedad
+          <app-icon name="trash" [size]="17" /> {{ tr('Borrar propiedad') }}
         </button>
       </app-menu>
     }
-    <app-tabs headerTabs [options]="tabOptions()" [value]="tab()" (valueChange)="setTab($event)" ariaLabel="Secciones de la ficha" />
+    <app-tabs headerTabs [options]="tabOptions()" [value]="tab()" (valueChange)="setTab($event)" [ariaLabel]="tr('Secciones de la ficha')" />
   </app-page-header>
 
   <div>
@@ -82,7 +82,7 @@
               <div class="flex items-center justify-between gap-3">
                 <h2 class="font-display text-[17px] font-semibold text-primary">{{ card.title }}</h2>
                 @if (store.canManage()) {
-                  <button type="button" class="link text-[12.5px] font-bold" (click)="openEdit()">Editar</button>
+                  <button type="button" class="link text-[12.5px] font-bold" (click)="openEdit()">{{ tr('Editar') }}</button>
                 }
               </div>
               <dl class="mt-3 divide-y divide-divider">
@@ -93,7 +93,7 @@
                       @if (row.href) {
                         <a [href]="row.href" target="_blank" rel="noopener" class="link inline-flex items-center gap-1">{{ row.value }} <app-icon name="arrow-up-right" [size]="13" /></a>
                       } @else {
-                        {{ row.value || 'Sin dato' }}
+                        {{ row.value || tr('Sin dato') }}
                       }
                     </dd>
                   </div>
@@ -103,7 +103,7 @@
           }
           @if (p.notes) {
             <section class="rounded-card border border-border-card bg-surface p-5 shadow-e1 lg:col-span-2">
-              <h2 class="font-display text-[17px] font-semibold text-primary">Notas para el equipo</h2>
+              <h2 class="font-display text-[17px] font-semibold text-primary">{{ tr('Notas para el equipo') }}</h2>
               <p class="mt-2 whitespace-pre-line text-[13px] leading-relaxed text-text-body">{{ p.notes }}</p>
             </section>
           }
@@ -122,32 +122,32 @@
             />
             @if (store.canManage()) {
               <section class="rounded-card border border-border-card bg-surface p-5 shadow-e1">
-                <h2 class="font-display text-[17px] font-semibold text-primary">{{ p.has_access_info ? 'Cambiar el acceso' : 'Agregar acceso' }}</h2>
-                <p class="mt-1 text-[12.5px] text-text-body">El texto nuevo reemplaza al anterior. Lo ven administración, supervisión y seguridad siempre; limpieza y mantenimiento, solo el día que tienen tarea aquí.</p>
-                <textarea rows="4" class="field-native mt-3 font-mono !text-[12.5px]" placeholder="Caja de llaves en recepción · código 4821&#10;Wifi: Torre504 · clave verde-palma" [value]="accessDraft()" (input)="accessDraft.set($any($event.target).value)" aria-label="Información de acceso"></textarea>
+                <h2 class="font-display text-[17px] font-semibold text-primary">{{ p.has_access_info ? tr('Cambiar el acceso') : tr('Agregar acceso') }}</h2>
+                <p class="mt-1 text-[12.5px] text-text-body">{{ tr('El texto nuevo reemplaza al anterior. Lo ven administración, supervisión y seguridad siempre; limpieza y mantenimiento, solo el día que tienen tarea aquí.') }}</p>
+                <textarea rows="4" class="field-native mt-3 font-mono !text-[12.5px]" [placeholder]="tr('Caja de llaves en recepción · código 4821\nWifi: Torre504 · clave verde-palma')" [value]="accessDraft()" (input)="accessDraft.set($any($event.target).value)" [attr.aria-label]="tr('Información de acceso')"></textarea>
                 <div class="mt-3 flex flex-wrap justify-end gap-2">
                   @if (p.has_access_info) {
-                    <app-button variant="tertiary" (pressed)="clearAccess()">Borrar acceso</app-button>
+                    <app-button variant="tertiary" (pressed)="clearAccess()">{{ tr('Borrar acceso') }}</app-button>
                   }
-                  <app-button variant="primary" [disabled]="!accessDraft().trim()" [loading]="store.saving() === 'acceso'" (pressed)="saveAccess()">Guardar acceso</app-button>
+                  <app-button variant="primary" [disabled]="!accessDraft().trim()" [loading]="store.saving() === 'acceso'" (pressed)="saveAccess()">{{ tr('Guardar acceso') }}</app-button>
                 </div>
               </section>
             }
           </div>
           @if (store.canAudit()) {
             <aside class="rounded-card border border-border-card bg-surface p-5 shadow-e1">
-              <h2 class="font-display text-[17px] font-semibold text-primary">Quién lo consultó</h2>
+              <h2 class="font-display text-[17px] font-semibold text-primary">{{ tr('Quién lo consultó') }}</h2>
               <ul class="mt-3 flex flex-col gap-3">
                 @for (r of store.accessViews().slice(0, 12); track r.id) {
                   <li class="flex items-center gap-3">
-                    <app-avatar [initials]="ini(r.actor_name ?? 'Sistema')" [name]="r.actor_name" [size]="30" />
+                    <app-avatar [initials]="ini(r.actor_name ?? tr('Sistema'))" [name]="r.actor_name" [size]="30" />
                     <div class="min-w-0 flex-1">
-                      <div class="truncate text-[12.5px] font-bold text-primary">{{ r.actor_name ?? 'Sistema' }}</div>
+                      <div class="truncate text-[12.5px] font-bold text-primary">{{ r.actor_name ?? tr('Sistema') }}</div>
                       <div class="text-[11.5px] text-text-secondary">{{ r.created_at | relativeDate: 'time' }}</div>
                     </div>
                   </li>
                 } @empty {
-                  <li class="text-[12.5px] text-text-secondary">Nadie lo ha consultado todavía.</li>
+                  <li class="text-[12.5px] text-text-secondary">{{ tr('Nadie lo ha consultado todavía.') }}</li>
                 }
               </ul>
             </aside>
@@ -158,20 +158,20 @@
       @case ('checklist') {
         <div class="reveal-soft grid gap-4 lg:grid-cols-[340px_minmax(0,1fr)]">
           <section class="self-start rounded-card border border-border-card bg-surface p-5 shadow-e1">
-            <h2 class="font-display text-[17px] font-semibold text-primary">Plantilla de esta propiedad</h2>
-            <p class="mt-1 text-[12.5px] text-text-body">Las limpiezas de aquí siguen esta lista. Si necesitas algo distinto, duplica una plantilla y ajústala.</p>
+            <h2 class="font-display text-[17px] font-semibold text-primary">{{ tr('Plantilla de esta propiedad') }}</h2>
+            <p class="mt-1 text-[12.5px] text-text-body">{{ tr('Las limpiezas de aquí siguen esta lista. Si necesitas algo distinto, duplica una plantilla y ajústala.') }}</p>
             @if (store.canManage()) {
-              <app-select class="mt-4 block" [compact]="true" [options]="templateOptions()" [value]="p.checklist_template_id ?? ''" (changed)="setTemplate($event)" ariaLabel="Plantilla de checklist" />
+              <app-select class="mt-4 block" [compact]="true" [options]="templateOptions()" [value]="p.checklist_template_id ?? ''" (changed)="setTemplate($event)" [ariaLabel]="tr('Plantilla de checklist')" />
             }
             <a routerLink="/propiedades" [queryParams]="{ seccion: 'checklists' }" class="link mt-4 inline-flex items-center gap-1 text-[12.5px] font-bold">
-              Ver todas las plantillas <app-icon name="arrow-right" [size]="14" />
+              {{ tr('Ver todas las plantillas') }} <app-icon name="arrow-right" [size]="14" />
             </a>
           </section>
           @if (store.template(); as t) {
             <section class="rounded-card border border-border-card bg-surface p-5 shadow-e1">
               <div class="flex flex-wrap items-baseline justify-between gap-2">
                 <h2 class="font-display text-[17px] font-semibold text-primary">{{ t.name }}</h2>
-                <span class="text-[12px] text-text-secondary">{{ t.items.length }} puntos</span>
+                <span class="text-[12px] text-text-secondary">{{ tr('{0} puntos', t.items.length) }}</span>
               </div>
               @for (sec of sectionsOf(t); track sec.title) {
                 <div class="mb-1.5 mt-4 text-[10.5px] font-bold uppercase tracking-[1px] text-teal-muted">{{ sec.title }}</div>
@@ -181,9 +181,9 @@
                       <span class="h-4 w-4 shrink-0 rounded-pill border-2 border-border-field"></span>
                       <span class="min-w-0 flex-1 text-[13px] text-text-body">{{ it.text }}</span>
                       @if (it.requires_before_after) {
-                        <span class="shrink-0 rounded-xs bg-warning-soft px-1.5 text-[10.5px] font-bold text-warning">Antes y después</span>
+                        <span class="shrink-0 rounded-xs bg-warning-soft px-1.5 text-[10.5px] font-bold text-warning">{{ tr('Antes y después') }}</span>
                       } @else if (it.requires_photo) {
-                        <span class="flex shrink-0 items-center gap-1 text-[11.5px] text-secondary"><app-icon name="camera" [size]="14" /> Foto</span>
+                        <span class="flex shrink-0 items-center gap-1 text-[11.5px] text-secondary"><app-icon name="camera" [size]="14" /> {{ tr('Foto') }}</span>
                       }
                     </li>
                   }
@@ -192,7 +192,7 @@
             </section>
           } @else {
             <div class="rounded-card border border-border-card bg-surface shadow-e1">
-              <app-empty-state kind="done" title="Sin checklist" message="Elige una plantilla para que el equipo sepa qué revisar y qué fotos tomar." />
+              <app-empty-state kind="done" [title]="tr('Sin checklist')" [message]="tr('Elige una plantilla para que el equipo sepa qué revisar y qué fotos tomar.')" />
             </div>
           }
         </div>
@@ -209,29 +209,29 @@
         <div class="reveal-soft grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
           <section class="rounded-card border border-border-card bg-surface p-5 shadow-e1">
             @if (store.history() === null) {
-              <div class="flex items-center gap-3 py-6 text-[13px] text-text-secondary"><app-spinner [size]="18" /> Cargando el historial…</div>
+              <div class="flex items-center gap-3 py-6 text-[13px] text-text-secondary"><app-spinner [size]="18" /> {{ tr('Cargando el historial…') }}</div>
             } @else {
               <ol class="timeline">
                 @for (r of store.history(); track r.id) {
                   <li class="relative flex gap-3 pb-5 pl-1 last:pb-0">
-                    <app-avatar [initials]="ini(r.actor_name ?? 'Sistema')" [name]="r.actor_name" [size]="30" />
+                    <app-avatar [initials]="ini(r.actor_name ?? tr('Sistema'))" [name]="r.actor_name" [size]="30" />
                     <div class="min-w-0 flex-1">
-                      <div class="text-[13px] text-text-body"><b class="text-primary">{{ r.actor_name ?? 'Sistema' }}</b> {{ phrase(r) }}</div>
+                      <div class="text-[13px] text-text-body"><b class="text-primary">{{ r.actor_name ?? tr('Sistema') }}</b> {{ phrase(r) }}</div>
                       @if (changes(r); as c) {
                         <div class="mt-0.5 text-[12px] text-text-secondary">{{ c }}</div>
                       }
-                      <div class="mt-0.5 text-[11.5px] text-text-muted">{{ r.created_at | date: "d MMM y, HH:mm" }}</div>
+                      <div class="mt-0.5 text-[11.5px] text-text-muted">{{ r.created_at | date: 'd MMM y, HH:mm' }}</div>
                     </div>
                   </li>
                 } @empty {
-                  <li class="text-[13px] text-text-secondary">Sin movimientos todavía.</li>
+                  <li class="text-[13px] text-text-secondary">{{ tr('Sin movimientos todavía.') }}</li>
                 }
               </ol>
             }
           </section>
           <aside class="self-start rounded-card bg-teal-washed p-5">
             <app-spot-icon name="logbook" [size]="48" />
-            <p class="mt-3 text-[12.5px] leading-relaxed text-text-body">Aquí queda cada cambio de la propiedad y cada consulta de su acceso. Las limpiezas con sus fotos, las incidencias y las reservas se suman cuando lleguen esos módulos.</p>
+            <p class="mt-3 text-[12.5px] leading-relaxed text-text-body">{{ tr('Aquí queda cada cambio de la propiedad y cada consulta de su acceso. Las limpiezas con sus fotos, las incidencias y las reservas se suman cuando lleguen esos módulos.') }}</p>
           </aside>
         </div>
       }
@@ -242,19 +242,19 @@
     <div class="reveal-soft grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
       @if (store.canManage()) {
         <section class="rounded-card border border-border-card bg-surface p-5 shadow-e1">
-          <h2 class="font-display text-[17px] font-semibold text-primary">{{ kind === 'assigned' ? 'Quién trabaja aquí' : 'Propietarios' }}</h2>
+          <h2 class="font-display text-[17px] font-semibold text-primary">{{ kind === 'assigned' ? tr('Quién trabaja aquí') : tr('Propietarios') }}</h2>
           <p class="mb-4 mt-1 text-[12.5px] text-text-body">
-            {{ kind === 'assigned' ? 'Limpieza y mantenimiento solo ven y reciben tareas de sus propiedades asignadas.' : 'Cada propietario ve solo sus propiedades, sus limpiezas y sus reservas.' }}
+            {{ kind === 'assigned' ? tr('Limpieza y mantenimiento solo ven y reciben tareas de sus propiedades asignadas.') : tr('Cada propietario ve solo sus propiedades, sus limpiezas y sus reservas.') }}
           </p>
-          <app-user-picker [people]="pickerPeople(kind)" [(selected)]="draftTeam" [placeholder]="kind === 'assigned' ? 'Buscar colaborador' : 'Buscar propietario'" empty="Invita personas desde Colaboradores." />
+          <app-user-picker [people]="pickerPeople(kind)" [(selected)]="draftTeam" [placeholder]="kind === 'assigned' ? tr('Buscar colaborador') : tr('Buscar propietario')" [empty]="tr('Invita personas desde Colaboradores.')" />
           <div class="mt-4 flex justify-end gap-2">
-            <app-button variant="tertiary" [disabled]="!teamDirty(kind)" (pressed)="resetTeam()">Deshacer</app-button>
-            <app-button variant="primary" [disabled]="!teamDirty(kind)" [loading]="store.saving() === 'equipo'" (pressed)="saveTeam(kind)">Guardar</app-button>
+            <app-button variant="tertiary" [disabled]="!teamDirty(kind)" (pressed)="resetTeam()">{{ tr('Deshacer') }}</app-button>
+            <app-button variant="primary" [disabled]="!teamDirty(kind)" [loading]="store.saving() === 'equipo'" (pressed)="saveTeam(kind)">{{ tr('Guardar') }}</app-button>
           </div>
         </section>
       }
       <section class="self-start rounded-card border border-border-card bg-surface p-5 shadow-e1" [class.lg:col-span-2]="!store.canManage()">
-        <h2 class="font-display text-[17px] font-semibold text-primary">{{ kind === 'assigned' ? 'Asignados ahora' : 'Propietarios ahora' }}</h2>
+        <h2 class="font-display text-[17px] font-semibold text-primary">{{ kind === 'assigned' ? tr('Asignados ahora') : tr('Propietarios ahora') }}</h2>
         <ul class="mt-3 flex flex-col gap-3">
           @for (a of list; track a.user_id; let i = $index) {
             <li class="reveal flex items-center gap-3" [style.--i]="i">
@@ -265,7 +265,7 @@
               </div>
             </li>
           } @empty {
-            <li class="text-[13px] text-text-body">{{ kind === 'assigned' ? 'Nadie asignado todavía.' : 'Sin propietario registrado.' }}</li>
+            <li class="text-[13px] text-text-body">{{ kind === 'assigned' ? tr('Nadie asignado todavía.') : tr('Sin propietario registrado.') }}</li>
           }
         </ul>
       </section>
@@ -273,7 +273,7 @@
   </ng-template>
 
   <!-- Editar datos -->
-  <app-drawer [(open)]="editing" label="Editar propiedad" [width]="540">
+  <app-drawer [(open)]="editing" [label]="tr('Editar propiedad')" [width]="540">
     @if (editing()) {
       <app-property-form
         [buildings]="store.buildings()"

@@ -13,20 +13,21 @@ import { BadgeComponent, BadgeTone } from '../../../../shared/atoms/badge/badge.
 import { SpotIconComponent, SpotIconName } from '../../../../shared/atoms/spot-icon/spot-icon.component';
 import { RelativeDatePipe } from '../../../../shared/pipes/relative-date.pipe';
 import { plural } from '../../../../shared/utils/plural';
+import { tr } from '../../../../core/i18n/i18n';
 
 const TYPES: Record<AlertType, { label: string; spot: SpotIconName }> = {
-  asset_failure: { label: 'Activos con falla', spot: 'maintenance' },
-  maintenance_overdue: { label: 'Preventivos vencidos', spot: 'compliance' },
-  task_late: { label: 'Tareas retrasadas', spot: 'cleaning' },
-  low_stock: { label: 'Stock bajo', spot: 'inventory' },
-  discrepancy_open: { label: 'Discrepancias', spot: 'evidence' },
-  checkout_alarm_unattended: { label: 'Check-out sin atender', spot: 'arrivals' },
+  asset_failure: { label: tr('Activos con falla'), spot: 'maintenance' },
+  maintenance_overdue: { label: tr('Preventivos vencidos'), spot: 'compliance' },
+  task_late: { label: tr('Tareas retrasadas'), spot: 'cleaning' },
+  low_stock: { label: tr('Stock bajo'), spot: 'inventory' },
+  discrepancy_open: { label: tr('Discrepancias'), spot: 'evidence' },
+  checkout_alarm_unattended: { label: tr('Check-out sin atender'), spot: 'arrivals' },
 };
 
 const SEV: Record<Severity, { label: string; tone: BadgeTone; color: string; rank: number }> = {
-  high: { label: 'Alta', tone: 'danger', color: 'var(--color-danger)', rank: 0 },
-  medium: { label: 'Media', tone: 'warning', color: 'var(--color-warning)', rank: 1 },
-  low: { label: 'Baja', tone: 'muted', color: 'var(--color-text-muted)', rank: 2 },
+  high: { label: tr('Alta'), tone: 'danger', color: 'var(--color-danger)', rank: 0 },
+  medium: { label: tr('Media'), tone: 'warning', color: 'var(--color-warning)', rank: 1 },
+  low: { label: tr('Baja'), tone: 'muted', color: 'var(--color-text-muted)', rank: 2 },
 };
 
 /**
@@ -52,13 +53,13 @@ const SEV: Record<Severity, { label: string; tone: BadgeTone; color: string; ran
   ],
   providers: [AlertsStore],
   template: `
-    <app-page-header title="Alertas" eyebrow="Control" [subtitle]="store.loading() ? 'Revisando…' : subtitle()" />
-    <app-demo-data-note module="alerts" label="Alertas" />
+    <app-page-header [title]="tr('Alertas')" [eyebrow]="tr('Control')" [subtitle]="store.loading() ? tr('Revisando…') : subtitle()" />
+    <app-demo-data-note module="alerts" [label]="tr('Alertas')" />
 
     @if (store.error(); as err) {
       <div class="rounded-card border border-border-card bg-surface shadow-e1">
-        <app-empty-state kind="error" title="No pudimos cargar las alertas" [message]="err">
-          <app-button variant="secondary" (pressed)="store.load()"><app-icon name="refresh" [size]="16" /> Reintentar</app-button>
+        <app-empty-state kind="error" [title]="tr('No pudimos cargar las alertas')" [message]="err">
+          <app-button variant="secondary" (pressed)="store.load()"><app-icon name="refresh" [size]="16" /> {{ tr('Reintentar') }}</app-button>
         </app-empty-state>
       </div>
     } @else {
@@ -69,15 +70,15 @@ const SEV: Record<Severity, { label: string; tone: BadgeTone; color: string; ran
             <span class="mt-3 text-[12px] leading-tight text-text-body">{{ t.label }}</span>
             <span class="mt-1 flex items-baseline gap-1.5">
               <span class="tabular font-display text-[26px] font-semibold leading-none text-primary">{{ t.open }}</span>
-              @if (t.open) { <span class="h-2 w-2 rounded-pill" [style.background]="t.color" [attr.aria-label]="'Severidad máxima ' + t.sevLabel"></span> }
+              @if (t.open) { <span class="h-2 w-2 rounded-pill" [style.background]="t.color" [attr.aria-label]="tr('Severidad máxima {0}', t.sevLabel)"></span> }
             </span>
           </button>
         }
       </div>
 
       <div class="mt-6 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <app-filter-chips [options]="sevChips()" [value]="sev() ?? 'all'" (valueChange)="go({ sev: $event === 'all' ? null : $event })" ariaLabel="Severidad" />
-        <app-segmented [options]="statusOptions" [value]="estado() ?? 'open'" (valueChange)="go({ estado: $event === 'open' ? null : $event })" [compact]="true" ariaLabel="Estado" />
+        <app-filter-chips [options]="sevChips()" [value]="sev() ?? 'all'" (valueChange)="go({ sev: $event === 'all' ? null : $event })" [ariaLabel]="tr('Severidad')" />
+        <app-segmented [options]="statusOptions" [value]="estado() ?? 'open'" (valueChange)="go({ estado: $event === 'open' ? null : $event })" [compact]="true" [ariaLabel]="tr('Estado')" />
       </div>
 
       <div class="mt-4 space-y-2.5">
@@ -90,27 +91,27 @@ const SEV: Record<Severity, { label: string; tone: BadgeTone; color: string; ran
                 <div class="flex flex-wrap items-center gap-2">
                   <app-badge size="sm" [tone]="sevTone(a)">{{ sevLabel(a) }}</app-badge>
                   <span class="text-[11.5px] text-text-secondary">{{ typeLabel(a) }}@if (a.property_code) { · <span class="font-mono">{{ a.property_code }}</span> } · {{ a.created_at | relativeDate }}</span>
-                  @if (a.status === 'acknowledged') { <app-badge size="sm" tone="neutral" icon="eye">Reconocida por {{ a.acknowledged_by_name }}</app-badge> }
+                  @if (a.status === 'acknowledged') { <app-badge size="sm" tone="neutral" icon="eye">{{ tr('Reconocida por {0}', a.acknowledged_by_name) }}</app-badge> }
                 </div>
                 <h3 class="mt-1.5 text-[14.5px] font-bold text-primary">{{ a.message }}</h3>
                 @if (a.status === 'resolved') {
-                  <p class="mt-0.5 text-[12.5px] text-text-secondary">{{ a.resolved_by_name ? 'La resolvió ' + a.resolved_by_name : 'Se resolvió sola cuando se corrigió la causa' }} · {{ a.resolved_at | relativeDate }}</p>
+                  <p class="mt-0.5 text-[12.5px] text-text-secondary">{{ a.resolved_by_name ? tr('La resolvió {0}', a.resolved_by_name) : tr('Se resolvió sola cuando se corrigió la causa') }} · {{ a.resolved_at | relativeDate }}</p>
                 } @else if (a.property_name) {
                   <p class="mt-0.5 text-[12.5px] text-text-secondary">{{ a.property_name }}</p>
                 }
               </div>
               <div class="flex shrink-0 flex-wrap gap-2">
-                <app-button variant="ghost" size="sm" (pressed)="open(a)">Ver <app-icon name="arrow-right" [size]="14" /></app-button>
+                <app-button variant="ghost" size="sm" (pressed)="open(a)">{{ tr('Ver') }} <app-icon name="arrow-right" [size]="14" /></app-button>
                 @if (store.canManage() && a.status === 'active') {
-                  <app-button variant="tertiary" size="sm" [disabled]="store.busy() === a.id" (pressed)="store.acknowledge(a)">Reconocer</app-button>
+                  <app-button variant="tertiary" size="sm" [disabled]="store.busy() === a.id" (pressed)="store.acknowledge(a)">{{ tr('Reconocer') }}</app-button>
                 }
                 @if (store.canManage() && a.status !== 'resolved') {
-                  <app-button variant="secondary" size="sm" [disabled]="store.busy() === a.id" (pressed)="store.resolve(a)"><app-icon name="check" [size]="15" /> Resolver</app-button>
+                  <app-button variant="secondary" size="sm" [disabled]="store.busy() === a.id" (pressed)="store.resolve(a)"><app-icon name="check" [size]="15" /> {{ tr('Resolver') }}</app-button>
                 }
               </div>
             </article>
           } @empty {
-            <div class="rounded-card border border-border-card bg-surface"><app-empty-state kind="done" title="Nada pendiente aquí" message="Cuando algo necesite tu atención, aparece en esta lista y en la campana." /></div>
+            <div class="rounded-card border border-border-card bg-surface"><app-empty-state kind="done" [title]="tr('Nada pendiente aquí')" [message]="tr('Cuando algo necesite tu atención, aparece en esta lista y en la campana.')" /></div>
           }
         }
       </div>
@@ -126,6 +127,7 @@ const SEV: Record<Severity, { label: string; tone: BadgeTone; color: string; ran
   `,
 })
 export class AlertsComponent {
+  protected readonly tr = tr;
   protected readonly store = inject(AlertsStore);
   private readonly router = inject(Router);
 
@@ -134,9 +136,9 @@ export class AlertsComponent {
   readonly estado = input<string | undefined>();
 
   protected readonly statusOptions = [
-    { value: 'open', label: 'Pendientes' },
-    { value: 'resolved', label: 'Resueltas' },
-    { value: 'all', label: 'Todas' },
+    { value: 'open', label: tr('Pendientes') },
+    { value: 'resolved', label: tr('Resueltas') },
+    { value: 'all', label: tr('Todas') },
   ];
 
   protected readonly subtitle = computed(() => {
@@ -156,7 +158,7 @@ export class AlertsComponent {
     return this.store.items().filter((a) => (e === 'all' ? true : e === 'resolved' ? a.status === 'resolved' : a.status !== 'resolved') && (!this.tipo() || a.type === this.tipo()));
   });
   protected readonly sevChips = computed(() => [
-    { value: 'all', label: 'Todas', count: this.byStatus().length },
+    { value: 'all', label: tr('Todas'), count: this.byStatus().length },
     ...(Object.keys(SEV) as Severity[]).map((s) => ({ value: s, label: SEV[s].label, dot: SEV[s].color, count: this.byStatus().filter((a) => a.severity === s).length })),
   ]);
   protected readonly list = computed(() =>

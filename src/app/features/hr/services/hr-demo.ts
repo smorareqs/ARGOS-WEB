@@ -2,6 +2,7 @@ import { ROLE_NAMES } from '../../../core/auth/permissions';
 import { opsPeople, opsProperties, pick, seeded } from '../../../core/mocks/demo-ops';
 import { addDays, dayKey, toDayKey } from '../../../shared/utils/time';
 import { AttendanceDay, PayType, StaffOption, round2 } from '../models/hr.model';
+import { tr } from '../../../core/i18n/i18n';
 
 /** Colaborador de demostración con lo que usa la nómina simulada. */
 export interface DemoStaff extends StaffOption {
@@ -64,7 +65,7 @@ export function demoAttendance(tenant: string, staff: readonly StaffOption[]): A
         flag: noOut ? 'no_out' : offSchedule ? 'off_schedule' : late ? 'late' : null,
         punches: [
           { at: at(inMin), kind: 'in', place, manual: false, note: null },
-          ...(noOut || stillIn ? [] : [{ at: at(outMin), kind: 'out' as const, place: offSchedule ? 'Zona 1, Ciudad de Guatemala (a 6 km)' : place, manual: false, note: null }]),
+          ...(noOut || stillIn ? [] : [{ at: at(outMin), kind: 'out' as const, place: offSchedule ? tr('Zona 1, Ciudad de Guatemala (a 6 km)') : place, manual: false, note: null }]),
         ],
       });
     }

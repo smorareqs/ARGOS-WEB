@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { ApiClient } from './http-api';
 import { ApiError } from './api-error';
+import { tr } from '../i18n/i18n';
 
 /** Respuesta de POST /files/presign-upload (fase01.md §3.8). */
 interface PresignResponse {
@@ -62,8 +63,8 @@ function put(p: PresignResponse, file: File, onProgress?: (pct: number) => void)
     xhr.onload = () =>
       xhr.status >= 200 && xhr.status < 300
         ? resolve()
-        : reject(new ApiError(xhr.status, 'No se pudo subir el archivo. Intenta de nuevo.'));
-    xhr.onerror = () => reject(new ApiError(0, 'No se pudo subir el archivo: revisa tu conexión.'));
+        : reject(new ApiError(xhr.status, tr('No se pudo subir el archivo. Intenta de nuevo.')));
+    xhr.onerror = () => reject(new ApiError(0, tr('No se pudo subir el archivo: revisa tu conexión.')));
     xhr.send(file);
   });
 }

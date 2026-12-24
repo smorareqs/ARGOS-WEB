@@ -10,14 +10,15 @@ import { EmptyStateComponent } from '../../../../shared/molecules/empty-state/em
 import { PageHeaderComponent } from '../../../../shared/molecules/page-header/page-header.component';
 import { SegmentOption, SegmentedComponent } from '../../../../shared/molecules/segmented/segmented.component';
 import { PlatformApi, PlatformAuditEntry, PlatformTenant } from '../../services/platform-api.service';
+import { tr } from '../../../../core/i18n/i18n';
 
 const PAGE = 100;
 
 const ACTIONS: Record<string, { readonly label: string; readonly icon: IconName; readonly tone: string }> = {
-  'tenant.created': { label: 'Alta de empresa', icon: 'plus', tone: 'bg-success-soft text-success' },
-  'tenant.updated': { label: 'Cambio de empresa', icon: 'settings', tone: 'bg-info-soft text-primary' },
-  'tenant.suspended': { label: 'Empresa suspendida', icon: 'ban', tone: 'bg-warning-soft text-warning' },
-  'tenant.reactivated': { label: 'Empresa reactivada', icon: 'refresh', tone: 'bg-success-soft text-success' },
+  'tenant.created': { label: tr('Alta de empresa'), icon: 'plus', tone: 'bg-success-soft text-success' },
+  'tenant.updated': { label: tr('Cambio de empresa'), icon: 'settings', tone: 'bg-info-soft text-primary' },
+  'tenant.suspended': { label: tr('Empresa suspendida'), icon: 'ban', tone: 'bg-warning-soft text-warning' },
+  'tenant.reactivated': { label: tr('Empresa reactivada'), icon: 'refresh', tone: 'bg-success-soft text-success' },
 };
 
 /**
@@ -30,19 +31,19 @@ const ACTIONS: Record<string, { readonly label: string; readonly icon: IconName;
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DatePipe, JsonPipe, PageHeaderComponent, ButtonComponent, IconComponent, SelectComponent, SpinnerComponent, EmptyStateComponent, SegmentedComponent],
   template: `
-    <app-page-header eyebrow="Administración ARGOS" title="Bitácora de plataforma" subtitle="Cada cambio sobre las empresas, con quién lo hizo y cuándo." />
+    <app-page-header [eyebrow]="tr('Administración ARGOS')" [title]="tr('Bitácora de plataforma')" [subtitle]="tr('Cada cambio sobre las empresas, con quién lo hizo y cuándo.')" />
 
     <div class="mb-5 mt-6 flex flex-wrap items-center gap-3">
       <div class="w-full sm:w-[260px]">
-        <app-select [options]="tenantOptions()" [value]="tenant()" (valueChange)="setTenant($event)" ariaLabel="Empresa" />
+        <app-select [options]="tenantOptions()" [value]="tenant()" (valueChange)="setTenant($event)" [ariaLabel]="tr('Empresa')" />
       </div>
-      <app-segmented [options]="kinds" [value]="kind()" (valueChange)="setKind($event)" ariaLabel="Tipo de acción" [compact]="true" />
+      <app-segmented [options]="kinds" [value]="kind()" (valueChange)="setKind($event)" [ariaLabel]="tr('Tipo de acción')" [compact]="true" />
     </div>
 
     @if (loading() && !entries().length) {
-      <div class="flex items-center gap-3 py-16 text-[13px] text-text-secondary"><app-spinner [size]="18" /> Cargando la bitácora…</div>
+      <div class="flex items-center gap-3 py-16 text-[13px] text-text-secondary"><app-spinner [size]="18" /> {{ tr('Cargando la bitácora…') }}</div>
     } @else if (!entries().length) {
-      <app-empty-state kind="done" title="Sin registros con ese filtro" message="Las altas, cambios y suspensiones de empresas aparecen aquí." />
+      <app-empty-state kind="done" [title]="tr('Sin registros con ese filtro')" [message]="tr('Las altas, cambios y suspensiones de empresas aparecen aquí.')" />
     } @else {
       <ol class="overflow-hidden rounded-card border border-border-card bg-surface shadow-e1">
         @for (e of entries(); track e.id) {
@@ -54,14 +55,14 @@ const ACTIONS: Record<string, { readonly label: string; readonly icon: IconName;
               <span class="min-w-0 flex-1">
                 <span class="flex flex-wrap items-baseline gap-x-2">
                   <span class="text-[13.5px] font-bold text-primary">{{ meta(e).label }}</span>
-                  <span class="text-[13px] text-text-body">{{ e.tenant_name ?? 'Empresa eliminada' }}</span>
+                  <span class="text-[13px] text-text-body">{{ e.tenant_name ?? tr('Empresa eliminada') }}</span>
                 </span>
                 <span class="block truncate text-[12px] text-text-secondary">
-                  {{ e.actor_name ?? 'Sistema' }}@if (e.ip) { · {{ e.ip }} } · {{ summary(e) }}
+                  {{ e.actor_name ?? tr('Sistema') }}@if (e.ip) { · {{ e.ip }} } · {{ summary(e) }}
                 </span>
               </span>
               <span class="tabular shrink-0 text-right text-[12px] text-text-secondary">
-                {{ e.created_at | date: "d MMM, HH:mm" }}
+                {{ e.created_at | date: 'd MMM, HH:mm' }}
               </span>
             </button>
             @if (open() === e.id) {
@@ -72,7 +73,7 @@ const ACTIONS: Record<string, { readonly label: string; readonly icon: IconName;
       </ol>
       @if (more()) {
         <div class="mt-4 flex justify-center">
-          <app-button variant="tertiary" [loading]="loading()" (pressed)="next()">Ver más</app-button>
+          <app-button variant="tertiary" [loading]="loading()" (pressed)="next()">{{ tr('Ver más') }}</app-button>
         </div>
       }
     }
@@ -84,14 +85,15 @@ const ACTIONS: Record<string, { readonly label: string; readonly icon: IconName;
   `,
 })
 export class PlatformAuditComponent {
+  protected readonly tr = tr;
   private readonly api = inject(PlatformApi);
   private readonly toast = inject(ToastService);
 
   protected readonly kinds: readonly SegmentOption[] = [
-    { value: '', label: 'Todo' },
-    { value: 'tenant.created', label: 'Altas' },
-    { value: 'tenant.suspended', label: 'Suspensiones' },
-    { value: 'tenant.updated', label: 'Cambios' },
+    { value: '', label: tr('Todo') },
+    { value: 'tenant.created', label: tr('Altas') },
+    { value: 'tenant.suspended', label: tr('Suspensiones') },
+    { value: 'tenant.updated', label: tr('Cambios') },
   ];
   protected readonly entries = signal<readonly PlatformAuditEntry[]>([]);
   protected readonly tenants = signal<readonly PlatformTenant[]>([]);
@@ -102,7 +104,7 @@ export class PlatformAuditComponent {
   protected readonly kind = signal('');
 
   protected readonly tenantOptions = computed<SelectOption[]>(() => [
-    { value: '', label: 'Todas las empresas' },
+    { value: '', label: tr('Todas las empresas') },
     ...this.tenants().map((t) => ({ value: t.id, label: t.name })),
   ]);
 
@@ -119,19 +121,19 @@ export class PlatformAuditComponent {
     const m = e.metadata as Record<string, unknown>;
     if (e.action === 'tenant.created') {
       const admin = m['admin_email'] as string | undefined;
-      const how = m['admin'] === 'invited' ? 'invitación enviada' : 'ya tenía cuenta';
-      return admin ? `Administración: ${admin} (${how})` : 'Sin persona administradora';
+      const how = m['admin'] === 'invited' ? tr('invitación enviada') : tr('ya tenía cuenta');
+      return admin ? tr('Administración: {0} ({1})', admin, how) : tr('Sin persona administradora');
     }
     const before = m['before'] as Record<string, unknown> | undefined;
     const after = m['after'] as Record<string, unknown> | undefined;
     if (before && after) {
       const changes: string[] = [];
-      if (before['name'] !== after['name']) changes.push(`nombre: ${after['name']}`);
-      if (JSON.stringify(before['features']) !== JSON.stringify(after['features'])) changes.push('módulos');
-      if (before['is_active'] !== after['is_active']) changes.push(after['is_active'] ? 'activada' : 'suspendida');
-      return changes.length ? changes.join(' · ') : 'Sin cambios visibles';
+      if (before['name'] !== after['name']) changes.push(tr('nombre: {0}', after['name']));
+      if (JSON.stringify(before['features']) !== JSON.stringify(after['features'])) changes.push(tr('módulos'));
+      if (before['is_active'] !== after['is_active']) changes.push(after['is_active'] ? tr('activada') : tr('suspendida'));
+      return changes.length ? changes.join(' · ') : tr('Sin cambios visibles');
     }
-    return 'Ver detalle';
+    return tr('Ver detalle');
   }
 
   protected toggle(id: string): void {

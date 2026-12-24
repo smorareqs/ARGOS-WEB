@@ -9,6 +9,7 @@ import { CheckboxComponent } from '../../../../shared/atoms/checkbox/checkbox.co
 import { EmptyStateComponent } from '../../../../shared/molecules/empty-state/empty-state.component';
 import { dayKey } from '../../../../shared/utils/time';
 import { plural } from '../../../../shared/utils/plural';
+import { tr } from '../../../../core/i18n/i18n';
 
 /**
  * Pestaña Evaluaciones de RRHH (fase07.md §4.8): las evaluaciones con su
@@ -22,46 +23,46 @@ import { plural } from '../../../../shared/utils/plural';
   template: `
     @if (store.error(); as err) {
       <div class="rounded-card border border-border-card bg-surface">
-        <app-empty-state kind="error" title="No pudimos cargar las evaluaciones" [message]="err"><app-button variant="secondary" (pressed)="store.load()">Reintentar</app-button></app-empty-state>
+        <app-empty-state kind="error" [title]="tr('No pudimos cargar las evaluaciones')" [message]="err"><app-button variant="secondary" (pressed)="store.load()">{{ tr('Reintentar') }}</app-button></app-empty-state>
       </div>
     } @else if (!store.list() || !store.templates()) {
       <div class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_260px]"><div class="skeleton h-[380px] !rounded-card"></div><div class="skeleton h-[260px] !rounded-card"></div></div>
     } @else if (!store.templates()!.length && !store.list()!.length) {
       <div class="max-w-[560px] rounded-card border border-border-card bg-surface px-7 py-8">
-        <h2 class="font-display text-[22px] font-semibold leading-tight text-primary">Empieza por un formato</h2>
+        <h2 class="font-display text-[22px] font-semibold leading-tight text-primary">{{ tr('Empieza por un formato') }}</h2>
         @if (store.canManage()) {
-          <p class="mt-2 text-[13.5px] leading-relaxed text-text-body">ARGOS trae plantillas de limpieza, lavandería, actitud y desempeño semanal. Copia una y ajústala, o arma la tuya.</p>
-          <app-button class="mt-5 block" variant="primary" (pressed)="formats.emit()">Ver las plantillas</app-button>
+          <p class="mt-2 text-[13.5px] leading-relaxed text-text-body">{{ tr('ARGOS trae plantillas de limpieza, lavandería, actitud y desempeño semanal. Copia una y ajústala, o arma la tuya.') }}</p>
+          <app-button class="mt-5 block" variant="primary" (pressed)="formats.emit()">{{ tr('Ver las plantillas') }}</app-button>
         } @else {
-          <p class="mt-2 text-[13.5px] leading-relaxed text-text-body">La administración de tu empresa todavía no ha creado formatos de evaluación.</p>
+          <p class="mt-2 text-[13.5px] leading-relaxed text-text-body">{{ tr('La administración de tu empresa todavía no ha creado formatos de evaluación.') }}</p>
         }
       </div>
     } @else {
       <div class="grid items-start gap-x-8 gap-y-8 lg:grid-cols-[minmax(0,1fr)_260px]">
         <div class="min-w-0">
           <div class="mb-4 flex flex-wrap items-center gap-x-3 gap-y-3">
-            <app-select class="w-full sm:w-[210px]" [compact]="true" [options]="peopleOptions()" [value]="store.person()" (valueChange)="store.filterBy({ person: $event })" ariaLabel="Filtrar por colaborador" />
-            <app-select class="w-full sm:w-[210px]" [compact]="true" [options]="templateOptions()" [value]="store.template()" (valueChange)="store.filterBy({ template: $event })" ariaLabel="Filtrar por formato" />
-            <app-checkbox [checked]="store.pending()" (checkedChange)="store.filterBy({ pending: $event })">Esperando acuse</app-checkbox>
+            <app-select class="w-full sm:w-[210px]" [compact]="true" [options]="peopleOptions()" [value]="store.person()" (valueChange)="store.filterBy({ person: $event })" [ariaLabel]="tr('Filtrar por colaborador')" />
+            <app-select class="w-full sm:w-[210px]" [compact]="true" [options]="templateOptions()" [value]="store.template()" (valueChange)="store.filterBy({ template: $event })" [ariaLabel]="tr('Filtrar por formato')" />
+            <app-checkbox [checked]="store.pending()" (checkedChange)="store.filterBy({ pending: $event })">{{ tr('Esperando acuse') }}</app-checkbox>
           </div>
           @if (store.list()!.length) {
             <app-evaluation-list class="block transition-opacity" [class.opacity-60]="store.busy() === 'filter'" [evaluations]="store.list()!" (opened)="opened.emit($event)" />
-            @if (store.next()) { <div class="mt-4 text-center"><app-button variant="tertiary" size="sm" [loading]="store.busy() === 'more'" (pressed)="store.more()">Ver más</app-button></div> }
+            @if (store.next()) { <div class="mt-4 text-center"><app-button variant="tertiary" size="sm" [loading]="store.busy() === 'more'" (pressed)="store.more()">{{ tr('Ver más') }}</app-button></div> }
           } @else {
-            <p class="rounded-card border border-dashed border-border-field px-5 py-9 text-center text-[13px] text-text-body">{{ filtered() ? 'Nada con ese filtro. Prueba con otra persona u otro formato.' : 'Aún no hay evaluaciones. Elige a alguien de tu equipo para hacer la primera.' }}</p>
+            <p class="rounded-card border border-dashed border-border-field px-5 py-9 text-center text-[13px] text-text-body">{{ filtered() ? tr('Nada con ese filtro. Prueba con otra persona u otro formato.') : tr('Aún no hay evaluaciones. Elige a alguien de tu equipo para hacer la primera.') }}</p>
           }
         </div>
 
         @if (due().length) {
           <aside>
-            <h2 class="text-[13px] font-bold text-primary">Más tiempo sin evaluación</h2>
+            <h2 class="text-[13px] font-bold text-primary">{{ tr('Más tiempo sin evaluación') }}</h2>
             <ul class="mt-2">
               @for (p of due(); track p.employee_id) {
                 <li>
-                  <button type="button" class="due" (click)="evaluate.emit(p.employee_id)" [attr.aria-label]="'Evaluar a ' + p.full_name">
+                  <button type="button" class="due" (click)="evaluate.emit(p.employee_id)" [attr.aria-label]="tr('Evaluar a {0}', p.full_name)">
                     <app-avatar [initials]="p.full_name.slice(0, 1)" [name]="p.full_name" [size]="30" />
                     <span class="min-w-0 flex-1"><span class="block truncate text-[13px] font-semibold text-primary">{{ p.full_name }}</span><span class="block text-[12px] text-text-secondary">{{ since(p) }}</span></span>
-                    <span class="go">Evaluar</span>
+                    <span class="go">{{ tr('Evaluar') }}</span>
                   </button>
                 </li>
               }
@@ -80,22 +81,23 @@ import { plural } from '../../../../shared/utils/plural';
   `,
 })
 export class EvaluationsPanelComponent {
+  protected readonly tr = tr;
   protected readonly store = inject(EvaluationsStore);
   readonly opened = output<string>();
   readonly evaluate = output<string>();
   readonly formats = output<void>();
 
   protected readonly filtered = computed(() => !!this.store.person() || !!this.store.template() || this.store.pending());
-  protected readonly peopleOptions = computed(() => [{ value: '', label: 'Todo el equipo' }, ...this.store.people().map((p) => ({ value: p.employee_id, label: p.full_name }))]);
-  protected readonly templateOptions = computed(() => [{ value: '', label: 'Todos los formatos' }, ...(this.store.templates() ?? []).map((t) => ({ value: t.id, label: t.name }))]);
+  protected readonly peopleOptions = computed(() => [{ value: '', label: tr('Todo el equipo') }, ...this.store.people().map((p) => ({ value: p.employee_id, label: p.full_name }))]);
+  protected readonly templateOptions = computed(() => [{ value: '', label: tr('Todos los formatos') }, ...(this.store.templates() ?? []).map((t) => ({ value: t.id, label: t.name }))]);
   /** Sin formatos no se puede evaluar: la lista lateral no sale. */
   protected readonly due = computed(() =>
     this.store.templates()?.length ? [...this.store.people()].sort((a, b) => (a.last_evaluated ?? '').localeCompare(b.last_evaluated ?? '')).slice(0, 6) : [],
   );
 
   protected since(p: EvalPerson): string {
-    if (!p.last_evaluated) return 'Nunca';
+    if (!p.last_evaluated) return tr('Nunca');
     const days = Math.round((Date.parse(dayKey()) - Date.parse(p.last_evaluated)) / 86_400_000);
-    return days <= 0 ? 'Hoy' : days === 1 ? 'Ayer' : `Hace ${plural(days, 'día', 'días')}`;
+    return days <= 0 ? tr('Hoy') : days === 1 ? tr('Ayer') : tr('Hace {0}', plural(days, 'día', 'días'));
   }
 }

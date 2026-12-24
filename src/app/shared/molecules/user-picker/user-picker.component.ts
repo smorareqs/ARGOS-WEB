@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, model, signal } from '@angular/core';
 import { AvatarComponent } from '../../atoms/avatar/avatar.component';
 import { IconComponent } from '../../atoms/icon/icon.component';
+import { tr } from '../../../core/i18n/i18n';
 
 export interface PickerPerson {
   readonly id: string;
@@ -70,7 +71,7 @@ const norm = (s: string) =>
             </button>
           </li>
         } @empty {
-          <li class="px-3 py-6 text-center text-[12.5px] text-text-secondary">{{ query() ? 'Nadie coincide con la búsqueda.' : empty() }}</li>
+          <li class="px-3 py-6 text-center text-[12.5px] text-text-secondary">{{ query() ? tr('Nadie coincide con la búsqueda.') : empty() }}</li>
         }
       </ul>
     </div>
@@ -86,11 +87,12 @@ const norm = (s: string) =>
   `,
 })
 export class UserPickerComponent {
+  protected readonly tr = tr;
   readonly people = input.required<readonly PickerPerson[]>();
   readonly selected = model<readonly string[]>([]);
   readonly single = input<boolean>(false);
-  readonly placeholder = input<string>('Buscar persona');
-  readonly empty = input<string>('No hay personas para elegir.');
+  readonly placeholder = input<string>(tr('Buscar persona'));
+  readonly empty = input<string>(tr('No hay personas para elegir.'));
 
   protected readonly query = signal('');
   protected readonly ini = (name: string) =>

@@ -12,6 +12,7 @@ import { BadgeComponent } from '../../../../shared/atoms/badge/badge.component';
 import { AvatarComponent } from '../../../../shared/atoms/avatar/avatar.component';
 import { initials } from '../../../../core/store/session.store';
 import { gtq } from '../../../../shared/utils/time';
+import { tr } from '../../../../core/i18n/i18n';
 
 const BOARD: readonly TicketStatus[] = ['open', 'assigned', 'in_progress', 'resolved'];
 
@@ -27,13 +28,13 @@ const BOARD: readonly TicketStatus[] = ['open', 'assigned', 'in_progress', 'reso
   imports: [SegmentedComponent, EmptyStateComponent, BoardComponent, BoardCardDirective, IconComponent, DimIconComponent, InputComponent, SelectComponent, BadgeComponent, AvatarComponent],
   template: `
     <div class="mb-4 flex flex-wrap items-center gap-3">
-      <app-segmented [options]="viewOptions" [value]="view()" (valueChange)="viewChange.emit($event)" [iconOnly]="true" ariaLabel="Vista" />
-      <app-select class="w-full sm:w-[170px]" [compact]="true" [options]="urgencyOptions" [(value)]="urgency" ariaLabel="Urgencia" />
-      <app-select class="w-full sm:w-[210px]" [compact]="true" [options]="placeOptions()" [(value)]="place" ariaLabel="Lugar" />
-      <app-input class="min-w-0 flex-1 sm:max-w-[280px]" type="search" icon="search" [compact]="true" placeholder="Buscar por título, lugar o #folio" ariaLabel="Buscar incidencias" [(value)]="search" />
+      <app-segmented [options]="viewOptions" [value]="view()" (valueChange)="viewChange.emit($event)" [iconOnly]="true" [ariaLabel]="tr('Vista')" />
+      <app-select class="w-full sm:w-[170px]" [compact]="true" [options]="urgencyOptions" [(value)]="urgency" [ariaLabel]="tr('Urgencia')" />
+      <app-select class="w-full sm:w-[210px]" [compact]="true" [options]="placeOptions()" [(value)]="place" [ariaLabel]="tr('Lugar')" />
+      <app-input class="min-w-0 flex-1 sm:max-w-[280px]" type="search" icon="search" [compact]="true" [placeholder]="tr('Buscar por título, lugar o #folio')" [ariaLabel]="tr('Buscar incidencias')" [(value)]="search" />
       @if (mine()) {
         <button type="button" class="chip-on inline-flex h-9 items-center gap-1.5 rounded-pill px-3 text-[12px] font-bold" (click)="onlyMine.set(!onlyMine())" [attr.aria-pressed]="onlyMine()">
-          <app-icon name="user-plus" [size]="14" /> Mías
+          <app-icon name="user-plus" [size]="14" /> {{ tr('Mías') }}
         </button>
       }
     </div>
@@ -42,16 +43,16 @@ const BOARD: readonly TicketStatus[] = ['open', 'assigned', 'in_progress', 'reso
       <div class="skeleton h-[420px] w-full !rounded-card"></div>
     } @else if (!store.tickets().length) {
       <div class="rounded-card border border-border-card bg-surface shadow-e1">
-        <app-empty-state kind="done" title="Sin incidencias" message="Cuando alguien reporte una falla desde la app o desde aquí, aparece en este tablero." />
+        <app-empty-state kind="done" [title]="tr('Sin incidencias')" [message]="tr('Cuando alguien reporte una falla desde la app o desde aquí, aparece en este tablero.')" />
       </div>
     } @else if (view() === 'tabla') {
       <div class="overflow-hidden rounded-card border border-border-card bg-surface shadow-e1">
         <div class="flex items-center gap-4 border-b border-divider px-5 py-2.5 text-[10.5px] uppercase tracking-[1px] text-text-secondary">
-          <span class="flex-1">Incidencia</span>
-          <span class="hidden w-[130px] md:block">Estado</span>
-          <span class="hidden w-[190px] lg:block">Responsable</span>
-          <span class="hidden w-[80px] text-right lg:block">Costo</span>
-          <span class="w-[52px] text-right">Edad</span>
+          <span class="flex-1">{{ tr('Incidencia') }}</span>
+          <span class="hidden w-[130px] md:block">{{ tr('Estado') }}</span>
+          <span class="hidden w-[190px] lg:block">{{ tr('Responsable') }}</span>
+          <span class="hidden w-[80px] text-right lg:block">{{ tr('Costo') }}</span>
+          <span class="w-[52px] text-right">{{ tr('Edad') }}</span>
         </div>
         <ul>
           @for (t of listed(); track t.id; let i = $index) {
@@ -74,7 +75,7 @@ const BOARD: readonly TicketStatus[] = ['open', 'assigned', 'in_progress', 'reso
                   } @else if (t.vendor_name) {
                     <app-icon name="building" [size]="15" class="shrink-0 text-text-secondary" /><span class="truncate text-text-body">{{ t.vendor_name }}</span>
                   } @else {
-                    <span class="font-bold text-danger">Sin responsable</span>
+                    <span class="font-bold text-danger">{{ tr('Sin responsable') }}</span>
                   }
                 </span>
                 <span class="tabular hidden w-[80px] text-right text-[13px] font-bold text-primary lg:block">{{ t.cost === null ? '—' : money(t.cost) }}</span>
@@ -82,7 +83,7 @@ const BOARD: readonly TicketStatus[] = ['open', 'assigned', 'in_progress', 'reso
               </button>
             </li>
           } @empty {
-            <li class="px-5 py-10 text-center text-[13px] text-text-secondary">Ninguna incidencia coincide con los filtros.</li>
+            <li class="px-5 py-10 text-center text-[13px] text-text-secondary">{{ tr('Ninguna incidencia coincide con los filtros.') }}</li>
           }
         </ul>
       </div>
@@ -103,7 +104,7 @@ const BOARD: readonly TicketStatus[] = ['open', 'assigned', 'in_progress', 'reso
               <span class="shrink-0" [class.font-mono]="!!t.property_code">{{ where(t) }}</span>@if (t.asset_name) { <span class="truncate">· {{ t.asset_name }}</span> }
             </span>
             @if (t.plan_name) {
-              <span class="plan mt-2 inline-flex items-center gap-1 rounded-xs px-1.5 py-0.5 text-[10.5px] font-bold"><app-icon name="calendar-check" [size]="12" /> Preventivo</span>
+              <span class="plan mt-2 inline-flex items-center gap-1 rounded-xs px-1.5 py-0.5 text-[10.5px] font-bold"><app-icon name="calendar-check" [size]="12" /> {{ tr('Preventivo') }}</span>
             }
             <span class="mt-3 flex items-center gap-2 border-t border-divider pt-2.5 text-[12px]">
               @if (t.assignee_name) {
@@ -113,7 +114,7 @@ const BOARD: readonly TicketStatus[] = ['open', 'assigned', 'in_progress', 'reso
                 <span class="inline-flex min-w-0 items-center gap-1 text-text-body"><app-icon name="building" [size]="13" class="text-text-secondary" /><span class="truncate">{{ t.vendor_name }}</span></span>
               }
               @if (!t.assignee_name && !t.vendor_name) {
-                <span class="font-bold text-danger">Sin responsable</span>
+                <span class="font-bold text-danger">{{ tr('Sin responsable') }}</span>
               }
               @if (t.photos_count) {
                 <span class="ml-auto inline-flex items-center gap-1 text-text-secondary"><app-icon name="camera" [size]="13" />{{ t.photos_count }}</span>
@@ -153,6 +154,7 @@ const BOARD: readonly TicketStatus[] = ['open', 'assigned', 'in_progress', 'reso
   `,
 })
 export class TicketsPanelComponent {
+  protected readonly tr = tr;
   protected readonly store = inject(MaintenanceStore);
 
   readonly view = input<string>('tablero');
@@ -176,18 +178,18 @@ export class TicketsPanelComponent {
   protected readonly columnOf = (t: Ticket) => t.status;
 
   protected readonly viewOptions = [
-    { value: 'tablero', label: 'Tablero', icon: 'grid' as const },
-    { value: 'tabla', label: 'Tabla', icon: 'list' as const },
+    { value: 'tablero', label: tr('Tablero'), icon: 'grid' as const },
+    { value: 'tabla', label: tr('Tabla'), icon: 'list' as const },
   ];
   protected readonly urgencyOptions = [
-    { value: 'all', label: 'Toda urgencia' },
+    { value: 'all', label: tr('Toda urgencia') },
     ...(['critical', 'high', 'medium', 'low'] as Urgency[]).map((u) => ({ value: u, label: URGENCY_META[u].label })),
   ];
   protected readonly columns = BOARD.map((k) => ({
     key: k,
     label: TICKET_STATUS[k].column,
     color: TICKET_STATUS[k].color,
-    empty: k === 'open' ? 'Nada nuevo por revisar' : k === 'resolved' ? 'Las resueltas esperan su cierre aquí' : 'Sin incidencias aquí',
+    empty: k === 'open' ? tr('Nada nuevo por revisar') : k === 'resolved' ? tr('Las resueltas esperan su cierre aquí') : tr('Sin incidencias aquí'),
   }));
 
   /** Si quien mira atiende incidencias, puede ver solo las suyas. */
@@ -199,7 +201,7 @@ export class TicketsPanelComponent {
       const k = t.property_id ?? t.building_id ?? '';
       if (k && !seen.has(k)) seen.set(k, t.property_code ? `${t.property_code} · ${t.property_name}` : (t.building_name ?? ''));
     }
-    return [{ value: 'all', label: 'Todos los lugares' }, ...[...seen].sort((a, b) => a[1].localeCompare(b[1])).map(([value, label]) => ({ value, label }))];
+    return [{ value: 'all', label: tr('Todos los lugares') }, ...[...seen].sort((a, b) => a[1].localeCompare(b[1])).map(([value, label]) => ({ value, label }))];
   });
 
   protected readonly filtered = computed(() => {
@@ -227,8 +229,8 @@ export class TicketsPanelComponent {
 
   protected readonly boardHint = computed(() =>
     this.store.canManage() || this.store.canExecute()
-      ? 'Arrastra una tarjeta a "En curso" para iniciarla. Asignar, resolver y cerrar se hace en su ficha. Las cerradas están en la tabla.'
-      : 'Las cerradas y rechazadas están en la vista de tabla.',
+      ? tr('Arrastra una tarjeta a "En curso" para iniciarla. Asignar, resolver y cerrar se hace en su ficha. Las cerradas están en la tabla.')
+      : tr('Las cerradas y rechazadas están en la vista de tabla.'),
   );
 
   protected readonly canDrag = (t: Ticket) => this.store.canExecute() && (t.status === 'open' || t.status === 'assigned');

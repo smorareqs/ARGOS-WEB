@@ -4,6 +4,7 @@ import { EvaluationFormComponent } from '../evaluation-form/evaluation-form.comp
 import { EvaluationDetailComponent } from '../evaluation-detail/evaluation-detail.component';
 import { DrawerComponent } from '../../../../shared/organisms/drawer/drawer.component';
 import { EmptyStateComponent } from '../../../../shared/molecules/empty-state/empty-state.component';
+import { tr } from '../../../../core/i18n/i18n';
 
 /** Qué panel está abierto: evaluar (a alguien o en blanco), ver una o corregirla. */
 export interface EvaluationView {
@@ -19,7 +20,7 @@ export interface EvaluationView {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [EvaluationFormComponent, EvaluationDetailComponent, DrawerComponent, EmptyStateComponent],
   template: `
-    <app-drawer [open]="writing()" (openChange)="!$event && viewChange.emit(null)" label="Evaluar" [width]="720">
+    <app-drawer [open]="writing()" (openChange)="!$event && viewChange.emit(null)" [label]="tr('Evaluar')" [width]="720">
       @if (view(); as v) {
         @if (v.kind === 'new') {
           <app-evaluation-form [employeeId]="v.id" [templateId]="v.template ?? null" (saved)="show($event)" (cancel)="viewChange.emit(null)" />
@@ -28,12 +29,12 @@ export interface EvaluationView {
         }
       }
     </app-drawer>
-    <app-drawer [open]="view()?.kind === 'detail'" (openChange)="!$event && viewChange.emit(null)" label="Evaluación" [width]="520">
+    <app-drawer [open]="view()?.kind === 'detail'" (openChange)="!$event && viewChange.emit(null)" [label]="tr('Evaluación')" [width]="520">
       @if (view()?.kind === 'detail') {
         @if (current(); as e) {
           <app-evaluation-detail [evaluation]="e" (edit)="viewChange.emit({ kind: 'edit', id: $event })" (done)="viewChange.emit(null)" />
         } @else if (store.detailError(); as err) {
-          <app-empty-state kind="error" title="No pudimos abrirla" [message]="err" />
+          <app-empty-state kind="error" [title]="tr('No pudimos abrirla')" [message]="err" />
         } @else {
           <div class="space-y-4 px-6 pt-8"><div class="skeleton h-12 w-2/3"></div><div class="skeleton h-24 w-full"></div><div class="skeleton h-64 w-full"></div></div>
         }
@@ -42,6 +43,7 @@ export interface EvaluationView {
   `,
 })
 export class EvaluationDrawersComponent {
+  protected readonly tr = tr;
   protected readonly store = inject(EvaluationsStore);
   readonly view = input<EvaluationView | null>(null);
   readonly viewChange = output<EvaluationView | null>();

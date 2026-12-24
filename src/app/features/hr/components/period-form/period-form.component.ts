@@ -5,6 +5,7 @@ import { FormSheetComponent } from '../../../../shared/molecules/form-sheet/form
 import { FormFieldComponent } from '../../../../shared/molecules/form-field/form-field.component';
 import { SegmentedComponent } from '../../../../shared/molecules/segmented/segmented.component';
 import { dayKey } from '../../../../shared/utils/time';
+import { tr } from '../../../../core/i18n/i18n';
 
 /** Nuevo período de nómina (W-J2): quincena o mes, con fechas sugeridas. */
 @Component({
@@ -12,32 +13,33 @@ import { dayKey } from '../../../../shared/utils/time';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormSheetComponent, FormFieldComponent, SegmentedComponent],
   template: `
-    <app-form-sheet eyebrow="Nómina" title="Nuevo período" subtitle="Queda en borrador. Calcúlalo cuando termine la quincena o el mes." spot="payroll"
-      submitLabel="Crear período" [saving]="store.busy() === 'period'" [error]="generalError()" (submitted)="save()" (cancel)="cancel.emit()">
+    <app-form-sheet [eyebrow]="tr('Nómina')" [title]="tr('Nuevo período')" [subtitle]="tr('Queda en borrador. Calcúlalo cuando termine la quincena o el mes.')" spot="payroll"
+      [submitLabel]="tr('Crear período')" [saving]="store.busy() === 'period'" [error]="generalError()" (submitted)="save()" (cancel)="cancel.emit()">
       <fieldset>
-        <legend class="mb-1.5 text-[12.5px] font-bold text-primary">Tipo</legend>
-        <app-segmented [options]="kinds" [value]="kind()" (valueChange)="setKind($any($event))" ariaLabel="Tipo de período" />
+        <legend class="mb-1.5 text-[12.5px] font-bold text-primary">{{ tr('Tipo') }}</legend>
+        <app-segmented [options]="kinds" [value]="kind()" (valueChange)="setKind($any($event))" [ariaLabel]="tr('Tipo de período')" />
       </fieldset>
       <div class="grid grid-cols-2 gap-3">
-        <app-form-field label="Desde" for="pf-start" [required]="true" [error]="fieldError('body.period_start')">
+        <app-form-field [label]="tr('Desde')" for="pf-start" [required]="true" [error]="fieldError('body.period_start')">
           <input id="pf-start" type="date" class="field-native" [value]="start()" (input)="start.set($any($event.target).value)" />
         </app-form-field>
-        <app-form-field label="Hasta" for="pf-end" [required]="true" [error]="end() < start() ? 'Debe ser igual o después del inicio.' : fieldError('body.period_end')">
+        <app-form-field [label]="tr('Hasta')" for="pf-end" [required]="true" [error]="end() < start() ? tr('Debe ser igual o después del inicio.') : fieldError('body.period_end')">
           <input id="pf-end" type="date" class="field-native" [min]="start()" [value]="end()" (input)="end.set($any($event.target).value)" />
         </app-form-field>
       </div>
-      <app-form-field label="Nombre" for="pf-name" [optional]="true" hint="Si lo dejas vacío: “Quincena 16–30 nov 2026”.">
+      <app-form-field [label]="tr('Nombre')" for="pf-name" [optional]="true" [hint]="tr('Si lo dejas vacío: “Quincena 16–30 nov 2026”.')">
         <input id="pf-name" class="field-native" maxlength="64" [value]="name()" (input)="name.set($any($event.target).value)" />
       </app-form-field>
     </app-form-sheet>
   `,
 })
 export class PeriodFormComponent implements OnInit {
+  protected readonly tr = tr;
   protected readonly store = inject(HrStore);
   readonly saved = output<PayrollPeriod>();
   readonly cancel = output<void>();
 
-  protected readonly kinds = [{ value: 'biweekly', label: 'Quincena' }, { value: 'monthly', label: 'Mes' }];
+  protected readonly kinds = [{ value: 'biweekly', label: tr('Quincena') }, { value: 'monthly', label: tr('Mes') }];
   protected readonly kind = signal<PeriodKind>('biweekly');
   protected readonly start = signal('');
   protected readonly end = signal('');

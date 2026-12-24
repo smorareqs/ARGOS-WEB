@@ -8,6 +8,7 @@ import { AvatarComponent } from '../../../../shared/atoms/avatar/avatar.componen
 import { ButtonComponent } from '../../../../shared/atoms/button/button.component';
 import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
 import { FormFieldComponent } from '../../../../shared/molecules/form-field/form-field.component';
+import { tr } from '../../../../core/i18n/i18n';
 
 /**
  * Una evaluación hecha (drawer): el resultado arriba, las respuestas con el
@@ -37,7 +38,7 @@ import { FormFieldComponent } from '../../../../shared/molecules/form-field/form
         </div>
         <app-score-track class="mt-3" [percent]="e.percent" [tone]="e.result_tone" [bands]="e.definition.bands" />
         <p class="mt-3 text-[12.5px] text-text-secondary">
-          @if (e.evaluator_name) { Evaluó {{ e.evaluator_name }} }@if (e.property_code) { · {{ e.property_code }} {{ e.property_name }} }
+          @if (e.evaluator_name) { {{ tr('Evaluó {0}', e.evaluator_name) }} }@if (e.property_code) { · {{ e.property_code }} {{ e.property_name }} }
         </p>
       </header>
 
@@ -45,13 +46,13 @@ import { FormFieldComponent } from '../../../../shared/molecules/form-field/form
         <section class="ack" [class.is-wait]="e.shared && !e.acknowledged_at">
           <app-icon [name]="!e.shared ? 'lock' : e.acknowledged_at ? 'check' : 'clock'" [size]="16" class="mt-0.5 shrink-0" />
           <div class="min-w-0">
-            @if (!e.shared) { <b>Interna.</b> {{ e.employee_name }} no la ve. }
+            @if (!e.shared) { <b>{{ tr('Interna.') }}</b> {{ tr('{0} no la ve.', e.employee_name) }} }
             @else if (e.acknowledged_at) {
-              <b>Acuse el {{ e.acknowledged_at | date: 'd MMM, HH:mm' }}</b>
+              <b>{{ tr('Acuse el {0}', (e.acknowledged_at | date: 'd MMM, HH:mm')) }}</b>
               @if (e.acknowledgement_note) { <p class="mt-0.5">“{{ e.acknowledgement_note }}”</p> }
             }
-            @else if (e.can.acknowledge) { <b>Falta tu acuse.</b> Confirma que la leíste; puedes dejar un comentario. }
-            @else { <b>Esperando su acuse.</b> La ve en la app. Después ya no se puede cambiar. }
+            @else if (e.can.acknowledge) { <b>{{ tr('Falta tu acuse.') }}</b> {{ tr('Confirma que la leíste; puedes dejar un comentario.') }} }
+            @else { <b>{{ tr('Esperando su acuse.') }}</b> {{ tr('La ve en la app. Después ya no se puede cambiar.') }} }
           </div>
         </section>
 
@@ -75,15 +76,15 @@ import { FormFieldComponent } from '../../../../shared/molecules/form-field/form
 
       @if (e.can.acknowledge) {
         <footer class="sticky bottom-0 space-y-3 border-t border-divider bg-surface-soft px-6 py-4">
-          <app-form-field label="Tu comentario" for="ev-ack" [optional]="true" [error]="store.saveError()?.detail ?? null">
+          <app-form-field [label]="tr('Tu comentario')" for="ev-ack" [optional]="true" [error]="store.saveError()?.detail ?? null">
             <textarea id="ev-ack" rows="2" class="field-native" maxlength="2000" [value]="note()" (input)="note.set($any($event.target).value)"></textarea>
           </app-form-field>
-          <app-button variant="primary" [full]="true" [loading]="store.busy() === 'ack'" (pressed)="acknowledge()">Dar acuse</app-button>
+          <app-button variant="primary" [full]="true" [loading]="store.busy() === 'ack'" (pressed)="acknowledge()">{{ tr('Dar acuse') }}</app-button>
         </footer>
       } @else if (e.can.edit) {
         <footer class="material-glass sticky bottom-0 flex justify-between gap-2.5 border-t border-divider px-6 py-4">
-          <app-button variant="ghost" [loading]="store.busy() === 'remove'" (pressed)="remove()"><app-icon name="trash" [size]="15" /> Borrar</app-button>
-          <app-button variant="secondary" (pressed)="edit.emit(e.id)"><app-icon name="pencil" [size]="15" /> Corregir</app-button>
+          <app-button variant="ghost" [loading]="store.busy() === 'remove'" (pressed)="remove()"><app-icon name="trash" [size]="15" /> {{ tr('Borrar') }}</app-button>
+          <app-button variant="secondary" (pressed)="edit.emit(e.id)"><app-icon name="pencil" [size]="15" /> {{ tr('Corregir') }}</app-button>
         </footer>
       }
     </div>
@@ -105,6 +106,7 @@ import { FormFieldComponent } from '../../../../shared/molecules/form-field/form
   `,
 })
 export class EvaluationDetailComponent {
+  protected readonly tr = tr;
   protected readonly store = inject(EvaluationsStore);
   private readonly confirm = inject(ConfirmService);
   readonly evaluation = input.required<EvaluationDetail>();
@@ -117,12 +119,12 @@ export class EvaluationDetailComponent {
   protected readonly color = computed(() => TONE_COLOR[this.evaluation().result_tone ?? 'success']);
 
   protected value(it: EvalItem, a: EvalAnswer | undefined): string {
-    if (it.type === 'text') return a?.text || 'Sin comentario';
-    if (a?.value === null || a?.value === undefined) return it.type === 'rating' ? 'No aplica' : '—';
+    if (it.type === 'text') return a?.text || tr('Sin comentario');
+    if (a?.value === null || a?.value === undefined) return it.type === 'rating' ? tr('No aplica') : '—';
     if (it.type === 'choice') return it.options[a.value] ?? '—';
-    if (it.type === 'number') return `${a.value} de ${it.max}`;
+    if (it.type === 'number') return tr('{0} de {1}', a.value, it.max);
     const label = this.evaluation().definition.scale.find((l) => l.points === a.value)?.label;
-    return label ? `${label} · ${a.value}` : `${a.value} de ${this.evaluation().definition.scale[0].points}`;
+    return label ? `${label} · ${a.value}` : tr('{0} de {1}', a.value, this.evaluation().definition.scale[0].points);
   }
   protected meaning(it: EvalItem, a: EvalAnswer | undefined): string {
     return a?.value === null || a?.value === undefined ? '' : it.rubric.length ? meaningOf(this.evaluation().definition, it, a.value) : '';
@@ -145,9 +147,9 @@ export class EvaluationDetailComponent {
   protected async remove(): Promise<void> {
     const e = this.evaluation();
     const ok = await this.confirm.ask({
-      title: `Borrar la evaluación de ${e.employee_name}`,
-      message: e.shared ? 'La persona deja de verla en la app. Queda anotado en la bitácora.' : 'Queda anotado en la bitácora.',
-      confirmLabel: 'Borrar',
+      title: tr('Borrar la evaluación de {0}', e.employee_name),
+      message: e.shared ? tr('La persona deja de verla en la app. Queda anotado en la bitácora.') : tr('Queda anotado en la bitácora.'),
+      confirmLabel: tr('Borrar'),
       tone: 'danger',
     });
     if (ok && (await this.store.remove(e))) this.done.emit();

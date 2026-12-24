@@ -15,33 +15,35 @@ import { SelectComponent } from '../../../../shared/atoms/select/select.componen
 import { AvatarComponent } from '../../../../shared/atoms/avatar/avatar.component';
 import { downloadCsv } from '../../../../shared/utils/csv';
 import { dayKey } from '../../../../shared/utils/time';
+import { tr } from '../../../../core/i18n/i18n';
 
 /** Etiqueta de cada entidad en los chips (las que no estén aquí van a "Otros"). */
 const ENTITY_LABEL: Record<string, string> = {
-  property: 'Propiedades',
-  building: 'Edificios',
-  checklist_template: 'Checklists',
-  employee: 'Fichas laborales',
-  membership: 'Colaboradores',
-  user: 'Personas',
-  invitation: 'Invitaciones',
-  role: 'Roles',
-  tenant: 'Empresa',
-  maintenance_ticket: 'Incidencias',
-  asset: 'Activos',
-  maintenance_plan: 'Preventivos',
-  vendor: 'Proveedores',
-  alert: 'Alertas',
-  reservation: 'Reservas',
-  guest: 'Huéspedes',
-  booking_channel: 'Canales',
-  ical_feed: 'Calendarios iCal',
-  payroll_period: 'Nómina',
-  payroll_entry: 'Nómina',
-  payroll_settings: 'Nómina',
-  disciplinary_action: 'Disciplina',
-  evaluation: 'Evaluaciones',
-  evaluation_template: 'Evaluaciones',
+  property: tr('Propiedades'),
+  building: tr('Edificios'),
+  checklist_template: tr('Checklists'),
+  employee: tr('Fichas laborales'),
+  membership: tr('Colaboradores'),
+  user: tr('Personas'),
+  invitation: tr('Invitaciones'),
+  role: tr('Roles'),
+  tenant: tr('Empresa'),
+  maintenance_ticket: tr('Incidencias'),
+  asset: tr('Activos'),
+  maintenance_plan: tr('Preventivos'),
+  vendor: tr('Proveedores'),
+  alert: tr('Alertas'),
+  reservation: tr('Reservas'),
+  guest: tr('Huéspedes'),
+  booking_channel: tr('Canales'),
+  ical_feed: tr('Calendarios iCal'),
+  payroll_period: tr('Nómina'),
+  payroll_entry: tr('Nómina'),
+  payroll_settings: tr('Nómina'),
+  disciplinary_action: tr('Disciplina'),
+  evaluation: tr('Evaluaciones'),
+  evaluation_template: tr('Evaluaciones'),
+  task: tr('Tareas'),
 };
 
 /** Fila lista para mostrar: la del backend más su frase y su dispositivo. */
@@ -76,7 +78,7 @@ export class AuditStore {
       const rows = await this.api.all({ from: new Date(`${from}T00:00:00`).toISOString(), to: end.toISOString() }, max);
       this._truncated.set(rows.length >= max);
       this._items.set(
-        rows.map((r) => ({ ...r, actor: r.actor_name ?? 'Sistema', summary: auditPhrase(r), device: deviceOf(r.user_agent) })),
+        rows.map((r) => ({ ...r, actor: r.actor_name ?? tr('Sistema'), summary: auditPhrase(r), device: deviceOf(r.user_agent) })),
       );
     } catch (err) {
       this._error.set(toApiError(err).detail);
@@ -97,27 +99,27 @@ export class AuditStore {
   imports: [DatePipe, JsonPipe, PageHeaderComponent, DemoDataNoteComponent, FilterChipsComponent, EmptyStateComponent, ButtonComponent, IconComponent, InputComponent, SelectComponent, AvatarComponent],
   providers: [AuditStore],
   template: `
-    <app-page-header title="Bitácora" eyebrow="Control" subtitle="Cada cambio y cada consulta de datos sensibles, con quién, cuándo y desde dónde.">
-      <app-button variant="tertiary" [disabled]="!filtered().length" (pressed)="exportCsv()"><app-icon name="arrow-up-right" [size]="16" /> Exportar CSV</app-button>
+    <app-page-header [title]="tr('Bitácora')" [eyebrow]="tr('Control')" [subtitle]="tr('Cada cambio y cada consulta de datos sensibles, con quién, cuándo y desde dónde.')">
+      <app-button variant="tertiary" [disabled]="!filtered().length" (pressed)="exportCsv()"><app-icon name="arrow-up-right" [size]="16" /> {{ tr('Exportar CSV') }}</app-button>
     </app-page-header>
-    <app-demo-data-note module="audit" label="Bitácora" />
+    <app-demo-data-note module="audit" [label]="tr('Bitácora')" />
 
     <div class="toolbar-glass sticky top-16 z-20 -mx-2 rounded-card px-2 py-2.5">
       <div class="flex flex-col gap-3 lg:flex-row lg:items-center">
-        <app-input class="min-w-0 flex-1" type="search" icon="search" [compact]="true" placeholder="Buscar acción, persona o propiedad" ariaLabel="Buscar en la bitácora" [(value)]="search" />
-        <app-select class="w-full lg:w-[220px]" [compact]="true" [options]="actorOptions()" [value]="actor() ?? 'all'" (changed)="go({ actor: $event === 'all' ? null : $event })" ariaLabel="Persona" />
+        <app-input class="min-w-0 flex-1" type="search" icon="search" [compact]="true" [placeholder]="tr('Buscar acción, persona o propiedad')" [ariaLabel]="tr('Buscar en la bitácora')" [(value)]="search" />
+        <app-select class="w-full lg:w-[220px]" [compact]="true" [options]="actorOptions()" [value]="actor() ?? 'all'" (changed)="go({ actor: $event === 'all' ? null : $event })" [ariaLabel]="tr('Persona')" />
         <div class="flex items-center gap-2">
-          <input type="date" class="field-native !w-[150px]" aria-label="Desde" [max]="to()" [value]="from()" (change)="go({ desde: $any($event.target).value || null })" />
+          <input type="date" class="field-native !w-[150px]" [attr.aria-label]="tr('Desde')" [max]="to()" [value]="from()" (change)="go({ desde: $any($event.target).value || null })" />
           <span class="text-text-secondary">–</span>
-          <input type="date" class="field-native !w-[150px]" aria-label="Hasta" [min]="from()" [max]="today" [value]="to()" (change)="go({ hasta: $any($event.target).value || null })" />
+          <input type="date" class="field-native !w-[150px]" [attr.aria-label]="tr('Hasta')" [min]="from()" [max]="today" [value]="to()" (change)="go({ hasta: $any($event.target).value || null })" />
         </div>
       </div>
-      <app-filter-chips class="mt-3 block" [options]="entityChips()" [value]="entidad() ?? 'all'" (valueChange)="go({ entidad: $event === 'all' ? null : $event })" ariaLabel="Entidad" />
+      <app-filter-chips class="mt-3 block" [options]="entityChips()" [value]="entidad() ?? 'all'" (valueChange)="go({ entidad: $event === 'all' ? null : $event })" [ariaLabel]="tr('Entidad')" />
     </div>
 
     <div class="mt-4">
       @if (store.error(); as err) {
-        <div class="rounded-card border border-border-card bg-surface"><app-empty-state kind="error" title="No pudimos cargar la bitácora" [message]="err" /></div>
+        <div class="rounded-card border border-border-card bg-surface"><app-empty-state kind="error" [title]="tr('No pudimos cargar la bitácora')" [message]="err" /></div>
       } @else if (store.loading()) {
         <div class="skeleton h-[420px] !rounded-card"></div>
       } @else {
@@ -139,15 +141,15 @@ export class AuditStore {
                 @if (open() === e.id) {
                   <div class="grid grid-cols-1 gap-3 bg-surface-soft px-4 pb-4 pt-1 md:grid-cols-2">
                     <div>
-                      <div class="mb-1.5 text-[10.5px] font-bold uppercase tracking-[1px] text-text-secondary">Antes</div>
+                      <div class="mb-1.5 text-[10.5px] font-bold uppercase tracking-[1px] text-text-secondary">{{ tr('Antes') }}</div>
                       <pre class="code">{{ e.before ? (e.before | json) : 'Sin datos previos (consulta o alta).' }}</pre>
                     </div>
                     <div>
-                      <div class="mb-1.5 text-[10.5px] font-bold uppercase tracking-[1px] text-text-secondary">Después</div>
+                      <div class="mb-1.5 text-[10.5px] font-bold uppercase tracking-[1px] text-text-secondary">{{ tr('Después') }}</div>
                       <pre class="code is-after">{{ e.after ? (e.after | json) : '—' }}</pre>
                     </div>
                     <p class="text-[11.5px] text-text-secondary md:col-span-2">
-                      {{ e.actor_role ?? 'Sin rol en la empresa' }} · {{ e.device }} · IP {{ e.ip ?? '—' }} · {{ e.created_at | date: 'd MMM y, HH:mm:ss' }}
+                      {{ tr('{0} · {1} · IP {2} · {3}', e.actor_role ?? tr('Sin rol en la empresa'), e.device, e.ip ?? '—', (e.created_at | date: 'd MMM y, HH:mm:ss')) }}
                     </p>
                   </div>
                 }
@@ -155,10 +157,10 @@ export class AuditStore {
             }
           </ul>
         } @empty {
-          <div class="rounded-card border border-border-card bg-surface"><app-empty-state kind="search" title="Nada en ese rango" message="Amplía las fechas o quita algún filtro." /></div>
+          <div class="rounded-card border border-border-card bg-surface"><app-empty-state kind="search" [title]="tr('Nada en ese rango')" [message]="tr('Amplía las fechas o quita algún filtro.')" /></div>
         }
         <p class="mt-4 text-center text-[12px] text-text-secondary">
-          {{ filtered().length }} de {{ store.items().length }} registros{{ store.truncated() ? ' (los más recientes; acorta el rango para ver todo)' : '' }}. La bitácora no se puede editar ni borrar.
+          {{ tr('{0} de {1} registros{2}. La bitácora no se puede editar ni borrar.', filtered().length, store.items().length, store.truncated() ? tr(' (los más recientes; acorta el rango para ver todo)') : '') }}
         </p>
       }
     </div>
@@ -174,6 +176,7 @@ export class AuditStore {
   `,
 })
 export class AuditComponent {
+  protected readonly tr = tr;
   protected readonly store = inject(AuditStore);
   private readonly router = inject(Router);
 
@@ -194,7 +197,7 @@ export class AuditComponent {
     const people = new Map<string, string>();
     for (const e of this.store.items()) if (e.actor_id) people.set(e.actor_id, e.actor);
     return [
-      { value: 'all', label: 'Todas las personas' },
+      { value: 'all', label: tr('Todas las personas') },
       ...[...people].sort((a, b) => a[1].localeCompare(b[1])).map(([value, label]) => ({ value, label })),
     ];
   });
@@ -214,9 +217,9 @@ export class AuditComponent {
     const base = this.base();
     const kinds = [...new Set(base.map((e) => (ENTITY_LABEL[e.entity] ? e.entity : 'other')))];
     return [
-      { value: 'all', label: 'Todo', count: base.length },
+      { value: 'all', label: tr('Todo'), count: base.length },
       ...kinds
-        .map((k) => ({ value: k, label: ENTITY_LABEL[k] ?? 'Otros', count: base.filter((e) => this.kindOf(e) === k).length }))
+        .map((k) => ({ value: k, label: ENTITY_LABEL[k] ?? tr('Otros'), count: base.filter((e) => this.kindOf(e) === k).length }))
         .sort((a, b) => b.count - a.count),
     ];
   });
@@ -260,7 +263,7 @@ export class AuditComponent {
   protected exportCsv(): void {
     downloadCsv(
       `bitacora-${this.from()}-${this.to()}.csv`,
-      ['Fecha', 'Persona', 'Rol', 'Acción', 'Detalle', 'Entidad', 'Propiedad', 'IP', 'Dispositivo', 'Antes', 'Después'],
+      [tr('Fecha'), tr('Persona'), tr('Rol'), tr('Acción'), tr('Detalle'), tr('Entidad'), tr('Propiedad'), 'IP', tr('Dispositivo'), tr('Antes'), tr('Después')],
       this.filtered().map((e) => [
         e.created_at, e.actor, e.actor_role, e.action, e.summary, e.entity_label, e.property_code, e.ip, e.device,
         e.before ? JSON.stringify(e.before) : null, e.after ? JSON.stringify(e.after) : null,

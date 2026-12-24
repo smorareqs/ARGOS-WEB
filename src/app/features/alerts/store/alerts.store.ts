@@ -3,6 +3,7 @@ import { ToastService } from '../../../core/services/toast.service';
 import { SessionStore } from '../../../core/store/session.store';
 import { toApiError } from '../../../core/http/api-error';
 import { Alert, AlertsApi } from '../services/alerts-api.service';
+import { tr } from '../../../core/i18n/i18n';
 
 /** Tienda de Alertas (W-L1). Vive con la pantalla. */
 @Injectable()
@@ -48,11 +49,11 @@ export class AlertsStore {
   }
 
   async acknowledge(a: Alert): Promise<void> {
-    await this.step(a, () => this.api.acknowledge(a.id), 'Alerta reconocida: el equipo ve que ya la estás atendiendo.');
+    await this.step(a, () => this.api.acknowledge(a.id), tr('Alerta reconocida: el equipo ve que ya la estás atendiendo.'));
   }
 
   async resolve(a: Alert): Promise<void> {
-    await this.step(a, () => this.api.resolve(a.id), 'Alerta resuelta. Si la causa sigue, el sistema la vuelve a levantar.');
+    await this.step(a, () => this.api.resolve(a.id), tr('Alerta resuelta. Si la causa sigue, el sistema la vuelve a levantar.'));
   }
 
   private async step(a: Alert, fn: () => Promise<Alert>, message: string): Promise<void> {

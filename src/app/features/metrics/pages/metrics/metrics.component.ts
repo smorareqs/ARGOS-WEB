@@ -17,6 +17,7 @@ import { BadgeComponent } from '../../../../shared/atoms/badge/badge.component';
 import { CheckboxComponent } from '../../../../shared/atoms/checkbox/checkbox.component';
 import { downloadCsv } from '../../../../shared/utils/csv';
 import { dayKey, gtq } from '../../../../shared/utils/time';
+import { tr } from '../../../../core/i18n/i18n';
 
 /**
  * Screen · Métricas (W-K1 tablero por período, W-K2 metas e incentivos).
@@ -45,21 +46,21 @@ import { dayKey, gtq } from '../../../../shared/utils/time';
   providers: [MetricsStore],
   template: `
     @let t = store.totals();
-    <app-page-header title="Métricas" eyebrow="Equipo" [subtitle]="store.loading() ? 'Calculando…' : t.cleanings + ' limpiezas · ' + t.onTime + ' % a tiempo en ' + rangeLabel()">
+    <app-page-header [title]="tr('Métricas')" [eyebrow]="tr('Equipo')" [subtitle]="store.loading() ? tr('Calculando…') : tr('{0} limpiezas · {1} % a tiempo en {2}', t.cleanings, t.onTime, rangeLabel())">
       @if (tab() === 'tablero') {
-        <app-segmented [options]="ranges" [value]="range()" (valueChange)="go({ periodo: $event === '30d' ? null : $event })" ariaLabel="Período" />
+        <app-segmented [options]="ranges" [value]="range()" (valueChange)="go({ periodo: $event === '30d' ? null : $event })" [ariaLabel]="tr('Período')" />
         @if (store.canExport()) {
-          <app-button variant="tertiary" (pressed)="exportCsv()"><app-icon name="arrow-up-right" [size]="16" /> Exportar</app-button>
+          <app-button variant="tertiary" (pressed)="exportCsv()"><app-icon name="arrow-up-right" [size]="16" /> {{ tr('Exportar') }}</app-button>
         }
       }
-      <app-tabs headerTabs [options]="tabs()" [value]="tab()" (valueChange)="go({ tab: $event === 'tablero' ? null : $event })" ariaLabel="Secciones de métricas" />
+      <app-tabs headerTabs [options]="tabs()" [value]="tab()" (valueChange)="go({ tab: $event === 'tablero' ? null : $event })" [ariaLabel]="tr('Secciones de métricas')" />
     </app-page-header>
-    <app-demo-data-note module="metrics" label="Métricas" />
+    <app-demo-data-note module="metrics" [label]="tr('Métricas')" />
 
     @if (store.error(); as err) {
       <div class="rounded-card border border-border-card bg-surface shadow-e1">
-        <app-empty-state kind="error" title="No pudimos calcular las métricas" [message]="err">
-          <app-button variant="secondary" (pressed)="store.load(range())"><app-icon name="refresh" [size]="16" /> Reintentar</app-button>
+        <app-empty-state kind="error" [title]="tr('No pudimos calcular las métricas')" [message]="err">
+          <app-button variant="secondary" (pressed)="store.load(range())"><app-icon name="refresh" [size]="16" /> {{ tr('Reintentar') }}</app-button>
         </app-empty-state>
       </div>
     } @else {
@@ -69,24 +70,24 @@ import { dayKey, gtq } from '../../../../shared/utils/time';
           <div class="skeleton mt-5 h-[300px] !rounded-card"></div>
         } @else if (tab() === 'tablero') {
           <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
-            <app-stat-tile class="reveal" style="--i: 1" label="Limpiezas" [value]="t.cleanings" icon="broom" tone="primary" note="Finalizadas y validadas" />
-            <app-stat-tile class="reveal" style="--i: 2" label="A tiempo" [value]="t.onTime" icon="clock" tone="success" note="% dentro de la ventana" />
-            <app-stat-tile class="reveal" style="--i: 3" label="Duración media" [value]="t.avg" icon="itinerary" tone="gold" note="Minutos por limpieza" />
-            <app-stat-tile class="reveal" style="--i: 4" label="Retrasos" [value]="t.late" icon="alert-triangle" tone="warning" note="Terminaron fuera de ventana" />
+            <app-stat-tile class="reveal" style="--i: 1" [label]="tr('Limpiezas')" [value]="t.cleanings" icon="broom" tone="primary" [note]="tr('Finalizadas y validadas')" />
+            <app-stat-tile class="reveal" style="--i: 2" [label]="tr('A tiempo')" [value]="t.onTime" icon="clock" tone="success" [note]="tr('% dentro de la ventana')" />
+            <app-stat-tile class="reveal" style="--i: 3" [label]="tr('Duración media')" [value]="t.avg" icon="itinerary" tone="gold" [note]="tr('Minutos por limpieza')" />
+            <app-stat-tile class="reveal" style="--i: 4" [label]="tr('Retrasos')" [value]="t.late" icon="alert-triangle" tone="warning" [note]="tr('Terminaron fuera de ventana')" />
           </div>
           <div class="mt-5 grid grid-cols-1 gap-5 xl:grid-cols-[1.4fr_1fr]">
             <section class="rounded-card border border-border-card bg-surface p-5 shadow-e1">
-              <h2 class="text-[13px] font-bold text-primary">Limpiezas por día</h2>
-              <p class="mb-4 text-[12px] text-text-secondary">El día de hoy va resaltado.</p>
-              <app-bar-chart [data]="perDay()" [height]="230" [showHighlightValue]="true" ariaLabel="Limpiezas por día" />
+              <h2 class="text-[13px] font-bold text-primary">{{ tr('Limpiezas por día') }}</h2>
+              <p class="mb-4 text-[12px] text-text-secondary">{{ tr('El día de hoy va resaltado.') }}</p>
+              <app-bar-chart [data]="perDay()" [height]="230" [showHighlightValue]="true" [ariaLabel]="tr('Limpiezas por día')" />
             </section>
             <section class="rounded-card border border-border-card bg-surface p-5 shadow-e1">
-              <h2 class="text-[13px] font-bold text-primary">Duración media por propiedad</h2>
-              <p class="mb-4 text-[12px] text-text-secondary">Minutos; la más lenta va resaltada.</p>
-              <app-bar-chart [data]="byProperty()" [horizontal]="true" [format]="mins" ariaLabel="Minutos promedio por propiedad" />
+              <h2 class="text-[13px] font-bold text-primary">{{ tr('Duración media por propiedad') }}</h2>
+              <p class="mb-4 text-[12px] text-text-secondary">{{ tr('Minutos; la más lenta va resaltada.') }}</p>
+              <app-bar-chart [data]="byProperty()" [horizontal]="true" [format]="mins" [ariaLabel]="tr('Minutos promedio por propiedad')" />
             </section>
           </div>
-          <h2 class="mb-3 mt-7 font-display text-[20px] font-semibold text-primary">Ranking del equipo</h2>
+          <h2 class="mb-3 mt-7 font-display text-[20px] font-semibold text-primary">{{ tr('Ranking del equipo') }}</h2>
           <app-data-table [columns]="cols" [rows]="ranking()" [rowKey]="key">
             <ng-template appCell="name" let-p>
               <div class="flex items-center gap-2.5">
@@ -101,13 +102,13 @@ import { dayKey, gtq } from '../../../../shared/utils/time';
                 <span class="tabular w-10 text-right font-bold text-primary">{{ p.on_time }}%</span>
               </div>
             </ng-template>
-            <ng-template appCell="avg" let-p><span class="tabular">{{ p.avg_minutes }} min</span></ng-template>
+            <ng-template appCell="avg" let-p><span class="tabular">{{ tr('{0} min', p.avg_minutes) }}</span></ng-template>
             <ng-template appCell="late" let-p><span class="tabular" [class.text-warning]="p.late > 2" [class.font-bold]="p.late > 2">{{ p.late }}</span></ng-template>
           </app-data-table>
         } @else {
           <div class="grid grid-cols-1 gap-6 xl:grid-cols-2">
             <section>
-              <h2 class="mb-3 font-display text-[20px] font-semibold text-primary">Metas del mes</h2>
+              <h2 class="mb-3 font-display text-[20px] font-semibold text-primary">{{ tr('Metas del mes') }}</h2>
               <div class="space-y-3">
                 @for (g of store.goals(); track g.id; let i = $index) {
                   @let pct = goalPct(g.current, g.target, g.unit);
@@ -115,35 +116,35 @@ import { dayKey, gtq } from '../../../../shared/utils/time';
                     <div class="flex items-start justify-between gap-3">
                       <div class="min-w-0">
                         <div class="text-[14px] font-bold text-primary">{{ g.title }}</div>
-                        <div class="text-[12px] text-text-secondary">{{ g.scope }} · premio: {{ g.reward }}</div>
+                        <div class="text-[12px] text-text-secondary">{{ tr('{0} · premio: {1}', g.scope, g.reward) }}</div>
                       </div>
                       <span class="tabular shrink-0 font-display text-[20px] font-semibold text-primary">{{ g.current }}<span class="text-[13px] text-text-secondary">/{{ g.target }}{{ g.unit === '%' ? '%' : '' }}</span></span>
                     </div>
                     <div class="mt-3 h-[6px] overflow-hidden rounded-pill bg-track"><div class="h-full rounded-pill" [class]="pct >= 100 ? 'bg-success' : pct >= 70 ? 'bg-teal-muted' : 'bg-warning'" [style.width.%]="pct"></div></div>
-                    @if (pct >= 100) { <p class="mt-2 flex items-center gap-1.5 text-[12px] font-bold text-success"><app-icon name="check-circle" [size]="14" /> Meta cumplida</p> }
+                    @if (pct >= 100) { <p class="mt-2 flex items-center gap-1.5 text-[12px] font-bold text-success"><app-icon name="check-circle" [size]="14" /> {{ tr('Meta cumplida') }}</p> }
                   </article>
                 }
               </div>
             </section>
             <section>
               <div class="mb-3 flex items-center justify-between gap-3">
-                <h2 class="font-display text-[20px] font-semibold text-primary">Incentivos por aprobar</h2>
+                <h2 class="font-display text-[20px] font-semibold text-primary">{{ tr('Incentivos por aprobar') }}</h2>
                 @if (store.canApprove() && selected().size) {
                   <div class="flex gap-2">
-                    <app-button variant="ghost" size="sm" [disabled]="store.busy()" (pressed)="decide('rejected')">Rechazar</app-button>
-                    <app-button variant="primary" size="sm" [loading]="store.busy()" (pressed)="decide('approved')">Aprobar {{ selected().size }}</app-button>
+                    <app-button variant="ghost" size="sm" [disabled]="store.busy()" (pressed)="decide('rejected')">{{ tr('Rechazar##incidencia') }}</app-button>
+                    <app-button variant="primary" size="sm" [loading]="store.busy()" (pressed)="decide('approved')">{{ tr('Aprobar {0}', selected().size) }}</app-button>
                   </div>
                 }
               </div>
               <div class="rounded-card border border-border-card bg-surface shadow-e1">
                 @if (pending().length && store.canApprove()) {
-                  <div class="border-b border-divider px-4 py-3"><app-checkbox [checked]="allSelected()" (checkedChange)="toggleAll($event)">Seleccionar todos ({{ pending().length }})</app-checkbox></div>
+                  <div class="border-b border-divider px-4 py-3"><app-checkbox [checked]="allSelected()" (checkedChange)="toggleAll($event)">{{ tr('Seleccionar todos ({0})', pending().length) }}</app-checkbox></div>
                 }
                 <ul class="divide-y divide-divider">
                   @for (inc of store.incentives(); track inc.id) {
                     <li class="flex items-center gap-3 px-4 py-3">
                       @if (inc.status === 'pending' && store.canApprove()) {
-                        <app-checkbox [checked]="selected().has(inc.id)" (checkedChange)="toggle(inc.id, $event)"><span class="sr-only">Seleccionar</span></app-checkbox>
+                        <app-checkbox [checked]="selected().has(inc.id)" (checkedChange)="toggle(inc.id, $event)"><span class="sr-only">{{ tr('Seleccionar') }}</span></app-checkbox>
                       }
                       <app-avatar [initials]="inc.person_name.slice(0, 1)" [name]="inc.person_name" [size]="30" />
                       <div class="min-w-0 flex-1">
@@ -152,7 +153,7 @@ import { dayKey, gtq } from '../../../../shared/utils/time';
                       </div>
                       <span class="tabular text-[13px] font-bold text-primary">{{ money(inc.amount) }}</span>
                       @if (inc.status !== 'pending') {
-                        <app-badge size="sm" [tone]="inc.status === 'approved' ? 'success' : 'muted'">{{ inc.status === 'approved' ? 'Aprobado' : 'Rechazado' }}</app-badge>
+                        <app-badge size="sm" [tone]="inc.status === 'approved' ? 'success' : 'muted'">{{ inc.status === 'approved' ? tr('Aprobado') : tr('Rechazado') }}</app-badge>
                       }
                     </li>
                   }
@@ -166,6 +167,7 @@ import { dayKey, gtq } from '../../../../shared/utils/time';
   `,
 })
 export class MetricsComponent {
+  protected readonly tr = tr;
   protected readonly store = inject(MetricsStore);
   private readonly router = inject(Router);
 
@@ -173,17 +175,17 @@ export class MetricsComponent {
   readonly periodo = input<string | undefined>();
 
   protected readonly money = (v: number) => gtq(v, 0);
-  protected readonly mins = (v: number) => `${v} min`;
+  protected readonly mins = (v: number) => tr('{0} min', v);
   protected readonly ranges = [
-    { value: '7d', label: '7 días' },
-    { value: '30d', label: '30 días' },
-    { value: 'month', label: 'Este mes' },
+    { value: '7d', label: tr('7 días') },
+    { value: '30d', label: tr('30 días') },
+    { value: 'month', label: tr('Este mes') },
   ];
   protected readonly range = computed<MetricsRange>(() => (this.periodo() === '7d' || this.periodo() === 'month' ? this.periodo() as MetricsRange : '30d'));
-  protected readonly rangeLabel = computed(() => ({ '7d': 'los últimos 7 días', '30d': 'los últimos 30 días', month: 'este mes' })[this.range()]);
+  protected readonly rangeLabel = computed(() => ({ '7d': tr('los últimos 7 días'), '30d': tr('los últimos 30 días'), month: tr('este mes') })[this.range()]);
   protected readonly tabs = computed(() => [
-    { value: 'tablero', label: 'Tablero' },
-    { value: 'metas', label: 'Metas e incentivos', count: this.pending().length || null, attention: true },
+    { value: 'tablero', label: tr('Tablero##métricas') },
+    { value: 'metas', label: tr('Metas e incentivos'), count: this.pending().length || null, attention: true },
   ]);
   protected readonly perDay = computed<ChartDatum[]>(() => {
     const today = dayKey();
@@ -196,12 +198,12 @@ export class MetricsComponent {
   });
   protected readonly ranking = computed(() => [...(this.store.board()?.people ?? [])].sort((a, b) => b.cleanings * b.on_time - a.cleanings * a.on_time));
   protected readonly cols: TableColumn<PersonMetrics>[] = [
-    { key: 'name', label: 'Colaborador', sortable: true, value: (p) => p.name },
-    { key: 'cleanings', label: 'Limpiezas', sortable: true, align: 'right', value: (p) => p.cleanings },
-    { key: 'on_time', label: 'A tiempo', sortable: true, align: 'right', value: (p) => p.on_time },
-    { key: 'avg', label: 'Duración', sortable: true, align: 'right', priority: 'md', value: (p) => p.avg_minutes },
-    { key: 'late', label: 'Retrasos', sortable: true, align: 'right', priority: 'md', value: (p) => p.late },
-    { key: 'returned', label: 'Devueltas', sortable: true, align: 'right', priority: 'lg', value: (p) => p.returned },
+    { key: 'name', label: tr('Colaborador'), sortable: true, value: (p) => p.name },
+    { key: 'cleanings', label: tr('Limpiezas'), sortable: true, align: 'right', value: (p) => p.cleanings },
+    { key: 'on_time', label: tr('A tiempo'), sortable: true, align: 'right', value: (p) => p.on_time },
+    { key: 'avg', label: tr('Duración'), sortable: true, align: 'right', priority: 'md', value: (p) => p.avg_minutes },
+    { key: 'late', label: tr('Retrasos'), sortable: true, align: 'right', priority: 'md', value: (p) => p.late },
+    { key: 'returned', label: tr('Devueltas'), sortable: true, align: 'right', priority: 'lg', value: (p) => p.returned },
   ];
   protected readonly key = (p: PersonMetrics) => p.id;
 
@@ -249,7 +251,7 @@ export class MetricsComponent {
   protected exportCsv(): void {
     downloadCsv(
       `metricas-${this.range()}.csv`,
-      ['Colaborador', 'Rol', 'Limpiezas', 'A tiempo (%)', 'Duración media (min)', 'Retrasos', 'Devueltas'],
+      [tr('Colaborador'), tr('Rol'), tr('Limpiezas'), tr('A tiempo (%)'), tr('Duración media (min)'), tr('Retrasos'), tr('Devueltas')],
       this.ranking().map((p) => [p.name, p.role, p.cleanings, p.on_time, p.avg_minutes, p.late, p.returned]),
     );
   }

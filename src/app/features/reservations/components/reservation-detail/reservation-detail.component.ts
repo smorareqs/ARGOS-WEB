@@ -10,11 +10,12 @@ import { ReservationGuestsComponent } from '../reservation-guests/reservation-gu
 import { DepositPanelComponent } from '../deposit-panel/deposit-panel.component';
 import { InspectionsPanelComponent } from '../inspections-panel/inspections-panel.component';
 import { gtq } from '../../../../shared/utils/time';
+import { tr } from '../../../../core/i18n/i18n';
 
-const KIND_LABEL: Record<string, string> = { pre_arrival: 'antes de la llegada', post_departure: 'después de la salida' };
+const KIND_LABEL: Record<string, string> = { pre_arrival: tr('antes de la llegada'), post_departure: tr('después de la salida') };
 const FIELD_LABEL: Record<string, string> = {
-  dates: 'las fechas', times: 'las horas', channel_id: 'el canal', adults: 'los adultos', children: 'los niños',
-  total_amount: 'el monto', deposit_amount: 'el depósito', notes: 'las notas',
+  dates: tr('las fechas'), times: tr('las horas'), channel_id: tr('el canal'), adults: tr('los adultos'), children: tr('los niños'),
+  total_amount: tr('el monto'), deposit_amount: tr('el depósito'), notes: tr('las notas'),
 };
 
 /**
@@ -37,25 +38,25 @@ const FIELD_LABEL: Record<string, string> = {
       </div>
       <div class="mt-4 flex flex-wrap items-center gap-2">
         <app-badge [tone]="status().tone">{{ status().label }}</app-badge>
-        @if (r.deposit_amount) { <app-badge [tone]="deposit().tone" icon="wallet">Depósito {{ deposit().label.toLowerCase() }}</app-badge> }
+        @if (r.deposit_amount) { <app-badge [tone]="deposit().tone" icon="wallet">{{ tr('Depósito {0}', deposit().label.toLowerCase()) }}</app-badge> }
         @if (r.source === 'ical') { <app-badge tone="neutral" icon="calendar-check">iCal</app-badge> }
-        @if (store.canManage() && editable()) { <app-button class="ml-auto" variant="link" size="sm" (pressed)="edit.emit()"><app-icon name="pencil" [size]="14" /> Editar</app-button> }
+        @if (store.canManage() && editable()) { <app-button class="ml-auto" variant="link" size="sm" (pressed)="edit.emit()"><app-icon name="pencil" [size]="14" /> {{ tr('Editar') }}</app-button> }
       </div>
       <dl class="mt-5 grid grid-cols-3 gap-3 text-[12.5px]">
-        <div class="rounded-field bg-surface-soft px-3 py-2.5"><dt class="text-text-secondary">Entrada</dt><dd class="mt-0.5 font-bold capitalize text-primary">{{ asDate(r.check_in_date) | date: 'EEE d MMM' }}</dd><dd class="tabular text-[11.5px] text-text-secondary">desde {{ r.check_in_time }}</dd></div>
-        <div class="rounded-field bg-surface-soft px-3 py-2.5"><dt class="text-text-secondary">Salida</dt><dd class="mt-0.5 font-bold capitalize text-primary">{{ asDate(r.check_out_date) | date: 'EEE d MMM' }}</dd><dd class="tabular text-[11.5px] text-text-secondary">hasta {{ r.check_out_time }}</dd></div>
-        <div class="rounded-field bg-surface-soft px-3 py-2.5"><dt class="text-text-secondary">Estancia</dt><dd class="tabular mt-0.5 font-bold text-primary">{{ r.nights }} {{ r.nights === 1 ? 'noche' : 'noches' }}</dd><dd class="tabular text-[11.5px] text-text-secondary">{{ r.adults + r.children }} pers.{{ r.total_amount ? ' · ' + money(r.total_amount) : '' }}</dd></div>
+        <div class="rounded-field bg-surface-soft px-3 py-2.5"><dt class="text-text-secondary">{{ tr('Entrada##estancia') }}</dt><dd class="mt-0.5 font-bold capitalize text-primary">{{ asDate(r.check_in_date) | date: 'EEE d MMM' }}</dd><dd class="tabular text-[11.5px] text-text-secondary">{{ tr('desde {0}', r.check_in_time) }}</dd></div>
+        <div class="rounded-field bg-surface-soft px-3 py-2.5"><dt class="text-text-secondary">{{ tr('Salida##estancia') }}</dt><dd class="mt-0.5 font-bold capitalize text-primary">{{ asDate(r.check_out_date) | date: 'EEE d MMM' }}</dd><dd class="tabular text-[11.5px] text-text-secondary">{{ tr('hasta {0}', r.check_out_time) }}</dd></div>
+        <div class="rounded-field bg-surface-soft px-3 py-2.5"><dt class="text-text-secondary">{{ tr('Estancia') }}</dt><dd class="tabular mt-0.5 font-bold text-primary">{{ r.nights }} {{ r.nights === 1 ? tr('noche') : tr('noches') }}</dd><dd class="tabular text-[11.5px] text-text-secondary">{{ tr('{0} pers.{1}', r.adults + r.children, r.total_amount ? ' · ' + money(r.total_amount) : '') }}</dd></div>
       </dl>
       @if (r.incomplete) {
         <p class="mt-4 flex gap-2 rounded-field border border-warning/30 bg-warning-soft px-3.5 py-2.5 text-[12.5px] text-warning">
           <app-icon name="alert-triangle" [size]="16" class="mt-0.5 shrink-0" />
-          Llegó de {{ r.channel_name }} sin datos del huésped{{ r.external_summary ? ' (' + r.external_summary + ')' : '' }}. Agrégalo en Huéspedes y confírmala.
+          {{ tr('Llegó de {0} sin datos del huésped{1}. Agrégalo en Huéspedes y confírmala.', r.channel_name, r.external_summary ? ' (' + r.external_summary + ')' : '') }}
         </p>
       }
-      @if (r.notes) { <p class="mt-3 whitespace-pre-line rounded-field bg-surface-soft px-3.5 py-2.5 text-[12.5px] text-text-body"><b>Notas:</b> {{ r.notes }}</p> }
-      @if (r.cancel_reason) { <p class="mt-3 text-[12.5px] text-text-secondary">Motivo: {{ r.cancel_reason }}</p> }
+      @if (r.notes) { <p class="mt-3 whitespace-pre-line rounded-field bg-surface-soft px-3.5 py-2.5 text-[12.5px] text-text-body"><b>{{ tr('Notas:') }}</b> {{ r.notes }}</p> }
+      @if (r.cancel_reason) { <p class="mt-3 text-[12.5px] text-text-secondary">{{ tr('Motivo: {0}', r.cancel_reason) }}</p> }
     </header>
-    <div class="px-6"><app-tabs class="mt-2" [options]="tabs()" [(value)]="tab" ariaLabel="Secciones de la reserva" /></div>
+    <div class="px-6"><app-tabs class="mt-2" [options]="tabs()" [(value)]="tab" [ariaLabel]="tr('Secciones de la reserva')" /></div>
     <div class="px-6 py-5">
       @switch (tab()) {
         @case ('deposito') { <app-deposit-panel [reservation]="r" /> }
@@ -77,6 +78,7 @@ const FIELD_LABEL: Record<string, string> = {
   `,
 })
 export class ReservationDetailComponent {
+  protected readonly tr = tr;
   protected readonly store = inject(ReservationsStore);
   readonly reservation = input.required<ReservationDetail>();
   readonly edit = output<void>();
@@ -92,10 +94,10 @@ export class ReservationDetailComponent {
   protected readonly tabs = computed(() => {
     const r = this.reservation();
     const pending = r.has_checkin ? r.guests_pending + (r.guests_count ? 0 : 1) : 0;
-    const out = [{ value: 'huespedes', label: 'Huéspedes', count: (pending || r.guests_count) || null, attention: pending > 0 }];
-    if (r.deposit.available && (r.deposit_amount || r.deposit.transactions.length)) out.push({ value: 'deposito', label: 'Depósito', count: null, attention: false });
-    out.push({ value: 'inspecciones', label: 'Inspecciones', count: r.inspections.length || null, attention: false });
-    out.push({ value: 'historial', label: 'Historial', count: null, attention: false });
+    const out = [{ value: 'huespedes', label: tr('Huéspedes'), count: (pending || r.guests_count) || null, attention: pending > 0 }];
+    if (r.deposit.available && (r.deposit_amount || r.deposit.transactions.length)) out.push({ value: 'deposito', label: tr('Depósito'), count: null, attention: false });
+    out.push({ value: 'inspecciones', label: tr('Inspecciones'), count: r.inspections.length || null, attention: false });
+    out.push({ value: 'historial', label: tr('Historial'), count: null, attention: false });
     return out;
   });
 
@@ -128,24 +130,24 @@ export class ReservationDetailComponent {
     const s = (k: string) => (typeof d[k] === 'string' ? (d[k] as string) : '');
     const amount = typeof d['amount'] === 'number' ? gtq(d['amount'] as number, 2) : '';
     switch (e.type) {
-      case 'created': return 'creó la reserva';
-      case 'imported': return `la importó del calendario de ${s('channel')}`;
-      case 'confirmed': return d['email_sent'] ? 'confirmó la reserva y le enviamos el correo al huésped' : 'confirmó la reserva';
-      case 'updated': return `corrigió ${((d['fields'] as string[]) ?? []).map((f) => FIELD_LABEL[f] ?? f).join(', ')}`;
-      case 'synced': return `movió las fechas desde ${s('channel')}`;
-      case 'guest_added': return `agregó a ${s('guest_name')}${d['primary'] ? ' como huésped principal' : ''}`;
-      case 'guest_removed': return `quitó a ${s('guest_name')}`;
-      case 'checked_in': return d['auto'] ? 'marcó la entrada a la hora de llegada' : 'registró el check-in';
-      case 'checked_out': return d['auto'] ? 'marcó la salida a la hora de salida' : 'registró el check-out';
-      case 'cancelled': return `canceló la reserva${s('reason') ? `: ${s('reason')}` : ''}`;
-      case 'no_show': return 'marcó que el huésped no llegó';
-      case 'email_sent': return d['template'] === 'reminder' ? 'le recordó al huésped su llegada de mañana' : 'reenvió el correo de confirmación';
-      case 'deposit_received': return `registró ${amount} de depósito recibido`;
-      case 'deposit_returned': return `devolvió ${amount} del depósito`;
-      case 'deposit_retained': return `retuvo ${amount} del depósito`;
-      case 'inspection': return `registró la inspección ${KIND_LABEL[s('kind')] ?? ''}`;
-      case 'finding': return `anotó un hallazgo en ${s('area')}${d['ticket'] ? ' y abrió su incidencia' : ''}`;
-      case 'finding_removed': return `quitó el hallazgo de ${s('area')}`;
+      case 'created': return tr('creó la reserva');
+      case 'imported': return tr('la importó del calendario de {0}', s('channel'));
+      case 'confirmed': return d['email_sent'] ? tr('confirmó la reserva y le enviamos el correo al huésped') : tr('confirmó la reserva');
+      case 'updated': return tr('corrigió {0}', ((d['fields'] as string[]) ?? []).map((f) => FIELD_LABEL[f] ?? f).join(', '));
+      case 'synced': return tr('movió las fechas desde {0}', s('channel'));
+      case 'guest_added': return tr('agregó a {0}{1}', s('guest_name'), d['primary'] ? tr(' como huésped principal') : '');
+      case 'guest_removed': return tr('quitó a {0}', s('guest_name'));
+      case 'checked_in': return d['auto'] ? tr('marcó la entrada a la hora de llegada') : tr('registró el check-in');
+      case 'checked_out': return d['auto'] ? tr('marcó la salida a la hora de salida') : tr('registró el check-out');
+      case 'cancelled': return tr('canceló la reserva{0}', s('reason') ? `: ${s('reason')}` : '');
+      case 'no_show': return tr('marcó que el huésped no llegó');
+      case 'email_sent': return d['template'] === 'reminder' ? tr('le recordó al huésped su llegada de mañana') : tr('reenvió el correo de confirmación');
+      case 'deposit_received': return tr('registró {0} de depósito recibido', amount);
+      case 'deposit_returned': return tr('devolvió {0} del depósito', amount);
+      case 'deposit_retained': return tr('retuvo {0} del depósito', amount);
+      case 'inspection': return tr('registró la inspección {0}', KIND_LABEL[s('kind')] ?? '');
+      case 'finding': return tr('anotó un hallazgo en {0}{1}', s('area'), d['ticket'] ? tr(' y abrió su incidencia') : '');
+      case 'finding_removed': return tr('quitó el hallazgo de {0}', s('area'));
       default: return e.type;
     }
   }

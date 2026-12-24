@@ -5,6 +5,7 @@ import { ScoreTrackComponent } from '../score-track/score-track.component';
 import { AvatarComponent } from '../../../../shared/atoms/avatar/avatar.component';
 import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
 import { dayKey } from '../../../../shared/utils/time';
+import { tr } from '../../../../core/i18n/i18n';
 
 /**
  * Lista de evaluaciones: persona, formato y resultado. `compact` oculta a la
@@ -23,12 +24,12 @@ import { dayKey } from '../../../../shared/utils/time';
             <span class="who">
               <span class="block truncate text-[14px] font-bold text-primary">{{ compact() ? e.template_name : e.employee_name }}</span>
               <span class="block text-[12.5px] leading-snug text-text-body">
-                @if (!compact()) { {{ e.template_name }} · }{{ asDate(e.evaluated_on) | date: dateFormat(e.evaluated_on) }}@if (e.property_code) { · {{ e.property_code }} }@if (!e.shared) { <span class="text-text-secondary"> · interna</span> }
+                @if (!compact()) { {{ e.template_name }} · }{{ asDate(e.evaluated_on) | date: dateFormat(e.evaluated_on) }}@if (e.property_code) { · {{ e.property_code }} }@if (!e.shared) { <span class="text-text-secondary"> {{ tr('· interna') }}</span> }
               </span>
               @if (e.shared) {
                 <span class="mt-0.5 flex items-center gap-1 text-[12px]" [class]="waiting(e) ? 'font-semibold text-warning-text' : 'text-text-secondary'">
                   <app-icon [name]="e.acknowledged_at ? 'check' : 'clock'" [size]="13" />
-                  {{ e.acknowledged_at ? 'Con acuse' : e.can.acknowledge ? 'Falta tu acuse' : 'Esperando acuse' }}
+                  {{ e.acknowledged_at ? tr('Con acuse') : e.can.acknowledge ? tr('Falta tu acuse') : tr('Esperando acuse') }}
                 </span>
               }
             </span>
@@ -55,6 +56,7 @@ import { dayKey } from '../../../../shared/utils/time';
   `,
 })
 export class EvaluationListComponent {
+  protected readonly tr = tr;
   readonly evaluations = input.required<readonly Evaluation[]>();
   readonly compact = input<boolean>(false);
   readonly opened = output<string>();
