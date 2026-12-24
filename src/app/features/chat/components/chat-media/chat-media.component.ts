@@ -98,6 +98,6 @@ export class MediaViewerComponent {
     else if (e.key === 'ArrowLeft') this.step(-1);
   }
   protected size(b: number): string {
-    return b >= 1024 * 1024 ? `${(b / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`;
+    return b >= 1024 * 1024 ? `${(b / 1024 / 1024).toFixed(1)} ${tr('MB')}` : `${Math.max(1, Math.round(b / 1024))} ${tr('KB')}`;
   }
 }

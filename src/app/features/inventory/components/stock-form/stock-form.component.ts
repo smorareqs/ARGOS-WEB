@@ -31,7 +31,7 @@ type Kind = StockChange['kind'];
         <app-select selectId="sf-item" [compact]="true" [placeholder]="tr('Elige un artículo')" [options]="itemOptions()" [(value)]="item" />
       </app-form-field>
       <div class="grid grid-cols-1 gap-3" [class.sm:grid-cols-2]="kind() === 'transfer'">
-        <app-form-field [label]="kind() === 'transfer' ? tr('Desde') : tr('Bodega')" [required]="true" [hint]="item() ? tr('Hay {0} {1} aquí.', have(), unit()) : null">
+        <app-form-field [label]="kind() === 'transfer' ? tr('Desde##bodega') : tr('Bodega')" [required]="true" [hint]="item() ? tr('Hay {0} {1} aquí.', have(), unit()) : null">
           <app-select [compact]="true" [options]="whOptions()" [(value)]="from" [ariaLabel]="tr('Bodega')" />
         </app-form-field>
         @if (kind() === 'transfer') {

@@ -177,7 +177,7 @@ export class MaintenanceComponent {
 
   protected readonly subtitle = computed(() => {
     const open = this.store.open();
-    const parts = [plural(open.length, 'abierta', 'abiertas')];
+    const parts = [plural(open.length, 'abierta##incidencia', 'abiertas')];
     const unassigned = open.filter((t) => !t.assigned_to && !t.vendor_id).length;
     if (unassigned) parts.push(tr('{0} sin responsable', unassigned));
     const overdue = this.store.overduePlans().length;

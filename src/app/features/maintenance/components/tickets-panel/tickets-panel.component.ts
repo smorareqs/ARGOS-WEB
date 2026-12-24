@@ -242,6 +242,6 @@ export class TicketsPanelComponent {
   protected age(t: Ticket): string {
     const end = t.resolved_at ? Date.parse(t.resolved_at) : Date.now();
     const h = Math.max(0, Math.round((end - Date.parse(t.created_at)) / 3_600_000));
-    return h < 24 ? `${h} h` : `${Math.round(h / 24)} d`;
+    return h < 24 ? `${h} h` : tr('{0} d', Math.round(h / 24));
   }
 }

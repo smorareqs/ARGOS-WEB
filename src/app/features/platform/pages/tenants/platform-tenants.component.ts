@@ -74,7 +74,7 @@ type Feats = Partial<Record<PlatformFeature, boolean>>;
     <div class="mb-6 mt-6 grid gap-3 sm:grid-cols-3">
       <app-stat-tile [label]="tr('Empresas activas')" [value]="activeCount()" [total]="tenants().length" icon="apartments" />
       <app-stat-tile [label]="tr('Personas con acceso')" [value]="peopleCount()" icon="employees" tone="success" />
-      <app-stat-tile [label]="tr('Suspendidas')" [value]="tenants().length - activeCount()" icon="ban" [tone]="tenants().length - activeCount() ? 'warning' : 'primary'" />
+      <app-stat-tile [label]="tr('Suspendidas##empresas')" [value]="tenants().length - activeCount()" icon="ban" [tone]="tenants().length - activeCount() ? 'warning' : 'primary'" />
     </div>
 
     <div class="mb-4 max-w-[360px]">

@@ -152,7 +152,7 @@ export class LandingComponent {
   ];
 
   /** Captura real del panel en el idioma de quien visita. */
-  protected readonly panelShot = LANG === 'en' ? 'images/producto/panel-inicio-en.webp' : 'images/producto/panel-inicio.webp';
+  protected readonly panelShot = `images/producto/panel-inicio${LANG === 'es' ? '' : '-' + LANG}.webp`;
   protected readonly panelPoints: readonly Point[] = [
     { icon: 'alerts', title: tr('Requiere tu atención'), text: tr('Retrasos, incidencias y preventivos vencidos, por prioridad. Se resuelven desde ahí mismo.') },
     { icon: 'compliance', title: tr('Cumplimiento del día'), text: tr('Cuántas limpiezas van, cuáles se retrasan y quién necesita apoyo.') },

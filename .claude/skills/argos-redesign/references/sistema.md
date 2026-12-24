@@ -206,5 +206,5 @@ Reservas), valídalos con su `validate_palette.js` y fija el orden.
   `Content-Disposition` y `downloadBlob(nombre, blob)` (`shared/utils/csv.ts`) lo guarda.
 * Mobile-first: todo funciona a 390 px, sin scroll horizontal.
 * Textos de interfaz en español, tuteo, frases cortas (ver `APP/docs/plans/ux-ui.md`). Siempre dentro de
-  `tr('…')`, con su traducción en `core/i18n/en.ts`; `npm run i18n` dice qué falta. Revisa la pantalla en los
-  dos idiomas: `app-lang-switch` los cambia. Reglas en `docs/ARCHITECTURE.md`, "Idiomas".
+  `tr('…')`, con su traducción en `core/i18n/en.ts` y `fr.ts`; `npm run i18n` dice qué falta. Revisa la pantalla
+  en los tres idiomas (`app-lang-switch` los cambia); el francés es el más largo. Reglas en `docs/ARCHITECTURE.md`, "Idiomas".

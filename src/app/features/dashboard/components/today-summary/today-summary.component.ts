@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import { RouterLink } from '@angular/router';
 import { InkIconComponent, InkIconName } from '../../../../shared/atoms/ink-icon/ink-icon.component';
 import { Compliance, DashboardStats } from '../../models/dashboard.model';
-import { tr } from '../../../../core/i18n/i18n';
+import { isOne, tr } from '../../../../core/i18n/i18n';
 
 interface Minor {
   readonly key: string;
@@ -44,7 +44,7 @@ interface Minor {
           <li><i class="sw s-doing"></i><b class="tabular">{{ compliance().inProgress }}</b> {{ tr('en curso') }}</li>
           @if (compliance().late) {
             <li class="is-late">
-              <a routerLink="/itinerario" [queryParams]="{ vista: 'hoy' }"><i class="sw s-late"></i><b class="tabular">{{ compliance().late }}</b> {{ compliance().late === 1 ? tr('retrasada') : tr('retrasadas') }}</a>
+              <a routerLink="/itinerario" [queryParams]="{ vista: 'hoy' }"><i class="sw s-late"></i><b class="tabular">{{ compliance().late }}</b> {{ isOne(compliance().late) ? tr('retrasada') : tr('retrasadas') }}</a>
             </li>
           }
           <li><i class="sw s-todo"></i><b class="tabular">{{ compliance().pending }}</b> {{ tr('por hacer') }}</li>
@@ -98,6 +98,7 @@ interface Minor {
 })
 export class TodaySummaryComponent {
   protected readonly tr = tr;
+  protected readonly isOne = isOne;
   readonly data = input.required<DashboardStats>();
   readonly compliance = input.required<Compliance>();
   readonly teams = input<number>(0);
