@@ -9,6 +9,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { IconComponent } from '../../atoms/icon/icon.component';
+import { tr } from '../../../core/i18n/i18n';
 
 /**
  * Organismo · panel lateral de detalle (detail-drawer, 480 px, ux-ui.md §3.6).
@@ -36,7 +37,7 @@ import { IconComponent } from '../../atoms/icon/icon.component';
           <button
             type="button"
             class="press absolute right-4 top-4 z-10 flex h-9 w-9 items-center justify-center rounded-field bg-surface/85 text-primary shadow-e1 backdrop-blur hover:bg-surface"
-            aria-label="Cerrar panel"
+            [attr.aria-label]="tr('Cerrar panel')"
             (click)="open.set(false)"
           >
             <app-icon name="x" [size]="18" />
@@ -60,8 +61,9 @@ import { IconComponent } from '../../atoms/icon/icon.component';
   `,
 })
 export class DrawerComponent {
+  protected readonly tr = tr;
   readonly open = model<boolean>(false);
-  readonly label = input<string>('Detalle');
+  readonly label = input<string>(tr('Detalle'));
   readonly width = input<number>(480);
 
   private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');

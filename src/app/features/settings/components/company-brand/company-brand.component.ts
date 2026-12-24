@@ -11,15 +11,16 @@ import { CompanyLockupComponent } from '../../../../shared/molecules/company-loc
 import { SettingSectionComponent } from '../../../../shared/molecules/setting-section/setting-section.component';
 import { CompanySettings, LogoKind } from '../../services/settings-api.service';
 import { SettingsStore } from '../../store/settings.store';
+import { tr } from '../../../../core/i18n/i18n';
 
 const LOGO_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
 const LOGO_MAX = 2 * 1024 * 1024;
 
 const COLORS: readonly { readonly key: BrandColor; readonly label: string; readonly use: string }[] = [
-  { key: 'primary', label: 'Principal', use: 'Títulos, textos fuertes e íconos' },
-  { key: 'action', label: 'Botones', use: 'Botón principal y enlaces' },
-  { key: 'accent', label: 'Acento', use: 'Indicadores, selección y gráficos' },
-  { key: 'background', label: 'Fondo', use: 'Detrás de las tarjetas' },
+  { key: 'primary', label: tr('Principal'), use: tr('Títulos, textos fuertes e íconos') },
+  { key: 'action', label: tr('Botones'), use: tr('Botón principal y enlaces') },
+  { key: 'accent', label: tr('Acento'), use: tr('Indicadores, selección y gráficos') },
+  { key: 'background', label: tr('Fondo'), use: tr('Detrás de las tarjetas') },
 ];
 
 /**
@@ -33,22 +34,22 @@ const COLORS: readonly { readonly key: BrandColor; readonly label: string; reado
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [BadgeComponent, ButtonComponent, IconComponent, InkIconComponent, TenantMarkComponent, CompanyLockupComponent, SettingSectionComponent],
   template: `
-    <section class="box surface-lead" aria-label="Colores">
-      <div class="preview" aria-label="Vista previa" role="img" inert>
+    <section class="box surface-lead" [attr.aria-label]="tr('Colores')">
+      <div class="preview" [attr.aria-label]="tr('Vista previa')" role="img" inert>
         <div class="flex h-[58px] items-center gap-4 border-b border-border-card bg-surface px-5">
           <app-icon name="menu" [size]="19" class="text-primary" />
           <app-company-lockup [name]="company().name" [wordmark]="company().wordmark_url" [mark]="company().logo_url" [always]="true" />
         </div>
         <div class="px-5 py-6 sm:px-8 sm:py-8">
-          <div class="font-display text-[24px] font-semibold tracking-display text-primary">Buenos días</div>
+          <div class="font-display text-[24px] font-semibold tracking-display text-primary">{{ tr('Buenos días') }}</div>
           <div class="mt-5 rounded-card bg-surface p-5 shadow-e1 sm:p-6">
             <div class="flex items-center gap-4">
               <app-ink-icon name="broom" [size]="48" />
               <div class="min-w-0 flex-1">
-                <div class="font-display text-[34px] font-bold leading-none text-primary">8 <span class="text-[15px] font-semibold text-text-secondary">de 12</span></div>
-                <div class="mt-1.5 text-[13px] text-text-body">limpiezas terminadas</div>
+                <div class="font-display text-[34px] font-bold leading-none text-primary">8 <span class="text-[15px] font-semibold text-text-secondary">{{ tr('de 12') }}</span></div>
+                <div class="mt-1.5 text-[13px] text-text-body">{{ tr('limpiezas terminadas') }}</div>
               </div>
-              <app-badge tone="success">A tiempo</app-badge>
+              <app-badge tone="success">{{ tr('A tiempo') }}</app-badge>
             </div>
             <div class="mt-5 flex h-2.5 overflow-hidden rounded-pill bg-track"><i class="w-1/2 bg-primary"></i><i class="w-1/6 bg-secondary"></i></div>
             <div class="mt-5 flex flex-wrap gap-x-8 gap-y-2 border-t border-divider pt-4">
@@ -58,21 +59,21 @@ const COLORS: readonly { readonly key: BrandColor; readonly label: string; reado
             </div>
           </div>
           <div class="mt-6 flex flex-wrap items-center gap-3">
-            <app-button variant="primary">Nueva tarea</app-button>
-            <app-button variant="secondary">Reportar</app-button>
-            <app-button variant="link">Ver todas</app-button>
+            <app-button variant="primary">{{ tr('Nueva tarea') }}</app-button>
+            <app-button variant="secondary">{{ tr('Reportar') }}</app-button>
+            <app-button variant="link">{{ tr('Ver todas') }}</app-button>
           </div>
         </div>
       </div>
 
       <form class="flex flex-col p-5 sm:p-7" novalidate (submit)="$event.preventDefault(); save()">
-        <h2 class="font-display text-[20px] font-semibold tracking-display text-primary">Colores</h2>
-        <p class="mt-1 text-[13px] text-text-body">Al moverlos, todo el panel los prueba. Nadie más los ve hasta que guardes.</p>
+        <h2 class="font-display text-[20px] font-semibold tracking-display text-primary">{{ tr('Colores') }}</h2>
+        <p class="mt-1 text-[13px] text-text-body">{{ tr('Al moverlos, todo el panel los prueba. Nadie más los ve hasta que guardes.') }}</p>
         <div class="mt-4">
           @for (c of colors; track c.key) {
             @let issue = problems()[c.key];
             <div class="color">
-              <input type="color" class="swatch" [value]="swatch(c.key)" [attr.aria-label]="'Elegir color: ' + c.label" (input)="set(c.key, $any($event.target).value)" />
+              <input type="color" class="swatch" [value]="swatch(c.key)" [attr.aria-label]="tr('Elegir color: {0}', c.label)" (input)="set(c.key, $any($event.target).value)" />
               <div class="min-w-0 flex-1">
                 <div class="text-[14px] font-bold text-primary">{{ c.label }}</div>
                 <div class="text-[12.5px] text-text-body">{{ c.use }}</div>
@@ -84,7 +85,7 @@ const COLORS: readonly { readonly key: BrandColor; readonly label: string; reado
                 spellcheck="false"
                 autocomplete="off"
                 [value]="draft()[c.key]"
-                [attr.aria-label]="'Código de color: ' + c.label"
+                [attr.aria-label]="tr('Código de color: {0}', c.label)"
                 [attr.aria-invalid]="!!issue"
                 [attr.aria-describedby]="issue ? 'brand-' + c.key : null"
                 (input)="set(c.key, $any($event.target).value)"
@@ -93,7 +94,7 @@ const COLORS: readonly { readonly key: BrandColor; readonly label: string; reado
                 <p [id]="'brand-' + c.key" class="basis-full text-[12.5px] text-danger" role="alert">
                   {{ issue }}
                   @if (fixable(c.key); as better) {
-                    <button type="button" class="ml-1 font-bold underline underline-offset-2" (click)="set(c.key, better)">Usar {{ better }}</button>
+                    <button type="button" class="ml-1 font-bold underline underline-offset-2" (click)="set(c.key, better)">{{ tr('Usar {0}', better) }}</button>
                   }
                 </p>
               }
@@ -102,17 +103,17 @@ const COLORS: readonly { readonly key: BrandColor; readonly label: string; reado
         </div>
         <div class="mt-auto flex min-h-[68px] items-center gap-2 pt-6 max-lg:empty:hidden">
           @if (dirty()) {
-            <app-button type="submit" [disabled]="!canSave()" [loading]="busy()">Guardar colores</app-button>
-            <app-button variant="ghost" [disabled]="busy()" (pressed)="reset()">Descartar</app-button>
+            <app-button type="submit" [disabled]="!canSave()" [loading]="busy()">{{ tr('Guardar colores') }}</app-button>
+            <app-button variant="ghost" [disabled]="busy()" (pressed)="reset()">{{ tr('Descartar') }}</app-button>
           } @else if (company().brand) {
-            <button type="button" class="link-action is-quiet" [disabled]="busy()" (click)="store.savePalette(null)">Volver a los colores de ARGOS</button>
+            <button type="button" class="link-action is-quiet" [disabled]="busy()" (click)="store.savePalette(null)">{{ tr('Volver a los colores de ARGOS') }}</button>
           }
         </div>
       </form>
     </section>
 
     <div class="mt-3">
-      <app-setting-section title="Logos" hint="PNG, JPG o WebP de hasta 2 MB. Junto al tuyo va “Con tecnología de ARGOS”.">
+      <app-setting-section [title]="tr('Logos')" [hint]="tr('PNG, JPG o WebP de hasta 2 MB. Junto al tuyo va “Con tecnología de ARGOS”.')">
         <ul>
           @for (l of logos(); track l.kind) {
             <li class="logo">
@@ -122,9 +123,9 @@ const COLORS: readonly { readonly key: BrandColor; readonly label: string; reado
                 } @else if (l.kind === 'logo') {
                   <app-tenant-mark [name]="company().name" [logo]="l.url" [size]="56" />
                 } @else if (l.url) {
-                  <img [src]="l.url" alt="Logo horizontal de {{ company().name }}" class="max-h-[44px] max-w-full object-contain" />
+                  <img [src]="l.url" [alt]="tr('Logo horizontal de {0}', company().name)" class="max-h-[44px] max-w-full object-contain" />
                 } @else {
-                  <span class="text-[12.5px] text-text-secondary">Sin logo</span>
+                  <span class="text-[12.5px] text-text-secondary">{{ tr('Sin logo') }}</span>
                 }
               </span>
               <span class="min-w-0 flex-1 basis-[180px]">
@@ -133,11 +134,11 @@ const COLORS: readonly { readonly key: BrandColor; readonly label: string; reado
               </span>
               <span class="flex items-center gap-4">
                 @if (l.url) {
-                  <button type="button" class="link-action is-quiet" [attr.aria-label]="'Quitar ' + l.label.toLowerCase()" [disabled]="busy()" (click)="store.removeLogo(l.kind)">Quitar</button>
+                  <button type="button" class="link-action is-quiet" [attr.aria-label]="tr('Quitar {0}', l.label.toLowerCase())" [disabled]="busy()" (click)="store.removeLogo(l.kind)">{{ tr('Quitar') }}</button>
                 }
                 <label class="link-action upload cursor-pointer" [class.pointer-events-none]="busy()" [class.opacity-55]="busy()">
-                  {{ l.url ? 'Cambiar' : 'Subir' }}
-                  <input type="file" accept="image/png,image/jpeg,image/webp" class="sr-only" [attr.aria-label]="(l.url ? 'Cambiar ' : 'Subir ') + l.label.toLowerCase()" [disabled]="busy()" (change)="pick(l.kind, $event)" />
+                  {{ l.url ? tr('Cambiar') : tr('Subir') }}
+                  <input type="file" accept="image/png,image/jpeg,image/webp" class="sr-only" [attr.aria-label]="(l.url ? tr('Cambiar ') : tr('Subir ')) + l.label.toLowerCase()" [disabled]="busy()" (change)="pick(l.kind, $event)" />
                 </label>
               </span>
             </li>
@@ -168,6 +169,7 @@ const COLORS: readonly { readonly key: BrandColor; readonly label: string; reado
   `,
 })
 export class CompanyBrandComponent {
+  protected readonly tr = tr;
   protected readonly store = inject(SettingsStore);
   private readonly brand = inject(BrandService);
   private readonly toast = inject(ToastService);
@@ -177,14 +179,14 @@ export class CompanyBrandComponent {
   protected readonly colors = COLORS;
   /** Cifras de adorno de la vista previa. */
   protected readonly sample = [
-    { ink: 'suitcase', n: 3, label: 'llegadas' },
-    { ink: 'wrench', n: 2, label: 'incidencias' },
-    { ink: 'people', n: 4, label: 'en campo' },
+    { ink: 'suitcase', n: 3, label: tr('llegadas') },
+    { ink: 'wrench', n: 2, label: tr('incidencias') },
+    { ink: 'people', n: 4, label: tr('en campo') },
   ] as const;
   protected readonly busy = computed(() => this.store.busy() === 'brand');
   protected readonly logos = computed(() => [
-    { kind: 'wordmark' as const, label: 'Logo horizontal', hint: 'En la barra de arriba. Mejor en PNG con fondo transparente.', url: this.company().wordmark_url },
-    { kind: 'logo' as const, label: 'Logo cuadrado', hint: 'En el selector de empresa y en las invitaciones.', url: this.company().logo_url },
+    { kind: 'wordmark' as const, label: tr('Logo horizontal'), hint: tr('En la barra de arriba. Mejor en PNG con fondo transparente.'), url: this.company().wordmark_url },
+    { kind: 'logo' as const, label: tr('Logo cuadrado'), hint: tr('En el selector de empresa y en las invitaciones.'), url: this.company().logo_url },
   ]);
 
   private readonly saved = computed(() => this.company().brand ?? ARGOS_PALETTE);
@@ -200,7 +202,7 @@ export class CompanyBrandComponent {
     const out: Partial<Record<BrandColor, string>> = {};
     for (const { key } of COLORS) {
       const hex = normalizeHex(this.draft()[key]);
-      const issue = hex ? brandProblem(key, hex) : 'Escribe el color completo, por ejemplo #12304E.';
+      const issue = hex ? brandProblem(key, hex) : tr('Escribe el color completo, por ejemplo #12304E.');
       if (issue) out[key] = issue;
     }
     return out;
@@ -252,8 +254,8 @@ export class CompanyBrandComponent {
     const file = input.files?.[0];
     input.value = '';
     if (!file) return;
-    if (!LOGO_TYPES.includes(file.type)) this.toast.error('Sube el logo en PNG, JPG o WebP.');
-    else if (file.size > LOGO_MAX) this.toast.error('El logo debe pesar menos de 2 MB.');
+    if (!LOGO_TYPES.includes(file.type)) this.toast.error(tr('Sube el logo en PNG, JPG o WebP.'));
+    else if (file.size > LOGO_MAX) this.toast.error(tr('El logo debe pesar menos de 2 MB.'));
     else void this.store.uploadLogo(kind, file);
   }
 }

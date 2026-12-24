@@ -5,6 +5,7 @@ import { EvaluationDrawersComponent, EvaluationView } from '../evaluation-drawer
 import { ButtonComponent } from '../../../../shared/atoms/button/button.component';
 import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
 import { EmptyStateComponent } from '../../../../shared/molecules/empty-state/empty-state.component';
+import { tr } from '../../../../core/i18n/i18n';
 
 /** Evaluaciones de un colaborador en su ficha (W-D2), con "Evaluar". */
 @Component({
@@ -14,16 +15,16 @@ import { EmptyStateComponent } from '../../../../shared/molecules/empty-state/em
   providers: [EvaluationsStore],
   template: `
     @if (store.error(); as err) {
-      <div class="rounded-card border border-border-card bg-surface"><app-empty-state kind="error" title="No pudimos cargar" [message]="err" /></div>
+      <div class="rounded-card border border-border-card bg-surface"><app-empty-state kind="error" [title]="tr('No pudimos cargar')" [message]="err" /></div>
     } @else if (store.list(); as list) {
       @if (canEvaluateThis()) {
-        <div class="mb-4 flex justify-end"><app-button variant="secondary" size="sm" (pressed)="view.set({ kind: 'new', id: employeeId() })"><app-icon name="plus" [size]="15" /> Evaluar</app-button></div>
+        <div class="mb-4 flex justify-end"><app-button variant="secondary" size="sm" (pressed)="view.set({ kind: 'new', id: employeeId() })"><app-icon name="plus" [size]="15" /> {{ tr('Evaluar') }}</app-button></div>
       }
       @if (list.length) {
         <app-evaluation-list [evaluations]="list" [compact]="true" (opened)="view.set({ kind: 'detail', id: $event })" />
-        @if (store.next()) { <div class="mt-4 text-center"><app-button variant="tertiary" size="sm" [loading]="store.busy() === 'more'" (pressed)="store.more()">Ver más</app-button></div> }
+        @if (store.next()) { <div class="mt-4 text-center"><app-button variant="tertiary" size="sm" [loading]="store.busy() === 'more'" (pressed)="store.more()">{{ tr('Ver más') }}</app-button></div> }
       } @else {
-        <div class="rounded-card border border-border-card bg-surface"><app-empty-state kind="done" title="Sin evaluaciones" message="Aquí queda su historial, con el resultado de cada una." /></div>
+        <div class="rounded-card border border-border-card bg-surface"><app-empty-state kind="done" [title]="tr('Sin evaluaciones')" [message]="tr('Aquí queda su historial, con el resultado de cada una.')" /></div>
       }
     } @else {
       <div class="skeleton h-[220px] w-full !rounded-card"></div>
@@ -32,6 +33,7 @@ import { EmptyStateComponent } from '../../../../shared/molecules/empty-state/em
   `,
 })
 export class EmployeeEvaluationsComponent {
+  protected readonly tr = tr;
   protected readonly store = inject(EvaluationsStore);
   readonly employeeId = input.required<string>();
   protected readonly view = signal<EvaluationView | null>(null);

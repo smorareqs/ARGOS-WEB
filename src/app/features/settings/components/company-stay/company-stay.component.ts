@@ -6,6 +6,7 @@ import { FormFieldComponent } from '../../../../shared/molecules/form-field/form
 import { changedFields, durationLabel, stayLine } from '../../models/company';
 import { CompanySettings } from '../../services/settings-api.service';
 import { SettingsStore } from '../../store/settings.store';
+import { tr } from '../../../../core/i18n/i18n';
 
 const ALARMS = [0, 15, 30, 45, 60, 90, 120];
 
@@ -20,43 +21,43 @@ const ALARMS = [0, 15, 30, 45, 60, 90, 120];
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ButtonComponent, InkIconComponent, SelectComponent, FormFieldComponent],
   template: `
-    <section class="box surface-lead" aria-label="Horario de la estancia">
+    <section class="box surface-lead" [attr.aria-label]="tr('Horario de la estancia')">
       <div class="flex items-start justify-between gap-4">
         <div>
-          <h2 class="font-display text-[20px] font-semibold tracking-display text-primary">Horario de la estancia</h2>
-          <p class="mt-1 text-[13px] text-text-body">Va en cada reserva nueva; en una reserva puntual lo puedes cambiar.</p>
+          <h2 class="font-display text-[20px] font-semibold tracking-display text-primary">{{ tr('Horario de la estancia') }}</h2>
+          <p class="mt-1 text-[13px] text-text-body">{{ tr('Va en cada reserva nueva; en una reserva puntual lo puedes cambiar.') }}</p>
         </div>
-        @if (canEdit() && !editing()) { <app-button variant="tertiary" size="sm" (pressed)="edit()">Editar</app-button> }
+        @if (canEdit() && !editing()) { <app-button variant="tertiary" size="sm" (pressed)="edit()">{{ tr('Editar') }}</app-button> }
       </div>
 
       @let l = line();
       <div class="day" [class.is-bad]="l.gap <= 0" [style.--out.%]="l.out" [style.--in.%]="l.in" [style.--al.%]="l.alarmAt">
-        <div class="mark at-out"><b class="tabular">{{ checkout() }}</b><span>Salida</span></div>
-        <div class="mark at-in"><b class="tabular">{{ checkin() }}</b><span>Entrada</span></div>
+        <div class="mark at-out"><b class="tabular">{{ checkout() }}</b><span>{{ tr('Salida##estancia') }}</span></div>
+        <div class="mark at-in"><b class="tabular">{{ checkin() }}</b><span>{{ tr('Entrada##estancia') }}</span></div>
         <div class="band">
           <i class="stay is-before"></i>
           <div class="clean group">
             @if (l.gap > 0) {
               <app-ink-icon name="broom" [size]="34" />
-              <span><b>{{ duration(l.gap) }}</b>&ngsp;<span class="tail">para limpiar</span></span>
+              <span><b>{{ duration(l.gap) }}</b>&ngsp;<span class="tail">{{ tr('para limpiar') }}</span></span>
             }
           </div>
           <i class="stay is-after"></i>
         </div>
         @if (l.alarm) {
-          <div class="alarm"><i></i><span><b class="tabular">{{ l.alarm }}</b> aviso a seguridad</span></div>
+          <div class="alarm"><i></i><span><b class="tabular">{{ l.alarm }}</b> {{ tr('aviso a seguridad') }}</span></div>
         }
       </div>
-      @if (l.gap <= 0) { <p class="mt-3 text-[13px] font-bold text-warning" role="status">La entrada debe ser después de la salida: así no queda tiempo para limpiar.</p> }
+      @if (l.gap <= 0) { <p class="mt-3 text-[13px] font-bold text-warning" role="status">{{ tr('La entrada debe ser después de la salida: así no queda tiempo para limpiar.') }}</p> }
 
       @if (editing()) {
         <form class="form" novalidate (submit)="$event.preventDefault(); save()" (keydown.escape)="editing.set(false)">
-          <app-form-field label="Salida" for="st-out" [error]="error('checkout_time')"><input id="st-out" type="time" class="field-native tabular !h-11" [value]="fOut()" (input)="fOut.set($any($event.target).value)" /></app-form-field>
-          <app-form-field label="Entrada" for="st-in" [error]="error('checkin_time')"><input id="st-in" type="time" class="field-native tabular !h-11" [value]="fIn()" (input)="fIn.set($any($event.target).value)" /></app-form-field>
-          <app-form-field label="Aviso a seguridad" for="st-al" [error]="error('checkout_alarm_minutes')"><app-select selectId="st-al" [compact]="true" [options]="alarms()" [(value)]="fAlarm" ariaLabel="Aviso a seguridad" /></app-form-field>
+          <app-form-field [label]="tr('Salida##estancia')" for="st-out" [error]="error('checkout_time')"><input id="st-out" type="time" class="field-native tabular !h-11" [value]="fOut()" (input)="fOut.set($any($event.target).value)" /></app-form-field>
+          <app-form-field [label]="tr('Entrada##estancia')" for="st-in" [error]="error('checkin_time')"><input id="st-in" type="time" class="field-native tabular !h-11" [value]="fIn()" (input)="fIn.set($any($event.target).value)" /></app-form-field>
+          <app-form-field [label]="tr('Aviso a seguridad')" for="st-al" [error]="error('checkout_alarm_minutes')"><app-select selectId="st-al" [compact]="true" [options]="alarms()" [(value)]="fAlarm" [ariaLabel]="tr('Aviso a seguridad')" /></app-form-field>
           <div class="flex items-end gap-2">
-            <app-button type="submit" [disabled]="!ready()" [loading]="store.busy() === 'company'">Guardar</app-button>
-            <app-button variant="ghost" (pressed)="editing.set(false)">Cancelar</app-button>
+            <app-button type="submit" [disabled]="!ready()" [loading]="store.busy() === 'company'">{{ tr('Guardar') }}</app-button>
+            <app-button variant="ghost" (pressed)="editing.set(false)">{{ tr('Cancelar') }}</app-button>
           </div>
         </form>
       }
@@ -96,6 +97,7 @@ const ALARMS = [0, 15, 30, 45, 60, 90, 120];
   `,
 })
 export class CompanyStayComponent {
+  protected readonly tr = tr;
   protected readonly store = inject(SettingsStore);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
@@ -118,7 +120,7 @@ export class CompanyStayComponent {
   protected readonly alarms = computed(() =>
     [...new Set([...ALARMS, this.company().checkout_alarm_minutes])]
       .sort((a, b) => a - b)
-      .map((m) => ({ value: String(m), label: m ? `${durationLabel(m)} antes` : 'Solo a la hora de salida' })),
+      .map((m) => ({ value: String(m), label: m ? tr('{0} antes', durationLabel(m)) : tr('Solo a la hora de salida') })),
   );
   private readonly changes = computed(() =>
     changedFields(this.company(), { checkout_time: this.fOut(), checkin_time: this.fIn(), checkout_alarm_minutes: Number(this.fAlarm()) }),

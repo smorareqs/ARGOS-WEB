@@ -17,17 +17,18 @@ import { plural } from '../../../../shared/utils/plural';
 import { PERMISSION_GROUPS, PermissionGroup, roleSummary } from '../../models/permission-labels';
 import { RoleDef } from '../../services/settings-api.service';
 import { SettingsStore } from '../../store/settings.store';
+import { tr } from '../../../../core/i18n/i18n';
 
 /** Para qué es cada rol del sistema, en una línea. El orden es el de la lista. */
 const ABOUT: Partial<Record<RoleKey, string>> = {
-  admin: 'Maneja la empresa completa: la operación, el equipo y la configuración.',
-  supervisor: 'Dirige la operación del día. No cambia la configuración ni ve la nómina.',
-  housekeeper: 'Organiza las limpiezas, valida el trabajo y arma los turnos de su área.',
-  maintenance_lead: 'Recibe las incidencias, las asigna y cuida los equipos.',
-  cleaner: 'Hace desde la app las limpiezas que le asignan.',
-  maintenance: 'Resuelve desde la app las incidencias que le asignan.',
-  security: 'Ve quién entra y quién sale, y atiende los avisos de salida.',
-  owner: 'Consulta sus propiedades, sus reservas y sus números.',
+  admin: tr('Maneja la empresa completa: la operación, el equipo y la configuración.'),
+  supervisor: tr('Dirige la operación del día. No cambia la configuración ni ve la nómina.'),
+  housekeeper: tr('Organiza las limpiezas, valida el trabajo y arma los turnos de su área.'),
+  maintenance_lead: tr('Recibe las incidencias, las asigna y cuida los equipos.'),
+  cleaner: tr('Hace desde la app las limpiezas que le asignan.'),
+  maintenance: tr('Resuelve desde la app las incidencias que le asignan.'),
+  security: tr('Ve quién entra y quién sale, y atiende los avisos de salida.'),
+  owner: tr('Consulta sus propiedades, sus reservas y sus números.'),
 };
 
 /**
@@ -54,24 +55,24 @@ const ABOUT: Partial<Record<RoleKey, string>> = {
   template: `
     <div class="grid grid-cols-1 gap-5 lg:grid-cols-[250px_minmax(0,1fr)] lg:gap-10">
       <div class="lg:hidden">
-        <app-select [options]="roleOptions()" [value]="roleKey()" (valueChange)="pick($event)" ariaLabel="Rol" />
+        <app-select [options]="roleOptions()" [value]="roleKey()" (valueChange)="pick($event)" [ariaLabel]="tr('Rol')" />
       </div>
-      <nav class="hidden lg:block" aria-label="Roles">
+      <nav class="hidden lg:block" [attr.aria-label]="tr('Roles')">
         @for (r of systemRoles(); track r.id) {
           <button type="button" class="role" [class.is-on]="r.key === roleKey()" [attr.aria-current]="r.key === roleKey() || null" (click)="pick(r.key)">
             <span class="min-w-0 flex-1 truncate">{{ r.name }}</span><span class="n tabular" [attr.aria-label]="people(r.members)">{{ r.members || '' }}</span>
           </button>
         }
-        <h3 class="mb-1 mt-6 px-3 text-[13px] text-text-body">De tu empresa</h3>
+        <h3 class="mb-1 mt-6 px-3 text-[13px] text-text-body">{{ tr('De tu empresa') }}</h3>
         @for (r of customRoles(); track r.id) {
           <button type="button" class="role" [class.is-on]="r.key === roleKey()" [attr.aria-current]="r.key === roleKey() || null" (click)="pick(r.key)">
             <span class="min-w-0 flex-1 truncate">{{ r.name }}</span><span class="n tabular" [attr.aria-label]="people(r.members)">{{ r.members || '' }}</span>
           </button>
         }
         @if (canEdit()) {
-          <button type="button" class="role !text-action" (click)="openNew(null)"><app-icon name="plus" [size]="15" /> Nuevo rol</button>
+          <button type="button" class="role !text-action" (click)="openNew(null)"><app-icon name="plus" [size]="15" /> {{ tr('Nuevo rol') }}</button>
         } @else if (!customRoles().length) {
-          <p class="px-3 text-[13px] text-text-secondary">Ninguno todavía.</p>
+          <p class="px-3 text-[13px] text-text-secondary">{{ tr('Ninguno todavía.') }}</p>
         }
       </nav>
 
@@ -80,26 +81,26 @@ const ABOUT: Partial<Record<RoleKey, string>> = {
           <header class="flex flex-wrap items-start gap-x-6 gap-y-4">
             <div class="min-w-0 flex-1 basis-[300px]">
               @if (editing()) {
-                <app-form-field class="max-w-[420px]" label="Nombre" for="rp-name"><app-input inputId="rp-name" [compact]="true" [maxlength]="128" [(value)]="dName" /></app-form-field>
-                <div class="mt-4"><app-checkbox [(checked)]="dScoped">Solo ve sus propiedades asignadas o propias</app-checkbox></div>
+                <app-form-field class="max-w-[420px]" [label]="tr('Nombre')" for="rp-name"><app-input inputId="rp-name" [compact]="true" [maxlength]="128" [(value)]="dName" /></app-form-field>
+                <div class="mt-4"><app-checkbox [(checked)]="dScoped">{{ tr('Solo ve sus propiedades asignadas o propias') }}</app-checkbox></div>
               } @else {
                 <h2 class="font-display text-[24px] font-semibold leading-tight tracking-display text-primary">{{ r.name }}</h2>
                 <p class="mt-1.5 max-w-[60ch] text-[14px] leading-relaxed text-text-body">
-                  {{ about(r) }}@if (r.scoped) { Solo ve sus propiedades asignadas o propias.}
+                  {{ about(r) }}@if (r.scoped) { {{ tr('Solo ve sus propiedades asignadas o propias.') }}}
                 </p>
                 @if (r.members) {
-                  <a routerLink="/colaboradores" [queryParams]="{ rol: r.key }" class="link-action mt-2 inline-block">{{ r.members === 1 ? 'Ver a la persona' : 'Ver a las ' + r.members + ' personas' }} con este rol</a>
+                  <a routerLink="/colaboradores" [queryParams]="{ rol: r.key }" class="link-action mt-2 inline-block">{{ tr('{0} con este rol', r.members === 1 ? tr('Ver a la persona') : tr('Ver a las {0} personas', r.members)) }}</a>
                 }
               }
             </div>
             @if (canEdit() && !editing()) {
               <div class="flex flex-wrap gap-2">
                 @if (r.is_system) {
-                  <app-button variant="tertiary" size="sm" (pressed)="openNew(r)"><app-icon name="copy" [size]="15" /> Duplicar y ajustar</app-button>
+                  <app-button variant="tertiary" size="sm" (pressed)="openNew(r)"><app-icon name="copy" [size]="15" /> {{ tr('Duplicar y ajustar') }}</app-button>
                 } @else {
-                  <app-button variant="tertiary" size="sm" (pressed)="edit()">Editar rol</app-button>
+                  <app-button variant="tertiary" size="sm" (pressed)="edit()">{{ tr('Editar rol') }}</app-button>
                   @if (!r.members) {
-                    <app-button variant="ghost" size="sm" [loading]="store.busy() === 'delete-role'" (pressed)="deleteRole(r)">Borrar</app-button>
+                    <app-button variant="ghost" size="sm" [loading]="store.busy() === 'delete-role'" (pressed)="deleteRole(r)">{{ tr('Borrar') }}</app-button>
                   }
                 }
               </div>
@@ -113,12 +114,12 @@ const ABOUT: Partial<Record<RoleKey, string>> = {
                   <legend class="sr-only">{{ g.module }}</legend>
                   <div class="mb-3 flex items-baseline justify-between gap-4 md:mb-0 md:block">
                     <span class="text-[14px] font-bold text-primary" aria-hidden="true">{{ g.module }}</span>
-                    <button type="button" class="link-action md:mt-1 md:block" [attr.aria-label]="(allOn(g) ? 'Quitar todo en ' : 'Marcar todo en ') + g.module" (click)="toggleGroup(g)">{{ allOn(g) ? 'Quitar todo' : 'Marcar todo' }}</button>
+                    <button type="button" class="link-action md:mt-1 md:block" [attr.aria-label]="(allOn(g) ? tr('Quitar todo en ') : tr('Marcar todo en ')) + g.module" (click)="toggleGroup(g)">{{ allOn(g) ? tr('Quitar todo') : tr('Marcar todo') }}</button>
                   </div>
                   <div class="grid grid-cols-1 content-start gap-x-6 gap-y-3 sm:grid-cols-2">
                     @for (p of g.items; track p.key) {
                       @let blocked = !grantable(p.key);
-                      <span class="flex items-center gap-1.5" [attr.title]="blocked ? 'No puedes dar un permiso que tú no tienes.' : null">
+                      <span class="flex items-center gap-1.5" [attr.title]="blocked ? tr('No puedes dar un permiso que tú no tienes.') : null">
                         <app-checkbox [checked]="draft().has(p.key)" [disabled]="blocked" (checkedChange)="toggle(p.key, $event)">{{ p.label }}</app-checkbox>
                         @if (blocked) { <app-icon name="lock" [size]="12" class="shrink-0 text-text-muted" /> }
                       </span>
@@ -128,57 +129,57 @@ const ABOUT: Partial<Record<RoleKey, string>> = {
               }
             </div>
             <footer class="save">
-              <span class="mr-auto text-[13px] text-text-body" role="status">{{ !draft().size ? 'Marca al menos un permiso.' : changes() ? plural(changes(), 'cambio', 'cambios') + ' sin guardar' : 'Sin cambios' }}</span>
-              <app-button variant="ghost" size="sm" (pressed)="editing.set(false)">Cancelar</app-button>
-              <app-button size="sm" [disabled]="!changes() || !draft().size || dName().trim().length < 2" [loading]="store.busy() === 'role'" (pressed)="saveRole(r)">Guardar</app-button>
+              <span class="mr-auto text-[13px] text-text-body" role="status">{{ !draft().size ? tr('Marca al menos un permiso.') : changes() ? tr('{0} sin guardar', plural(changes(), 'cambio', 'cambios')) : tr('Sin cambios') }}</span>
+              <app-button variant="ghost" size="sm" (pressed)="editing.set(false)">{{ tr('Cancelar') }}</app-button>
+              <app-button size="sm" [disabled]="!changes() || !draft().size || dName().trim().length < 2" [loading]="store.busy() === 'role'" (pressed)="saveRole(r)">{{ tr('Guardar') }}</app-button>
             </footer>
           } @else {
             @let s = summary();
             <dl class="mt-5">
               @if (s.full && !detail()) {
-                <div class="group-row"><dt class="text-[14px] font-bold text-primary">Acceso completo</dt><dd class="text-[14px] leading-relaxed text-text-body">{{ s.full }}</dd></div>
+                <div class="group-row"><dt class="text-[14px] font-bold text-primary">{{ tr('Acceso completo') }}</dt><dd class="text-[14px] leading-relaxed text-text-body">{{ s.full }}</dd></div>
               }
               @for (row of s.can; track row.module) {
                 <div class="group-row"><dt class="text-[14px] font-bold text-primary">{{ row.module }}</dt><dd class="text-[14px] leading-relaxed text-text-body">{{ row.text }}</dd></div>
               }
               @if (s.cannot) {
-                <div class="group-row"><dt class="text-[14px] text-text-secondary">Sin acceso</dt><dd class="text-[14px] leading-relaxed text-text-secondary">{{ s.cannot }}</dd></div>
+                <div class="group-row"><dt class="text-[14px] text-text-secondary">{{ tr('Sin acceso') }}</dt><dd class="text-[14px] leading-relaxed text-text-secondary">{{ s.cannot }}</dd></div>
               }
             </dl>
             @if (s.full) {
-              <button type="button" class="link-action mt-3" (click)="detail.set(!detail())">{{ detail() ? 'Ver resumen' : 'Ver cada permiso' }}</button>
+              <button type="button" class="link-action mt-3" (click)="detail.set(!detail())">{{ detail() ? tr('Ver resumen') : tr('Ver cada permiso') }}</button>
             }
           }
         </section>
       } @else {
-        <app-empty-state kind="search" title="Ese rol ya no existe" message="Elige otro de la lista." />
+        <app-empty-state kind="search" [title]="tr('Ese rol ya no existe')" [message]="tr('Elige otro de la lista.')" />
       }
     </div>
 
-    <app-drawer [open]="newOpen()" (openChange)="!$event && newOpen.set(false)" label="Nuevo rol" [width]="460">
+    <app-drawer [open]="newOpen()" (openChange)="!$event && newOpen.set(false)" [label]="tr('Nuevo rol')" [width]="460">
       @if (newOpen()) {
         <app-form-sheet
-          eyebrow="Roles y permisos"
-          title="Nuevo rol"
-          subtitle="Empieza con los permisos de otro y luego ajusta los que quieras."
+          [eyebrow]="tr('Roles y permisos')"
+          [title]="tr('Nuevo rol')"
+          [subtitle]="tr('Empieza con los permisos de otro y luego ajusta los que quieras.')"
           spot="roles"
-          submitLabel="Crear rol"
+          [submitLabel]="tr('Crear rol')"
           [saving]="store.busy() === 'create-role'"
           [error]="newError()"
           (submitted)="createRole()"
           (cancel)="newOpen.set(false)"
         >
-          <app-form-field label="Nombre" for="nr-name" [required]="true" [error]="newFields()['name'] ?? (newTried() && nName().trim().length < 2 ? 'Escribe un nombre de al menos 2 letras.' : null)">
-            <app-input inputId="nr-name" placeholder="Ej. Supervisor de noche" [(value)]="nName" />
+          <app-form-field [label]="tr('Nombre')" for="nr-name" [required]="true" [error]="newFields()['name'] ?? (newTried() && nName().trim().length < 2 ? tr('Escribe un nombre de al menos 2 letras.') : null)">
+            <app-input inputId="nr-name" [placeholder]="tr('Ej. Supervisor de noche')" [(value)]="nName" />
           </app-form-field>
-          <app-form-field label="Descripción" for="nr-desc" [optional]="true">
-            <app-input inputId="nr-desc" placeholder="Para qué sirve, en una línea" [(value)]="nDesc" />
+          <app-form-field [label]="tr('Descripción')" for="nr-desc" [optional]="true">
+            <app-input inputId="nr-desc" [placeholder]="tr('Para qué sirve, en una línea')" [(value)]="nDesc" />
           </app-form-field>
-          <app-form-field label="Empezar con los permisos de" [error]="newFields()['permissions'] ?? (newTried() && !nBase() ? 'Elige un rol de partida.' : null)">
-            <app-select [options]="roleOptions()" [(value)]="nBase" placeholder="Elige un rol" ariaLabel="Rol de partida" />
+          <app-form-field [label]="tr('Empezar con los permisos de')" [error]="newFields()['permissions'] ?? (newTried() && !nBase() ? tr('Elige un rol de partida.') : null)">
+            <app-select [options]="roleOptions()" [(value)]="nBase" [placeholder]="tr('Elige un rol')" [ariaLabel]="tr('Rol de partida')" />
           </app-form-field>
-          <app-checkbox [(checked)]="nScoped">Solo ve sus propiedades asignadas o propias</app-checkbox>
-          <p class="text-[12.5px] text-text-secondary">Solo se copian los permisos que tú también tienes.</p>
+          <app-checkbox [(checked)]="nScoped">{{ tr('Solo ve sus propiedades asignadas o propias') }}</app-checkbox>
+          <p class="text-[12.5px] text-text-secondary">{{ tr('Solo se copian los permisos que tú también tienes.') }}</p>
         </app-form-sheet>
       }
     </app-drawer>
@@ -200,6 +201,7 @@ const ABOUT: Partial<Record<RoleKey, string>> = {
   `,
 })
 export class RolesPanelComponent {
+  protected readonly tr = tr;
   protected readonly store = inject(SettingsStore);
   private readonly router = inject(Router);
   private readonly confirm = inject(ConfirmService);
@@ -264,8 +266,8 @@ export class RolesPanelComponent {
   }
 
   protected about(r: RoleDef): string {
-    if (r.is_system) return ABOUT[r.key as RoleKey] ?? 'Rol del sistema: lo mantiene ARGOS.';
-    return r.description ? r.description.replace(/([^.!?…])$/, '$1.') : 'Rol creado por tu empresa.';
+    if (r.is_system) return ABOUT[r.key as RoleKey] ?? tr('Rol del sistema: lo mantiene ARGOS.');
+    return r.description ? r.description.replace(/([^.!?…])$/, '$1.') : tr('Rol creado por tu empresa.');
   }
 
   protected pick(key: string): void {
@@ -313,9 +315,9 @@ export class RolesPanelComponent {
 
   protected async deleteRole(r: RoleDef): Promise<void> {
     const ok = await this.confirm.ask({
-      title: `¿Borrar el rol ${r.name}?`,
-      message: 'Nadie lo tiene asignado. Esta acción no se puede deshacer.',
-      confirmLabel: 'Borrar rol',
+      title: tr('¿Borrar el rol {0}?', r.name),
+      message: tr('Nadie lo tiene asignado. Esta acción no se puede deshacer.'),
+      confirmLabel: tr('Borrar rol'),
       tone: 'danger',
     });
     if (ok && (await this.store.deleteRole(r))) {
@@ -324,7 +326,7 @@ export class RolesPanelComponent {
   }
 
   protected openNew(base: RoleDef | null): void {
-    this.nName.set(base ? `${base.name} (copia)` : '');
+    this.nName.set(base ? tr('{0} (copia)', base.name) : '');
     this.nDesc.set('');
     this.nBase.set(base?.key ?? '');
     this.nScoped.set(base?.scoped ?? false);

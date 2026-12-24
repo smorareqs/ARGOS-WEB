@@ -1,3 +1,5 @@
+import { LOCALE, tr } from '../../../core/i18n/i18n';
+
 /**
  * Chat (W-M1, fase06.md §2). El módulo `chat` es de Persona B; la web espera
  * este contrato (documentado en avance.md "Para B") y mientras tanto usa el
@@ -48,9 +50,9 @@ export const CHAT_FILES = {
 export function attachmentProblem(f: File): string | null {
   const image = (CHAT_FILES.image.types as readonly string[]).includes(f.type);
   const video = (CHAT_FILES.video.types as readonly string[]).includes(f.type);
-  if (!image && !video) return `${f.name}: solo fotos (PNG, JPG, WebP) o videos (MP4, MOV, WebM).`;
-  if (image && f.size > CHAT_FILES.image.maxBytes) return `${f.name}: las fotos pueden pesar hasta 15 MB.`;
-  if (video && f.size > CHAT_FILES.video.maxBytes) return `${f.name}: los videos pueden pesar hasta 100 MB.`;
+  if (!image && !video) return tr('{0}: solo fotos (PNG, JPG, WebP) o videos (MP4, MOV, WebM).', f.name);
+  if (image && f.size > CHAT_FILES.image.maxBytes) return tr('{0}: las fotos pueden pesar hasta 15 MB.', f.name);
+  if (video && f.size > CHAT_FILES.video.maxBytes) return tr('{0}: los videos pueden pesar hasta 100 MB.', f.name);
   return null;
 }
 
@@ -92,11 +94,11 @@ export interface NewConversation {
 
 /** Respuestas rápidas de arranque (cada empresa las edita; se guardan en este navegador). */
 export const DEFAULT_REPLIES: readonly string[] = [
-  '¡Hola! Bienvenido. Cualquier cosa que necesites, escríbenos por aquí.',
-  'Tu check-in es desde las 15:00. Te esperamos.',
-  'Recuerda que el check-out es a las 11:00.',
-  'Ya va alguien en camino a revisarlo.',
-  'Gracias por avisar, lo resolvemos en seguida.',
+  tr('¡Hola! Bienvenido. Cualquier cosa que necesites, escríbenos por aquí.'),
+  tr('Tu check-in es desde las 15:00. Te esperamos.'),
+  tr('Recuerda que el check-out es a las 11:00.'),
+  tr('Ya va alguien en camino a revisarlo.'),
+  tr('Gracias por avisar, lo resolvemos en seguida.'),
 ];
 
 /** "Hoy", "Ayer" o la fecha, para separar los mensajes por día. */
@@ -105,7 +107,7 @@ export function dayLabel(iso: string, now = new Date()): string {
   const key = (x: Date) => `${x.getFullYear()}-${x.getMonth()}-${x.getDate()}`;
   const yesterday = new Date(now);
   yesterday.setDate(now.getDate() - 1);
-  if (key(d) === key(now)) return 'Hoy';
-  if (key(d) === key(yesterday)) return 'Ayer';
-  return d.toLocaleDateString('es-GT', { weekday: 'long', day: 'numeric', month: 'long' });
+  if (key(d) === key(now)) return tr('Hoy');
+  if (key(d) === key(yesterday)) return tr('Ayer');
+  return d.toLocaleDateString(LOCALE, { weekday: 'long', day: 'numeric', month: 'long' });
 }

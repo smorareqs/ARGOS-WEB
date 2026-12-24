@@ -10,6 +10,7 @@ import {
   ACTIVE_STATUSES, Asset, AssetDetail, AssetDraft, AssetPatch, AssignDraft, Assignable, Metrics, Plan, PlanDraft, PlanPatch,
   ResolveDraft, Schedule, ScheduleDraft, Ticket, TicketDetail, TicketDraft, TicketPatch, Vendor, VendorDraft, VendorPatch,
 } from '../models/maintenance.model';
+import { LOCALE, tr } from '../../../core/i18n/i18n';
 
 export type ScheduleMode = 'week' | 'month';
 
@@ -115,7 +116,7 @@ export class MaintenanceStore {
     if (!t) return false;
     this.upsertTicket(t);
     if (this.ticket()?.id === id) this.ticket.set(t);
-    this.toast.success(d.date ? `#${t.number} quedó para el ${new Date(`${d.date}T12:00:00`).toLocaleDateString('es-GT', { weekday: 'long', day: 'numeric', month: 'short' })}.` : `#${t.number} volvió a "Sin programar".`);
+    this.toast.success(d.date ? tr('#{0} quedó para el {1}.', t.number, new Date(`${d.date}T12:00:00`).toLocaleDateString(LOCALE, { weekday: 'long', day: 'numeric', month: 'short' })) : tr('#{0} volvió a "Sin programar".', t.number));
     void this.loadSchedule();
     return true;
   }
@@ -151,29 +152,29 @@ export class MaintenanceStore {
     const t = await this.save('create', () => this.api.createTicket(d));
     if (t) {
       this.upsertTicket(t);
-      this.toast.success(`Incidencia #${t.number} reportada.`);
+      this.toast.success(tr('Incidencia #{0} reportada.', t.number));
     }
     return t;
   }
 
   updateTicket(id: string, p: TicketPatch): Promise<boolean> {
-    return this.ticketStep(id, () => this.api.updateTicket(id, p), 'Incidencia actualizada.');
+    return this.ticketStep(id, () => this.api.updateTicket(id, p), tr('Incidencia actualizada.'));
   }
 
   assign(id: string, d: AssignDraft): Promise<boolean> {
-    return this.ticketStep(id, () => this.api.assign(id, d), 'Asignación guardada.');
+    return this.ticketStep(id, () => this.api.assign(id, d), tr('Asignación guardada.'));
   }
 
   start(id: string): Promise<boolean> {
-    return this.ticketStep(id, () => this.api.start(id), 'Incidencia en curso.');
+    return this.ticketStep(id, () => this.api.start(id), tr('Incidencia en curso.'));
   }
 
   resolve(id: string, d: ResolveDraft): Promise<boolean> {
-    return this.ticketStep(id, () => this.api.resolve(id, d), 'Incidencia resuelta.', true);
+    return this.ticketStep(id, () => this.api.resolve(id, d), tr('Incidencia resuelta.'), true);
   }
 
   act(id: string, action: TicketAction, reason?: string): Promise<boolean> {
-    const msg: Record<TicketAction, string> = { close: 'Incidencia cerrada.', reject: 'Incidencia rechazada.', reopen: 'Incidencia reabierta.' };
+    const msg: Record<TicketAction, string> = { close: tr('Incidencia cerrada.'), reject: tr('Incidencia rechazada.'), reopen: tr('Incidencia reabierta.') };
     return this.ticketStep(id, () => this.api.act(id, action, reason), msg[action]);
   }
 
@@ -231,7 +232,7 @@ export class MaintenanceStore {
     if (!a) return null;
     this.assets.update((list) => (list.some((x) => x.id === a.id) ? list.map((x) => (x.id === a.id ? a : x)) : [a, ...list]));
     if (this.asset()?.id === a.id) void this.openAsset(a.id);
-    this.toast.success(id ? 'Activo guardado.' : 'Activo dado de alta.');
+    this.toast.success(id ? tr('Activo guardado.') : tr('Activo dado de alta.'));
     return a;
   }
 
@@ -240,7 +241,7 @@ export class MaintenanceStore {
     try {
       await this.api.attachDocument(assetId, file);
       await this.openAsset(assetId);
-      this.toast.success('Documento adjunto.');
+      this.toast.success(tr('Documento adjunto.'));
     } catch (err) {
       this.toast.error(toApiError(err).detail);
     } finally {
@@ -252,7 +253,7 @@ export class MaintenanceStore {
     try {
       await this.api.removeDocument(assetId, fileId);
       await this.openAsset(assetId);
-      this.toast.success('Documento quitado.');
+      this.toast.success(tr('Documento quitado.'));
     } catch (err) {
       this.toast.error(toApiError(err).detail);
     }
@@ -263,7 +264,7 @@ export class MaintenanceStore {
     if (!p) return null;
     this.plans.update((list) => (list.some((x) => x.id === p.id) ? list.map((x) => (x.id === p.id ? p : x)) : [...list, p]));
     if (this.asset()?.id === assetId) void this.openAsset(assetId);
-    this.toast.success(planId ? 'Preventivo guardado.' : 'Preventivo creado.');
+    this.toast.success(planId ? tr('Preventivo guardado.') : tr('Preventivo creado.'));
     return p;
   }
 
@@ -273,7 +274,7 @@ export class MaintenanceStore {
     const v = await this.save('vendor', () => (id ? this.api.updateVendor(id, d) : this.api.createVendor(d as VendorDraft)));
     if (!v) return null;
     this.vendors.update((list) => (list.some((x) => x.id === v.id) ? list.map((x) => (x.id === v.id ? v : x)) : [...list, v]));
-    this.toast.success(id ? 'Proveedor guardado.' : 'Proveedor dado de alta.');
+    this.toast.success(id ? tr('Proveedor guardado.') : tr('Proveedor dado de alta.'));
     return v;
   }
 

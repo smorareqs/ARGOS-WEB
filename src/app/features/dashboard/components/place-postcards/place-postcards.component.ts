@@ -5,6 +5,7 @@ import { unitLabel } from '../../../../shared/molecules/unit-tile/unit-tile.comp
 import { settingOf } from '../../../properties/models/property.model';
 import { MapPin } from '../../models/dashboard.model';
 import { PIN_META } from '../properties-map/properties-map.component';
+import { tr } from '../../../../core/i18n/i18n';
 
 interface Card {
   readonly key: string;
@@ -27,7 +28,7 @@ interface Card {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ArchCoverComponent],
   template: `
-    <ul class="legend" aria-label="Estados de hoy">
+    <ul class="legend" [attr.aria-label]="tr('Estados de hoy')">
       @for (l of legend(); track l.status) {
         <li><i class="sw" [class]="'is-' + l.status"></i>{{ meta[l.status].label }} <b class="tabular">{{ l.count }}</b></li>
       }
@@ -88,6 +89,7 @@ interface Card {
   `,
 })
 export class PlacePostcardsComponent {
+  protected readonly tr = tr;
   readonly pins = input.required<readonly MapPin[]>();
   readonly open = output<MapPin>();
   protected readonly meta = PIN_META;
@@ -108,7 +110,7 @@ export class PlacePostcardsComponent {
         const zone = pins.find((p) => p.zone)?.zone ?? null;
         return {
           key: building || 'casas',
-          name: building || 'Casas',
+          name: building || tr('Casas'),
           kind: building ? 'tower' : 'house',
           setting: settingOf({ zone, building_name: building || null, type: building ? 'apartment' : 'house' }),
           units: pins

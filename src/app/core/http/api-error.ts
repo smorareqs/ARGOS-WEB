@@ -1,4 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
+import { tr } from '../i18n/i18n';
 
 /** Error de campo en un 422 (RFC 9457, como responde el backend Go). */
 export interface FieldError {
@@ -31,16 +32,16 @@ export function toApiError(err: unknown): ApiError {
   if (err instanceof ApiError) return err;
   if (err instanceof HttpErrorResponse) {
     if (err.status === 0) {
-      return new ApiError(0, 'No hay conexión con el servidor. Revisa tu red e intenta de nuevo.');
+      return new ApiError(0, tr('No hay conexión con el servidor. Revisa tu red e intenta de nuevo.'));
     }
     const body = (err.error ?? {}) as { detail?: string; errors?: FieldError[] };
     const retry = Number(err.headers?.get('Retry-After'));
     return new ApiError(
       err.status,
-      body.detail ?? 'Algo salió mal. Intenta de nuevo.',
+      body.detail ?? tr('Algo salió mal. Intenta de nuevo.'),
       body.errors ?? [],
       Number.isFinite(retry) && retry > 0 ? retry : null,
     );
   }
-  return new ApiError(500, 'Algo salió mal. Intenta de nuevo.');
+  return new ApiError(500, tr('Algo salió mal. Intenta de nuevo.'));
 }

@@ -14,6 +14,7 @@ import {
   TotpSetup,
 } from '../auth/auth.models';
 import { ROLE_NAMES } from '../auth/permissions';
+import { LANG } from '../i18n/i18n';
 import { ApiError } from '../http/api-error';
 import {
   DEMO_PASSWORD,
@@ -122,7 +123,7 @@ export class MockAuthApi extends AuthApi {
     const role = user.memberships.find((m) => m.tenantId === s.tenantId)!.role;
     return {
       user: { id: user.id, email: user.email, full_name: this.profile.get(user.id)?.full_name ?? user.fullName,
-        phone: this.profile.get(user.id)?.phone ?? null, totp_enabled: this.totpOn.get(user.id) ?? user.totp },
+        phone: this.profile.get(user.id)?.phone ?? null, totp_enabled: this.totpOn.get(user.id) ?? user.totp, language: LANG },
       tenant: {
         id: tenant.id,
         name: tenant.name,

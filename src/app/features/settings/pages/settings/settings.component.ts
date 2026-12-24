@@ -13,6 +13,7 @@ import { MODULES } from '../../components/company-modules/company-modules.compon
 import { CompanyPanelComponent } from '../../components/company-panel/company-panel.component';
 import { RolesPanelComponent } from '../../components/roles-panel/roles-panel.component';
 import { SettingsStore } from '../../store/settings.store';
+import { tr } from '../../../../core/i18n/i18n';
 
 /**
  * Screen · Configuración. Empresa (W-O1), Marca, Roles y permisos (W-O3),
@@ -36,13 +37,13 @@ import { SettingsStore } from '../../store/settings.store';
   ],
   providers: [SettingsStore],
   template: `
-    <app-page-header title="Configuración" [facts]="facts()">
-      <app-tabs headerTabs [options]="tabs" [value]="tab()" (valueChange)="go($event)" ariaLabel="Secciones de configuración" />
+    <app-page-header [title]="tr('Configuración')" [facts]="facts()">
+      <app-tabs headerTabs [options]="tabs" [value]="tab()" (valueChange)="go($event)" [ariaLabel]="tr('Secciones de configuración')" />
     </app-page-header>
-    <app-demo-data-note module="settings" label="Configuración" />
+    <app-demo-data-note module="settings" [label]="tr('Configuración')" />
 
     @if (store.error(); as err) {
-      <app-empty-state kind="error" title="No pudimos cargar la configuración" [message]="err" />
+      <app-empty-state kind="error" [title]="tr('No pudimos cargar la configuración')" [message]="err" />
     } @else if (store.company(); as c) {
       @switch (tab()) {
         @case ('empresa') { <app-company-panel [company]="c" [canEdit]="canEdit" [plan]="planFeatures()" /> }
@@ -60,6 +61,7 @@ import { SettingsStore } from '../../store/settings.store';
   `,
 })
 export class SettingsComponent {
+  protected readonly tr = tr;
   protected readonly store = inject(SettingsStore);
   private readonly router = inject(Router);
   private readonly session = inject(SessionStore);
@@ -71,11 +73,11 @@ export class SettingsComponent {
   protected readonly canEdit = this.session.can('tenant.settings');
   private readonly canBill = this.session.can('tenant.billing');
   protected readonly tabs = [
-    { value: 'empresa', label: 'Empresa' },
-    ...(this.canEdit ? [{ value: 'marca', label: 'Marca' }] : []),
-    { value: 'roles', label: 'Roles y permisos' },
-    ...(this.canEdit ? [{ value: 'integraciones', label: 'Integraciones' }] : []),
-    ...(this.canBill ? [{ value: 'facturacion', label: 'Facturación' }] : []),
+    { value: 'empresa', label: tr('Empresa') },
+    ...(this.canEdit ? [{ value: 'marca', label: tr('Marca') }] : []),
+    { value: 'roles', label: tr('Roles y permisos') },
+    ...(this.canEdit ? [{ value: 'integraciones', label: tr('Integraciones') }] : []),
+    ...(this.canBill ? [{ value: 'facturacion', label: tr('Facturación') }] : []),
   ];
 
   /** Lo que incluye el plan; null = sin permiso para verlo o sin dato. */
@@ -83,11 +85,11 @@ export class SettingsComponent {
 
   protected readonly facts = computed<HeaderFact[]>(() => {
     const c = this.store.company();
-    if (!c) return [{ label: 'Datos, marca y permisos de tu empresa' }];
+    if (!c) return [{ label: tr('Datos, marca y permisos de tu empresa') }];
     const on = MODULES.filter((m) => c.features[m.key]).length;
     return [
-      { value: `${on} de ${MODULES.length}`, label: 'módulos activos' },
-      { value: this.store.roles().length, label: 'roles' },
+      { value: tr('{0} de {1}', on, MODULES.length), label: tr('módulos activos') },
+      { value: this.store.roles().length, label: tr('roles') },
     ];
   });
 

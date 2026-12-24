@@ -23,9 +23,10 @@ import { InputComponent } from '../../../../shared/atoms/input/input.component';
 import { BadgeComponent } from '../../../../shared/atoms/badge/badge.component';
 import { addDays, dayKey, gtq, toDayKey } from '../../../../shared/utils/time';
 import { plural } from '../../../../shared/utils/plural';
+import { tr } from '../../../../core/i18n/i18n';
 
-const WD = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
-const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const WD = [tr('dom'), tr('lun'), tr('mar'), tr('mié'), tr('jue'), tr('vie'), tr('sáb')];
+const MONTHS = [tr('ene'), tr('feb'), tr('mar##mes'), tr('abr'), tr('may'), tr('jun'), tr('jul'), tr('ago'), tr('sep'), tr('oct'), tr('nov'), tr('dic')];
 
 /**
  * Reservas (W-H1 calendario de ocupación, W-H2 lista, W-H3 ficha, W-H4 nueva
@@ -44,26 +45,26 @@ const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', '
   ],
   providers: [ReservationsStore],
   template: `
-    <app-page-header title="Reservas" eyebrow="Operación" [subtitle]="store.loading() ? 'Cargando ocupación…' : subtitle()">
+    <app-page-header [title]="tr('Reservas')" [eyebrow]="tr('Operación')" [subtitle]="store.loading() ? tr('Cargando ocupación…') : subtitle()">
       @if (store.canManage()) {
-        <app-button variant="tertiary" [loading]="store.busy() === 'sync'" (pressed)="store.sync()"><app-icon name="refresh" [size]="16" /> Sincronizar iCal</app-button>
-        <app-button variant="primary" (pressed)="openCreate(null)"><app-icon name="plus" [size]="17" /> Nueva reserva</app-button>
+        <app-button variant="tertiary" [loading]="store.busy() === 'sync'" (pressed)="store.sync()"><app-icon name="refresh" [size]="16" /> {{ tr('Sincronizar iCal') }}</app-button>
+        <app-button variant="primary" (pressed)="openCreate(null)"><app-icon name="plus" [size]="17" /> {{ tr('Nueva reserva') }}</app-button>
       }
-      <app-tabs headerTabs [options]="tabs()" [value]="tab()" (valueChange)="go({ tab: $event === 'calendario' ? null : $event, estado: null })" ariaLabel="Secciones de reservas" />
+      <app-tabs headerTabs [options]="tabs()" [value]="tab()" (valueChange)="go({ tab: $event === 'calendario' ? null : $event, estado: null })" [ariaLabel]="tr('Secciones de reservas')" />
     </app-page-header>
-    <app-demo-data-note module="reservations" label="Reservas" />
+    <app-demo-data-note module="reservations" [label]="tr('Reservas')" />
 
     @if (store.error(); as err) {
       <div class="rounded-card border border-border-card bg-surface shadow-e1">
-        <app-empty-state kind="error" title="No pudimos cargar las reservas" [message]="err">
-          <app-button variant="secondary" (pressed)="store.load()"><app-icon name="refresh" [size]="16" /> Reintentar</app-button>
+        <app-empty-state kind="error" [title]="tr('No pudimos cargar las reservas')" [message]="err">
+          <app-button variant="secondary" (pressed)="store.load()"><app-icon name="refresh" [size]="16" /> {{ tr('Reintentar') }}</app-button>
         </app-empty-state>
       </div>
     } @else {
       @if ((store.today()?.incomplete ?? 0) > 0 && tab() !== 'lista') {
         <button type="button" class="reveal mb-5 flex w-full items-center gap-3 rounded-card border border-warning/30 bg-warning-soft px-4 py-3 text-left text-[13px] text-warning" (click)="go({ tab: 'lista', estado: 'incomplete' })">
           <app-icon name="alert-triangle" [size]="17" />
-          <span><b>{{ plural(store.today()!.incomplete, 'reserva importada', 'reservas importadas') }} sin datos del huésped.</b> Complétalas para confirmarlas y mandar las instrucciones.</span>
+          <span><b>{{ tr('{0} sin datos del huésped.', plural(store.today()!.incomplete, tr('reserva importada'), tr('reservas importadas'))) }}</b> {{ tr('Complétalas para confirmarlas y mandar las instrucciones.') }}</span>
           <app-icon name="arrow-right" [size]="16" class="ml-auto" />
         </button>
       }
@@ -72,31 +73,31 @@ const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', '
           @case ('calendario') {
             <div class="mb-4 flex flex-wrap items-center gap-3">
               <div class="flex items-center gap-1 rounded-field border border-border-card bg-surface p-1">
-                <app-button variant="icon" size="sm" ariaLabel="Semana anterior" (pressed)="shift(-7)"><app-icon name="chevron-left" [size]="17" /></app-button>
+                <app-button variant="icon" size="sm" [ariaLabel]="tr('Semana anterior')" (pressed)="shift(-7)"><app-icon name="chevron-left" [size]="17" /></app-button>
                 <span class="min-w-[150px] text-center text-[13px] font-bold text-primary">{{ asDate(days()[0].key) | date: 'd MMM' }} – {{ asDate(days()[days().length - 1].key) | date: 'd MMM' }}</span>
-                <app-button variant="icon" size="sm" ariaLabel="Semana siguiente" (pressed)="shift(7)"><app-icon name="chevron-right" [size]="17" /></app-button>
+                <app-button variant="icon" size="sm" [ariaLabel]="tr('Semana siguiente')" (pressed)="shift(7)"><app-icon name="chevron-right" [size]="17" /></app-button>
               </div>
-              @if (offset() !== 0) { <app-button variant="ghost" size="sm" (pressed)="go({ desde: null })">Hoy</app-button> }
+              @if (offset() !== 0) { <app-button variant="ghost" size="sm" (pressed)="go({ desde: null })">{{ tr('Hoy') }}</app-button> }
               <div class="ml-auto flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[12px] text-text-body">
                 @for (c of store.activeChannels(); track c.id) {
                   <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-[3px]" [style.background]="color(c.kind)"></span>{{ c.name }}</span>
                 }
-                <span class="flex items-center gap-1.5"><span class="pend-swatch h-2.5 w-4 rounded-[3px]"></span>Por confirmar</span>
+                <span class="flex items-center gap-1.5"><span class="pend-swatch h-2.5 w-4 rounded-[3px]"></span>{{ tr('Por confirmar') }}</span>
               </div>
             </div>
             @if (store.loading()) {
               <div class="skeleton h-[480px] w-full !rounded-card"></div>
             } @else if (!store.properties().length) {
-              <div class="rounded-card border border-border-card bg-surface shadow-e1"><app-empty-state kind="properties" title="Sin propiedades activas" message="Da de alta propiedades para ver su ocupación." /></div>
+              <div class="rounded-card border border-border-card bg-surface shadow-e1"><app-empty-state kind="properties" [title]="tr('Sin propiedades activas')" [message]="tr('Da de alta propiedades para ver su ocupación.')" /></div>
             } @else {
               <app-occupancy-calendar [days]="days()" [rows]="store.properties()" [reservations]="store.reservations()" (open)="go({ ver: $event.id })" (create)="openCreate($event)" />
-              <p class="mt-3 text-[12px] text-text-secondary">Pasa el cursor por una estancia para ver huésped y depósito.{{ store.canManage() ? ' Arrastra sobre días libres de una propiedad para crear una reserva directa.' : '' }}</p>
+              <p class="mt-3 text-[12px] text-text-secondary">{{ tr('Pasa el cursor por una estancia para ver huésped y depósito.{0}', store.canManage() ? tr(' Arrastra sobre días libres de una propiedad para crear una reserva directa.') : '') }}</p>
             }
           }
           @case ('lista') {
             <div class="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center">
-              <app-input class="min-w-0 lg:w-[300px]" type="search" icon="search" [compact]="true" placeholder="Código, huésped o propiedad" ariaLabel="Buscar reservas" [(value)]="search" />
-              <app-filter-chips [options]="statusChips()" [value]="estado() ?? 'upcoming'" (valueChange)="go({ estado: $event === 'upcoming' ? null : $event })" ariaLabel="Estado" />
+              <app-input class="min-w-0 lg:w-[300px]" type="search" icon="search" [compact]="true" [placeholder]="tr('Código, huésped o propiedad')" [ariaLabel]="tr('Buscar reservas')" [(value)]="search" />
+              <app-filter-chips [options]="statusChips()" [value]="estado() ?? 'upcoming'" (valueChange)="go({ estado: $event === 'upcoming' ? null : $event })" [ariaLabel]="tr('Estado')" />
             </div>
             <app-data-table [columns]="cols" [rows]="list()" [rowKey]="key" [loading]="store.loading()" [activeKey]="ver() ?? null" (rowClick)="go({ ver: $event.id })">
               <ng-template appCell="guest" let-r>
@@ -109,10 +110,10 @@ const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', '
                 </div>
               </ng-template>
               <ng-template appCell="property" let-r><span class="font-mono text-[12px] font-bold text-primary">{{ r.property_code }}</span></ng-template>
-              <ng-template appCell="dates" let-r><span class="tabular whitespace-nowrap">{{ asDate(r.check_in_date) | date: 'd MMM' }} → {{ asDate(r.check_out_date) | date: 'd MMM' }}</span> <span class="text-text-secondary">· {{ r.nights }} n</span></ng-template>
+              <ng-template appCell="dates" let-r><span class="tabular whitespace-nowrap">{{ asDate(r.check_in_date) | date: 'd MMM' }} → {{ asDate(r.check_out_date) | date: 'd MMM' }}</span> <span class="text-text-secondary">{{ tr('· {0} n', r.nights) }}</span></ng-template>
               <ng-template appCell="status" let-r>
                 @if (r.incomplete) {
-                  <app-badge tone="warning" size="sm" icon="alert-triangle">Completar</app-badge>
+                  <app-badge tone="warning" size="sm" icon="alert-triangle">{{ tr('Completar') }}</app-badge>
                 } @else {
                   <app-badge [tone]="st(r).tone" size="sm">{{ st(r).label }}</app-badge>
                 }
@@ -125,13 +126,13 @@ const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', '
           @case ('huespedes') { <app-guests-panel [active]="huesped() ?? null" (opened)="go({ huesped: $event })" /> }
           @default {
             <app-channels-panel (editChannel)="go({ canal: $event.id })" (newFeed)="go({ calendario: 'nuevo' })" (editFeed)="go({ calendario: $event.id })" />
-            @if (store.canManage()) { <app-button class="mt-4 block" variant="secondary" size="sm" (pressed)="go({ canal: 'nuevo' })"><app-icon name="plus" [size]="15" /> Nuevo canal</app-button> }
+            @if (store.canManage()) { <app-button class="mt-4 block" variant="secondary" size="sm" (pressed)="go({ canal: 'nuevo' })"><app-icon name="plus" [size]="15" /> {{ tr('Nuevo canal') }}</app-button> }
           }
         }
       </div>
     }
 
-    <app-drawer [open]="!!ver()" (openChange)="!$event && go({ ver: null })" label="Reserva" [width]="560">
+    <app-drawer [open]="!!ver()" (openChange)="!$event && go({ ver: null })" [label]="tr('Reserva')" [width]="560">
       @if (store.detail(); as r) {
         <app-reservation-detail [reservation]="r" (edit)="go({ editar: r.id })" />
         @if (actions().length) {
@@ -146,7 +147,7 @@ const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', '
       }
     </app-drawer>
 
-    <app-drawer [open]="creating() || !!editar()" (openChange)="!$event && go({ nueva: null, editar: null })" [label]="editar() ? 'Editar reserva' : 'Nueva reserva'" [width]="540">
+    <app-drawer [open]="creating() || !!editar()" (openChange)="!$event && go({ nueva: null, editar: null })" [label]="editar() ? tr('Editar reserva') : tr('Nueva reserva')" [width]="540">
       @if (creating()) {
         <app-reservation-form [preset]="preset()" (saved)="go({ nueva: null, ver: $event })" (cancel)="go({ nueva: null })" />
       } @else if (editar() && store.detail()?.id === editar()) {
@@ -154,19 +155,19 @@ const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', '
       }
     </app-drawer>
 
-    <app-drawer [open]="!!huesped()" (openChange)="!$event && go({ huesped: null })" label="Huésped" [width]="500">
+    <app-drawer [open]="!!huesped()" (openChange)="!$event && go({ huesped: null })" [label]="tr('Huésped')" [width]="500">
       @if (store.guestDetail(); as g) {
         <app-guest-detail [guest]="g" (openReservation)="go({ huesped: null, tab: 'lista', ver: $event })" />
       }
     </app-drawer>
 
-    <app-drawer [open]="!!canal()" (openChange)="!$event && go({ canal: null })" label="Canal" [width]="480">
+    <app-drawer [open]="!!canal()" (openChange)="!$event && go({ canal: null })" [label]="tr('Canal')" [width]="480">
       @if (canal()) {
         <app-channel-form [channel]="channelToEdit()" (saved)="go({ canal: null })" (cancel)="go({ canal: null })" />
       }
     </app-drawer>
 
-    <app-drawer [open]="!!calendario()" (openChange)="!$event && go({ calendario: null })" label="Calendario iCal" [width]="480">
+    <app-drawer [open]="!!calendario()" (openChange)="!$event && go({ calendario: null })" [label]="tr('Calendario iCal')" [width]="480">
       @if (calendario()) {
         <app-feed-form [feed]="feedToEdit()" (saved)="go({ calendario: null })" (cancel)="go({ calendario: null })" />
       }
@@ -177,6 +178,7 @@ const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', '
   `,
 })
 export class ReservationsComponent {
+  protected readonly tr = tr;
   protected readonly store = inject(ReservationsStore);
   private readonly router = inject(Router);
   private readonly confirm = inject(ConfirmService);
@@ -205,14 +207,14 @@ export class ReservationsComponent {
 
   protected readonly subtitle = computed(() => {
     const t = this.store.today();
-    if (!t) return 'Ocupación, huéspedes y canales.';
-    return `Hoy: ${plural(t.arrivals, 'llegada', 'llegadas')} · ${plural(t.departures, 'salida', 'salidas')} · ${plural(t.in_house, 'estancia', 'estancias')} en curso`;
+    if (!t) return tr('Ocupación, huéspedes y canales.');
+    return tr('Hoy: {0} · {1} · {2} en curso', plural(t.arrivals, 'llegada', 'llegadas'), plural(t.departures, 'salida', 'salidas'), plural(t.in_house, 'estancia', 'estancias'));
   });
   protected readonly tabs = computed(() => [
-    { value: 'calendario', label: 'Calendario' },
-    { value: 'lista', label: 'Reservas', count: this.store.today()?.incomplete || null, attention: true },
-    ...(this.store.canGuests() ? [{ value: 'huespedes', label: 'Huéspedes' }] : []),
-    ...(this.store.canManage() ? [{ value: 'canales', label: 'Canales e iCal', count: this.store.badFeeds() || null, attention: true }] : []),
+    { value: 'calendario', label: tr('Calendario') },
+    { value: 'lista', label: tr('Reservas'), count: this.store.today()?.incomplete || null, attention: true },
+    ...(this.store.canGuests() ? [{ value: 'huespedes', label: tr('Huéspedes') }] : []),
+    ...(this.store.canManage() ? [{ value: 'canales', label: tr('Canales e iCal'), count: this.store.badFeeds() || null, attention: true }] : []),
   ]);
 
   /** Días visibles: 24 como mínimo y más si la pantalla es ancha (46 px por día + 180 de la columna de propiedad). */
@@ -231,11 +233,11 @@ export class ReservationsComponent {
     const all = this.store.reservations();
     const c = (fn: (r: Reservation) => boolean) => all.filter(fn).length;
     return [
-      { value: 'upcoming', label: 'Próximas', count: c((r) => this.upcoming(r)) },
-      { value: 'incomplete', label: 'Por completar', count: c((r) => r.incomplete), dot: 'var(--color-warning)' },
-      { value: 'checked_in', label: 'En casa', count: c((r) => r.status === 'checked_in') },
-      { value: 'past', label: 'Pasadas', count: c((r) => r.status === 'checked_out' || (isLive(r) && r.check_out_date < this.today)) },
-      { value: 'cancelled', label: 'Canceladas', count: c((r) => !isLive(r)) },
+      { value: 'upcoming', label: tr('Próximas'), count: c((r) => this.upcoming(r)) },
+      { value: 'incomplete', label: tr('Por completar'), count: c((r) => r.incomplete), dot: 'var(--color-warning)' },
+      { value: 'checked_in', label: tr('En casa'), count: c((r) => r.status === 'checked_in') },
+      { value: 'past', label: tr('Pasadas'), count: c((r) => r.status === 'checked_out' || (isLive(r) && r.check_out_date < this.today)) },
+      { value: 'cancelled', label: tr('Canceladas'), count: c((r) => !isLive(r)) },
     ];
   });
 
@@ -259,11 +261,11 @@ export class ReservationsComponent {
   });
 
   protected readonly cols: TableColumn<Reservation>[] = [
-    { key: 'guest', label: 'Huésped', sortable: true, value: (r) => r.guest_name ?? '' },
-    { key: 'property', label: 'Propiedad', sortable: true, priority: 'md', width: '110px', value: (r) => r.property_code },
-    { key: 'dates', label: 'Fechas', sortable: true, value: (r) => r.check_in_date },
-    { key: 'status', label: 'Estado', sortable: true, width: '140px', value: (r) => r.status },
-    { key: 'deposit', label: 'Depósito', align: 'right', priority: 'lg', width: '130px', value: (r) => r.deposit_amount ?? 0 },
+    { key: 'guest', label: tr('Huésped'), sortable: true, value: (r) => r.guest_name ?? '' },
+    { key: 'property', label: tr('Propiedad'), sortable: true, priority: 'md', width: '110px', value: (r) => r.property_code },
+    { key: 'dates', label: tr('Fechas'), sortable: true, value: (r) => r.check_in_date },
+    { key: 'status', label: tr('Estado'), sortable: true, width: '140px', value: (r) => r.status },
+    { key: 'deposit', label: tr('Depósito'), align: 'right', priority: 'lg', width: '130px', value: (r) => r.deposit_amount ?? 0 },
   ];
 
   protected readonly creating = computed(() => this.nueva() !== undefined);
@@ -276,12 +278,12 @@ export class ReservationsComponent {
     if (!r) return [];
     const out: { key: string; label: string; variant: 'primary' | 'secondary' | 'tertiary' | 'ghost' }[] = [];
     const arrived = r.check_in_date <= this.today;
-    if (this.store.canManage() && (r.status === 'pending' || r.status === 'confirmed')) out.push({ key: 'cancel', label: 'Cancelar', variant: 'ghost' });
-    if (this.store.canManage() && r.status === 'confirmed' && arrived) out.push({ key: 'no-show', label: 'No llegó', variant: 'ghost' });
-    if (this.store.canManage() && (r.status === 'confirmed' || r.status === 'checked_in') && r.guest_email) out.push({ key: 'resend', label: 'Reenviar correo', variant: 'tertiary' });
-    if (this.store.canManage() && r.status === 'pending') out.push({ key: 'confirm', label: 'Confirmar', variant: 'primary' });
-    if (this.store.canCheckin() && r.status === 'confirmed' && arrived) out.push({ key: 'check-in', label: 'Registrar check-in', variant: 'primary' });
-    if (this.store.canCheckin() && r.status === 'checked_in') out.push({ key: 'check-out', label: 'Registrar check-out', variant: 'primary' });
+    if (this.store.canManage() && (r.status === 'pending' || r.status === 'confirmed')) out.push({ key: 'cancel', label: tr('Cancelar'), variant: 'ghost' });
+    if (this.store.canManage() && r.status === 'confirmed' && arrived) out.push({ key: 'no-show', label: tr('No llegó'), variant: 'ghost' });
+    if (this.store.canManage() && (r.status === 'confirmed' || r.status === 'checked_in') && r.guest_email) out.push({ key: 'resend', label: tr('Reenviar correo'), variant: 'tertiary' });
+    if (this.store.canManage() && r.status === 'pending') out.push({ key: 'confirm', label: tr('Confirmar'), variant: 'primary' });
+    if (this.store.canCheckin() && r.status === 'confirmed' && arrived) out.push({ key: 'check-in', label: tr('Registrar check-in'), variant: 'primary' });
+    if (this.store.canCheckin() && r.status === 'checked_in') out.push({ key: 'check-out', label: tr('Registrar check-out'), variant: 'primary' });
     return out;
   });
 
@@ -354,13 +356,13 @@ export class ReservationsComponent {
   private async confirmIt(): Promise<void> {
     const r = this.store.detail()!;
     if (!r.primary_guest_id) {
-      await this.confirm.ask({ title: 'Falta el huésped', message: 'Agrega al huésped principal en la pestaña Huéspedes y vuelve a confirmar.', confirmLabel: 'Entendido' });
+      await this.confirm.ask({ title: tr('Falta el huésped'), message: tr('Agrega al huésped principal en la pestaña Huéspedes y vuelve a confirmar.'), confirmLabel: tr('Entendido') });
       return;
     }
     const ok = await this.confirm.ask({
-      title: `Confirmar ${r.code}`,
-      message: r.guest_email ? `Le enviamos a ${r.guest_name} el correo con fechas e instrucciones (${r.guest_email}).` : `${r.guest_name} no tiene correo: se confirma sin avisarle.`,
-      confirmLabel: 'Confirmar',
+      title: tr('Confirmar {0}', r.code),
+      message: r.guest_email ? tr('Le enviamos a {0} el correo con fechas e instrucciones ({1}).', r.guest_name, r.guest_email) : tr('{0} no tiene correo: se confirma sin avisarle.', r.guest_name),
+      confirmLabel: tr('Confirmar'),
     });
     if (ok) await this.store.confirm(r, true);
   }
@@ -368,17 +370,17 @@ export class ReservationsComponent {
   private async stop(action: 'cancel' | 'no-show'): Promise<void> {
     const r = this.store.detail()!;
     const reason = await this.confirm.askReason(action === 'cancel'
-      ? { title: `Cancelar ${r.code}`, message: `${guestLabel(r)} · ${r.property_code}. Se libera el calendario${r.status === 'confirmed' && r.guest_email ? ' y se avisa al huésped' : ''}.`, confirmLabel: 'Cancelar reserva', tone: 'danger', reasons: ['Lo pidió el huésped', 'Pago no recibido', 'Duplicada'] }
-      : { title: `${guestLabel(r)} no llegó`, message: 'Se libera el calendario desde hoy. Si dejó depósito, devuélvelo desde la ficha.', confirmLabel: 'Marcar no llegó', tone: 'danger', reasons: ['No llegó ni avisó', 'Avisó que no vendrá'] });
+      ? { title: tr('Cancelar {0}', r.code), message: tr('{0} · {1}. Se libera el calendario{2}.', guestLabel(r), r.property_code, r.status === 'confirmed' && r.guest_email ? tr(' y se avisa al huésped') : ''), confirmLabel: tr('Cancelar reserva'), tone: 'danger', reasons: [tr('Lo pidió el huésped'), tr('Pago no recibido'), tr('Duplicada')] }
+      : { title: tr('{0} no llegó', guestLabel(r)), message: tr('Se libera el calendario desde hoy. Si dejó depósito, devuélvelo desde la ficha.'), confirmLabel: tr('Marcar no llegó'), tone: 'danger', reasons: [tr('No llegó ni avisó'), tr('Avisó que no vendrá')] });
     if (reason) await this.store.stop(r, action, reason);
   }
 
   private async checkout(): Promise<void> {
     const r = this.store.detail()!;
     const ok = await this.confirm.ask({
-      title: 'Registrar check-out',
-      message: `${guestLabel(r)} deja ${r.property_name}.${r.deposit_amount ? ' Después registra la inspección de salida para devolver el depósito.' : ''}`,
-      confirmLabel: 'Registrar check-out',
+      title: tr('Registrar check-out'),
+      message: tr('{0} deja {1}.{2}', guestLabel(r), r.property_name, r.deposit_amount ? tr(' Después registra la inspección de salida para devolver el depósito.') : ''),
+      confirmLabel: tr('Registrar check-out'),
     });
     if (ok) await this.store.move(r, 'check-out');
   }

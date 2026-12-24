@@ -3,11 +3,12 @@ import { AuthApi } from '../auth/auth-api.service';
 import { MeResponse, Membership, SessionResponse, TenantMe } from '../auth/auth.models';
 import { FeatureFlag, Permission, RoleKey } from '../auth/permissions';
 import { TokenStorage } from '../auth/token-storage';
+import { tr } from '../i18n/i18n';
 
 export type SessionStatus = 'unknown' | 'authenticated' | 'anonymous';
 
 /** Nombre visible de la administración de ARGOS (sesión sin empresa). */
-export const PLATFORM_NAME = 'Administración ARGOS';
+export const PLATFORM_NAME = tr('Administración ARGOS');
 
 /** Usuario de la sesión activa, listo para la interfaz. */
 export interface SessionUser {
@@ -68,7 +69,7 @@ export class SessionStore {
       nombre: me.user.full_name,
       email: me.user.email,
       iniciales: initials(me.user.full_name),
-      rol: me.role?.name ?? 'Plataforma',
+      rol: me.role?.name ?? tr('Plataforma'),
       roleKey: me.role?.key ?? null,
       tenant: me.tenant?.name ?? PLATFORM_NAME,
       phone: me.user.phone ?? null,
@@ -169,7 +170,7 @@ export class SessionStore {
 
   private async select(target: { tenant_id: string } | { platform: true }): Promise<void> {
     const rt = TokenStorage.readRefresh();
-    if (!rt) throw new Error('Sin sesión');
+    if (!rt) throw new Error(tr('Sin sesión'));
     const res = await this.api.selectTenant({ ...target, refresh_token: rt });
     if (res.status !== 'authenticated') return;
     this._access.set(res.access_token);

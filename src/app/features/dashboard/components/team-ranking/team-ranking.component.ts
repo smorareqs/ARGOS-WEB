@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { AvatarComponent } from '../../../../shared/atoms/avatar/avatar.component';
 import { RankingRow } from '../../models/dashboard.model';
+import { tr } from '../../../../core/i18n/i18n';
 
 /**
  * Equipo de la semana en Inicio (segunda vuelta, 2026-12-07): las caras en
@@ -14,7 +15,7 @@ import { RankingRow } from '../../models/dashboard.model';
   template: `
     <ol class="team">
       @for (row of rows(); track row.name; let first = $first) {
-        <li class="person" [class.is-first]="first" [attr.aria-label]="row.name + ', ' + row.score + ' puntos'">
+        <li class="person" [class.is-first]="first" [attr.aria-label]="tr('{0}, {1} puntos', row.name, row.score)">
           <span class="face"><app-avatar [initials]="row.initials" [name]="row.name" [size]="52" tone="auto" /></span>
           <span class="name">{{ short(row.name) }}</span>
           <span class="score tabular">{{ row.score }}</span>
@@ -34,6 +35,7 @@ import { RankingRow } from '../../models/dashboard.model';
   `,
 })
 export class TeamRankingComponent {
+  protected readonly tr = tr;
   readonly rows = input.required<readonly RankingRow[]>();
 
   /** "María Ramos" → "María R." */

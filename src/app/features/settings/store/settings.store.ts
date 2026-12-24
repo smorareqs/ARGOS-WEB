@@ -5,6 +5,7 @@ import { ToastService } from '../../../core/services/toast.service';
 import { SessionStore } from '../../../core/store/session.store';
 import { plural } from '../../../shared/utils/plural';
 import { CompanyChanges, CompanySettings, LogoKind, RoleDef, RoleDraft, SettingsApi } from '../services/settings-api.service';
+import { tr } from '../../../core/i18n/i18n';
 
 /** Tienda de Configuración (W-O1, W-O3, W-O4). Vive con la pantalla. */
 @Injectable()
@@ -53,7 +54,7 @@ export class SettingsStore {
     try {
       const before = this._company();
       this._company.set(await this.api.saveCompany(changes));
-      this.toast.success('Cambios guardados.');
+      this.toast.success(tr('Cambios guardados.'));
       if (before?.name !== this._company()?.name) void this.session.reload();
       return true;
     } catch (err) {
@@ -68,17 +69,17 @@ export class SettingsStore {
 
   async uploadLogo(kind: LogoKind, file: File): Promise<void> {
     this._progress.set({ kind, pct: 0 });
-    await this.saveBrand('Logo actualizado.', () => this.api.uploadLogo(kind, file, (pct) => this._progress.set({ kind, pct })));
+    await this.saveBrand(tr('Logo actualizado.'), () => this.api.uploadLogo(kind, file, (pct) => this._progress.set({ kind, pct })));
     this._progress.set(null);
   }
 
   removeLogo(kind: LogoKind): Promise<boolean> {
-    return this.saveBrand('Quitamos el logo.', () => this.api.removeLogo(kind));
+    return this.saveBrand(tr('Quitamos el logo.'), () => this.api.removeLogo(kind));
   }
 
   /** Guarda los colores de la empresa; null vuelve a los de ARGOS. */
   savePalette(palette: BrandPalette | null): Promise<boolean> {
-    return this.saveBrand(palette ? 'Colores guardados. Tu equipo los verá al recargar.' : 'Volviste a los colores de ARGOS.', () =>
+    return this.saveBrand(palette ? tr('Colores guardados. Tu equipo los verá al recargar.') : tr('Volviste a los colores de ARGOS.'), () =>
       this.api.saveCompany(palette ? { brand: palette } : { remove_brand: true }),
     );
   }
@@ -105,7 +106,7 @@ export class SettingsStore {
     try {
       const r = await this.api.createRole(draft);
       this._roles.update((l) => [...l, r]);
-      this.toast.success(`Creaste el rol ${r.name}. Ajusta sus permisos y asígnalo desde Colaboradores.`);
+      this.toast.success(tr('Creaste el rol {0}. Ajusta sus permisos y asígnalo desde Colaboradores.', r.name));
       return r;
     } catch (err) {
       return toApiError(err);
@@ -121,8 +122,8 @@ export class SettingsStore {
       this._roles.update((l) => l.map((x) => (x.id === r.id ? r : x)));
       this.toast.success(
         r.members
-          ? `Guardamos ${r.name}. ${plural(r.members, 'persona verá', 'personas verán')} el cambio en su próxima acción.`
-          : `Guardamos ${r.name}.`,
+          ? tr('Guardamos {0}. {1} el cambio en su próxima acción.', r.name, plural(r.members, 'persona verá', 'personas verán'))
+          : tr('Guardamos {0}.', r.name),
       );
       return true;
     } catch (err) {
@@ -138,7 +139,7 @@ export class SettingsStore {
     try {
       await this.api.deleteRole(role.id);
       this._roles.update((l) => l.filter((x) => x.id !== role.id));
-      this.toast.show(`Borraste el rol ${role.name}.`);
+      this.toast.show(tr('Borraste el rol {0}.', role.name));
       return true;
     } catch (err) {
       this.toast.error(toApiError(err).detail);

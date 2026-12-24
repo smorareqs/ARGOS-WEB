@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
+import { LOCALE } from '../../../core/i18n/i18n';
 
 export interface ChartDatum {
   readonly label: string;
@@ -91,7 +92,7 @@ export class BarChartComponent {
   readonly horizontal = input<boolean>(false);
   readonly height = input<number>(200);
   readonly showHighlightValue = input<boolean>(true);
-  readonly format = input<(v: number) => string>((v) => v.toLocaleString('es-GT'));
+  readonly format = input<(v: number) => string>((v) => v.toLocaleString(LOCALE));
 
   protected readonly hover = signal<number | null>(null);
   private readonly max = computed(() => {

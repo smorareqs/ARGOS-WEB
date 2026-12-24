@@ -10,6 +10,7 @@ import { FormFieldComponent } from '../../../../shared/molecules/form-field/form
 import { AuthShellComponent } from '../../components/auth-shell/auth-shell.component';
 import { PasswordMeterComponent } from '../../components/password-meter/password-meter.component';
 import { passwordError, stripTokenFromUrl } from '../../utils/password';
+import { tr } from '../../../../core/i18n/i18n';
 
 type Step = 'form' | 'done' | 'invalid';
 
@@ -30,18 +31,18 @@ type Step = 'form' | 'done' | 'invalid';
             <div class="mb-5 flex h-12 w-12 items-center justify-center rounded-tile bg-info-soft text-primary">
               <app-icon name="lock" [size]="24" />
             </div>
-            <h1 class="font-display text-[32px] font-semibold leading-tight tracking-display text-primary">Crea una contraseña nueva</h1>
+            <h1 class="font-display text-[32px] font-semibold leading-tight tracking-display text-primary">{{ tr('Crea una contraseña nueva') }}</h1>
             <p class="mb-7 mt-2 text-[14px] leading-relaxed text-text-body">
-              Al guardarla cerramos tus sesiones abiertas en otros equipos y en la app.
+              {{ tr('Al guardarla cerramos tus sesiones abiertas en otros equipos y en la app.') }}
             </p>
 
-            <app-form-field label="Contraseña nueva" for="reset-password" [error]="passwordMsg()" class="mb-2">
+            <app-form-field [label]="tr('Contraseña nueva')" for="reset-password" [error]="passwordMsg()" class="mb-2">
               <app-input
                 type="password"
                 icon="lock"
                 inputId="reset-password"
                 autocomplete="new-password"
-                placeholder="Al menos 8 caracteres"
+                [placeholder]="tr('Al menos 8 caracteres')"
                 [invalid]="!!passwordMsg()"
                 [value]="password()"
                 (valueChange)="password.set($event)"
@@ -50,7 +51,7 @@ type Step = 'form' | 'done' | 'invalid';
             </app-form-field>
             <app-password-meter [value]="password()" class="mb-5" />
 
-            <app-form-field label="Repite la contraseña" for="reset-confirm" [error]="confirmMsg()" class="mb-6">
+            <app-form-field [label]="tr('Repite la contraseña')" for="reset-confirm" [error]="confirmMsg()" class="mb-6">
               <app-input
                 type="password"
                 icon="lock"
@@ -69,7 +70,7 @@ type Step = 'form' | 'done' | 'invalid';
               </p>
             }
             <app-button variant="primary" size="lg" type="submit" [full]="true" [loading]="saving()">
-              {{ saving() ? 'Guardando…' : 'Guardar contraseña' }}
+              {{ saving() ? tr('Guardando…') : tr('Guardar contraseña') }}
             </app-button>
           </form>
         }
@@ -78,11 +79,11 @@ type Step = 'form' | 'done' | 'invalid';
             <div class="mx-auto mb-6 flex h-[72px] w-[72px] items-center justify-center rounded-pill bg-success-soft text-success">
               <app-icon name="check" [size]="32" />
             </div>
-            <h1 class="font-display text-[32px] font-semibold leading-tight tracking-display text-primary">Listo, ya puedes entrar</h1>
+            <h1 class="font-display text-[32px] font-semibold leading-tight tracking-display text-primary">{{ tr('Listo, ya puedes entrar') }}</h1>
             <p class="mx-auto mb-8 mt-3 max-w-[340px] text-[14px] leading-relaxed text-text-body">
-              Tu contraseña cambió y cerramos las demás sesiones. Te enviamos un correo de aviso.
+              {{ tr('Tu contraseña cambió y cerramos las demás sesiones. Te enviamos un correo de aviso.') }}
             </p>
-            <app-button variant="primary" size="lg" [full]="true" (pressed)="router.navigateByUrl('/login')">Iniciar sesión</app-button>
+            <app-button variant="primary" size="lg" [full]="true" (pressed)="router.navigateByUrl('/login')">{{ tr('Iniciar sesión') }}</app-button>
           </div>
         }
         @case ('invalid') {
@@ -90,14 +91,14 @@ type Step = 'form' | 'done' | 'invalid';
             <div class="mx-auto mb-6 flex h-[72px] w-[72px] items-center justify-center rounded-pill bg-warning-soft text-warning">
               <app-icon name="clock" [size]="30" />
             </div>
-            <h1 class="font-display text-[32px] font-semibold leading-tight tracking-display text-primary">El enlace ya no sirve</h1>
+            <h1 class="font-display text-[32px] font-semibold leading-tight tracking-display text-primary">{{ tr('El enlace ya no sirve') }}</h1>
             <p class="mx-auto mb-8 mt-3 max-w-[340px] text-[14px] leading-relaxed text-text-body">
-              Los enlaces para restablecer la contraseña sirven una sola vez y vencen en 1 hora. Pide uno nuevo.
+              {{ tr('Los enlaces para restablecer la contraseña sirven una sola vez y vencen en 1 hora. Pide uno nuevo.') }}
             </p>
             <app-button variant="primary" size="lg" [full]="true" (pressed)="router.navigateByUrl('/login?recuperar=1')">
-              Pedir otro enlace
+              {{ tr('Pedir otro enlace') }}
             </app-button>
-            <a routerLink="/login" class="mt-4 inline-block text-[12.5px] font-bold text-text-secondary hover:text-primary">Volver a iniciar sesión</a>
+            <a routerLink="/login" class="mt-4 inline-block text-[12.5px] font-bold text-text-secondary hover:text-primary">{{ tr('Volver a iniciar sesión') }}</a>
           </div>
         }
       }
@@ -105,6 +106,7 @@ type Step = 'form' | 'done' | 'invalid';
   `,
 })
 export class ResetPasswordComponent {
+  protected readonly tr = tr;
   private readonly api = inject(AuthApi);
   private readonly session = inject(SessionStore);
   protected readonly router = inject(Router);
@@ -125,7 +127,7 @@ export class ResetPasswordComponent {
     () => this.serverField() ?? (this.touched() ? passwordError(this.password()) : null),
   );
   protected readonly confirmMsg = computed(() =>
-    this.touched() && this.confirm() !== this.password() ? 'Las dos contraseñas no coinciden.' : null,
+    this.touched() && this.confirm() !== this.password() ? tr('Las dos contraseñas no coinciden.') : null,
   );
 
   constructor() {

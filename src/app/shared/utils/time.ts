@@ -1,3 +1,5 @@
+import { LOCALE } from '../../core/i18n/i18n';
+
 /**
  * Utilidades de fecha y moneda del panel. Los días viajan como `AAAA-MM-DD`
  * en hora local (la del tenant), nunca como ISO UTC, para no saltar de día
@@ -43,5 +45,5 @@ export function hhmm(min: number): string {
 
 /** Quetzales con separador de miles y dos decimales (ux-ui.md §3.7). */
 export function gtq(amount: number, decimals = 2): string {
-  return `Q ${amount.toLocaleString('es-GT', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}`;
+  return `Q ${amount.toLocaleString(LOCALE, { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}`;
 }

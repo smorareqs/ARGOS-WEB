@@ -5,6 +5,7 @@ import { ApiError, toApiError } from '../../../core/http/api-error';
 import { addDays, toDayKey } from '../../../shared/utils/time';
 import { Assignable, ItineraryApi, PropertyOption } from '../services/itinerary-api.service';
 import { AREA_TYPES, QueueTask, Task, TaskDraft, TaskMove, TaskQueue, TaskStatus, TaskType, isLate } from '../models/task.model';
+import { tr } from '../../../core/i18n/i18n';
 
 /** Tienda del itinerario (W-E1–W-E4). Vive con la pantalla. */
 @Injectable()
@@ -98,7 +99,7 @@ export class ItineraryStore {
     try {
       const t = await this.api.create(draft);
       this.replace(t, true);
-      this.toast.success(`Tarea #${t.number} creada en ${t.property_code}.`);
+      this.toast.success(tr('Tarea #{0} creada en {1}.', t.number, t.property_code));
       return t;
     } catch (err) {
       this._saveError.set(toApiError(err));
@@ -116,9 +117,9 @@ export class ItineraryStore {
     try {
       const t = await this.api.move(task.id, move);
       this.replace(t, true);
-      this.toast.success(`Tarea #${t.number} actualizada.`, {
-        label: 'Deshacer',
-        run: () => void this.move(t, { date: before.date, assignee_id: before.assignee_id, reason: 'Deshacer cambio' }),
+      this.toast.success(tr('Tarea #{0} actualizada.', t.number), {
+        label: tr('Deshacer'),
+        run: () => void this.move(t, { date: before.date, assignee_id: before.assignee_id, reason: tr('Deshacer cambio') }),
       });
       return true;
     } catch (err) {
@@ -135,8 +136,8 @@ export class ItineraryStore {
     try {
       const t = await this.api.setStatus(task.id, status, note);
       this.replace(t, true);
-      const msg: Partial<Record<TaskStatus, string>> = { validated: 'validada', returned: 'devuelta', cancelled: 'cancelada' };
-      this.toast.success(`Tarea #${t.number} ${msg[status] ?? 'actualizada'}.`);
+      const msg: Partial<Record<TaskStatus, string>> = { validated: tr('validada'), returned: tr('devuelta'), cancelled: tr('cancelada') };
+      this.toast.success(tr('Tarea #{0} {1}.', t.number, msg[status] ?? tr('actualizada')));
       return true;
     } catch (err) {
       this.toast.error(toApiError(err).detail);
@@ -151,9 +152,9 @@ export class ItineraryStore {
     try {
       const { created } = await this.api.generateFromReservations(toDayKey(monday), toDayKey(addDays(monday, 13)));
       if (created === 0) {
-        this.toast.show('Todas las salidas de estas semanas ya tienen su limpieza.');
+        this.toast.show(tr('Todas las salidas de estas semanas ya tienen su limpieza.'));
       } else {
-        this.toast.success(`Se crearon ${created} limpiezas de salida sin asignar.`);
+        this.toast.success(tr('Se crearon {0} limpiezas de salida sin asignar.', created));
         await this.load(monday);
       }
     } catch (err) {
@@ -174,17 +175,17 @@ export class ItineraryStore {
   /** "Ya salió": la limpieza pasa a la fila de listas, en el orden en que salieron. */
   async checkOut(t: QueueTask): Promise<void> {
     if (!t.reservation) return;
-    await this.queueStep(t, () => this.api.checkOut(t.reservation!.id), `${t.property_code} lista para limpiar.`);
+    await this.queueStep(t, () => this.api.checkOut(t.reservation!.id), tr('{0} lista para limpiar.', t.property_code));
   }
 
   async markReady(t: QueueTask): Promise<void> {
-    await this.queueStep(t, () => this.api.ready(t.id), `${t.property_code} lista para limpiar.`);
+    await this.queueStep(t, () => this.api.ready(t.id), tr('{0} lista para limpiar.', t.property_code));
   }
 
   /** Asignación rápida desde la cola (mismo endpoint que mover, con motivo fijo). */
   async quickAssign(t: QueueTask, personId: string): Promise<void> {
-    const name = this._people().find((p) => p.id === personId)?.name ?? 'la persona';
-    await this.queueStep(t, () => this.api.move(t.id, { assignee_id: personId, reason: 'Asignada desde la cola de hoy' }), `${t.property_code} queda con ${name}.`);
+    const name = this._people().find((p) => p.id === personId)?.name ?? tr('la persona');
+    await this.queueStep(t, () => this.api.move(t.id, { assignee_id: personId, reason: tr('Asignada desde la cola de hoy') }), tr('{0} queda con {1}.', t.property_code, name));
   }
 
   private async queueStep(t: QueueTask, run: () => Promise<unknown>, done: string): Promise<void> {

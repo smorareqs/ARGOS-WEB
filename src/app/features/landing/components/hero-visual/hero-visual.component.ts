@@ -5,6 +5,7 @@ import { InViewDirective } from '../../../../shared/directives/in-view.directive
 import { AvatarComponent } from '../../../../shared/atoms/avatar/avatar.component';
 import { SpotIconComponent } from '../../../../shared/atoms/spot-icon/spot-icon.component';
 import { PHOTOS } from '../../../../shared/media/photos';
+import { tr } from '../../../../core/i18n/i18n';
 
 /**
  * Visual del hero: una propiedad real con dos piezas de la interfaz de ARGOS
@@ -29,11 +30,11 @@ import { PHOTOS } from '../../../../shared/media/photos';
         <div class="flex items-center gap-3">
           <app-spot-icon name="cleaning" [size]="42" />
           <div class="min-w-0 flex-1">
-            <p class="whitespace-nowrap text-[13px] font-bold text-primary">Limpieza de salida</p>
+            <p class="whitespace-nowrap text-[13px] font-bold text-primary">{{ tr('Limpieza de salida') }}</p>
             <p class="truncate text-[12px] text-text-secondary">Casa del Lago · Panajachel</p>
           </div>
           <span class="badge flex self-start items-center gap-1 rounded-xs bg-success-soft px-1.5 py-[3px] text-[10.5px] font-bold text-success">
-            <app-icon name="check" [size]="12" /> Validada
+            <app-icon name="check" [size]="12" /> {{ tr('Validada') }}
           </span>
         </div>
         <div class="mt-3 flex items-center gap-2 border-t border-divider pt-3 text-[11.5px] text-text-secondary">
@@ -47,7 +48,7 @@ import { PHOTOS } from '../../../../shared/media/photos';
       <!-- Checklist -->
       <div class="card list absolute bottom-4 right-3 w-[min(272px,calc(100%-24px))] p-4 sm:-right-6 sm:bottom-12">
         <div class="flex items-baseline justify-between">
-          <p class="text-[12.5px] font-bold text-primary">Checklist · Habitación principal</p>
+          <p class="text-[12.5px] font-bold text-primary">{{ tr('Checklist · Habitación principal') }}</p>
           <p class="tabular text-[12px] text-text-secondary"><span class="count"></span>/12</p>
         </div>
         <div class="mt-2.5 h-1.5 overflow-hidden rounded-xs bg-track"><div class="bar h-full rounded-xs bg-success"></div></div>
@@ -99,6 +100,7 @@ import { PHOTOS } from '../../../../shared/media/photos';
   `,
 })
 export class HeroVisualComponent {
+  protected readonly tr = tr;
   protected readonly photo = PHOTOS.lakeRoom;
-  protected readonly items = ['Ropa de cama cambiada', 'Amenidades repuestas', 'Fotos de cierre'];
+  protected readonly items = [tr('Ropa de cama cambiada'), tr('Amenidades repuestas'), tr('Fotos de cierre')];
 }

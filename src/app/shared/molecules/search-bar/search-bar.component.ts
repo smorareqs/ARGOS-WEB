@@ -9,6 +9,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { IconComponent } from '../../atoms/icon/icon.component';
+import { tr } from '../../../core/i18n/i18n';
 
 /**
  * Molécula · barra de búsqueda. Con `shortcut` se enfoca con Ctrl/⌘ + K y
@@ -51,8 +52,9 @@ import { IconComponent } from '../../atoms/icon/icon.component';
   `,
 })
 export class SearchBarComponent {
+  protected readonly tr = tr;
   readonly value = model<string>('');
-  readonly placeholder = input<string>('Buscar…');
+  readonly placeholder = input<string>(tr('Buscar…'));
   readonly shortcut = input<boolean>(false);
 
   protected readonly focused = signal(false);

@@ -1,11 +1,11 @@
-<app-demo-data-note module="dashboard" label="El inicio" />
+<app-demo-data-note module="dashboard" [label]="tr('El inicio')" />
 
 <app-page-header [title]="store.greeting()" [facts]="facts()">
   <app-button *argosCan="'maintenance.report'" variant="secondary" (pressed)="go('/mantenimiento', { nueva: '1' })">
-    <app-icon name="maintenance" [size]="17" /> Reportar incidencia
+    <app-icon name="maintenance" [size]="17" /> {{ tr('Reportar incidencia') }}
   </app-button>
   <app-button *argosCan="'tasks.manage'" variant="primary" (pressed)="go('/itinerario', { nueva: '1' })">
-    <app-icon name="plus" [size]="17" /> Nueva tarea
+    <app-icon name="plus" [size]="17" /> {{ tr('Nueva tarea') }}
   </app-button>
 </app-page-header>
 
@@ -22,9 +22,9 @@
   </div>
 } @else if (store.error(); as err) {
   <div class="rounded-hero bg-surface">
-    <app-empty-state kind="error" title="No pudimos cargar el inicio" [message]="err">
+    <app-empty-state kind="error" [title]="tr('No pudimos cargar el inicio')" [message]="err">
       <app-button variant="secondary" (pressed)="store.load()">
-        <app-icon name="refresh" [size]="16" /> Reintentar
+        <app-icon name="refresh" [size]="16" /> {{ tr('Reintentar') }}
       </app-button>
     </app-empty-state>
   </div>
@@ -38,12 +38,12 @@
       <section class="sec" aria-labelledby="hoy-pendiente">
         <div class="sec-head">
           <h2 id="hoy-pendiente" class="sec-title">
-            Pendiente
+            {{ tr('Pendiente') }}
             @if (d.totalAlerts) {
               <span class="count tabular">{{ d.totalAlerts }}</span>
             }
           </h2>
-          <a routerLink="/alertas" class="more">Ver todas</a>
+          <a routerLink="/alertas" class="more">{{ tr('Ver todas') }}</a>
         </div>
         <app-attention-list
           [alerts]="d.alerts"
@@ -55,9 +55,9 @@
 
       <section class="sec" aria-labelledby="hoy-propiedades">
         <div class="sec-head">
-          <h2 id="hoy-propiedades" class="sec-title">Tus propiedades hoy</h2>
-          <app-segmented [options]="placeViews" [value]="placeView()" (valueChange)="setPlaceView($event)" [compact]="true" ariaLabel="Ver propiedades como" />
-          <a routerLink="/propiedades" class="more">Ver todas</a>
+          <h2 id="hoy-propiedades" class="sec-title">{{ tr('Tus propiedades hoy') }}</h2>
+          <app-segmented [options]="placeViews" [value]="placeView()" (valueChange)="setPlaceView($event)" [compact]="true" [ariaLabel]="tr('Ver propiedades como')" />
+          <a routerLink="/propiedades" class="more">{{ tr('Ver todas') }}</a>
         </div>
         @if (placeView() === 'mapa') {
           @if (realMap()) {
@@ -68,40 +68,40 @@
         } @else if (d.pins.length) {
           <app-place-postcards [pins]="d.pins" (open)="onPin($event)" />
         } @else {
-          <p class="quiet">Todavía no hay propiedades activas.</p>
+          <p class="quiet">{{ tr('Todavía no hay propiedades activas.') }}</p>
         }
       </section>
     </div>
 
-    <aside class="rail" aria-label="Contexto del día">
+    <aside class="rail" [attr.aria-label]="tr('Contexto del día')">
       <section class="side" aria-labelledby="hoy-actividad">
         <div class="side-head">
-          <h2 id="hoy-actividad" class="side-title">Actividad</h2>
-          <a routerLink="/bitacora" class="more">Bitácora</a>
+          <h2 id="hoy-actividad" class="side-title">{{ tr('Actividad') }}</h2>
+          <a routerLink="/bitacora" class="more">{{ tr('Bitácora') }}</a>
         </div>
         @if (d.activity.length) {
           <app-activity-feed [items]="d.activity" />
         } @else {
-          <p class="quiet">Todavía no hay cambios hoy.</p>
+          <p class="quiet">{{ tr('Todavía no hay cambios hoy.') }}</p>
         }
       </section>
 
       <section class="side" aria-labelledby="hoy-mantenimiento">
         <div class="side-head">
-          <h2 id="hoy-mantenimiento" class="side-title">Próximos mantenimientos</h2>
-          <a routerLink="/mantenimiento" [queryParams]="{ tab: 'cronograma' }" class="more">Cronograma</a>
+          <h2 id="hoy-mantenimiento" class="side-title">{{ tr('Próximos mantenimientos') }}</h2>
+          <a routerLink="/mantenimiento" [queryParams]="{ tab: 'cronograma' }" class="more">{{ tr('Cronograma') }}</a>
         </div>
         @if (d.upcoming.length) {
           <app-upcoming-maintenance [items]="d.upcoming" />
         } @else {
-          <p class="quiet">Nada programado en los próximos 30 días.</p>
+          <p class="quiet">{{ tr('Nada programado en los próximos 30 días.') }}</p>
         }
       </section>
 
       <section class="side" aria-labelledby="hoy-equipo">
         <div class="side-head">
-          <h2 id="hoy-equipo" class="side-title">Equipo esta semana</h2>
-          <a routerLink="/colaboradores" class="more">Colaboradores</a>
+          <h2 id="hoy-equipo" class="side-title">{{ tr('Equipo esta semana') }}</h2>
+          <a routerLink="/colaboradores" class="more">{{ tr('Colaboradores') }}</a>
         </div>
         <app-team-ranking [rows]="d.ranking" />
       </section>

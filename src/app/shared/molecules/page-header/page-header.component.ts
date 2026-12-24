@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, contentChild, input } from '@angular/core';
 import { TabsComponent } from '../tabs/tabs.component';
+import { LANG, tr } from '../../../core/i18n/i18n';
 
 /** Una cifra corta de la cabecera ("11 abiertas", "2 sin responsable"). */
 export interface HeaderFact {
@@ -11,8 +12,10 @@ export interface HeaderFact {
   readonly sample?: boolean;
 }
 
-/** Frases que, en un subtítulo partido por " · ", piden atención. */
-const WARN = /sin responsable|sin asignar|vencid|por decidir|retrasad|bajo m[ií]nimo|esperando|sin acceso|por validar|pendiente/i;
+/** Frases que, en un subtítulo partido por " · ", piden atención (en cada idioma). */
+const WARN = LANG === 'en'
+  ? /unassigned|overdue|to decide|\blate\b|below minimum|awaiting|without access|to approve|pending/i
+  : /sin responsable|sin asignar|vencid|por decidir|retrasad|bajo m[ií]nimo|esperando|sin acceso|por validar|pendiente/i;
 
 /**
  * Molécula · cabecera de página (2026-12-07). Es una banda blanca a todo el
@@ -43,7 +46,7 @@ const WARN = /sin responsable|sin asignar|vencid|por decidir|retrasad|bajo m[ií
       <div class="min-w-0">
         <h1 class="title text-primary">{{ title() }}</h1>
         @if (factList().length) {
-          <ul class="facts" aria-label="Resumen">
+          <ul class="facts" [attr.aria-label]="tr('Resumen')">
             @for (f of factList(); track $index) {
               <li class="fact" [class]="f.tone ? 'is-' + f.tone : ''" [class.sim-note]="f.sample">
                 @if (f.value !== undefined && f.value !== null && f.value !== '') {<b class="tabular">{{ f.value }}</b> }{{ f.label }}
@@ -83,6 +86,7 @@ const WARN = /sin responsable|sin asignar|vencid|por decidir|retrasad|bajo m[ií
   `,
 })
 export class PageHeaderComponent {
+  protected readonly tr = tr;
   readonly title = input.required<string>();
   readonly subtitle = input<string | null>(null);
   /** Ya no se muestra (ver arriba). */

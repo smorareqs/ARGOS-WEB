@@ -10,8 +10,9 @@ import { SelectComponent } from '../../../../shared/atoms/select/select.componen
 import { FormFieldComponent } from '../../../../shared/molecules/form-field/form-field.component';
 import { SegmentedComponent } from '../../../../shared/molecules/segmented/segmented.component';
 import { gtq } from '../../../../shared/utils/time';
+import { tr } from '../../../../core/i18n/i18n';
 
-const TX_LABEL: Record<DepositTxType, string> = { received: 'Recibido', returned: 'Devuelto', retained: 'Retenido' };
+const TX_LABEL: Record<DepositTxType, string> = { received: tr('Recibido'), returned: tr('Devuelto'), retained: tr('Retenido') };
 
 /**
  * Depósito de la reserva (W-H3): cuánto se pidió, lo recibido, devuelto y
@@ -27,12 +28,12 @@ const TX_LABEL: Record<DepositTxType, string> = { received: 'Recibido', returned
     @let r = reservation();
     @let d = r.deposit;
     @if (!d.available) {
-      <p class="rounded-field bg-surface-soft px-3.5 py-3 text-[12.5px] text-text-secondary">Tu rol no ve el depósito de las reservas.</p>
+      <p class="rounded-field bg-surface-soft px-3.5 py-3 text-[12.5px] text-text-secondary">{{ tr('Tu rol no ve el depósito de las reservas.') }}</p>
     } @else {
       <div class="flex items-center justify-between">
         <div>
-          <div class="text-[11px] uppercase tracking-[1px] text-text-secondary">Depósito</div>
-          <div class="tabular font-display text-[24px] font-semibold text-primary">{{ d.amount ? money(d.amount) : 'No aplica' }}</div>
+          <div class="text-[11px] uppercase tracking-[1px] text-text-secondary">{{ tr('Depósito') }}</div>
+          <div class="tabular font-display text-[24px] font-semibold text-primary">{{ d.amount ? money(d.amount) : tr('No aplica') }}</div>
         </div>
         <app-badge [tone]="status(d.status).tone">{{ status(d.status).label }}</app-badge>
       </div>
@@ -50,28 +51,28 @@ const TX_LABEL: Record<DepositTxType, string> = { received: 'Recibido', returned
       }
 
       @if (store.canDeposits() && kinds().length) {
-        <section class="mt-5 rounded-card border border-border-card p-4" aria-label="Registrar movimiento">
-          <h3 class="text-[13px] font-bold text-primary">Registrar movimiento</h3>
-          <app-segmented class="mt-3 block" [options]="kinds()" [value]="fType()" (valueChange)="setType($event)" ariaLabel="Tipo de movimiento" />
+        <section class="mt-5 rounded-card border border-border-card p-4" [attr.aria-label]="tr('Registrar movimiento')">
+          <h3 class="text-[13px] font-bold text-primary">{{ tr('Registrar movimiento') }}</h3>
+          <app-segmented class="mt-3 block" [options]="kinds()" [value]="fType()" (valueChange)="setType($event)" [ariaLabel]="tr('Tipo de movimiento')" />
           <div class="mt-3 grid grid-cols-2 gap-3">
-            <app-form-field label="Monto (Q)" for="dp-amount" [error]="fieldError('body.amount')">
+            <app-form-field [label]="tr('Monto (Q)')" for="dp-amount" [error]="fieldError('body.amount')">
               <input id="dp-amount" type="number" min="0" step="0.01" class="field-native tabular" [value]="fAmount()" (input)="fAmount.set($any($event.target).value)" />
             </app-form-field>
-            <app-form-field label="Forma"><app-select [compact]="true" [options]="methods" [(value)]="fMethod" ariaLabel="Forma de pago" /></app-form-field>
+            <app-form-field [label]="tr('Forma')"><app-select [compact]="true" [options]="methods" [(value)]="fMethod" [ariaLabel]="tr('Forma de pago')" /></app-form-field>
           </div>
           <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <app-input [compact]="true" [maxlength]="128" placeholder="Referencia (boleta, transferencia)" ariaLabel="Referencia" [(value)]="fRef" />
-            <app-input [compact]="true" [maxlength]="1000" placeholder="Nota" ariaLabel="Nota" [(value)]="fNotes" />
+            <app-input [compact]="true" [maxlength]="128" [placeholder]="tr('Referencia (boleta, transferencia)')" [ariaLabel]="tr('Referencia')" [(value)]="fRef" />
+            <app-input [compact]="true" [maxlength]="1000" [placeholder]="tr('Nota')" [ariaLabel]="tr('Nota')" [(value)]="fNotes" />
           </div>
           @if (generalError(); as e) { <p class="mt-2 text-[12.5px] font-bold text-danger">{{ e }}</p> }
           <div class="mt-3 flex items-center justify-between gap-3">
-            <span class="text-[12px] text-text-secondary">Le avisamos al huésped por correo.</span>
-            <app-button variant="primary" size="sm" [disabled]="!(+fAmount() > 0)" [loading]="store.busy() === 'deposit'" (pressed)="save()">Registrar</app-button>
+            <span class="text-[12px] text-text-secondary">{{ tr('Le avisamos al huésped por correo.') }}</span>
+            <app-button variant="primary" size="sm" [disabled]="!(+fAmount() > 0)" [loading]="store.busy() === 'deposit'" (pressed)="save()">{{ tr('Registrar') }}</app-button>
           </div>
         </section>
       }
 
-      <h3 class="mb-2 mt-6 text-[12px] font-bold uppercase tracking-[1px] text-text-secondary">Movimientos</h3>
+      <h3 class="mb-2 mt-6 text-[12px] font-bold uppercase tracking-[1px] text-text-secondary">{{ tr('Movimientos') }}</h3>
       <ul class="divide-y divide-divider rounded-card border border-border-card">
         @for (t of d.transactions; track t.id) {
           <li class="flex items-center gap-3 px-4 py-3 text-[13px]">
@@ -85,7 +86,7 @@ const TX_LABEL: Record<DepositTxType, string> = { received: 'Recibido', returned
             <span class="tabular font-bold" [class.text-danger]="t.type === 'retained'">{{ money(t.amount) }}</span>
           </li>
         } @empty {
-          <li class="px-4 py-4 text-center text-[12.5px] text-text-secondary">Sin movimientos todavía.</li>
+          <li class="px-4 py-4 text-center text-[12.5px] text-text-secondary">{{ tr('Sin movimientos todavía.') }}</li>
         }
       </ul>
     }
@@ -97,6 +98,7 @@ const TX_LABEL: Record<DepositTxType, string> = { received: 'Recibido', returned
   `,
 })
 export class DepositPanelComponent {
+  protected readonly tr = tr;
   protected readonly store = inject(ReservationsStore);
   readonly reservation = input.required<ReservationDetail>();
 
@@ -114,10 +116,10 @@ export class DepositPanelComponent {
   protected readonly figures = computed(() => {
     const d = this.reservation().deposit;
     return [
-      { label: 'Recibido', value: d.received },
-      { label: 'Devuelto', value: d.returned },
-      { label: 'Retenido', value: d.retained },
-      { label: 'Saldo', value: d.balance },
+      { label: tr('Recibido'), value: d.received },
+      { label: tr('Devuelto'), value: d.returned },
+      { label: tr('Retenido'), value: d.retained },
+      { label: tr('Saldo'), value: d.balance },
     ];
   });
 
@@ -128,10 +130,10 @@ export class DepositPanelComponent {
     const r = this.reservation();
     const d = r.deposit;
     const out: { value: string; label: string }[] = [];
-    if (!this.closed() && (d.amount ?? 0) > d.received + 0.001) out.push({ value: 'received', label: 'Recibir' });
+    if (!this.closed() && (d.amount ?? 0) > d.received + 0.001) out.push({ value: 'received', label: tr('Recibir') });
     if (d.balance > 0 && (this.closed() || (r.status === 'checked_out' && !d.inspection_required))) {
-      if (!this.closed() && d.charges > 0) out.push({ value: 'retained', label: 'Retener' });
-      out.push({ value: 'returned', label: 'Devolver' });
+      if (!this.closed() && d.charges > 0) out.push({ value: 'retained', label: tr('Retener') });
+      out.push({ value: 'returned', label: tr('Devolver##depósito') });
     }
     return out;
   });
@@ -140,9 +142,9 @@ export class DepositPanelComponent {
     const r = this.reservation();
     const d = r.deposit;
     if (!d.amount || this.closed()) return null;
-    if (d.status === 'pending' && r.has_checkin && (r.status === 'pending' || r.status === 'confirmed')) return 'El check-in pide el depósito recibido.';
-    if (r.status === 'checked_out' && d.balance > 0 && d.inspection_required) return 'Para devolverlo o retenerlo, primero registra la inspección de salida.';
-    if (r.status === 'checked_out' && d.balance > 0 && d.charges > 0 && d.retained === 0) return `La inspección tiene cargos por ${gtq(d.charges, 2)}: registra primero lo que se retiene.`;
+    if (d.status === 'pending' && r.has_checkin && (r.status === 'pending' || r.status === 'confirmed')) return tr('El check-in pide el depósito recibido.');
+    if (r.status === 'checked_out' && d.balance > 0 && d.inspection_required) return tr('Para devolverlo o retenerlo, primero registra la inspección de salida.');
+    if (r.status === 'checked_out' && d.balance > 0 && d.charges > 0 && d.retained === 0) return tr('La inspección tiene cargos por {0}: registra primero lo que se retiene.', gtq(d.charges, 2));
     return null;
   });
 

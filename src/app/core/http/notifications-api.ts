@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { ApiClient } from './http-api';
 import { SessionStore } from '../store/session.store';
 import { latency } from '../mocks/mock-utils';
+import { tr } from '../i18n/i18n';
 
 /**
  * Bandeja de notificaciones (campana de la topbar). El módulo es de Persona
@@ -59,11 +60,11 @@ export class MockNotificationsApi extends NotificationsApi {
     const ago = (min: number) => new Date(Date.now() - min * 60_000).toISOString();
     const t = this.session.tenant()?.name ?? '';
     return [
-      { id: 'nt_1', type: 'ticket_created', title: 'Incidencia nueva', body: 'La bomba de la piscina no arranca · reportó Luis Torres', data: { route: '/mantenimiento' }, read_at: null, created_at: ago(8) },
-      { id: 'nt_2', type: 'task_late', title: 'Limpieza retrasada', body: 'Torre Botánica 1102 debía terminar a las 11:00', data: { route: '/itinerario' }, read_at: null, created_at: ago(34) },
-      { id: 'nt_3', type: 'maintenance_due', title: 'Preventivo por hacer', body: 'Mantenimiento mensual del Elevador A toca en 4 días', data: { route: '/mantenimiento?tab=preventivos' }, read_at: null, created_at: ago(190) },
-      { id: 'nt_4', type: 'low_stock', title: 'Stock bajo', body: `Toallas de baño en la bodega central de ${t}`, data: { route: '/inventario' }, read_at: ago(60), created_at: ago(26 * 60) },
-      { id: 'nt_5', type: 'ticket_resolved', title: 'Incidencia resuelta', body: 'Fuga en el lavamanos del baño · Torre Botánica 207', data: { route: '/mantenimiento' }, read_at: ago(70), created_at: ago(30 * 60) },
+      { id: 'nt_1', type: 'ticket_created', title: tr('Incidencia nueva'), body: tr('La bomba de la piscina no arranca · reportó Luis Torres'), data: { route: '/mantenimiento' }, read_at: null, created_at: ago(8) },
+      { id: 'nt_2', type: 'task_late', title: tr('Limpieza retrasada'), body: tr('Torre Botánica 1102 debía terminar a las 11:00'), data: { route: '/itinerario' }, read_at: null, created_at: ago(34) },
+      { id: 'nt_3', type: 'maintenance_due', title: tr('Preventivo por hacer'), body: tr('Mantenimiento mensual del Elevador A toca en 4 días'), data: { route: '/mantenimiento?tab=preventivos' }, read_at: null, created_at: ago(190) },
+      { id: 'nt_4', type: 'low_stock', title: tr('Stock bajo'), body: tr('Toallas de baño en la bodega central de {0}', t), data: { route: '/inventario' }, read_at: ago(60), created_at: ago(26 * 60) },
+      { id: 'nt_5', type: 'ticket_resolved', title: tr('Incidencia resuelta'), body: tr('Fuga en el lavamanos del baño · Torre Botánica 207'), data: { route: '/mantenimiento' }, read_at: ago(70), created_at: ago(30 * 60) },
     ].map((n) => (this.read.has(n.id) ? { ...n, read_at: n.read_at ?? new Date().toISOString() } : n));
   }
 

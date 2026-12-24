@@ -6,6 +6,7 @@ import { AuditApi, AuditRecord } from '../../../core/http/audit-api';
 import { ApiError, toApiError } from '../../../core/http/api-error';
 import { PersonOption, PropertiesApi } from '../services/properties-api.service';
 import { AccessInfo, Building, ChecklistTemplate, Property, PropertyPatch } from '../models/property.model';
+import { tr } from '../../../core/i18n/i18n';
 
 /**
  * Tienda de la ficha de propiedad (W-C2). Carga la propiedad por código y lo
@@ -116,7 +117,7 @@ export class PropertyPageStore {
   }
 
   /** Guarda un PATCH; devuelve true si salió bien. */
-  async update(patch: PropertyPatch, what = 'datos', message = 'Cambios guardados.'): Promise<boolean> {
+  async update(patch: PropertyPatch, what = 'datos', message = tr('Cambios guardados.')): Promise<boolean> {
     const p = this._property();
     if (!p) return false;
     return this.run(what, async () => {
@@ -131,7 +132,7 @@ export class PropertyPageStore {
     if (!p) return false;
     return this.run('equipo', async () => {
       this.replace(kind === 'assigned' ? await this.api.setAssignees(p.id, userIds) : await this.api.setOwners(p.id, userIds));
-      this.toast.success(kind === 'assigned' ? 'Asignados guardados.' : 'Propietarios guardados.');
+      this.toast.success(kind === 'assigned' ? tr('Asignados guardados.') : tr('Propietarios guardados.'));
     });
   }
 
@@ -141,7 +142,7 @@ export class PropertyPageStore {
     return this.run('foto', async () => {
       const id = await this.files.upload(file, { module: 'properties', kind: 'cover', entityType: 'property', entityId: p.id });
       this.replace(await this.api.update(p.id, { cover_file_id: id }));
-      this.toast.success('Foto actualizada.');
+      this.toast.success(tr('Foto actualizada.'));
     });
   }
 
@@ -150,7 +151,7 @@ export class PropertyPageStore {
     if (!p) return false;
     return this.run('borrar', async () => {
       await this.api.remove(p.id);
-      this.toast.success(`Propiedad ${p.code} borrada.`);
+      this.toast.success(tr('Propiedad {0} borrada.', p.code));
     });
   }
 

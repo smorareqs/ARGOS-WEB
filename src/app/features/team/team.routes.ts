@@ -5,6 +5,7 @@ import { HttpTeamApi, TeamApi } from './services/team-api.service';
 import { MockTeamApi } from './services/team-api.mock';
 import { EmployeesApi, HttpEmployeesApi, MockEmployeesApi } from './services/employees-api.service';
 import { hrProviders } from '../hr/hr.providers';
+import { tr } from '../../core/i18n/i18n';
 
 /** Rutas de Colaboradores: la lista (W-D1, W-O2) y la ficha (W-D2) en `:id`. */
 export const TEAM_ROUTES: Routes = [
@@ -18,12 +19,12 @@ export const TEAM_ROUTES: Routes = [
     children: [
       {
         path: '',
-        data: { title: 'Colaboradores' },
+        data: { title: tr('Colaboradores') },
         loadComponent: () => import('./pages/team/team.component').then((m) => m.TeamComponent),
       },
       {
         path: ':id',
-        data: { title: 'Ficha de colaborador' },
+        data: { title: tr('Ficha de colaborador') },
         loadComponent: () => import('./pages/member-page/member-page.component').then((m) => m.MemberPageComponent),
       },
     ],

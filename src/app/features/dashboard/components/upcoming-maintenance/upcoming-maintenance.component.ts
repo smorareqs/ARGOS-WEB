@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { UpcomingMaintenance } from '../../models/dashboard.model';
+import { LOCALE } from '../../../../core/i18n/i18n';
 
 /**
  * Próximos mantenimientos en Inicio (W-B1). Una hoja de calendario con el
@@ -55,7 +56,7 @@ export class UpcomingMaintenanceComponent {
   }
 
   protected month(iso: string): string {
-    return new Intl.DateTimeFormat('es-GT', { month: 'short', timeZone: 'UTC' })
+    return new Intl.DateTimeFormat(LOCALE, { month: 'short', timeZone: 'UTC' })
       .format(new Date(`${iso}T12:00:00Z`))
       .replace('.', '');
   }

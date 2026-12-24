@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { AvatarComponent } from '../../atoms/avatar/avatar.component';
+import { tr } from '../../../core/i18n/i18n';
 
 export interface StackPerson {
   readonly name: string;
@@ -32,13 +33,14 @@ export interface StackPerson {
         >
       }
       @if (people().length === 0) {
-        <span class="text-[12px] text-text-muted">Sin asignar</span>
+        <span class="text-[12px] text-text-muted">{{ tr('Sin asignar') }}</span>
       }
     </div>
   `,
   styles: `:host { display: inline-flex; }`,
 })
 export class AvatarStackComponent {
+  protected readonly tr = tr;
   readonly people = input.required<readonly StackPerson[]>();
   readonly max = input<number>(3);
   readonly size = input<number>(28);

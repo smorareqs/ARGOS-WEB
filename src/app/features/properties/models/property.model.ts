@@ -1,3 +1,5 @@
+import { tr } from '../../../core/i18n/i18n';
+
 export type { Page } from '../../../core/http/page';
 
 /**
@@ -147,10 +149,10 @@ export interface PropertyPreset {
 }
 
 export const TYPE_LABEL: Record<PropertyType, string> = {
-  apartment: 'Apartamento',
-  house: 'Casa',
-  room: 'Habitación',
-  other: 'Otro',
+  apartment: tr('Apartamento'),
+  house: tr('Casa'),
+  room: tr('Habitación'),
+  other: tr('Otro'),
 };
 
 const norm = (s: string) =>

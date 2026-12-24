@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, model, signal } from '@angular/core';
 import { AnswerMap, EvalAnswer, EvalDefinition, EvalItem, meaningOf } from '../../models/evaluation.model';
 import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
+import { tr } from '../../../../core/i18n/i18n';
 
 const EMPTY = { value: null, text: null, note: null };
 
@@ -25,7 +26,7 @@ const EMPTY = { value: null, text: null, note: null };
           <div class="item" [id]="anchor(it.id)" [class.is-bad]="!!err" role="group" [attr.aria-label]="it.label">
             <div class="head">
               <div class="min-w-0">
-                <p class="text-[13.5px] font-semibold leading-snug text-text-primary">{{ it.label }}@if (!it.required) { <span class="font-normal text-text-muted"> (opcional)</span> }</p>
+                <p class="text-[13.5px] font-semibold leading-snug text-text-primary">{{ it.label }}@if (!it.required) { <span class="font-normal text-text-muted"> {{ tr('(opcional)') }}</span> }</p>
                 @if (it.help) { <p class="mt-0.5 text-[12.5px] leading-snug text-text-body">{{ it.help }}</p> }
               </div>
               @if (it.type === 'rating' && !it.rubric.length) {
@@ -77,9 +78,9 @@ const EMPTY = { value: null, text: null, note: null };
 
             @if (it.allow_note) {
               @if (a?.note || notes().has(it.id)) {
-                <input class="field-native mt-2" maxlength="1000" placeholder="Observación" [value]="a?.note ?? ''" [attr.aria-label]="'Observación de ' + it.label" (input)="set(it, { note: $any($event.target).value })" />
+                <input class="field-native mt-2" maxlength="1000" [placeholder]="tr('Observación')" [value]="a?.note ?? ''" [attr.aria-label]="tr('Observación de {0}', it.label)" (input)="set(it, { note: $any($event.target).value })" />
               } @else {
-                <button type="button" class="note" (click)="openNote(it.id)"><app-icon name="plus" [size]="13" /> Observación</button>
+                <button type="button" class="note" (click)="openNote(it.id)"><app-icon name="plus" [size]="13" /> {{ tr('Observación') }}</button>
               }
             }
             @if (err) { <p class="mt-1.5 text-[12px] text-danger" role="alert">{{ err }}</p> }
@@ -115,6 +116,7 @@ const EMPTY = { value: null, text: null, note: null };
   `,
 })
 export class EvaluationFieldsComponent {
+  protected readonly tr = tr;
   readonly definition = input.required<EvalDefinition>();
   readonly answers = model<AnswerMap>({});
   /** Mensaje por id de punto. */

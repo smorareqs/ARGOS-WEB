@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import { RouterLink } from '@angular/router';
 import { InkIconComponent, InkIconName } from '../../../../shared/atoms/ink-icon/ink-icon.component';
 import { Compliance, DashboardStats } from '../../models/dashboard.model';
+import { tr } from '../../../../core/i18n/i18n';
 
 interface Minor {
   readonly key: string;
@@ -25,13 +26,13 @@ interface Minor {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, InkIconComponent],
   template: `
-    <section class="box" aria-label="Hoy">
+    <section class="box" [attr.aria-label]="tr('Hoy')">
       <div class="lead">
         <a class="head group" routerLink="/itinerario" [attr.aria-label]="aria()">
           <app-ink-icon name="broom" [size]="56" />
           <span>
-            <span class="big tabular">{{ data().cleaningsDone }}<small> de {{ data().cleaningsTotal }}</small></span>
-            <span class="cap">limpiezas terminadas hoy</span>
+            <span class="big tabular">{{ data().cleaningsDone }}<small> {{ tr('de {0}', data().cleaningsTotal) }}</small></span>
+            <span class="cap">{{ tr('limpiezas terminadas hoy') }}</span>
           </span>
         </a>
         <div class="bar" aria-hidden="true">
@@ -40,13 +41,13 @@ interface Minor {
           <i class="s-late" [style.width.%]="pct(compliance().late)"></i>
         </div>
         <ul class="key">
-          <li><i class="sw s-doing"></i><b class="tabular">{{ compliance().inProgress }}</b> en curso</li>
+          <li><i class="sw s-doing"></i><b class="tabular">{{ compliance().inProgress }}</b> {{ tr('en curso') }}</li>
           @if (compliance().late) {
             <li class="is-late">
-              <a routerLink="/itinerario" [queryParams]="{ vista: 'hoy' }"><i class="sw s-late"></i><b class="tabular">{{ compliance().late }}</b> {{ compliance().late === 1 ? 'retrasada' : 'retrasadas' }}</a>
+              <a routerLink="/itinerario" [queryParams]="{ vista: 'hoy' }"><i class="sw s-late"></i><b class="tabular">{{ compliance().late }}</b> {{ compliance().late === 1 ? tr('retrasada') : tr('retrasadas') }}</a>
             </li>
           }
-          <li><i class="sw s-todo"></i><b class="tabular">{{ compliance().pending }}</b> por hacer</li>
+          <li><i class="sw s-todo"></i><b class="tabular">{{ compliance().pending }}</b> {{ tr('por hacer') }}</li>
         </ul>
       </div>
 
@@ -96,21 +97,22 @@ interface Minor {
   `,
 })
 export class TodaySummaryComponent {
+  protected readonly tr = tr;
   readonly data = input.required<DashboardStats>();
   readonly compliance = input.required<Compliance>();
   readonly teams = input<number>(0);
 
   protected readonly aria = computed(
-    () => `${this.data().cleaningsDone} de ${this.data().cleaningsTotal} limpiezas terminadas hoy. Abrir el itinerario`,
+    () => tr('{0} de {1} limpiezas terminadas hoy. Abrir el itinerario', this.data().cleaningsDone, this.data().cleaningsTotal),
   );
 
   protected readonly minor = computed<Minor[]>(() => {
     const s = this.data();
     const one = (n: number, a: string, b: string) => (n === 1 ? a : b);
     return [
-      { key: 'incidents', icon: 'wrench', value: s.incidentsOpen, label: one(s.incidentsOpen, 'incidencia', 'incidencias'), link: '/mantenimiento' },
-      { key: 'arrivals', icon: 'suitcase', value: s.arrivals, label: one(s.arrivals, 'llegada', 'llegadas'), link: '/reservas' },
-      { key: 'teams', icon: 'people', value: this.teams(), label: 'en campo', aria: this.teams() === 1 ? 'equipo en campo' : 'equipos en campo', link: '/itinerario' },
+      { key: 'incidents', icon: 'wrench', value: s.incidentsOpen, label: one(s.incidentsOpen, tr('incidencia'), tr('incidencias')), link: '/mantenimiento' },
+      { key: 'arrivals', icon: 'suitcase', value: s.arrivals, label: one(s.arrivals, tr('llegada'), tr('llegadas')), link: '/reservas' },
+      { key: 'teams', icon: 'people', value: this.teams(), label: tr('en campo'), aria: this.teams() === 1 ? tr('equipo en campo') : tr('equipos en campo'), link: '/itinerario' },
     ];
   });
 

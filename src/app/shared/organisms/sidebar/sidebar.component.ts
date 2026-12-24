@@ -4,6 +4,7 @@ import { IconComponent, IconName } from '../../atoms/icon/icon.component';
 import { LogoComponent } from '../../atoms/logo/logo.component';
 import { AvatarComponent } from '../../atoms/avatar/avatar.component';
 import { INK_COLORS, InkIconComponent, InkIconName } from '../../atoms/ink-icon/ink-icon.component';
+import { tr } from '../../../core/i18n/i18n';
 
 export interface SidebarItem {
   readonly label: string;
@@ -50,7 +51,7 @@ export interface SidebarUser {
     '(pointerleave)': 'hover.emit(false)',
   },
   template: `
-    <nav id="argos-nav" class="side flex max-h-full flex-col rounded-sheet pb-3 pt-2 font-sans" aria-label="Navegación principal">
+    <nav id="argos-nav" class="side flex max-h-full flex-col rounded-sheet pb-3 pt-2 font-sans" [attr.aria-label]="tr('Navegación principal')">
       <div class="list min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-2.5">
         @for (section of sections(); track $index; let s = $index) {
           @if (section.label) {
@@ -78,7 +79,7 @@ export interface SidebarUser {
               @if (item.badge) {
                 <span class="ml-auto flex h-5 min-w-5 items-center justify-center rounded-pill bg-danger px-1.5 text-[11px] font-bold text-white">{{ item.badge }}</span>
               } @else if (item.soon) {
-                <span class="ml-auto text-[10.5px] font-bold text-text-muted">Pronto</span>
+                <span class="ml-auto text-[10.5px] font-bold text-text-muted">{{ tr('Pronto') }}</span>
               }
             </a>
           }
@@ -93,7 +94,7 @@ export interface SidebarUser {
         </div>
       </div>
       @if (signature()) {
-        <div class="mt-3 flex items-center justify-center gap-1.5 text-[10.5px] text-text-secondary lg:hidden">Con tecnología de <app-logo [size]="11" /></div>
+        <div class="mt-3 flex items-center justify-center gap-1.5 text-[10.5px] text-text-secondary lg:hidden">{{ tr('Con tecnología de') }} <app-logo [size]="11" /></div>
       }
     </nav>
   `,
@@ -123,6 +124,7 @@ export interface SidebarUser {
   `,
 })
 export class SidebarComponent {
+  protected readonly tr = tr;
   readonly sections = input.required<readonly SidebarSection[]>();
   readonly user = input.required<SidebarUser>();
   readonly tenant = input<string>('');

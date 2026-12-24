@@ -1,12 +1,14 @@
+import { tr } from '../../../core/i18n/i18n';
+
 /** Reglas de contraseña del backend (8 a 128 caracteres; fase01.md §3.7.1). */
 export const PASSWORD_MIN = 8;
 export const PASSWORD_MAX = 128;
 
 /** Error para mostrar junto al campo, o null si la contraseña sirve. */
 export function passwordError(value: string): string | null {
-  if (!value) return 'Escribe una contraseña.';
-  if (value.length < PASSWORD_MIN) return `Usa al menos ${PASSWORD_MIN} caracteres.`;
-  if (value.length > PASSWORD_MAX) return `Usa como máximo ${PASSWORD_MAX} caracteres.`;
+  if (!value) return tr('Escribe una contraseña.');
+  if (value.length < PASSWORD_MIN) return tr('Usa al menos {0} caracteres.', PASSWORD_MIN);
+  if (value.length > PASSWORD_MAX) return tr('Usa como máximo {0} caracteres.', PASSWORD_MAX);
   return null;
 }
 
@@ -19,7 +21,7 @@ export function passwordStrength(value: string): 0 | 1 | 2 | 3 {
   return Math.min(score, 3) as 1 | 2 | 3;
 }
 
-export const STRENGTH_LABEL = ['Muy corta', 'Aceptable', 'Buena', 'Muy buena'] as const;
+export const STRENGTH_LABEL = [tr('Muy corta'), tr('Aceptable'), tr('Buena'), tr('Muy buena')] as const;
 
 /** Quita el token de un enlace de la barra de direcciones (no queda en el historial). */
 export function stripTokenFromUrl(): void {

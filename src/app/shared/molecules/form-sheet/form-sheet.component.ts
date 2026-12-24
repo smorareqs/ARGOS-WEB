@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { ButtonComponent } from '../../atoms/button/button.component';
 import { SpotIconComponent, SpotIconName } from '../../atoms/spot-icon/spot-icon.component';
+import { tr } from '../../../core/i18n/i18n';
 
 /**
  * Molécula · formulario dentro de un drawer (ux-ui.md §3.3): cabecera con
@@ -33,7 +34,7 @@ import { SpotIconComponent, SpotIconName } from '../../atoms/spot-icon/spot-icon
         }
       </div>
       <div class="material-glass sticky bottom-0 flex justify-end gap-2.5 border-t border-divider px-6 py-4">
-        <app-button variant="tertiary" (pressed)="cancel.emit()">Cancelar</app-button>
+        <app-button variant="tertiary" (pressed)="cancel.emit()">{{ tr('Cancelar') }}</app-button>
         <app-button variant="primary" type="submit" [loading]="saving()">{{ submitLabel() }}</app-button>
       </div>
     </form>
@@ -41,11 +42,12 @@ import { SpotIconComponent, SpotIconName } from '../../atoms/spot-icon/spot-icon
   styles: `:host { display: block; min-height: 100%; }`,
 })
 export class FormSheetComponent {
+  protected readonly tr = tr;
   readonly eyebrow = input.required<string>();
   readonly title = input.required<string>();
   readonly subtitle = input<string | null>(null);
   readonly spot = input<SpotIconName | null>(null);
-  readonly submitLabel = input<string>('Guardar');
+  readonly submitLabel = input<string>(tr('Guardar'));
   readonly saving = input<boolean>(false);
   readonly error = input<string | null>(null);
   readonly submitted = output<void>();

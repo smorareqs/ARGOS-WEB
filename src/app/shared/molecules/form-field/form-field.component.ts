@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { IconComponent } from '../../atoms/icon/icon.component';
+import { tr } from '../../../core/i18n/i18n';
 
 /**
  * Molécula · campo de formulario (ux-ui.md §3.3): etiqueta siempre visible
@@ -18,7 +19,7 @@ import { IconComponent } from '../../atoms/icon/icon.component';
           <span class="text-secondary" aria-hidden="true">*</span>
         }
         @if (optional()) {
-          <span class="normal-case tracking-normal text-text-muted">(opcional)</span>
+          <span class="normal-case tracking-normal text-text-muted">{{ tr('(opcional)') }}</span>
         }
       </label>
       <ng-content select="[action]" />
@@ -40,6 +41,7 @@ import { IconComponent } from '../../atoms/icon/icon.component';
   styles: `:host { display: block; }`,
 })
 export class FormFieldComponent {
+  protected readonly tr = tr;
   readonly label = input.required<string>();
   readonly for = input<string | null>(null);
   readonly required = input<boolean>(false);

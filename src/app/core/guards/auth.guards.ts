@@ -3,6 +3,7 @@ import { CanActivateFn, Router } from '@angular/router';
 import { Permission } from '../auth/permissions';
 import { SessionStore } from '../store/session.store';
 import { ToastService } from '../services/toast.service';
+import { tr } from '../i18n/i18n';
 
 /** Exige sesión; si no, va a /login conservando el destino. */
 export const authGuard: CanActivateFn = (_route, state) => {
@@ -30,7 +31,7 @@ export const platformGuard: CanActivateFn = () => {
   const session = inject(SessionStore);
   if (session.isPlatform()) return true;
   if (session.isPlatformAdmin()) {
-    inject(ToastService).show('Entra a la administración de ARGOS desde el selector de empresa.');
+    inject(ToastService).show(tr('Entra a la administración de ARGOS desde el selector de empresa.'));
   }
   return inject(Router).createUrlTree(['/inicio']);
 };
@@ -42,7 +43,7 @@ export const platformGuard: CanActivateFn = () => {
 export function permissionGuard(...perms: Permission[]): CanActivateFn {
   return () => {
     if (inject(SessionStore).can(perms)) return true;
-    inject(ToastService).show('No tienes acceso a esa sección.');
+    inject(ToastService).show(tr('No tienes acceso a esa sección.'));
     return inject(Router).createUrlTree(['/inicio']);
   };
 }
@@ -51,7 +52,7 @@ export function permissionGuard(...perms: Permission[]): CanActivateFn {
 export function anyPermissionGuard(...perms: Permission[]): CanActivateFn {
   return () => {
     if (inject(SessionStore).canAny(perms)) return true;
-    inject(ToastService).show('No tienes acceso a esa sección.');
+    inject(ToastService).show(tr('No tienes acceso a esa sección.'));
     return inject(Router).createUrlTree(['/inicio']);
   };
 }

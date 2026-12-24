@@ -1,3 +1,5 @@
+import { tr } from '../i18n/i18n';
+
 /**
  * Marca de la empresa: los cuatro colores que guarda `/tenants/{id}/settings`
  * y trae `/auth/me` (fase01.md §3.7). Los demás tonos salen de ellos en
@@ -51,8 +53,8 @@ export function contrastWithWhite(hex: string): number {
 /** Por qué no sirve ese color en ese lugar, o null si está bien. */
 export function brandProblem(key: BrandColor, hex: string): string | null {
   const ratio = contrastWithWhite(hex);
-  if ((key === 'primary' || key === 'action') && ratio < MIN_TEXT) return 'Es muy claro para leerse sobre blanco.';
-  if (key === 'background' && ratio > MAX_BACKGROUND) return 'Es muy oscuro para llevar texto encima.';
+  if ((key === 'primary' || key === 'action') && ratio < MIN_TEXT) return tr('Es muy claro para leerse sobre blanco.');
+  if (key === 'background' && ratio > MAX_BACKGROUND) return tr('Es muy oscuro para llevar texto encima.');
   return null;
 }
 

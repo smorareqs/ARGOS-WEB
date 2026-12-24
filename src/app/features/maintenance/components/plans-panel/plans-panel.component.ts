@@ -8,8 +8,9 @@ import { DimIconComponent } from '../../../../shared/atoms/dim-icon/dim-icon.com
 import { BadgeComponent } from '../../../../shared/atoms/badge/badge.component';
 import { EmptyStateComponent } from '../../../../shared/molecules/empty-state/empty-state.component';
 import { addDays, dayKey, toDayKey } from '../../../../shared/utils/time';
+import { tr } from '../../../../core/i18n/i18n';
 
-const WEEKDAYS = ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'];
+const WEEKDAYS = [tr('lun'), tr('mar'), tr('mié'), tr('jue'), tr('vie'), tr('sáb'), tr('dom')];
 
 /**
  * W-G3 · Preventivos: calendario mensual de vencimientos y la lista de los
@@ -23,7 +24,7 @@ const WEEKDAYS = ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'];
   template: `
     @if (!store.loading() && !store.plans().length) {
       <div class="rounded-card border border-border-card bg-surface shadow-e1">
-        <app-empty-state kind="done" title="Sin preventivos" message="Crea un plan desde la ficha de un activo: cada cuánto se revisa, quién lo hace y con cuánta anticipación avisar." />
+        <app-empty-state kind="done" [title]="tr('Sin preventivos')" [message]="tr('Crea un plan desde la ficha de un activo: cada cuánto se revisa, quién lo hace y con cuánta anticipación avisar.')" />
       </div>
     } @else {
       <div class="grid grid-cols-1 gap-5 xl:grid-cols-[1fr_380px]">
@@ -31,9 +32,9 @@ const WEEKDAYS = ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'];
           <header class="mb-4 flex items-center justify-between">
             <h2 class="font-display text-[20px] font-semibold capitalize text-primary">{{ monthStart() | date: 'MMMM y' }}</h2>
             <div class="flex gap-1">
-              <app-button variant="icon" size="sm" ariaLabel="Mes anterior" (pressed)="shift.set(shift() - 1)"><app-icon name="chevron-left" [size]="17" /></app-button>
-              <app-button variant="tertiary" size="sm" (pressed)="shift.set(0)">Hoy</app-button>
-              <app-button variant="icon" size="sm" ariaLabel="Mes siguiente" (pressed)="shift.set(shift() + 1)"><app-icon name="chevron-right" [size]="17" /></app-button>
+              <app-button variant="icon" size="sm" [ariaLabel]="tr('Mes anterior')" (pressed)="shift.set(shift() - 1)"><app-icon name="chevron-left" [size]="17" /></app-button>
+              <app-button variant="tertiary" size="sm" (pressed)="shift.set(0)">{{ tr('Hoy') }}</app-button>
+              <app-button variant="icon" size="sm" [ariaLabel]="tr('Mes siguiente')" (pressed)="shift.set(shift() + 1)"><app-icon name="chevron-right" [size]="17" /></app-button>
             </div>
           </header>
           <div class="grid grid-cols-7 gap-1 text-center text-[10.5px] uppercase tracking-[1px] text-text-secondary">
@@ -48,14 +49,14 @@ const WEEKDAYS = ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'];
                     <app-dim-icon class="hidden sm:inline-block" [name]="cat[p.asset_category].dim" [size]="18" [animate]="false" /><span class="truncate">{{ p.asset_name }}</span>
                   </button>
                 }
-                @if (c.plans.length > 2) { <div class="mt-0.5 text-[10px] font-bold text-text-secondary">+{{ c.plans.length - 2 }} más</div> }
+                @if (c.plans.length > 2) { <div class="mt-0.5 text-[10px] font-bold text-text-secondary">{{ tr('+{0} más', c.plans.length - 2) }}</div> }
               </div>
             }
           </div>
         </section>
 
         <section class="rounded-card border border-border-card bg-surface shadow-e1">
-          <h2 class="border-b border-divider px-5 py-4 text-[13px] font-bold text-primary">Lo que toca</h2>
+          <h2 class="border-b border-divider px-5 py-4 text-[13px] font-bold text-primary">{{ tr('Lo que toca') }}</h2>
           <ul class="divide-y divide-divider">
             @for (p of upcoming(); track p.id) {
               <li>
@@ -68,13 +69,13 @@ const WEEKDAYS = ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'];
                     </span>
                     <span class="mt-0.5 block truncate text-[12px] text-text-secondary">{{ p.asset_name }} · {{ where(p) }} · {{ freq(p.frequency_days) }}</span>
                     @if (p.open_ticket_number) {
-                      <span class="mt-1 inline-flex items-center gap-1 text-[11.5px] font-bold text-teal-muted"><app-icon name="maintenance" [size]="12" /> Incidencia #{{ p.open_ticket_number }} creada</span>
+                      <span class="mt-1 inline-flex items-center gap-1 text-[11.5px] font-bold text-teal-muted"><app-icon name="maintenance" [size]="12" /> {{ tr('Incidencia #{0} creada', p.open_ticket_number) }}</span>
                     }
                   </span>
                 </button>
               </li>
             } @empty {
-              <li class="px-5 py-6 text-[12.5px] text-text-secondary">Nada en los próximos 45 días.</li>
+              <li class="px-5 py-6 text-[12.5px] text-text-secondary">{{ tr('Nada en los próximos 45 días.') }}</li>
             }
           </ul>
         </section>
@@ -95,6 +96,7 @@ const WEEKDAYS = ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'];
   `,
 })
 export class PlansPanelComponent {
+  protected readonly tr = tr;
   protected readonly store = inject(MaintenanceStore);
   readonly opened = output<Plan>();
 

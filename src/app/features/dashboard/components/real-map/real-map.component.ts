@@ -7,6 +7,7 @@ import { MapsService } from '../../../../core/services/maps.service';
 import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
 import { MapCardComponent } from '../properties-map/map-card.component';
 import { PIN_META } from '../properties-map/properties-map.component';
+import { tr } from '../../../../core/i18n/i18n';
 
 interface LatLngAlt {
   lat: number;
@@ -55,7 +56,7 @@ const reduced = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [IconComponent, MapCardComponent],
   template: `
-    <div class="mb-3 flex flex-wrap gap-1.5 px-1" role="group" aria-label="Filtrar por estado">
+    <div class="mb-3 flex flex-wrap gap-1.5 px-1" role="group" [attr.aria-label]="tr('Filtrar por estado')">
       @for (s of legend(); track s.key) {
         <button type="button" class="chip" [class.off]="hidden().has(s.key)" [attr.aria-pressed]="!hidden().has(s.key)" [disabled]="!s.count" (click)="toggle(s.key)">
           <span class="h-2 w-2 rounded-pill" [style.background]="s.color"></span>{{ s.label }}
@@ -69,18 +70,18 @@ const reduced = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-
         <div class="skeleton absolute inset-0 !rounded-none"></div>
       }
       <div class="absolute left-2.5 top-2.5 flex gap-1.5">
-        <div class="seg" role="group" aria-label="Vista del mapa">
-          <button type="button" [class.on]="mode() === 'ROADMAP'" (click)="setMode('ROADMAP')">Mapa 3D</button>
-          <button type="button" [class.on]="mode() === 'HYBRID'" (click)="setMode('HYBRID')">Satélite</button>
+        <div class="seg" role="group" [attr.aria-label]="tr('Vista del mapa')">
+          <button type="button" [class.on]="mode() === 'ROADMAP'" (click)="setMode('ROADMAP')">{{ tr('Mapa 3D') }}</button>
+          <button type="button" [class.on]="mode() === 'HYBRID'" (click)="setMode('HYBRID')">{{ tr('Satélite') }}</button>
         </div>
         <button type="button" class="tour" [class.on]="touring()" (click)="toggleTour()">
-          <app-icon [name]="touring() ? 'pause' : 'play'" [size]="14" /> Recorrido
+          <app-icon [name]="touring() ? 'pause' : 'play'" [size]="14" /> {{ tr('Recorrido') }}
         </button>
       </div>
       <div class="controls absolute right-2.5 top-2.5 flex flex-col">
-        <button type="button" aria-label="Acercar" (click)="zoom(0.45)"><app-icon name="plus" [size]="16" /></button>
-        <button type="button" aria-label="Alejar" (click)="zoom(2.2)"><app-icon name="minus" [size]="16" /></button>
-        <button type="button" aria-label="Ver todas tus propiedades" title="Ver todas" (click)="fitAll()"><app-icon name="focus" [size]="16" /></button>
+        <button type="button" [attr.aria-label]="tr('Acercar')" (click)="zoom(0.45)"><app-icon name="plus" [size]="16" /></button>
+        <button type="button" [attr.aria-label]="tr('Alejar')" (click)="zoom(2.2)"><app-icon name="minus" [size]="16" /></button>
+        <button type="button" [attr.aria-label]="tr('Ver todas tus propiedades')" [title]="tr('Ver todas')" (click)="fitAll()"><app-icon name="focus" [size]="16" /></button>
       </div>
       @if (card(); as k) {
         <app-map-card class="absolute bottom-2.5 left-2.5 z-20 w-[296px] max-sm:right-2.5 max-sm:w-auto" [pins]="k.pins" [title]="k.title" (closed)="close()" (opened)="pinClick.emit($event)" (picked)="pick($event)" />
@@ -108,6 +109,7 @@ const reduced = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-
   `,
 })
 export class RealMapComponent {
+  protected readonly tr = tr;
   readonly pins = input.required<readonly MapPin[]>();
   readonly pinClick = output<MapPin>();
   readonly failed = output<void>();
@@ -143,7 +145,7 @@ export class RealMapComponent {
       pins: [...pins].sort((a, b) => ORDER.indexOf(a.status) - ORDER.indexOf(b.status)),
       lat: pins.reduce((s, p) => s + p.lat, 0) / pins.length,
       lng: pins.reduce((s, p) => s + p.lng, 0) / pins.length,
-      title: pins.length > 1 ? (pins[0].building ?? `${pins.length} propiedades`) : pins[0].code,
+      title: pins.length > 1 ? (pins[0].building ?? tr('{0} propiedades', pins.length)) : pins[0].code,
     }));
   });
 
@@ -172,7 +174,7 @@ export class RealMapComponent {
   private async init(): Promise<void> {
     try {
       const cfg = await this.maps.load();
-      if (cfg.provider !== 'google' || !cfg.api_key) throw new Error('sin clave');
+      if (cfg.provider !== 'google' || !cfg.api_key) throw new Error(tr('sin clave'));
       const g = await this.maps.google(cfg.api_key);
       this.lib = await g.importLibrary('maps3d');
       const Map3DElement = this.lib['Map3DElement'] as Ctor | undefined;

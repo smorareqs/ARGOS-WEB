@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { ApiClient } from '../../../core/http/http-api';
 import { Page } from '../../../core/http/page';
 import { AttendanceDay, AttendanceMonth, StaffOption } from '../models/hr.model';
+import { tr } from '../../../core/i18n/i18n';
 
 export interface PunchFix {
   readonly employee_id: string;
@@ -81,8 +82,8 @@ function summarize(list: readonly AttendanceRecord[]): AttendanceDay[] {
       hours: Math.round((minutes / 60) * 100) / 100,
       flag: noOut ? 'no_out' : rs.some((r) => r.off_schedule) ? 'off_schedule' : rs.some((r) => r.late) ? 'late' : null,
       punches: rs.flatMap((r) => [
-        { at: r.clock_in_at, kind: 'in' as const, place: 'Ubicación registrada', manual: r.source === 'manual', note: r.edit_reason },
-        ...(r.clock_out_at ? [{ at: r.clock_out_at, kind: 'out' as const, place: 'Ubicación registrada', manual: r.source === 'manual', note: r.edit_reason }] : []),
+        { at: r.clock_in_at, kind: 'in' as const, place: tr('Ubicación registrada'), manual: r.source === 'manual', note: r.edit_reason },
+        ...(r.clock_out_at ? [{ at: r.clock_out_at, kind: 'out' as const, place: tr('Ubicación registrada'), manual: r.source === 'manual', note: r.edit_reason }] : []),
       ]),
     };
   });

@@ -26,22 +26,23 @@ import { PropertyCoverComponent } from '../../components/property-cover/property
 import { PropertyFormComponent } from '../../components/property-form/property-form.component';
 import { AccessPanelComponent } from '../../components/access-panel/access-panel.component';
 import { placeOf } from '../../components/property-card/property-card.component';
+import { tr } from '../../../../core/i18n/i18n';
 
 type Tab = 'datos' | 'acceso' | 'checklist' | 'asignados' | 'propietarios' | 'historial';
 
 const IN_PROPERTY: Record<string, string> = {
-  'property.created': 'dio de alta la propiedad',
-  'property.updated': 'editó los datos',
-  'property.deleted': 'borró la propiedad',
-  'property.access_viewed': 'consultó la información de acceso',
-  'property.assignments_changed': 'cambió los asignados',
-  'property.owners_changed': 'cambió los propietarios',
+  'property.created': tr('dio de alta la propiedad'),
+  'property.updated': tr('editó los datos'),
+  'property.deleted': tr('borró la propiedad'),
+  'property.access_viewed': tr('consultó la información de acceso'),
+  'property.assignments_changed': tr('cambió los asignados'),
+  'property.owners_changed': tr('cambió los propietarios'),
 };
 
 const FIELD_LABEL: Record<string, string> = {
-  code: 'código', name: 'nombre', type: 'tipo', building_id: 'edificio', address: 'dirección', zone: 'zona',
-  lat: 'ubicación', bedrooms: 'habitaciones', bathrooms: 'baños', max_guests: 'huéspedes',
-  checklist_template_id: 'checklist', cover_file_id: 'foto', notes: 'notas', is_active: 'estado', has_access_info: 'acceso',
+  code: tr('código'), name: tr('nombre'), type: tr('tipo'), building_id: tr('edificio'), address: tr('dirección'), zone: tr('zona'),
+  lat: tr('ubicación'), bedrooms: tr('habitaciones'), bathrooms: tr('baños'), max_guests: tr('huéspedes'),
+  checklist_template_id: tr('checklist'), cover_file_id: tr('foto'), notes: tr('notas'), is_active: tr('estado'), has_access_info: tr('acceso'),
 };
 
 /**
@@ -96,6 +97,7 @@ const FIELD_LABEL: Record<string, string> = {
   `,
 })
 export class PropertyPageComponent {
+  protected readonly tr = tr;
   protected readonly store = inject(PropertyPageStore);
   private readonly router = inject(Router);
   private readonly confirm = inject(ConfirmService);
@@ -136,12 +138,12 @@ export class PropertyPageComponent {
   protected readonly tabOptions = computed<TabOption[]>(() => {
     const p = this.store.property();
     return [
-      { value: 'datos', label: 'Datos' },
-      ...(this.store.canSeeAccess() ? [{ value: 'acceso', label: 'Acceso' }] : []),
-      { value: 'checklist', label: 'Checklist' },
-      { value: 'asignados', label: 'Asignados', count: p?.assigned.length ?? null, attention: true },
-      { value: 'propietarios', label: 'Propietarios', count: p?.owners.length ?? null },
-      ...(this.store.canAudit() ? [{ value: 'historial', label: 'Historial' }] : []),
+      { value: 'datos', label: tr('Datos') },
+      ...(this.store.canSeeAccess() ? [{ value: 'acceso', label: tr('Acceso') }] : []),
+      { value: 'checklist', label: tr('Checklist') },
+      { value: 'asignados', label: tr('Asignados'), count: p?.assigned.length ?? null, attention: true },
+      { value: 'propietarios', label: tr('Propietarios'), count: p?.owners.length ?? null },
+      ...(this.store.canAudit() ? [{ value: 'historial', label: tr('Historial') }] : []),
     ].map((t) => (t.value === 'asignados' ? { ...t, attention: (t.count ?? 0) === 0 } : t));
   });
 
@@ -153,10 +155,10 @@ export class PropertyPageComponent {
   /** Cifras cortas de la cabecera: tipo, lugar y capacidad. */
   protected readonly headerFacts = computed<HeaderFact[]>(() => {
     const p = this.store.property()!;
-    const facts: HeaderFact[] = [{ label: this.typeLabel() }, { label: p.zone ?? p.building_zone ?? p.address ?? 'Sin ubicación' }];
-    if (p.bedrooms !== null) facts.push({ value: p.bedrooms, label: p.bedrooms === 1 ? 'habitación' : 'habitaciones' });
-    if (p.bathrooms !== null) facts.push({ value: p.bathrooms, label: p.bathrooms === 1 ? 'baño' : 'baños' });
-    if (p.max_guests !== null) facts.push({ value: p.max_guests, label: p.max_guests === 1 ? 'huésped' : 'huéspedes' });
+    const facts: HeaderFact[] = [{ label: this.typeLabel() }, { label: p.zone ?? p.building_zone ?? p.address ?? tr('Sin ubicación') }];
+    if (p.bedrooms !== null) facts.push({ value: p.bedrooms, label: p.bedrooms === 1 ? tr('habitación') : tr('habitaciones') });
+    if (p.bathrooms !== null) facts.push({ value: p.bathrooms, label: p.bathrooms === 1 ? tr('baño') : tr('baños') });
+    if (p.max_guests !== null) facts.push({ value: p.max_guests, label: p.max_guests === 1 ? tr('huésped') : tr('huéspedes') });
     return facts;
   });
 
@@ -165,8 +167,8 @@ export class PropertyPageComponent {
   );
 
   protected readonly templateOptions = computed(() => [
-    { value: '', label: 'Sin checklist' },
-    ...this.store.templates().map((t) => ({ value: t.id, label: t.name + (t.is_default ? ' (por defecto)' : '') })),
+    { value: '', label: tr('Sin checklist') },
+    ...this.store.templates().map((t) => ({ value: t.id, label: t.name + (t.is_default ? tr(' (por defecto)') : '') })),
   ]);
 
   protected readonly dataCards = computed(() => {
@@ -174,24 +176,24 @@ export class PropertyPageComponent {
     const coords = coordsText(p.lat, p.lng);
     return [
       {
-        title: 'Básicos',
+        title: tr('Básicos'),
         rows: [
-          { label: 'Código', value: p.code },
-          { label: 'Tipo', value: TYPE_LABEL[p.type] },
-          { label: 'Habitaciones', value: p.bedrooms?.toString() ?? '' },
-          { label: 'Baños', value: p.bathrooms?.toString() ?? '' },
-          { label: 'Huéspedes', value: p.max_guests?.toString() ?? '' },
+          { label: tr('Código'), value: p.code },
+          { label: tr('Tipo'), value: TYPE_LABEL[p.type] },
+          { label: tr('Habitaciones'), value: p.bedrooms?.toString() ?? '' },
+          { label: tr('Baños'), value: p.bathrooms?.toString() ?? '' },
+          { label: tr('Huéspedes'), value: p.max_guests?.toString() ?? '' },
         ],
       },
       {
-        title: 'Ubicación',
+        title: tr('Ubicación'),
         rows: [
-          { label: 'Edificio', value: p.building_name ?? '' },
-          { label: 'Zona', value: p.zone ?? '' },
-          { label: 'Dirección', value: p.address ?? '' },
+          { label: tr('Edificio'), value: p.building_name ?? '' },
+          { label: tr('Zona'), value: p.zone ?? '' },
+          { label: tr('Dirección'), value: p.address ?? '' },
           {
-            label: 'Mapa',
-            value: coords ? 'Abrir en Google Maps' : '',
+            label: tr('Mapa'),
+            value: coords ? tr('Abrir en Google Maps') : '',
             href: coords ? `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}` : undefined,
           },
         ],
@@ -252,7 +254,7 @@ export class PropertyPageComponent {
     const keys = Object.keys(FIELD_LABEL).filter((k) => JSON.stringify(r.before![k]) !== JSON.stringify(r.after![k]));
     if (r.after['access_info_changed']) keys.push('has_access_info');
     const labels = [...new Set(keys.map((k) => FIELD_LABEL[k]))];
-    return labels.length ? `Cambió ${labels.join(', ')}` : null;
+    return labels.length ? tr('Cambió {0}', labels.join(', ')) : null;
   }
 
   protected setTab(v: string): void {
@@ -285,21 +287,21 @@ export class PropertyPageComponent {
   }
 
   protected setTemplate(id: string): void {
-    void this.store.update({ checklist_template_id: id || null }, 'checklist', id ? 'Checklist actualizado.' : 'La propiedad quedó sin checklist.');
+    void this.store.update({ checklist_template_id: id || null }, 'checklist', id ? tr('Checklist actualizado.') : tr('La propiedad quedó sin checklist.'));
   }
 
   protected async saveAccess(): Promise<void> {
-    if (await this.store.update({ access_info: this.accessDraft().trim() }, 'acceso', 'Acceso guardado y cifrado.')) this.accessDraft.set('');
+    if (await this.store.update({ access_info: this.accessDraft().trim() }, 'acceso', tr('Acceso guardado y cifrado.'))) this.accessDraft.set('');
   }
 
   protected async clearAccess(): Promise<void> {
     const ok = await this.confirm.ask({
-      title: '¿Borrar la información de acceso?',
-      message: 'El equipo dejará de ver llaves, códigos y wifi de esta propiedad.',
-      confirmLabel: 'Borrar acceso',
+      title: tr('¿Borrar la información de acceso?'),
+      message: tr('El equipo dejará de ver llaves, códigos y wifi de esta propiedad.'),
+      confirmLabel: tr('Borrar acceso'),
       tone: 'danger',
     });
-    if (ok) void this.store.update({ access_info: null }, 'acceso', 'Acceso borrado.');
+    if (ok) void this.store.update({ access_info: null }, 'acceso', tr('Acceso borrado.'));
   }
 
   protected pickPhoto(e: Event): void {
@@ -308,7 +310,7 @@ export class PropertyPageComponent {
     input.value = '';
     if (!file) return;
     if (file.size > 5 * 1024 * 1024) {
-      this.toast.error('La foto pesa más de 5 MB. Usa una más liviana.');
+      this.toast.error(tr('La foto pesa más de 5 MB. Usa una más liviana.'));
       return;
     }
     void this.store.uploadCover(file);
@@ -316,7 +318,7 @@ export class PropertyPageComponent {
 
   protected removePhoto(): void {
     this.menu.set(false);
-    void this.store.update({ cover_file_id: null }, 'foto', 'Foto quitada. Se muestra la ilustración.');
+    void this.store.update({ cover_file_id: null }, 'foto', tr('Foto quitada. Se muestra la ilustración.'));
   }
 
   protected async toggleActive(): Promise<void> {
@@ -324,22 +326,22 @@ export class PropertyPageComponent {
     const p = this.store.property()!;
     if (p.is_active) {
       const ok = await this.confirm.ask({
-        title: `¿Desactivar ${p.code}?`,
-        message: 'Deja de aparecer para programar limpiezas. Sus datos e historial se conservan.',
-        confirmLabel: 'Desactivar',
+        title: tr('¿Desactivar {0}?', p.code),
+        message: tr('Deja de aparecer para programar limpiezas. Sus datos e historial se conservan.'),
+        confirmLabel: tr('Desactivar'),
       });
       if (!ok) return;
     }
-    void this.store.update({ is_active: !p.is_active }, 'estado', p.is_active ? 'Propiedad desactivada.' : 'Propiedad activada.');
+    void this.store.update({ is_active: !p.is_active }, 'estado', p.is_active ? tr('Propiedad desactivada.') : tr('Propiedad activada.'));
   }
 
   protected async remove(): Promise<void> {
     this.menu.set(false);
     const p = this.store.property()!;
     const ok = await this.confirm.ask({
-      title: `¿Borrar ${p.name}?`,
-      message: 'Desaparece de la lista y el código queda libre. Su historial se conserva en la bitácora.',
-      confirmLabel: 'Borrar propiedad',
+      title: tr('¿Borrar {0}?', p.name),
+      message: tr('Desaparece de la lista y el código queda libre. Su historial se conserva en la bitácora.'),
+      confirmLabel: tr('Borrar propiedad'),
       tone: 'danger',
     });
     if (ok && (await this.store.remove())) void this.router.navigate(['/propiedades']);

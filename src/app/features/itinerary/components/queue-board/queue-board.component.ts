@@ -7,14 +7,15 @@ import { ButtonComponent } from '../../../../shared/atoms/button/button.componen
 import { DimIconComponent } from '../../../../shared/atoms/dim-icon/dim-icon.component';
 import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
 import { SelectComponent } from '../../../../shared/atoms/select/select.component';
+import { LOCALE, tr } from '../../../../core/i18n/i18n';
 
 type Lane = 'waiting' | 'ready' | 'in_progress' | 'done';
 
 const LANES: readonly { key: Lane; label: string; hint: string; color: string; empty: string }[] = [
-  { key: 'waiting', label: 'Por salir', hint: 'Por hora de salida', color: 'var(--color-text-muted)', empty: 'Ya salieron todos los de hoy.' },
-  { key: 'ready', label: 'Listas para limpiar', hint: 'En el orden en que salieron', color: 'var(--color-action)', empty: 'Nada esperando. Lo que vaya saliendo llega aquí.' },
-  { key: 'in_progress', label: 'En limpieza', hint: 'Ya empezaron', color: 'var(--color-secondary)', empty: 'Nadie limpiando ahora.' },
-  { key: 'done', label: 'Terminadas', hint: 'Por validar y validadas', color: 'var(--color-success)', empty: 'Aún no termina ninguna.' },
+  { key: 'waiting', label: tr('Por salir'), hint: tr('Por hora de salida'), color: 'var(--color-text-muted)', empty: tr('Ya salieron todos los de hoy.') },
+  { key: 'ready', label: tr('Listas para limpiar'), hint: tr('En el orden en que salieron'), color: 'var(--color-action)', empty: tr('Nada esperando. Lo que vaya saliendo llega aquí.') },
+  { key: 'in_progress', label: tr('En limpieza'), hint: tr('Ya empezaron'), color: 'var(--color-secondary)', empty: tr('Nadie limpiando ahora.') },
+  { key: 'done', label: tr('Terminadas'), hint: tr('Por validar y validadas'), color: 'var(--color-success)', empty: tr('Aún no termina ninguna.') },
 ];
 
 /**
@@ -43,7 +44,7 @@ const LANES: readonly { key: Lane; label: string; hint: string; color: string; e
               <li class="qcard" [class.is-late]="late" [class.is-busy]="store.busy() === t.id">
                 <button type="button" class="block w-full px-3.5 pb-2.5 pt-3 text-left" (click)="open.emit(t)">
                   <span class="flex items-center gap-2">
-                    @if (lane.key === 'ready') { <span class="order tabular" [attr.aria-label]="'Turno ' + (i + 1)">{{ i + 1 }}</span> }
+                    @if (lane.key === 'ready') { <span class="order tabular" [attr.aria-label]="tr('Turno {0}', (i + 1))">{{ i + 1 }}</span> }
                     <app-dim-icon [name]="type(t).dim" [size]="22" [animate]="false" />
                     <span class="min-w-0">
                       <span class="block truncate text-[13.5px] font-bold leading-tight text-primary">{{ t.property_code }} · {{ t.property_name }}</span>
@@ -54,15 +55,15 @@ const LANES: readonly { key: Lane; label: string; hint: string; color: string; e
                     @switch (lane.key) {
                       @case ('waiting') {
                         @if (t.reservation; as r) {
-                          <span class="tag" [class.is-warn]="overdueOut(r.check_out_time)"><app-icon name="door" [size]="12" />{{ overdueOut(r.check_out_time) ? 'Debía salir a las ' : 'Sale a las ' }}{{ r.check_out_time }}</span>
+                          <span class="tag" [class.is-warn]="overdueOut(r.check_out_time)"><app-icon name="door" [size]="12" />{{ overdueOut(r.check_out_time) ? tr('Debía salir a las ') : tr('Sale a las ') }}{{ r.check_out_time }}</span>
                         }
                       }
-                      @case ('ready') { <span class="tag is-go"><app-icon name="check" [size]="12" />{{ t.reservation ? 'Salió' : 'Lista' }} a las {{ time(t.ready_at) }}</span> }
-                      @case ('in_progress') { <span class="tag"><app-icon name="play" [size]="11" />Desde las {{ time(t.started_at) }}</span> }
-                      @default { <span class="tag"><app-icon name="check-double" [size]="12" />Terminó a las {{ time(t.finished_at) }}</span> }
+                      @case ('ready') { <span class="tag is-go"><app-icon name="check" [size]="12" />{{ tr('{0} a las {1}', t.reservation ? tr('Salió') : tr('Lista'), time(t.ready_at)) }}</span> }
+                      @case ('in_progress') { <span class="tag"><app-icon name="play" [size]="11" />{{ tr('Desde las {0}', time(t.started_at)) }}</span> }
+                      @default { <span class="tag"><app-icon name="check-double" [size]="12" />{{ tr('Terminó a las {0}', time(t.finished_at)) }}</span> }
                     }
                     @if (lane.key !== 'done' && t.due_at) {
-                      <span class="tag" [class.is-bad]="late"><app-icon name="clock" [size]="12" />{{ late ? 'Retrasada · ' : '' }}{{ t.next_arrival ? 'Llega otro a las ' + t.next_arrival.check_in_time : 'Antes de las ' + time(t.due_at) }}</span>
+                      <span class="tag" [class.is-bad]="late"><app-icon name="clock" [size]="12" />{{ late ? tr('Retrasada · ') : '' }}{{ t.next_arrival ? tr('Llega otro a las {0}', t.next_arrival.check_in_time) : tr('Antes de las {0}', time(t.due_at)) }}</span>
                     }
                   </span>
                   @if (lane.key === 'in_progress') {
@@ -74,21 +75,21 @@ const LANES: readonly { key: Lane; label: string; hint: string; color: string; e
                     <app-avatar [initials]="t.assignee_name.slice(0, 1)" [name]="t.assignee_name" [size]="22" />
                     <span class="min-w-0 flex-1 truncate text-[12px] text-text-body">{{ t.assignee_name }}</span>
                   } @else if (store.canAssign() && lane.key !== 'done') {
-                    <app-select class="min-w-0 flex-1" [compact]="true" [options]="people()" value="" placeholder="Asignar a…" [disabled]="store.busy() === t.id" (changed)="$event && assign.emit({ task: t, person: $event })" [ariaLabel]="'Asignar ' + t.property_code" />
+                    <app-select class="min-w-0 flex-1" [compact]="true" [options]="people()" value="" [placeholder]="tr('Asignar a…')" [disabled]="store.busy() === t.id" (changed)="$event && assign.emit({ task: t, person: $event })" [ariaLabel]="tr('Asignar {0}', t.property_code)" />
                   } @else {
-                    <span class="flex-1 text-[12px] font-bold text-warning-text">Sin asignar</span>
+                    <span class="flex-1 text-[12px] font-bold text-warning-text">{{ tr('Sin asignar') }}</span>
                   }
                   @switch (lane.key) {
                     @case ('waiting') {
                       @if (t.reservation && store.canDeparture()) {
-                        <app-button variant="secondary" size="sm" [loading]="store.busy() === t.id" (pressed)="out.emit(t)"><app-icon name="door" [size]="14" /> Ya salió</app-button>
+                        <app-button variant="secondary" size="sm" [loading]="store.busy() === t.id" (pressed)="out.emit(t)"><app-icon name="door" [size]="14" /> {{ tr('Ya salió') }}</app-button>
                       } @else if (!t.reservation && store.canAssign()) {
-                        <app-button variant="secondary" size="sm" [loading]="store.busy() === t.id" (pressed)="ready.emit(t)">Lista</app-button>
+                        <app-button variant="secondary" size="sm" [loading]="store.busy() === t.id" (pressed)="ready.emit(t)">{{ tr('Lista') }}</app-button>
                       }
                     }
-                    @case ('done') { <app-badge [tone]="status(t).tone" size="sm">{{ t.status === 'done' ? 'Por validar' : status(t).label }}</app-badge> }
+                    @case ('done') { <app-badge [tone]="status(t).tone" size="sm">{{ t.status === 'done' ? tr('Por validar') : status(t).label }}</app-badge> }
                     @default {
-                      @if (t.status === 'returned') { <app-badge tone="warning" size="sm">Devuelta</app-badge> }
+                      @if (t.status === 'returned') { <app-badge tone="warning" size="sm">{{ tr('Devuelta') }}</app-badge> }
                     }
                   }
                 </div>
@@ -115,6 +116,7 @@ const LANES: readonly { key: Lane; label: string; hint: string; color: string; e
   `,
 })
 export class QueueBoardComponent {
+  protected readonly tr = tr;
   protected readonly store = inject(ItineraryStore);
   readonly queue = input.required<TaskQueue>();
   readonly open = output<QueueTask>();
@@ -139,7 +141,7 @@ export class QueueBoardComponent {
     return progress(t);
   }
   protected time(iso: string | null): string {
-    return iso ? new Date(iso).toLocaleTimeString('es-GT', { hour: '2-digit', minute: '2-digit', hour12: false }) : '—';
+    return iso ? new Date(iso).toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit', hour12: false }) : '—';
   }
   protected overdueOut(hhmm: string): boolean {
     const [h, m] = hhmm.split(':').map(Number);

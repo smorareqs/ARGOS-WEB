@@ -13,6 +13,7 @@ import {
   EvaluationDetail,
   EvaluationDraft,
 } from '../models/evaluation.model';
+import { tr } from '../../../core/i18n/i18n';
 
 /**
  * Tienda de Evaluaciones (fase07.md §4.8): la usan la pestaña de RRHH y la
@@ -104,18 +105,18 @@ export class EvaluationsStore {
   }
 
   async create(d: EvaluationDraft, shared: boolean): Promise<EvaluationDetail | null> {
-    return this.save('evaluation', () => this.api.create(d), shared ? 'Evaluación guardada. La persona la ve en la app para dar su acuse.' : 'Evaluación guardada. Es interna: la persona no la ve.');
+    return this.save('evaluation', () => this.api.create(d), shared ? tr('Evaluación guardada. La persona la ve en la app para dar su acuse.') : tr('Evaluación guardada. Es interna: la persona no la ve.'));
   }
   async update(id: string, c: EvaluationContent): Promise<EvaluationDetail | null> {
-    return this.save('evaluation', () => this.api.update(id, c), 'Evaluación corregida.');
+    return this.save('evaluation', () => this.api.update(id, c), tr('Evaluación corregida.'));
   }
   async acknowledge(id: string, note: string | null): Promise<EvaluationDetail | null> {
-    return this.save('ack', () => this.api.acknowledge(id, note), 'Diste tu acuse.');
+    return this.save('ack', () => this.api.acknowledge(id, note), tr('Diste tu acuse.'));
   }
   async remove(e: Evaluation): Promise<boolean> {
     return this.guard('remove', async () => {
       await this.api.remove(e.id);
-      this.toast.success('Evaluación borrada.');
+      this.toast.success(tr('Evaluación borrada.'));
       await this.refresh();
     });
   }
@@ -131,7 +132,7 @@ export class EvaluationsStore {
     let copy: EvalTemplate | null = null;
     await this.guard(`adopt:${c.key}`, async () => {
       copy = await this.api.adopt(c.key);
-      this.toast.success(`“${copy.name}” ya está en tus formatos.`);
+      this.toast.success(tr('“{0}” ya está en tus formatos.', copy.name));
       await this.refreshTemplates();
     });
     return copy;
@@ -142,7 +143,7 @@ export class EvaluationsStore {
     this.saveError.set(null);
     try {
       const t = id ? await this.api.updateTemplate(id, d) : await this.api.createTemplate(d);
-      this.toast.success(id ? 'Formato guardado. Las evaluaciones ya hechas no cambian.' : `Formato “${t.name}” creado.`);
+      this.toast.success(id ? tr('Formato guardado. Las evaluaciones ya hechas no cambian.') : tr('Formato “{0}” creado.', t.name));
       await this.refreshTemplates();
       return t;
     } catch (e) {
@@ -156,7 +157,7 @@ export class EvaluationsStore {
   async removeTemplate(t: EvalTemplate): Promise<boolean> {
     return this.guard(`template:${t.id}`, async () => {
       await this.api.removeTemplate(t.id);
-      this.toast.success('Formato borrado.');
+      this.toast.success(tr('Formato borrado.'));
       if (this.template() === t.id) this.template.set('');
       await Promise.all([this.refreshTemplates(), this.reload()]);
     });

@@ -18,6 +18,7 @@ import {
 } from '../../models/property.model';
 import { PropertyCoverComponent } from '../property-cover/property-cover.component';
 import { DimIconComponent } from '../../../../shared/atoms/dim-icon/dim-icon.component';
+import { tr } from '../../../../core/i18n/i18n';
 
 const CODE_RE = /^[A-Z0-9][A-Z0-9-]{1,31}$/;
 
@@ -35,12 +36,12 @@ const CODE_RE = /^[A-Z0-9][A-Z0-9-]{1,31}$/;
   template: `
     <form novalidate class="flex min-h-full flex-col" (submit)="submit($event)">
       <div class="px-6 pb-2 pt-7 pr-14">
-        <div class="text-[11px] uppercase tracking-[1.6px] text-secondary">Propiedades</div>
+        <div class="text-[11px] uppercase tracking-[1.6px] text-secondary">{{ tr('Propiedades') }}</div>
         <h2 class="mt-1 font-display text-[30px] font-semibold leading-tight tracking-display text-primary">
-          {{ initial() ? 'Editar datos' : 'Nueva propiedad' }}
+          {{ initial() ? tr('Editar datos') : tr('Nueva propiedad') }}
         </h2>
         <p class="mt-1 text-[13px] text-text-body">
-          {{ initial() ? 'Los cambios quedan en la bitácora.' : 'Después podrás asignar al equipo y subir una foto desde su ficha.' }}
+          {{ initial() ? tr('Los cambios quedan en la bitácora.') : tr('Después podrás asignar al equipo y subir una foto desde su ficha.') }}
         </p>
       </div>
 
@@ -50,15 +51,15 @@ const CODE_RE = /^[A-Z0-9][A-Z0-9-]{1,31}$/;
           <app-property-cover class="h-full" [property]="preview()" />
         </div>
         <div class="min-w-0">
-          <div class="font-mono text-[11px] font-bold tracking-wide text-teal-muted">{{ code() || 'CÓDIGO' }}</div>
-          <div class="truncate font-display text-[18px] font-semibold text-primary">{{ name() || 'Nombre de la propiedad' }}</div>
-          <div class="truncate text-[11.5px] text-text-secondary">{{ typeLabel() }} · {{ buildingName() ?? (zone() || 'Sin zona') }}</div>
+          <div class="font-mono text-[11px] font-bold tracking-wide text-teal-muted">{{ code() || tr('CÓDIGO') }}</div>
+          <div class="truncate font-display text-[18px] font-semibold text-primary">{{ name() || tr('Nombre de la propiedad') }}</div>
+          <div class="truncate text-[11.5px] text-text-secondary">{{ typeLabel() }} · {{ buildingName() ?? (zone() || tr('Sin zona')) }}</div>
         </div>
       </div>
 
       <div class="flex flex-1 flex-col gap-5 px-6 py-6">
         <div class="grid grid-cols-[130px_1fr] gap-3">
-          <app-form-field label="Código" for="pf-code" [required]="true" [error]="codeError()">
+          <app-form-field [label]="tr('Código')" for="pf-code" [required]="true" [error]="codeError()">
             <app-input
               inputId="pf-code"
               [compact]="true"
@@ -72,7 +73,7 @@ const CODE_RE = /^[A-Z0-9][A-Z0-9-]{1,31}$/;
               (blurred)="touch('code')"
             />
           </app-form-field>
-          <app-form-field label="Nombre" for="pf-name" [required]="true" [error]="nameError()">
+          <app-form-field [label]="tr('Nombre')" for="pf-name" [required]="true" [error]="nameError()">
             <app-input
               inputId="pf-name"
               [compact]="true"
@@ -85,9 +86,9 @@ const CODE_RE = /^[A-Z0-9][A-Z0-9-]{1,31}$/;
           </app-form-field>
         </div>
 
-        <app-form-field label="Tipo">
+        <app-form-field [label]="tr('Tipo')">
           <!-- Ref. el alta de anfitrión de Airbnb: el tipo se elige por su ícono -->
-          <div class="grid grid-cols-4 gap-2" role="radiogroup" aria-label="Tipo de propiedad">
+          <div class="grid grid-cols-4 gap-2" role="radiogroup" [attr.aria-label]="tr('Tipo de propiedad')">
             @for (t of types; track t.value) {
               <button type="button" role="radio" class="type-tile group" [class.on]="type() === t.value" [attr.aria-checked]="type() === t.value" (click)="type.set(t.value)">
                 <app-dim-icon [name]="t.value" [size]="42" />
@@ -97,47 +98,47 @@ const CODE_RE = /^[A-Z0-9][A-Z0-9-]{1,31}$/;
           </div>
         </app-form-field>
 
-        <app-form-field label="Edificio" for="pf-building" [optional]="true" hint="Agrupa propiedades que comparten parqueos y áreas comunes.">
+        <app-form-field [label]="tr('Edificio')" for="pf-building" [optional]="true" [hint]="tr('Agrupa propiedades que comparten parqueos y áreas comunes.')">
           <app-select selectId="pf-building" [compact]="true" [options]="buildingOptions()" [(value)]="building" />
         </app-form-field>
 
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <app-form-field label="Zona" for="pf-zone" [optional]="true" hint="Barrio o ciudad.">
-            <app-input inputId="pf-zone" [compact]="true" placeholder="Zona 10, Ciudad de Guatemala" [(value)]="zone" />
+          <app-form-field [label]="tr('Zona')" for="pf-zone" [optional]="true" [hint]="tr('Barrio o ciudad.')">
+            <app-input inputId="pf-zone" [compact]="true" [placeholder]="tr('Zona 10, Ciudad de Guatemala')" [(value)]="zone" />
           </app-form-field>
-          <app-form-field label="Coordenadas" for="pf-coords" [optional]="true" [error]="coordsError()" hint="Pégalas de Google Maps.">
+          <app-form-field [label]="tr('Coordenadas')" for="pf-coords" [optional]="true" [error]="coordsError()" [hint]="tr('Pégalas de Google Maps.')">
             <app-input inputId="pf-coords" icon="map-pin" [compact]="true" placeholder="14.5986, -90.5094" [invalid]="!!coordsError()" [(value)]="coords" (blurred)="touch('coords')" />
           </app-form-field>
         </div>
 
-        <app-form-field label="Dirección" for="pf-address" [optional]="true">
+        <app-form-field [label]="tr('Dirección')" for="pf-address" [optional]="true">
           <app-input inputId="pf-address" [compact]="true" placeholder="5a avenida 12-30" [(value)]="address" />
         </app-form-field>
 
         <div class="grid grid-cols-3 gap-3">
-          <app-form-field label="Habitaciones" for="pf-bed" [error]="numError(bedrooms())">
+          <app-form-field [label]="tr('Habitaciones')" for="pf-bed" [error]="numError(bedrooms())">
             <app-input inputId="pf-bed" type="number" inputmode="numeric" [compact]="true" placeholder="2" [(value)]="bedrooms" />
           </app-form-field>
-          <app-form-field label="Baños" for="pf-bath" [error]="numError(bathrooms())">
+          <app-form-field [label]="tr('Baños')" for="pf-bath" [error]="numError(bathrooms())">
             <app-input inputId="pf-bath" type="number" inputmode="numeric" [compact]="true" placeholder="2" [(value)]="bathrooms" />
           </app-form-field>
-          <app-form-field label="Huéspedes" for="pf-guests" [error]="numError(guests())">
+          <app-form-field [label]="tr('Huéspedes')" for="pf-guests" [error]="numError(guests())">
             <app-input inputId="pf-guests" type="number" inputmode="numeric" [compact]="true" placeholder="4" [(value)]="guests" />
           </app-form-field>
         </div>
 
-        <app-form-field label="Checklist de limpieza" for="pf-tpl" [hint]="initial() ? null : 'Sin elegir se usa la plantilla por defecto.'">
+        <app-form-field [label]="tr('Checklist de limpieza')" for="pf-tpl" [hint]="initial() ? null : tr('Sin elegir se usa la plantilla por defecto.')">
           <app-select selectId="pf-tpl" [compact]="true" [options]="templateOptions()" [(value)]="template" />
         </app-form-field>
 
         @if (!initial()) {
-          <app-form-field label="Acceso" for="pf-access" [optional]="true" hint="Llaves, códigos y wifi. Se guarda cifrado y cada consulta queda en la bitácora.">
-            <textarea id="pf-access" rows="3" class="field-native font-mono !text-[12.5px]" placeholder="Caja de llaves en recepción · código 4821" [value]="access()" (input)="access.set($any($event.target).value)"></textarea>
+          <app-form-field [label]="tr('Acceso')" for="pf-access" [optional]="true" [hint]="tr('Llaves, códigos y wifi. Se guarda cifrado y cada consulta queda en la bitácora.')">
+            <textarea id="pf-access" rows="3" class="field-native font-mono !text-[12.5px]" [placeholder]="tr('Caja de llaves en recepción · código 4821')" [value]="access()" (input)="access.set($any($event.target).value)"></textarea>
           </app-form-field>
         }
 
-        <app-form-field label="Notas" for="pf-notes" [optional]="true">
-          <textarea id="pf-notes" rows="2" class="field-native" placeholder="Ej.: el portón se traba, empujar fuerte" [value]="notes()" (input)="notes.set($any($event.target).value)"></textarea>
+        <app-form-field [label]="tr('Notas')" for="pf-notes" [optional]="true">
+          <textarea id="pf-notes" rows="2" class="field-native" [placeholder]="tr('Ej.: el portón se traba, empujar fuerte')" [value]="notes()" (input)="notes.set($any($event.target).value)"></textarea>
         </app-form-field>
 
         @if (generalError(); as err) {
@@ -148,9 +149,9 @@ const CODE_RE = /^[A-Z0-9][A-Z0-9-]{1,31}$/;
       </div>
 
       <div class="material-glass sticky bottom-0 flex justify-end gap-2.5 border-t border-divider px-6 py-4">
-        <app-button variant="tertiary" (pressed)="cancel.emit()">Cancelar</app-button>
+        <app-button variant="tertiary" (pressed)="cancel.emit()">{{ tr('Cancelar') }}</app-button>
         <app-button variant="primary" type="submit" [loading]="saving()">
-          {{ initial() ? 'Guardar cambios' : saving() ? 'Creando…' : 'Crear propiedad' }}
+          {{ initial() ? tr('Guardar cambios') : saving() ? tr('Creando…') : tr('Crear propiedad') }}
         </app-button>
       </div>
     </form>
@@ -166,6 +167,7 @@ const CODE_RE = /^[A-Z0-9][A-Z0-9-]{1,31}$/;
   `,
 })
 export class PropertyFormComponent {
+  protected readonly tr = tr;
   readonly buildings = input.required<readonly Building[]>();
   readonly templates = input<readonly ChecklistTemplate[]>([]);
   /** Propiedad a editar; null = alta. */
@@ -234,12 +236,12 @@ export class PropertyFormComponent {
   protected readonly types = (Object.keys(TYPE_LABEL) as PropertyType[]).map((t) => ({ value: t, label: TYPE_LABEL[t] }));
 
   protected readonly buildingOptions = computed(() => [
-    { value: '', label: 'Sin edificio' },
+    { value: '', label: tr('Sin edificio') },
     ...this.buildings().map((b) => ({ value: b.id, label: b.name })),
   ]);
   protected readonly templateOptions = computed(() => [
-    { value: '', label: this.initial() ? 'Sin checklist' : 'La plantilla por defecto' },
-    ...this.templates().map((t) => ({ value: t.id, label: t.name + (t.is_default ? ' (por defecto)' : '') })),
+    { value: '', label: this.initial() ? tr('Sin checklist') : tr('La plantilla por defecto') },
+    ...this.templates().map((t) => ({ value: t.id, label: t.name + (t.is_default ? tr(' (por defecto)') : '') })),
   ]);
 
   protected readonly typeLabel = computed(() => TYPE_LABEL[this.type() as PropertyType]);
@@ -260,22 +262,22 @@ export class PropertyFormComponent {
     if (server && !this.dismissed()) return server;
     if (!this.touched()['code']) return null;
     const v = this.code().trim().toUpperCase();
-    if (!v) return 'Escribe un código corto.';
-    return CODE_RE.test(v) ? null : 'Usa de 2 a 32 letras, números o guiones (ej. TB-905).';
+    if (!v) return tr('Escribe un código corto.');
+    return CODE_RE.test(v) ? null : tr('Usa de 2 a 32 letras, números o guiones (ej. TB-905).');
   });
 
   protected readonly nameError = computed(() => {
     const server = this.serverError()?.field('name');
     if (server) return server;
     if (!this.touched()['name']) return null;
-    return this.name().trim().length >= 2 ? null : 'Escribe el nombre con el que el equipo la reconoce.';
+    return this.name().trim().length >= 2 ? null : tr('Escribe el nombre con el que el equipo la reconoce.');
   });
 
   protected readonly coordsError = computed(() => {
     const server = this.serverError()?.field('lat');
     if (server) return server;
     if (!this.touched()['coords'] || !this.coords().trim()) return null;
-    return parseCoords(this.coords()) ? null : 'Escribe latitud y longitud, p. ej. 14.5986, -90.5094.';
+    return parseCoords(this.coords()) ? null : tr('Escribe latitud y longitud, p. ej. 14.5986, -90.5094.');
   });
 
   /** Errores del servidor que no son de un campo visible. */
@@ -292,7 +294,7 @@ export class PropertyFormComponent {
   protected numError(v: string): string | null {
     if (!v) return null;
     const n = Number(v);
-    return Number.isInteger(n) && n >= 0 && n <= 99 ? null : 'De 0 a 99';
+    return Number.isInteger(n) && n >= 0 && n <= 99 ? null : tr('De 0 a 99');
   }
 
   protected submit(e: Event): void {

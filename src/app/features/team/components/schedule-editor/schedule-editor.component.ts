@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, effect, input, output, si
 import { ButtonComponent } from '../../../../shared/atoms/button/button.component';
 import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
 import { ScheduleBlock, WEEKDAYS, weeklyHours } from '../../models/employee.model';
+import { tr } from '../../../../core/i18n/i18n';
 
 interface Row {
   start: string;
@@ -26,15 +27,15 @@ const toMin = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
     <section class="rounded-card border border-border-card bg-surface p-5 shadow-e1">
       <div class="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 class="font-display text-[17px] font-semibold text-primary">Horario semanal</h2>
+          <h2 class="font-display text-[17px] font-semibold text-primary">{{ tr('Horario semanal') }}</h2>
           <p class="mt-1 text-[12.5px] text-text-body">
-            <b class="tabular text-primary">{{ hours() }}</b> horas por semana. Lo ve en la app y lo usa el itinerario para saber quién está libre.
+            <b class="tabular text-primary">{{ hours() }}</b> {{ tr('horas por semana. Lo ve en la app y lo usa el itinerario para saber quién está libre.') }}
           </p>
         </div>
         @if (editable()) {
           <div class="flex flex-wrap gap-2">
-            <app-button variant="tertiary" size="sm" (pressed)="copyMonday()"><app-icon name="copy" [size]="14" /> Copiar el lunes de martes a viernes</app-button>
-            <app-button variant="tertiary" size="sm" (pressed)="clear()">Vaciar</app-button>
+            <app-button variant="tertiary" size="sm" (pressed)="copyMonday()"><app-icon name="copy" [size]="14" /> {{ tr('Copiar el lunes de martes a viernes') }}</app-button>
+            <app-button variant="tertiary" size="sm" (pressed)="clear()">{{ tr('Vaciar') }}</app-button>
           </div>
         }
       </div>
@@ -53,7 +54,7 @@ const toMin = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
           <li class="grid gap-3 py-3 md:grid-cols-[92px_minmax(0,1fr)] md:items-center">
             <div class="flex items-baseline justify-between md:block">
               <div class="text-[13px] font-bold text-primary">{{ d.label }}</div>
-              <div class="text-[11.5px] text-text-secondary">{{ rows.length ? dayHours(rows) + ' h' : 'Libre' }}</div>
+              <div class="text-[11.5px] text-text-secondary">{{ rows.length ? dayHours(rows) + ' h' : tr('Libre##horario') }}</div>
             </div>
             <div>
               <div class="track relative hidden h-7 rounded-xs md:block">
@@ -70,16 +71,16 @@ const toMin = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
                 <div class="mt-2 flex flex-wrap items-center gap-2">
                   @for (r of rows; track $index; let i = $index) {
                     <span class="inline-flex items-center gap-1 rounded-field border border-border-field bg-surface-soft py-0.5 pl-1.5 pr-0.5" [class.!border-danger]="!valid(r)">
-                      <input type="time" class="time" [value]="r.start" (change)="set(d.value, i, 'start', $any($event.target).value)" [attr.aria-label]="d.label + ' inicio del bloque ' + (i + 1)" />
+                      <input type="time" class="time" [value]="r.start" (change)="set(d.value, i, 'start', $any($event.target).value)" [attr.aria-label]="tr('{0} inicio del bloque {1}', d.label, (i + 1))" />
                       <span class="text-text-muted">–</span>
-                      <input type="time" class="time" [value]="r.end" (change)="set(d.value, i, 'end', $any($event.target).value)" [attr.aria-label]="d.label + ' fin del bloque ' + (i + 1)" />
-                      <button type="button" class="flex h-6 w-6 items-center justify-center rounded-xs text-text-muted hover:text-danger" [attr.aria-label]="'Quitar bloque de ' + d.label" (click)="remove(d.value, i)">
+                      <input type="time" class="time" [value]="r.end" (change)="set(d.value, i, 'end', $any($event.target).value)" [attr.aria-label]="tr('{0} fin del bloque {1}', d.label, (i + 1))" />
+                      <button type="button" class="flex h-6 w-6 items-center justify-center rounded-xs text-text-muted hover:text-danger" [attr.aria-label]="tr('Quitar bloque de {0}', d.label)" (click)="remove(d.value, i)">
                         <app-icon name="x" [size]="13" />
                       </button>
                     </span>
                   }
                   <button type="button" class="add inline-flex h-8 items-center gap-1 rounded-field px-2 text-[12px] font-bold" (click)="add(d.value)">
-                    <app-icon name="plus" [size]="13" /> Bloque
+                    <app-icon name="plus" [size]="13" /> {{ tr('Bloque') }}
                   </button>
                 </div>
               }
@@ -93,8 +94,8 @@ const toMin = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
       }
       @if (editable()) {
         <div class="mt-4 flex justify-end gap-2">
-          <app-button variant="tertiary" [disabled]="!dirty()" (pressed)="reset()">Deshacer</app-button>
-          <app-button variant="primary" [disabled]="!dirty() || !!problem()" [loading]="saving()" (pressed)="save()">Guardar horario</app-button>
+          <app-button variant="tertiary" [disabled]="!dirty()" (pressed)="reset()">{{ tr('Deshacer') }}</app-button>
+          <app-button variant="primary" [disabled]="!dirty() || !!problem()" [loading]="saving()" (pressed)="save()">{{ tr('Guardar horario') }}</app-button>
         </div>
       }
     </section>
@@ -111,6 +112,7 @@ const toMin = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
   `,
 })
 export class ScheduleEditorComponent {
+  protected readonly tr = tr;
   readonly schedule = input<readonly ScheduleBlock[]>([]);
   readonly editable = input<boolean>(true);
   readonly saving = input<boolean>(false);
@@ -137,9 +139,9 @@ export class ScheduleEditorComponent {
   protected readonly problem = computed(() => {
     for (const d of WEEKDAYS) {
       const rows = [...(this.byDay()[d.value] ?? [])].sort((a, b) => a.start.localeCompare(b.start));
-      if (rows.some((r) => !this.valid(r))) return `${d.label}: cada bloque debe terminar después de empezar.`;
+      if (rows.some((r) => !this.valid(r))) return tr('{0}: cada bloque debe terminar después de empezar.', d.label);
       for (let i = 1; i < rows.length; i++) {
-        if (rows[i].start < rows[i - 1].end) return `${d.label}: hay bloques que se cruzan.`;
+        if (rows[i].start < rows[i - 1].end) return tr('{0}: hay bloques que se cruzan.', d.label);
       }
     }
     return null;

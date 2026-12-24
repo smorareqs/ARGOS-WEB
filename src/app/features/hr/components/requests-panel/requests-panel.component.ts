@@ -10,11 +10,12 @@ import { IconComponent, IconName } from '../../../../shared/atoms/icon/icon.comp
 import { EmptyStateComponent } from '../../../../shared/molecules/empty-state/empty-state.component';
 import { FilterChipsComponent } from '../../../../shared/molecules/filter-chips/filter-chips.component';
 import { plural } from '../../../../shared/utils/plural';
+import { LOCALE, tr } from '../../../../core/i18n/i18n';
 
 const TYPE_ICON: Record<EmployeeRequest['type'], IconName> = { vacation: 'sun', leave: 'clock', shift_swap: 'swap' };
 
 /** Motivos sugeridos al rechazar (el colaborador los ve en la app). */
-export const REJECT_REASONS = ['Se cruza con la temporada alta', 'Ya hay otra persona fuera esos días', 'Falta la constancia', 'Cambia la fecha, por favor'];
+export const REJECT_REASONS = [tr('Se cruza con la temporada alta'), tr('Ya hay otra persona fuera esos días'), tr('Falta la constancia'), tr('Cambia la fecha, por favor')];
 
 /**
  * Bandeja de solicitudes (pestaña Solicitudes de RRHH, fase07.md §5): las que
@@ -29,7 +30,7 @@ export const REJECT_REASONS = ['Se cruza con la temporada alta', 'Ya hay otra pe
     @if (!store.requests()) {
       <div class="space-y-3">@for (i of [0, 1, 2]; track i) { <div class="skeleton h-[118px] w-full !rounded-card"></div> }</div>
     } @else {
-      <app-filter-chips class="mb-4 block" [options]="chips()" [(value)]="filter" ariaLabel="Filtrar solicitudes" />
+      <app-filter-chips class="mb-4 block" [options]="chips()" [(value)]="filter" [ariaLabel]="tr('Filtrar solicitudes')" />
       <div class="space-y-3">
         @for (r of shown(); track r.id; let i = $index) {
           @let out = store.othersOut(r);
@@ -56,20 +57,20 @@ export const REJECT_REASONS = ['Se cruza con la temporada alta', 'Ya hay otra pe
                 @if (r.type === 'vacation' && bal && r.status === 'pending') {
                   @let after = bal.available;
                   <span class="hint" [class.is-bad]="after < 0">
-                    <app-icon name="wallet" [size]="12" /> Tiene {{ num(after + r.days) }} días · si apruebas, le quedan {{ num(after) }}
+                    <app-icon name="wallet" [size]="12" /> {{ tr('Tiene {0} días · si apruebas, le quedan {1}', num(after + r.days), num(after)) }}
                   </span>
                 }
                 @if (out.length && r.status === 'pending') {
-                  <span class="hint is-warn"><app-icon name="employees" [size]="12" /> También fuera: {{ names(out) }}</span>
+                  <span class="hint is-warn"><app-icon name="employees" [size]="12" /> {{ tr('También fuera: {0}', names(out)) }}</span>
                 }
-                @if (r.file_url) { <span class="hint"><app-icon name="file" [size]="12" /> Con constancia</span> }
+                @if (r.file_url) { <span class="hint"><app-icon name="file" [size]="12" /> {{ tr('Con constancia') }}</span> }
               </div>
             </div>
             <div class="flex w-full shrink-0 items-center justify-end gap-2 sm:w-auto sm:flex-col sm:items-end sm:justify-between" (click)="$event.stopPropagation()">
               @if (r.can.approve) {
                 <div class="flex gap-2">
-                  <app-button variant="ghost" size="sm" [disabled]="store.busy() === r.id" (pressed)="reject(r)">Rechazar</app-button>
-                  <app-button variant="primary" size="sm" [loading]="store.busy() === r.id" (pressed)="approve(r)"><app-icon name="check" [size]="15" /> Aprobar</app-button>
+                  <app-button variant="ghost" size="sm" [disabled]="store.busy() === r.id" (pressed)="reject(r)">{{ tr('Rechazar') }}</app-button>
+                  <app-button variant="primary" size="sm" [loading]="store.busy() === r.id" (pressed)="approve(r)"><app-icon name="check" [size]="15" /> {{ tr('Aprobar') }}</app-button>
                 </div>
               } @else {
                 <app-badge [tone]="status(r).tone">{{ status(r).label }}</app-badge>
@@ -79,7 +80,7 @@ export const REJECT_REASONS = ['Se cruza con la temporada alta', 'Ya hay otra pe
           </article>
         } @empty {
           <div class="rounded-card border border-border-card bg-surface">
-            <app-empty-state kind="done" [title]="filter() === 'pending' ? 'Nada por decidir' : 'Sin solicitudes'" message="Las vacaciones, los permisos y los cambios de turno que pida tu equipo desde la app llegan aquí. Les avisamos en cuanto decides." />
+            <app-empty-state kind="done" [title]="filter() === 'pending' ? tr('Nada por decidir') : tr('Sin solicitudes')" [message]="tr('Las vacaciones, los permisos y los cambios de turno que pida tu equipo desde la app llegan aquí. Les avisamos en cuanto decides.')" />
           </div>
         }
       </div>
@@ -99,6 +100,7 @@ export const REJECT_REASONS = ['Se cruza con la temporada alta', 'Ya hay otra pe
   `,
 })
 export class RequestsPanelComponent {
+  protected readonly tr = tr;
   protected readonly store = inject(PlanStore);
   private readonly confirm = inject(ConfirmService);
   readonly opened = output<string>();
@@ -108,10 +110,10 @@ export class RequestsPanelComponent {
     const list = this.store.requests() ?? [];
     const n = (s: string) => list.filter((r) => r.status === s).length;
     return [
-      { value: 'pending', label: 'Por decidir', count: n('pending'), dot: 'var(--color-warning)' },
-      { value: 'awaiting_peer', label: 'Esperan al compañero', count: n('awaiting_peer') },
-      { value: 'approved', label: 'Aprobadas', count: n('approved') },
-      { value: 'all', label: 'Todas', count: list.length },
+      { value: 'pending', label: tr('Por decidir'), count: n('pending'), dot: 'var(--color-warning)' },
+      { value: 'awaiting_peer', label: tr('Esperan al compañero'), count: n('awaiting_peer') },
+      { value: 'approved', label: tr('Aprobadas'), count: n('approved') },
+      { value: 'all', label: tr('Todas'), count: list.length },
     ];
   });
   protected readonly shown = computed(() => {
@@ -144,21 +146,21 @@ export class RequestsPanelComponent {
     return REQUEST_STATUS[r.status];
   }
   protected num(n: number): string {
-    return n.toLocaleString('es-GT', { maximumFractionDigits: 1 });
+    return n.toLocaleString(LOCALE, { maximumFractionDigits: 1 });
   }
   protected names(list: readonly EmployeeRequest[]): string {
     return list.map((o) => o.employee.full_name.split(' ')[0]).join(', ');
   }
   protected detail(r: EmployeeRequest): string {
     if (r.type === 'shift_swap') {
-      const peer = r.peer?.full_name.split(' ')[0] ?? 'un compañero';
-      return r.peer_date && r.peer_date !== r.starts_on ? `con ${peer}, cambia su día por el ${this.short(r.peer_date)}` : `con ${peer}, el mismo día`;
+      const peer = r.peer?.full_name.split(' ')[0] ?? tr('un compañero');
+      return r.peer_date && r.peer_date !== r.starts_on ? tr('con {0}, cambia su día por el {1}', peer, this.short(r.peer_date)) : tr('con {0}, el mismo día', peer);
     }
-    if (r.start_time && r.end_time) return `${r.start_time}–${r.end_time} (${r.days === 0.5 ? 'medio día' : 'un día'})`;
-    return plural(r.days, 'día con turno', 'días con turno') + (r.with_pay === false ? ' · sin goce' : '');
+    if (r.start_time && r.end_time) return `${r.start_time}–${r.end_time} (${r.days === 0.5 ? tr('medio día') : tr('un día')})`;
+    return plural(r.days, 'día con turno', 'días con turno') + (r.with_pay === false ? tr(' · sin goce') : '');
   }
   private short(k: string): string {
-    return this.asDate(k).toLocaleDateString('es-GT', { weekday: 'short', day: 'numeric', month: 'short' });
+    return this.asDate(k).toLocaleDateString(LOCALE, { weekday: 'short', day: 'numeric', month: 'short' });
   }
 
   protected async approve(r: EmployeeRequest): Promise<void> {
@@ -166,9 +168,9 @@ export class RequestsPanelComponent {
   }
   protected async reject(r: EmployeeRequest): Promise<void> {
     const note = await this.confirm.askReason({
-      title: `Rechazar la solicitud de ${r.employee.full_name.split(' ')[0]}`,
-      message: 'Verá el motivo en la app junto a su solicitud.',
-      confirmLabel: 'Rechazar',
+      title: tr('Rechazar la solicitud de {0}', r.employee.full_name.split(' ')[0]),
+      message: tr('Verá el motivo en la app junto a su solicitud.'),
+      confirmLabel: tr('Rechazar'),
       tone: 'danger',
       reasons: REJECT_REASONS,
     });

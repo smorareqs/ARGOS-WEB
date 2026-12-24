@@ -4,10 +4,12 @@ import { Router } from '@angular/router';
 import { catchError, from, switchMap, throwError } from 'rxjs';
 import { SessionStore } from '../store/session.store';
 import { API_BASE_URL } from '../tokens/api.tokens';
+import { LANG } from '../i18n/i18n';
 
 /**
  * Interceptor funcional único (ARCHITECTURE.md §7, fase01.md §3.7.1):
- * - agrega `Authorization: Bearer` a las peticiones hacia la API;
+ * - agrega `Authorization: Bearer` a las peticiones hacia la API, y el idioma
+ *   del panel (`Accept-Language`) para que sus mensajes lleguen en él;
  * - ante un 401 en un endpoint autenticado renueva el token UNA vez
  *   (vuelo único en SessionStore) y reintenta; si no se puede, cierra sesión.
  * Los endpoints `/auth/*` públicos no se reintentan.
@@ -20,7 +22,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   if (!req.url.startsWith(apiBase)) return next(req);
 
   const withToken = (r: HttpRequest<unknown>, token: string | null) =>
-    token ? r.clone({ setHeaders: { Authorization: `Bearer ${token}` } }) : r;
+    r.clone({ setHeaders: { 'Accept-Language': LANG, ...(token ? { Authorization: `Bearer ${token}` } : {}) } });
 
   const isPublicAuth = /\/auth\/(login|refresh|select-tenant|logout|password\/forgot)/.test(req.url);
 

@@ -19,8 +19,9 @@ import { BadgeComponent } from '../../../../shared/atoms/badge/badge.component';
 import { SpotIconComponent } from '../../../../shared/atoms/spot-icon/spot-icon.component';
 import { addDays, dayKey, toDayKey } from '../../../../shared/utils/time';
 import { plural } from '../../../../shared/utils/plural';
+import { tr } from '../../../../core/i18n/i18n';
 
-const WD = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+const WD = [tr('dom'), tr('lun'), tr('mar'), tr('mié'), tr('jue'), tr('vie'), tr('sáb')];
 const COL = 92;
 
 /**
@@ -49,33 +50,33 @@ const COL = 92;
   ],
   providers: [ParkingStore],
   template: `
-    <app-page-header title="Parqueos" eyebrow="Operación" [subtitle]="store.loading() ? 'Cargando espacios…' : subtitle()">
+    <app-page-header [title]="tr('Parqueos')" [eyebrow]="tr('Operación')" [subtitle]="store.loading() ? tr('Cargando espacios…') : subtitle()">
       @if (store.canManage()) {
-        <app-button variant="primary" (pressed)="openAssign(null)"><app-icon name="car" [size]="17" /> Asignar espacio</app-button>
+        <app-button variant="primary" (pressed)="openAssign(null)"><app-icon name="car" [size]="17" /> {{ tr('Asignar espacio') }}</app-button>
       }
     </app-page-header>
-    <app-demo-data-note module="parking" label="Parqueos" />
+    <app-demo-data-note module="parking" [label]="tr('Parqueos')" />
 
     @if (store.error(); as err) {
       <div class="rounded-card border border-border-card bg-surface shadow-e1">
-        <app-empty-state kind="error" title="No pudimos cargar los parqueos" [message]="err">
-          <app-button variant="secondary" (pressed)="store.load()"><app-icon name="refresh" [size]="16" /> Reintentar</app-button>
+        <app-empty-state kind="error" [title]="tr('No pudimos cargar los parqueos')" [message]="err">
+          <app-button variant="secondary" (pressed)="store.load()"><app-icon name="refresh" [size]="16" /> {{ tr('Reintentar') }}</app-button>
         </app-empty-state>
       </div>
     } @else if (store.loading()) {
       <div class="skeleton h-[420px] w-full !rounded-card"></div>
     } @else {
       @if (buildings().length > 1) {
-        <app-segmented class="mb-4 inline-block" [options]="buildingOptions()" [value]="building()" (valueChange)="go({ edificio: $event })" ariaLabel="Edificio" />
+        <app-segmented class="mb-4 inline-block" [options]="buildingOptions()" [value]="building()" (valueChange)="go({ edificio: $event })" [ariaLabel]="tr('Edificio')" />
       }
       <section class="rounded-card border border-border-card bg-surface p-5 shadow-e1">
         <header class="mb-4 flex flex-wrap items-center gap-x-5 gap-y-2">
           <h2 class="font-display text-[20px] font-semibold text-primary">{{ building() }} · {{ levelOf() }}</h2>
           <div class="ml-auto flex flex-wrap gap-x-4 gap-y-1.5 text-[12px] text-text-body">
-            <span class="flex items-center gap-1.5"><span class="lg-sw is-busy"></span>Ocupado hoy</span>
-            <span class="flex items-center gap-1.5"><span class="lg-sw is-free"></span>Libre</span>
-            <span class="flex items-center gap-1.5"><span class="lg-sw is-visitor"></span>Visitas</span>
-            <span class="flex items-center gap-1.5"><span class="lg-sw is-blocked"></span>Bloqueado</span>
+            <span class="flex items-center gap-1.5"><span class="lg-sw is-busy"></span>{{ tr('Ocupado hoy') }}</span>
+            <span class="flex items-center gap-1.5"><span class="lg-sw is-free"></span>{{ tr('Libre') }}</span>
+            <span class="flex items-center gap-1.5"><span class="lg-sw is-visitor"></span>{{ tr('Visitas') }}</span>
+            <span class="flex items-center gap-1.5"><span class="lg-sw is-blocked"></span>{{ tr('Bloqueado') }}</span>
           </div>
         </header>
         <div class="lot">
@@ -91,7 +92,7 @@ const COL = 92;
                   [class.is-visitor]="s.kind === 'visitor' && !a"
                   [class.is-staff]="s.kind === 'staff'"
                   [class.is-blocked]="s.blocked"
-                  [attr.aria-label]="s.code + (a ? ', ocupado por ' + a.plate : s.blocked ? ', bloqueado' : ', libre')"
+                  [attr.aria-label]="s.code + (a ? tr(', ocupado por {0}', a.plate) : s.blocked ? tr(', bloqueado') : tr(', libre'))"
                   (click)="go({ espacio: s.id })"
                 >
                   <span class="flex items-center justify-between">
@@ -101,27 +102,27 @@ const COL = 92;
                   @if (a) {
                     <span>
                       <span class="plate block font-mono text-[12px] font-bold tracking-wide">{{ a.plate }}</span>
-                      <span class="mt-0.5 block truncate text-[10.5px] opacity-80">{{ a.property_code }} · sale {{ asDate(a.to) | date: 'EEE d' }}</span>
+                      <span class="mt-0.5 block truncate text-[10.5px] opacity-80">{{ tr('{0} · sale {1}', a.property_code, (asDate(a.to) | date: 'EEE d')) }}</span>
                     </span>
                   } @else {
-                    <span class="text-[10.5px] opacity-70">{{ s.blocked ? 'Bloqueado' : s.kind === 'visitor' ? 'Visitas' : s.kind === 'staff' ? 'Personal' : 'Libre' }}</span>
+                    <span class="text-[10.5px] opacity-70">{{ s.blocked ? tr('Bloqueado') : s.kind === 'visitor' ? tr('Visitas') : s.kind === 'staff' ? tr('Personal') : tr('Libre') }}</span>
                   }
                 </button>
               }
             </div>
             @if (ri === 0) {
-              <div class="lane my-3 flex items-center justify-center text-[10.5px] uppercase tracking-[3px] text-text-muted" aria-hidden="true">← Entrada · carril de circulación →</div>
+              <div class="lane my-3 flex items-center justify-center text-[10.5px] uppercase tracking-[3px] text-text-muted" aria-hidden="true">{{ tr('← Entrada · carril de circulación →') }}</div>
             }
           }
         </div>
       </section>
 
       <section class="mt-6">
-        <h2 class="mb-3 font-display text-[20px] font-semibold text-primary">Ocupación de la semana</h2>
+        <h2 class="mb-3 font-display text-[20px] font-semibold text-primary">{{ tr('Ocupación de la semana') }}</h2>
         <div class="overflow-x-auto rounded-card border border-border-card bg-surface shadow-e1">
           <div [style.width.px]="140 + days().length * col">
             <div class="flex border-b border-divider">
-              <div class="sticky left-0 z-[2] w-[140px] shrink-0 bg-surface px-4 py-2.5 text-[10.5px] uppercase tracking-[1px] text-text-secondary">Espacio</div>
+              <div class="sticky left-0 z-[2] w-[140px] shrink-0 bg-surface px-4 py-2.5 text-[10.5px] uppercase tracking-[1px] text-text-secondary">{{ tr('Espacio') }}</div>
               @for (d of days(); track d.key) {
                 <div class="shrink-0 border-l border-divider px-2.5 py-2" [style.width.px]="col" [class.is-today]="d.today">
                   <div class="text-[10.5px] uppercase" [class]="d.today ? 'font-bold text-secondary' : 'text-text-secondary'">{{ d.wd }}</div>
@@ -133,7 +134,7 @@ const COL = 92;
               <div class="relative flex h-[42px] border-b border-divider last:border-0">
                 <div class="sticky left-0 z-[2] flex w-[140px] shrink-0 items-center gap-2 bg-surface px-4">
                   <span class="font-mono text-[12px] font-bold text-primary">{{ s.code }}</span>
-                  @if (s.kind !== 'guest') { <span class="text-[10.5px] text-text-secondary">{{ s.kind === 'visitor' ? 'visitas' : 'personal' }}</span> }
+                  @if (s.kind !== 'guest') { <span class="text-[10.5px] text-text-secondary">{{ s.kind === 'visitor' ? tr('visitas') : tr('personal') }}</span> }
                 </div>
                 @for (d of days(); track d.key) {
                   <div class="shrink-0 border-l border-divider" [style.width.px]="col" [class.is-today]="d.today" [class.is-blockcell]="s.blocked"></div>
@@ -148,22 +149,22 @@ const COL = 92;
       </section>
     }
 
-    <app-drawer [open]="!!space()" (openChange)="!$event && go({ espacio: null })" label="Espacio" [width]="440">
+    <app-drawer [open]="!!space()" (openChange)="!$event && go({ espacio: null })" [label]="tr('Espacio')" [width]="440">
       @if (space(); as s) {
         <div class="px-6 pb-6 pt-7">
           <div class="flex items-center gap-4 pr-10">
             <app-spot-icon name="parking" [size]="56" />
             <div>
               <div class="text-[11px] uppercase tracking-[1.6px] text-secondary">{{ s.building }} · {{ s.level }}</div>
-              <h2 class="font-display text-[28px] font-semibold leading-tight text-primary">Espacio {{ s.code }}</h2>
+              <h2 class="font-display text-[28px] font-semibold leading-tight text-primary">{{ tr('Espacio {0}', s.code) }}</h2>
               <div class="mt-1 flex gap-1.5">
-                <app-badge size="sm" tone="neutral">{{ s.kind === 'visitor' ? 'Visitas' : s.kind === 'staff' ? 'Personal' : 'Huéspedes' }}</app-badge>
-                <app-badge size="sm" tone="muted">{{ s.covered ? 'Techado' : 'Descubierto' }}</app-badge>
-                @if (s.blocked) { <app-badge size="sm" tone="danger">Bloqueado</app-badge> }
+                <app-badge size="sm" tone="neutral">{{ s.kind === 'visitor' ? tr('Visitas') : s.kind === 'staff' ? tr('Personal') : tr('Huéspedes') }}</app-badge>
+                <app-badge size="sm" tone="muted">{{ s.covered ? tr('Techado') : tr('Descubierto') }}</app-badge>
+                @if (s.blocked) { <app-badge size="sm" tone="danger">{{ tr('Bloqueado') }}</app-badge> }
               </div>
             </div>
           </div>
-          <h3 class="mb-2 mt-6 text-[12px] font-bold uppercase tracking-[0.8px] text-text-secondary">Asignaciones</h3>
+          <h3 class="mb-2 mt-6 text-[12px] font-bold uppercase tracking-[0.8px] text-text-secondary">{{ tr('Asignaciones') }}</h3>
           <ul class="space-y-2.5">
             @for (a of spaceAssignments(); track a.id) {
               <li class="flex items-center gap-3 rounded-card border border-border-card bg-surface px-4 py-3">
@@ -173,35 +174,35 @@ const COL = 92;
                   <div class="text-[11.5px] text-text-secondary">{{ asDate(a.from) | date: 'd MMM' }} → {{ asDate(a.to) | date: 'd MMM' }}</div>
                 </div>
                 @if (store.canManage()) {
-                  <app-button variant="ghost" size="sm" [loading]="store.busy() === a.id" (pressed)="release(a)">Liberar</app-button>
+                  <app-button variant="ghost" size="sm" [loading]="store.busy() === a.id" (pressed)="release(a)">{{ tr('Liberar') }}</app-button>
                 }
               </li>
             } @empty {
-              <li class="rounded-card border border-dashed border-border-field px-4 py-6 text-center text-[13px] text-text-secondary">Sin asignaciones esta semana.</li>
+              <li class="rounded-card border border-dashed border-border-field px-4 py-6 text-center text-[13px] text-text-secondary">{{ tr('Sin asignaciones esta semana.') }}</li>
             }
           </ul>
         </div>
         @if (store.canManage()) {
           <div drawer-footer class="material-glass flex justify-end gap-2.5 border-t border-divider px-6 py-4">
-            <app-button variant="ghost" [loading]="store.busy() === s.id" (pressed)="store.toggleBlocked(s)">{{ s.blocked ? 'Desbloquear' : 'Bloquear' }}</app-button>
+            <app-button variant="ghost" [loading]="store.busy() === s.id" (pressed)="store.toggleBlocked(s)">{{ s.blocked ? tr('Desbloquear') : tr('Bloquear') }}</app-button>
             @if (!s.blocked) {
-              <app-button variant="primary" (pressed)="openAssign(s.id)">Asignar a reserva</app-button>
+              <app-button variant="primary" (pressed)="openAssign(s.id)">{{ tr('Asignar a reserva') }}</app-button>
             }
           </div>
         }
       }
     </app-drawer>
 
-    <app-drawer [open]="assigning()" (openChange)="!$event && go({ asignar: null })" label="Asignar espacio" [width]="460">
+    <app-drawer [open]="assigning()" (openChange)="!$event && go({ asignar: null })" [label]="tr('Asignar espacio')" [width]="460">
       @if (assigning()) {
-        <app-form-sheet eyebrow="Parqueos" title="Asignar espacio" subtitle="Seguridad ve la placa en la garita y recibe la alarma de salida." spot="parking" submitLabel="Asignar" [saving]="store.busy() === 'assign'" [error]="generalError()" (submitted)="assign()" (cancel)="go({ asignar: null })">
-          <app-form-field label="Reserva" [required]="true" [error]="fieldError('reservation_code') ?? (tried() && !fStay() ? 'Elige una reserva.' : null)">
-            <app-select [compact]="true" placeholder="Elige una reserva" [options]="stayOptions()" [(value)]="fStay" ariaLabel="Reserva" />
+        <app-form-sheet [eyebrow]="tr('Parqueos')" [title]="tr('Asignar espacio')" [subtitle]="tr('Seguridad ve la placa en la garita y recibe la alarma de salida.')" spot="parking" [submitLabel]="tr('Asignar')" [saving]="store.busy() === 'assign'" [error]="generalError()" (submitted)="assign()" (cancel)="go({ asignar: null })">
+          <app-form-field [label]="tr('Reserva')" [required]="true" [error]="fieldError('reservation_code') ?? (tried() && !fStay() ? tr('Elige una reserva.') : null)">
+            <app-select [compact]="true" [placeholder]="tr('Elige una reserva')" [options]="stayOptions()" [(value)]="fStay" [ariaLabel]="tr('Reserva')" />
           </app-form-field>
-          <app-form-field label="Espacio" [required]="true" [error]="fieldError('space_id')">
-            <app-select [compact]="true" [options]="spaceOptions()" [(value)]="fSpace" ariaLabel="Espacio" />
+          <app-form-field [label]="tr('Espacio')" [required]="true" [error]="fieldError('space_id')">
+            <app-select [compact]="true" [options]="spaceOptions()" [(value)]="fSpace" [ariaLabel]="tr('Espacio')" />
           </app-form-field>
-          <app-form-field label="Placa" for="pk-plate" [required]="true" [error]="fieldError('plate') ?? (tried() && !fPlate().trim() ? 'Escribe la placa.' : null)">
+          <app-form-field [label]="tr('Placa')" for="pk-plate" [required]="true" [error]="fieldError('plate') ?? (tried() && !fPlate().trim() ? tr('Escribe la placa.') : null)">
             <app-input inputId="pk-plate" [compact]="true" [mono]="true" [uppercase]="true" placeholder="P123ABC" [maxlength]="9" [(value)]="fPlate" />
           </app-form-field>
         </app-form-sheet>
@@ -230,6 +231,7 @@ const COL = 92;
   `,
 })
 export class ParkingComponent {
+  protected readonly tr = tr;
   protected readonly store = inject(ParkingStore);
   private readonly router = inject(Router);
   private readonly confirm = inject(ConfirmService);
@@ -252,7 +254,7 @@ export class ParkingComponent {
   protected readonly subtitle = computed(() => {
     const guest = this.store.spaces().filter((s) => !s.blocked);
     const busy = guest.filter((s) => this.store.today().has(s.id)).length;
-    return `Hoy: ${busy} de ${plural(guest.length, 'espacio ocupado', 'espacios ocupados')} · ${plural(guest.length - busy, 'libre', 'libres')}`;
+    return tr('Hoy: {0} de {1} · {2}', busy, plural(guest.length, 'espacio ocupado', 'espacios ocupados'), plural(guest.length - busy, 'libre', 'libres'));
   });
   protected readonly days = computed(() => {
     const today = dayKey();
@@ -286,7 +288,7 @@ export class ParkingComponent {
   protected readonly stayOptions = computed(() =>
     this.store.stays().map((s) => ({ value: s.reservation_code, label: `${s.guest_name} · ${s.property_code} · ${s.from.slice(8)}/${s.from.slice(5, 7)} → ${s.to.slice(8)}/${s.to.slice(5, 7)}` })),
   );
-  protected readonly spaceOptions = computed(() => this.store.spaces().filter((s) => !s.blocked && s.kind === 'guest').map((s) => ({ value: s.id, label: `${s.code} · ${s.building}${this.store.today().has(s.id) ? ' (ocupado hoy)' : ''}` })));
+  protected readonly spaceOptions = computed(() => this.store.spaces().filter((s) => !s.blocked && s.kind === 'guest').map((s) => ({ value: s.id, label: `${s.code} · ${s.building}${this.store.today().has(s.id) ? tr(' (ocupado hoy)') : ''}` })));
   protected readonly generalError = computed(() => {
     const e = this.store.saveError();
     return e && !e.errors.length ? e.detail : null;
@@ -325,7 +327,7 @@ export class ParkingComponent {
   }
 
   protected async release(a: ParkingAssignment): Promise<void> {
-    const ok = await this.confirm.ask({ title: `Liberar espacio`, message: `${a.plate} de ${a.guest_name} deja de tener lugar asignado.`, confirmLabel: 'Liberar', tone: 'danger' });
+    const ok = await this.confirm.ask({ title: tr('Liberar espacio'), message: tr('{0} de {1} deja de tener lugar asignado.', a.plate, a.guest_name), confirmLabel: tr('Liberar'), tone: 'danger' });
     if (ok) await this.store.release(a);
   }
 }

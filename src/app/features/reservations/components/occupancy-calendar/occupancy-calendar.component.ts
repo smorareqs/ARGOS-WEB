@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, i
 import { addDays, toDayKey } from '../../../../shared/utils/time';
 import { DEPOSIT_STATUS, Reservation, channelColor, guestLabel, isLive } from '../../models/reservation.model';
 import { gtq } from '../../../../shared/utils/time';
+import { tr } from '../../../../core/i18n/i18n';
 
 export interface OccDay {
   readonly key: string;
@@ -37,7 +38,7 @@ const FIRST = typeof window !== 'undefined' && window.innerWidth < 640 ? 112 : 1
     <div class="overflow-x-auto rounded-card border border-border-card bg-surface shadow-e1" (pointerup)="endDrag()" (pointerleave)="cancelDrag()">
       <div [style.width.px]="first + days().length * col()">
         <div class="flex border-b border-divider">
-          <div class="sticky left-0 z-[3] shrink-0 bg-surface px-3 py-2.5 text-[10.5px] uppercase tracking-[1px] text-text-secondary sm:px-4" [style.width.px]="first">Propiedad</div>
+          <div class="sticky left-0 z-[3] shrink-0 bg-surface px-3 py-2.5 text-[10.5px] uppercase tracking-[1px] text-text-secondary sm:px-4" [style.width.px]="first">{{ tr('Propiedad') }}</div>
           @for (d of days(); track d.key) {
             <div class="relative shrink-0 border-l border-divider pb-1.5 pt-2.5 text-center" [style.width.px]="col()" [class.is-today]="d.today" [class.is-weekend]="d.weekend">
               @if (d.monthLabel) {
@@ -87,15 +88,15 @@ const FIRST = typeof window !== 'undefined' && window.innerWidth < 640 ? 112 : 1
               >
                 <span class="truncate text-[12px] font-bold text-primary">{{ name(b.r) }}</span>
                 @if (b.width > 120) {
-                  <span class="tabular shrink-0 text-[11px] text-text-secondary">{{ b.r.nights }} n</span>
+                  <span class="tabular shrink-0 text-[11px] text-text-secondary">{{ tr('{0} n', b.r.nights) }}</span>
                 }
               </button>
               @if (hover() === b.r.id) {
                 <div class="tip pointer-events-none absolute bottom-[50px] z-20 w-[230px] rounded-field bg-primary p-3 text-[12px] text-white shadow-e3" [style.left.px]="first + Math.max(0, b.left)">
                   <div class="flex items-center gap-1.5 font-bold"><span class="h-2 w-2 rounded-pill" [style.background]="colorOf(b.r)"></span>{{ b.r.channel_name }} · {{ b.r.code }}</div>
                   <div class="mt-1 text-[13px] font-bold">{{ name(b.r) }}</div>
-                  <div class="mt-0.5 opacity-80">{{ b.r.check_in_date.slice(8) }}/{{ b.r.check_in_date.slice(5, 7) }} → {{ b.r.check_out_date.slice(8) }}/{{ b.r.check_out_date.slice(5, 7) }} · {{ b.r.nights }} noches · {{ b.r.adults + b.r.children }} huéspedes</div>
-                  <div class="mt-0.5 opacity-80">Depósito: {{ depositLabel(b.r) }}</div>
+                  <div class="mt-0.5 opacity-80">{{ tr('{0}/{1} → {2}/{3} · {4} noches · {5} huéspedes', b.r.check_in_date.slice(8), b.r.check_in_date.slice(5, 7), b.r.check_out_date.slice(8), b.r.check_out_date.slice(5, 7), b.r.nights, b.r.adults + b.r.children) }}</div>
+                  <div class="mt-0.5 opacity-80">{{ tr('Depósito: {0}', depositLabel(b.r)) }}</div>
                 </div>
               }
             }
@@ -121,6 +122,7 @@ const FIRST = typeof window !== 'undefined' && window.innerWidth < 640 ? 112 : 1
   `,
 })
 export class OccupancyCalendarComponent {
+  protected readonly tr = tr;
   readonly days = input.required<readonly OccDay[]>();
   readonly rows = input.required<readonly { id: string; code: string; name: string }[]>();
   readonly reservations = input.required<readonly Reservation[]>();
@@ -172,10 +174,10 @@ export class OccupancyCalendarComponent {
     return channelColor(r.channel_kind);
   }
   protected depositLabel(r: Reservation): string {
-    return r.deposit_amount ? `${gtq(r.deposit_amount, 0)} · ${DEPOSIT_STATUS[r.deposit_status].label.toLowerCase()}` : 'no aplica';
+    return r.deposit_amount ? `${gtq(r.deposit_amount, 0)} · ${DEPOSIT_STATUS[r.deposit_status].label.toLowerCase()}` : tr('no aplica');
   }
   protected label(r: Reservation): string {
-    return `${guestLabel(r)}, ${r.channel_name}, del ${r.check_in_date} al ${r.check_out_date}`;
+    return tr('{0}, {1}, del {2} al {3}', guestLabel(r), r.channel_name, r.check_in_date, r.check_out_date);
   }
 
   protected isSelected(property: string, i: number): boolean {

@@ -6,6 +6,7 @@ import { AvatarComponent } from '../../../../shared/atoms/avatar/avatar.componen
 import { TenantMarkComponent } from '../../../../shared/atoms/tenant-mark/tenant-mark.component';
 import { PHOTOS } from '../../../../shared/media/photos';
 import { DEMO_LOGOS } from '../../../../shared/media/demo-brands';
+import { tr } from '../../../../core/i18n/i18n';
 
 interface TenantRow {
   readonly logo: string;
@@ -36,9 +37,9 @@ interface TenantRow {
       <div
         class="card absolute bottom-3 left-3 w-[min(330px,calc(100%-24px))] p-2 sm:bottom-8 sm:left-8"
         role="img"
-        aria-label="Selector de empresas de ARGOS con tres empresas; la selección cambia de una a otra."
+        [attr.aria-label]="tr('Selector de empresas de ARGOS con tres empresas; la selección cambia de una a otra.')"
       >
-        <p class="px-2.5 pb-1.5 pt-1.5 text-[10.5px] uppercase tracking-[1px] text-text-muted">Tus empresas</p>
+        <p class="px-2.5 pb-1.5 pt-1.5 text-[10.5px] uppercase tracking-[1px] text-text-muted">{{ tr('Tus empresas') }}</p>
         <div class="relative">
           <span class="hl absolute inset-x-0 top-0 h-14 rounded-sm bg-teal-washed" [style.--k]="active()"></span>
           @for (t of tenants; track t.name; let i = $index) {
@@ -54,7 +55,7 @@ interface TenantRow {
         </div>
         <div class="mt-1.5 flex items-center gap-2.5 border-t border-divider px-2.5 pb-1 pt-2.5">
           <app-avatar initials="CR" name="Carlos Ruiz" [size]="28" />
-          <span class="text-[12px] text-text-body"><b class="text-primary">Carlos Ruiz</b> · un solo acceso</span>
+          <span class="text-[12px] text-text-body"><b class="text-primary">Carlos Ruiz</b> {{ tr('· un solo acceso') }}</span>
         </div>
       </div>
     </div>
@@ -70,12 +71,13 @@ interface TenantRow {
   `,
 })
 export class TenantSwitchComponent {
+  protected readonly tr = tr;
   protected readonly photo = PHOTOS.antiguaStreet;
   protected readonly active = signal(0);
   protected readonly tenants: readonly TenantRow[] = [
-    { logo: DEMO_LOGOS.garrent, name: 'Garrent Propiedades', detail: '48 propiedades · Administración' },
-    { logo: DEMO_LOGOS.costaLimpia, name: 'Costa Limpia', detail: '22 propiedades · Supervisión' },
-    { logo: DEMO_LOGOS.lagoStays, name: 'Lago Stays', detail: '12 propiedades · Limpieza' },
+    { logo: DEMO_LOGOS.garrent, name: 'Garrent Propiedades', detail: tr('48 propiedades · Administración') },
+    { logo: DEMO_LOGOS.costaLimpia, name: 'Costa Limpia', detail: tr('22 propiedades · Supervisión') },
+    { logo: DEMO_LOGOS.lagoStays, name: 'Lago Stays', detail: tr('12 propiedades · Limpieza') },
   ];
 
   private timer: ReturnType<typeof setInterval> | undefined;

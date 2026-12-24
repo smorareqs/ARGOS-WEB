@@ -8,12 +8,13 @@ import { DimIconComponent } from '../../../../shared/atoms/dim-icon/dim-icon.com
 import { AREAS, KM_PER_UNIT, WORLD } from './region-geo';
 import { MapView, RegionMapComponent } from './region-map.component';
 import { MapCardComponent } from './map-card.component';
+import { tr } from '../../../../core/i18n/i18n';
 
 export const PIN_META: Record<PinStatus, { label: string; color: string }> = {
-  incident: { label: 'Incidencia', color: 'var(--color-danger)' },
-  cleaning: { label: 'En limpieza', color: 'var(--color-secondary)' },
-  occupied: { label: 'Ocupada', color: 'var(--color-primary)' },
-  ready: { label: 'Lista', color: 'var(--color-success)' },
+  incident: { label: tr('Incidencia'), color: 'var(--color-danger)' },
+  cleaning: { label: tr('En limpieza'), color: 'var(--color-secondary)' },
+  occupied: { label: tr('Ocupada'), color: 'var(--color-primary)' },
+  ready: { label: tr('Lista'), color: 'var(--color-success)' },
 };
 const ORDER = Object.keys(PIN_META) as PinStatus[];
 const DIM = { house: 'house', apartment: 'apartment', room: 'room', other: 'other' } as const;
@@ -58,6 +59,7 @@ const reduced = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-
   styleUrl: './properties-map.component.css',
 })
 export class PropertiesMapComponent {
+  protected readonly tr = tr;
   readonly pins = input.required<readonly MapPin[]>();
   readonly pinClick = output<MapPin>();
 
@@ -167,7 +169,7 @@ export class PropertiesMapComponent {
   protected readonly scale = computed(() => {
     const kmPerPx = this.unit() * KM_PER_UNIT;
     const km = [0.5, 1, 2, 5, 10, 20, 50, 100].find((k) => k / kmPerPx >= 56) ?? 100;
-    return { px: Math.round(km / kmPerPx), label: km < 1 ? `${km * 1000} m` : `${km} km` };
+    return { px: Math.round(km / kmPerPx), label: km < 1 ? `${km * 1000} m` : tr('{0} km', km) };
   });
 
   protected readonly zoomPct = computed(() => WORLD.w / this.cam().w);
@@ -353,7 +355,7 @@ export class PropertiesMapComponent {
     const ys = c.members.map((p) => p.y);
     const spread = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
     if (c.building || spread < 1.2 || this.cam().w <= MIN_W * 1.3) {
-      this.selected.set({ ids: c.members.map((p) => p.id), title: c.building ?? `${c.members.length} propiedades` });
+      this.selected.set({ ids: c.members.map((p) => p.id), title: c.building ?? tr('{0} propiedades', c.members.length) });
       return;
     }
     this.selected.set(null);

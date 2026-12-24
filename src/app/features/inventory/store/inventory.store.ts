@@ -11,6 +11,7 @@ import {
   RestockStatus,
   StockChange,
 } from '../models/inventory.model';
+import { tr } from '../../../core/i18n/i18n';
 
 export interface CustodyGroup {
   readonly person_id: string;
@@ -74,24 +75,24 @@ export class InventoryStore {
   }
 
   async createItem(d: ItemDraft): Promise<boolean> {
-    return this.save('item', () => this.api.createItem(d), `Artículo ${d.sku.toUpperCase()} creado.`);
+    return this.save('item', () => this.api.createItem(d), tr('Artículo {0} creado.', d.sku.toUpperCase()));
   }
 
   async changeStock(c: StockChange): Promise<boolean> {
-    const verb = c.kind === 'entry' ? 'Entrada registrada' : c.kind === 'transfer' ? 'Traslado registrado' : 'Ajuste registrado';
+    const verb = c.kind === 'entry' ? tr('Entrada registrada') : c.kind === 'transfer' ? tr('Traslado registrado') : tr('Ajuste registrado');
     return this.save('stock', () => this.api.changeStock(c), `${verb}.`);
   }
 
   async returnCustody(c: Custody): Promise<boolean> {
-    return this.run(`${c.person_id}|${c.item_id}`, () => this.api.returnCustody(c.person_id, c.item_id), `${c.qty} ${c.unit} de ${c.item_name} volvieron a bodega.`);
+    return this.run(`${c.person_id}|${c.item_id}`, () => this.api.returnCustody(c.person_id, c.item_id), tr('{0} {1} de {2} volvieron a bodega.', c.qty, c.unit, c.item_name));
   }
 
   async setDiscrepancy(id: string, status: DiscrepancyStatus, note: string | null): Promise<boolean> {
-    return this.run(id, () => this.api.setDiscrepancy(id, status, note), status === 'closed' ? 'Discrepancia cerrada.' : 'Justificación guardada.');
+    return this.run(id, () => this.api.setDiscrepancy(id, status, note), status === 'closed' ? tr('Discrepancia cerrada.') : tr('Justificación guardada.'));
   }
 
   async setRequest(id: string, status: RestockStatus, note: string | null = null): Promise<boolean> {
-    const msg: Record<RestockStatus, string> = { approved: 'Solicitud aprobada.', rejected: 'Solicitud rechazada.', fulfilled: 'Solicitud surtida: salió de bodega.', pending: '' };
+    const msg: Record<RestockStatus, string> = { approved: tr('Solicitud aprobada.'), rejected: tr('Solicitud rechazada.'), fulfilled: tr('Solicitud surtida: salió de bodega.'), pending: '' };
     return this.run(id, () => this.api.setRequest(id, status, note), msg[status]);
   }
 

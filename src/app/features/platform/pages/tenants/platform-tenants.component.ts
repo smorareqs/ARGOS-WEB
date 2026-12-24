@@ -23,14 +23,15 @@ import {
   PlatformFeature,
   PlatformTenant,
 } from '../../services/platform-api.service';
+import { tr } from '../../../../core/i18n/i18n';
 
 const ZONES: readonly SelectOption[] = [
-  { value: 'America/Guatemala', label: 'Guatemala (GMT-6)' },
-  { value: 'America/El_Salvador', label: 'El Salvador (GMT-6)' },
-  { value: 'America/Tegucigalpa', label: 'Honduras (GMT-6)' },
-  { value: 'America/Costa_Rica', label: 'Costa Rica (GMT-6)' },
-  { value: 'America/Mexico_City', label: 'Ciudad de México (GMT-6)' },
-  { value: 'America/Panama', label: 'Panamá (GMT-5)' },
+  { value: 'America/Guatemala', label: tr('Guatemala (GMT-6)') },
+  { value: 'America/El_Salvador', label: tr('El Salvador (GMT-6)') },
+  { value: 'America/Tegucigalpa', label: tr('Honduras (GMT-6)') },
+  { value: 'America/Costa_Rica', label: tr('Costa Rica (GMT-6)') },
+  { value: 'America/Mexico_City', label: tr('Ciudad de México (GMT-6)') },
+  { value: 'America/Panama', label: tr('Panamá (GMT-5)') },
 ];
 
 type Feats = Partial<Record<PlatformFeature, boolean>>;
@@ -62,28 +63,28 @@ type Feats = Partial<Record<PlatformFeature, boolean>>;
   ],
   template: `
     <app-page-header
-      eyebrow="Administración ARGOS"
-      title="Empresas"
-      subtitle="Cada empresa trabaja en su propio espacio de datos, aislado de las demás."
+      [eyebrow]="tr('Administración ARGOS')"
+      [title]="tr('Empresas')"
+      [subtitle]="tr('Cada empresa trabaja en su propio espacio de datos, aislado de las demás.')"
     >
-      <app-button variant="tertiary" routerLink="/plataforma/bitacora"><app-icon name="logbook" [size]="17" /> Bitácora</app-button>
-      <app-button (pressed)="openCreate()"><app-icon name="plus" [size]="17" /> Nueva empresa</app-button>
+      <app-button variant="tertiary" routerLink="/plataforma/bitacora"><app-icon name="logbook" [size]="17" /> {{ tr('Bitácora') }}</app-button>
+      <app-button (pressed)="openCreate()"><app-icon name="plus" [size]="17" /> {{ tr('Nueva empresa') }}</app-button>
     </app-page-header>
 
     <div class="mb-6 mt-6 grid gap-3 sm:grid-cols-3">
-      <app-stat-tile label="Empresas activas" [value]="activeCount()" [total]="tenants().length" icon="apartments" />
-      <app-stat-tile label="Personas con acceso" [value]="peopleCount()" icon="employees" tone="success" />
-      <app-stat-tile label="Suspendidas" [value]="tenants().length - activeCount()" icon="ban" [tone]="tenants().length - activeCount() ? 'warning' : 'primary'" />
+      <app-stat-tile [label]="tr('Empresas activas')" [value]="activeCount()" [total]="tenants().length" icon="apartments" />
+      <app-stat-tile [label]="tr('Personas con acceso')" [value]="peopleCount()" icon="employees" tone="success" />
+      <app-stat-tile [label]="tr('Suspendidas')" [value]="tenants().length - activeCount()" icon="ban" [tone]="tenants().length - activeCount() ? 'warning' : 'primary'" />
     </div>
 
     <div class="mb-4 max-w-[360px]">
-      <app-input type="search" icon="search" placeholder="Buscar por nombre o identificador" ariaLabel="Buscar empresa" [value]="query()" (valueChange)="query.set($event)" />
+      <app-input type="search" icon="search" [placeholder]="tr('Buscar por nombre o identificador')" [ariaLabel]="tr('Buscar empresa')" [value]="query()" (valueChange)="query.set($event)" />
     </div>
 
     @if (loading()) {
-      <div class="flex items-center gap-3 py-16 text-[13px] text-text-secondary"><app-spinner [size]="18" /> Cargando empresas…</div>
+      <div class="flex items-center gap-3 py-16 text-[13px] text-text-secondary"><app-spinner [size]="18" /> {{ tr('Cargando empresas…') }}</div>
     } @else if (!filtered().length) {
-      <app-empty-state kind="search" title="No hay empresas con ese nombre" message="Prueba con otra palabra o da de alta una nueva." />
+      <app-empty-state kind="search" [title]="tr('No hay empresas con ese nombre')" [message]="tr('Prueba con otra palabra o da de alta una nueva.')" />
     } @else {
       <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         @for (t of filtered(); track t.id; let i = $index) {
@@ -95,16 +96,16 @@ type Feats = Partial<Record<PlatformFeature, boolean>>;
                 <div class="truncate font-mono text-[11.5px] text-text-secondary">{{ t.schema_name }}</div>
               </div>
               <span class="shrink-0 rounded-pill px-2.5 py-1 text-[11px] font-bold" [class]="t.is_active ? 'bg-success-soft text-success' : 'bg-warning-soft text-warning'">
-                {{ t.is_active ? 'Activa' : 'Suspendida' }}
+                {{ t.is_active ? tr('Activa') : tr('Suspendida') }}
               </span>
             </div>
             <dl class="grid grid-cols-2 gap-3 px-5 text-[12.5px]">
               <div>
-                <dt class="text-[11px] uppercase tracking-[0.8px] text-text-secondary">Personas</dt>
-                <dd class="tabular font-bold text-primary">{{ t.active_members }} <span class="font-normal text-text-secondary">de {{ t.members }}</span></dd>
+                <dt class="text-[11px] uppercase tracking-[0.8px] text-text-secondary">{{ tr('Personas') }}</dt>
+                <dd class="tabular font-bold text-primary">{{ t.active_members }} <span class="font-normal text-text-secondary">{{ tr('de {0}', t.members) }}</span></dd>
               </div>
               <div>
-                <dt class="text-[11px] uppercase tracking-[0.8px] text-text-secondary">Última actividad</dt>
+                <dt class="text-[11px] uppercase tracking-[0.8px] text-text-secondary">{{ tr('Última actividad') }}</dt>
                 <dd class="font-bold text-primary">{{ ago(t.last_activity) }}</dd>
               </div>
             </dl>
@@ -112,13 +113,13 @@ type Feats = Partial<Record<PlatformFeature, boolean>>;
               @for (f of enabled(t); track f) {
                 <span class="rounded-pill bg-background px-2.5 py-1 text-[11px] font-bold text-text-body">{{ f }}</span>
               } @empty {
-                <span class="text-[12px] text-text-secondary">Solo operación base (sin módulos extra)</span>
+                <span class="text-[12px] text-text-secondary">{{ tr('Solo operación base (sin módulos extra)') }}</span>
               }
             </div>
             <div class="mt-auto flex items-center justify-end gap-2 border-t border-divider px-4 py-3">
-              <app-button variant="ghost" size="sm" (pressed)="openEdit(t)"><app-icon name="settings" [size]="16" /> Editar</app-button>
+              <app-button variant="ghost" size="sm" (pressed)="openEdit(t)"><app-icon name="settings" [size]="16" /> {{ tr('Editar') }}</app-button>
               <app-button variant="ghost" size="sm" [loading]="busy() === t.id" (pressed)="toggle(t)">
-                <app-icon [name]="t.is_active ? 'ban' : 'refresh'" [size]="16" /> {{ t.is_active ? 'Suspender' : 'Reactivar' }}
+                <app-icon [name]="t.is_active ? 'ban' : 'refresh'" [size]="16" /> {{ t.is_active ? tr('Suspender') : tr('Reactivar') }}
               </app-button>
             </div>
           </article>
@@ -127,39 +128,39 @@ type Feats = Partial<Record<PlatformFeature, boolean>>;
     }
 
     <!-- Alta -->
-    <app-drawer [open]="creating()" (openChange)="!$event && creating.set(false)" label="Nueva empresa" [width]="480">
+    <app-drawer [open]="creating()" (openChange)="!$event && creating.set(false)" [label]="tr('Nueva empresa')" [width]="480">
       @if (creating()) {
         <app-form-sheet
-          eyebrow="Nueva empresa"
-          title="Dar de alta una empresa"
-          subtitle="Creamos su espacio de datos, los siete roles y le enviamos el acceso a quien la administrará."
+          [eyebrow]="tr('Nueva empresa')"
+          [title]="tr('Dar de alta una empresa')"
+          [subtitle]="tr('Creamos su espacio de datos, los siete roles y le enviamos el acceso a quien la administrará.')"
           spot="companies"
-          submitLabel="Crear empresa"
+          [submitLabel]="tr('Crear empresa')"
           [saving]="saving()"
           [error]="formError()"
           (submitted)="create()"
           (cancel)="creating.set(false)"
         >
-          <app-form-field label="Nombre" for="nt-name" [required]="true" [error]="err('name') ?? (tried() && !fName().trim() ? 'Escribe el nombre.' : null)">
-            <app-input inputId="nt-name" placeholder="Ej. Lago Azul Rentals" [value]="fName()" (valueChange)="onName($event)" />
+          <app-form-field [label]="tr('Nombre')" for="nt-name" [required]="true" [error]="err('name') ?? (tried() && !fName().trim() ? tr('Escribe el nombre.') : null)">
+            <app-input inputId="nt-name" [placeholder]="tr('Ej. Lago Azul Rentals')" [value]="fName()" (valueChange)="onName($event)" />
           </app-form-field>
-          <app-form-field label="Identificador" for="nt-slug" [required]="true" hint="Minúsculas, números y guion bajo. No se cambia después." [error]="err('slug')">
+          <app-form-field [label]="tr('Identificador')" for="nt-slug" [required]="true" [hint]="tr('Minúsculas, números y guion bajo. No se cambia después.')" [error]="err('slug')">
             <app-input inputId="nt-slug" [mono]="true" placeholder="lago_azul" [value]="fSlug()" (valueChange)="onSlug($event)" />
           </app-form-field>
-          <app-form-field label="Zona horaria" for="nt-zone" [error]="err('timezone')">
-            <app-select selectId="nt-zone" [options]="zones" [(value)]="fZone" ariaLabel="Zona horaria" />
+          <app-form-field [label]="tr('Zona horaria')" for="nt-zone" [error]="err('timezone')">
+            <app-select selectId="nt-zone" [options]="zones" [(value)]="fZone" [ariaLabel]="tr('Zona horaria')" />
           </app-form-field>
           <app-form-field
-            label="Correo de quien la administrará"
+            [label]="tr('Correo de quien la administrará')"
             for="nt-admin"
             [optional]="true"
-            hint="Si ya tiene cuenta en ARGOS queda con el rol de administración; si no, le llega una invitación."
+            [hint]="tr('Si ya tiene cuenta en ARGOS queda con el rol de administración; si no, le llega una invitación.')"
             [error]="err('admin_email')"
           >
-            <app-input type="email" icon="mail" inputId="nt-admin" placeholder="nombre@empresa.com" [value]="fAdmin()" (valueChange)="fAdmin.set($event)" />
+            <app-input type="email" icon="mail" inputId="nt-admin" [placeholder]="tr('nombre@empresa.com')" [value]="fAdmin()" (valueChange)="fAdmin.set($event)" />
           </app-form-field>
           <fieldset>
-            <legend class="mb-2 text-[12.5px] font-bold text-text-body">Módulos del plan</legend>
+            <legend class="mb-2 text-[12.5px] font-bold text-text-body">{{ tr('Módulos del plan') }}</legend>
             <div class="flex flex-col gap-2.5">
               @for (f of features; track f.key) {
                 <app-checkbox [checked]="!!fFeats()[f.key]" (checkedChange)="setFeat(fFeats, f.key, $event)">
@@ -174,24 +175,24 @@ type Feats = Partial<Record<PlatformFeature, boolean>>;
     </app-drawer>
 
     <!-- Edición -->
-    <app-drawer [open]="!!editing()" (openChange)="!$event && editing.set(null)" label="Editar empresa" [width]="480">
+    <app-drawer [open]="!!editing()" (openChange)="!$event && editing.set(null)" [label]="tr('Editar empresa')" [width]="480">
       @if (editing(); as t) {
         <app-form-sheet
-          eyebrow="Empresa"
+          [eyebrow]="tr('Empresa')"
           [title]="t.name"
-          subtitle="Los módulos se reflejan en el menú de todos sus usuarios al volver a entrar."
+          [subtitle]="tr('Los módulos se reflejan en el menú de todos sus usuarios al volver a entrar.')"
           spot="features"
-          submitLabel="Guardar cambios"
+          [submitLabel]="tr('Guardar cambios')"
           [saving]="saving()"
           [error]="formError()"
           (submitted)="save(t)"
           (cancel)="editing.set(null)"
         >
-          <app-form-field label="Nombre" for="et-name" [required]="true" [error]="err('name')">
+          <app-form-field [label]="tr('Nombre')" for="et-name" [required]="true" [error]="err('name')">
             <app-input inputId="et-name" [value]="eName()" (valueChange)="eName.set($event)" />
           </app-form-field>
           <fieldset>
-            <legend class="mb-2 text-[12.5px] font-bold text-text-body">Módulos del plan</legend>
+            <legend class="mb-2 text-[12.5px] font-bold text-text-body">{{ tr('Módulos del plan') }}</legend>
             <div class="flex flex-col gap-2.5">
               @for (f of features; track f.key) {
                 <app-checkbox [checked]="!!eFeats()[f.key]" (checkedChange)="setFeat(eFeats, f.key, $event)">
@@ -213,6 +214,7 @@ type Feats = Partial<Record<PlatformFeature, boolean>>;
   `,
 })
 export class PlatformTenantsComponent {
+  protected readonly tr = tr;
   private readonly api = inject(PlatformApi);
   private readonly toast = inject(ToastService);
   private readonly confirm = inject(ConfirmService);
@@ -308,8 +310,8 @@ export class PlatformTenantsComponent {
       this.creating.set(false);
       this.toast.success(
         this.fAdmin().trim()
-          ? `${t.name} está lista. Avisamos por correo a ${this.fAdmin().trim()}.`
-          : `${t.name} está lista. Falta invitar a quien la administre.`,
+          ? tr('{0} está lista. Avisamos por correo a {1}.', t.name, this.fAdmin().trim())
+          : tr('{0} está lista. Falta invitar a quien la administre.', t.name),
       );
     } catch (e) {
       this.fail(e);
@@ -320,7 +322,7 @@ export class PlatformTenantsComponent {
 
   protected async save(t: PlatformTenant): Promise<void> {
     if (!this.eName().trim()) {
-      this.fieldErrors.set({ name: 'Escribe el nombre.' });
+      this.fieldErrors.set({ name: tr('Escribe el nombre.') });
       return;
     }
     this.saving.set(true);
@@ -329,7 +331,7 @@ export class PlatformTenantsComponent {
       const updated = await this.api.update(t.id, { name: this.eName().trim(), features: this.eFeats() });
       this.replace(updated);
       this.editing.set(null);
-      this.toast.success('Guardamos los cambios de la empresa.');
+      this.toast.success(tr('Guardamos los cambios de la empresa.'));
     } catch (e) {
       this.fail(e);
     } finally {
@@ -340,18 +342,18 @@ export class PlatformTenantsComponent {
   protected async toggle(t: PlatformTenant): Promise<void> {
     const suspend = t.is_active;
     const ok = await this.confirm.ask({
-      title: suspend ? `¿Suspender ${t.name}?` : `¿Reactivar ${t.name}?`,
+      title: suspend ? tr('¿Suspender {0}?', t.name) : tr('¿Reactivar {0}?', t.name),
       message: suspend
-        ? `Nadie podrá entrar a la empresa y se cierran las sesiones de ${plural(t.active_members, 'persona', 'personas')} en la web y en la app. Sus datos se conservan.`
-        : 'Sus personas podrán volver a iniciar sesión con sus cuentas.',
-      confirmLabel: suspend ? 'Suspender' : 'Reactivar',
+        ? tr('Nadie podrá entrar a la empresa y se cierran las sesiones de {0} en la web y en la app. Sus datos se conservan.', plural(t.active_members, 'persona', 'personas'))
+        : tr('Sus personas podrán volver a iniciar sesión con sus cuentas.'),
+      confirmLabel: suspend ? tr('Suspender') : tr('Reactivar'),
       tone: suspend ? 'danger' : 'primary',
     });
     if (!ok) return;
     this.busy.set(t.id);
     try {
       this.replace(await this.api.update(t.id, { is_active: !suspend }));
-      this.toast.show(suspend ? `${t.name} quedó suspendida.` : `${t.name} está activa de nuevo.`);
+      this.toast.show(suspend ? tr('{0} quedó suspendida.', t.name) : tr('{0} está activa de nuevo.', t.name));
     } catch (e) {
       this.toast.error(toApiError(e).detail);
     } finally {
@@ -360,14 +362,14 @@ export class PlatformTenantsComponent {
   }
 
   protected ago(iso: string | null): string {
-    if (!iso) return 'Sin actividad';
+    if (!iso) return tr('Sin actividad');
     const min = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
-    if (min < 2) return 'Ahora';
-    if (min < 60) return `Hace ${min} min`;
+    if (min < 2) return tr('Ahora');
+    if (min < 60) return tr('Hace {0} min', min);
     const h = Math.round(min / 60);
-    if (h < 24) return `Hace ${h} h`;
+    if (h < 24) return tr('Hace {0} h', h);
     const d = Math.round(h / 24);
-    return d === 1 ? 'Ayer' : `Hace ${d} días`;
+    return d === 1 ? tr('Ayer') : tr('Hace {0} días', d);
   }
 
   private async load(): Promise<void> {
@@ -393,7 +395,7 @@ export class PlatformTenantsComponent {
   private fail(e: unknown): void {
     const err = toApiError(e);
     if (err.status === 409) {
-      this.fieldErrors.set({ slug: 'Ya hay una empresa con ese identificador.' });
+      this.fieldErrors.set({ slug: tr('Ya hay una empresa con ese identificador.') });
       return;
     }
     const fields: Record<string, string> = {};

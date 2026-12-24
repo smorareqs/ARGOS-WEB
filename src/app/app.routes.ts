@@ -7,6 +7,7 @@ import {
   platformGuard,
   tenantGuard,
 } from './core/guards/auth.guards';
+import { tr } from './core/i18n/i18n';
 
 const authLayout = () =>
   import('./layouts/auth-layout/auth-layout.component').then((m) => m.AuthLayoutComponent);
@@ -37,13 +38,13 @@ export const routes: Routes = [
     children: [
       {
         path: 'restablecer',
-        title: 'Crea una contraseña nueva · ARGOS',
+        title: tr('Crea una contraseña nueva · ARGOS'),
         loadComponent: () =>
           import('./features/auth/pages/reset-password/reset-password.component').then((m) => m.ResetPasswordComponent),
       },
       {
         path: 'invitacion',
-        title: 'Acepta tu invitación · ARGOS',
+        title: tr('Acepta tu invitación · ARGOS'),
         loadComponent: () =>
           import('./features/auth/pages/accept-invitation/accept-invitation.component').then(
             (m) => m.AcceptInvitationComponent,

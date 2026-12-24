@@ -4,6 +4,7 @@ import { Membership, SessionResponse } from '../../../core/auth/auth.models';
 import { TokenStorage } from '../../../core/auth/token-storage';
 import { ApiError, toApiError } from '../../../core/http/api-error';
 import { SessionStore } from '../../../core/store/session.store';
+import { tr } from '../../../core/i18n/i18n';
 
 export type AuthStep = 'credentials' | 'totp' | 'tenant' | 'forgot' | 'forgot-sent';
 
@@ -50,15 +51,15 @@ export class AuthStore {
   readonly emailError = computed(() => {
     if (!this._touched()['email']) return null;
     const v = this.email().trim();
-    if (!v) return 'Escribe tu correo.';
-    return EMAIL_RE.test(v) ? null : 'Revisa el correo: falta algo como nombre@empresa.com.';
+    if (!v) return tr('Escribe tu correo.');
+    return EMAIL_RE.test(v) ? null : tr('Revisa el correo: falta algo como nombre@empresa.com.');
   });
   readonly passwordError = computed(() =>
-    this._touched()['password'] && !this.password() ? 'Escribe tu contraseña.' : null,
+    this._touched()['password'] && !this.password() ? tr('Escribe tu contraseña.') : null,
   );
   readonly forgotError = computed(() => {
     if (!this._touched()['forgot']) return null;
-    return EMAIL_RE.test(this.forgotEmail().trim()) ? null : 'Escribe un correo válido.';
+    return EMAIL_RE.test(this.forgotEmail().trim()) ? null : tr('Escribe un correo válido.');
   });
 
   touch(field: 'email' | 'password' | 'forgot'): void {
@@ -91,7 +92,7 @@ export class AuthStore {
 
   async submitTotp(): Promise<boolean> {
     if (this.totp().length !== 6) {
-      this.fail('El código tiene 6 dígitos.');
+      this.fail(tr('El código tiene 6 dígitos.'));
       return false;
     }
     return this.login(this.totp());
@@ -174,10 +175,10 @@ export class AuthStore {
   private message(e: ApiError): string {
     if (e.status === 429 && e.retryAfter) {
       const min = Math.ceil(e.retryAfter / 60);
-      return `Demasiados intentos. Espera ${min} ${min === 1 ? 'minuto' : 'minutos'} e intenta de nuevo.`;
+      return tr('Demasiados intentos. Espera {0} {1} e intenta de nuevo.', min, min === 1 ? tr('minuto') : tr('minutos'));
     }
     if (e.status === 403) {
-      return e.detail || 'Tu cuenta no tiene acceso activo a ninguna empresa. Pide una invitación a tu administrador.';
+      return e.detail || tr('Tu cuenta no tiene acceso activo a ninguna empresa. Pide una invitación a tu administrador.');
     }
     return e.detail;
   }

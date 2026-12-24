@@ -9,6 +9,7 @@ import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
 import { InputComponent } from '../../../../shared/atoms/input/input.component';
 import { SelectComponent } from '../../../../shared/atoms/select/select.component';
 import { dayKey, gtq } from '../../../../shared/utils/time';
+import { tr } from '../../../../core/i18n/i18n';
 
 /**
  * W-G2 · Activos como lista visual (mismo patrón que Inventario · Artículos):
@@ -21,24 +22,24 @@ import { dayKey, gtq } from '../../../../shared/utils/time';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DatePipe, FilterChipsComponent, EmptyStateComponent, DimIconComponent, IconComponent, InputComponent, SelectComponent],
   template: `
-    <app-filter-chips [options]="statusChips()" [(value)]="status" ariaLabel="Estado del activo" />
+    <app-filter-chips [options]="statusChips()" [(value)]="status" [ariaLabel]="tr('Estado del activo')" />
     <div class="mb-4 mt-3 flex flex-wrap items-center gap-3">
-      <app-select class="w-full sm:w-[200px]" [compact]="true" [options]="categoryOptions" [(value)]="category" ariaLabel="Categoría" />
-      <app-select class="w-full sm:w-[230px]" [compact]="true" [options]="placeOptions()" [(value)]="place" ariaLabel="Lugar" />
-      <app-input class="min-w-0 flex-1 sm:max-w-[280px]" type="search" icon="search" [compact]="true" placeholder="Nombre, marca, modelo o serie" ariaLabel="Buscar activos" [(value)]="search" />
+      <app-select class="w-full sm:w-[200px]" [compact]="true" [options]="categoryOptions" [(value)]="category" [ariaLabel]="tr('Categoría')" />
+      <app-select class="w-full sm:w-[230px]" [compact]="true" [options]="placeOptions()" [(value)]="place" [ariaLabel]="tr('Lugar')" />
+      <app-input class="min-w-0 flex-1 sm:max-w-[280px]" type="search" icon="search" [compact]="true" [placeholder]="tr('Nombre, marca, modelo o serie')" [ariaLabel]="tr('Buscar activos')" [(value)]="search" />
     </div>
     @if (!store.loading() && !store.assets().length) {
       <div class="rounded-card border border-border-card bg-surface shadow-e1">
-        <app-empty-state kind="properties" title="Aún no hay activos" message="Registra elevadores, calentadores, A/C y bombas para llevar su mantenimiento, garantías y costos." />
+        <app-empty-state kind="properties" [title]="tr('Aún no hay activos')" [message]="tr('Registra elevadores, calentadores, A/C y bombas para llevar su mantenimiento, garantías y costos.')" />
       </div>
     } @else {
       <div class="overflow-hidden rounded-card border border-border-card bg-surface shadow-e1">
         <div class="flex items-center gap-4 border-b border-divider px-5 py-2.5 text-[10.5px] uppercase tracking-[1px] text-text-secondary">
-          <span class="flex-1">Activo</span>
-          <span class="hidden w-[170px] lg:block">Lugar</span>
-          <span class="hidden w-[160px] md:block">Estado</span>
-          <span class="hidden w-[150px] md:block">Preventivo</span>
-          <span class="hidden w-[110px] text-right lg:block">Gasto del año</span>
+          <span class="flex-1">{{ tr('Activo') }}</span>
+          <span class="hidden w-[170px] lg:block">{{ tr('Lugar') }}</span>
+          <span class="hidden w-[160px] md:block">{{ tr('Estado') }}</span>
+          <span class="hidden w-[150px] md:block">{{ tr('Preventivo') }}</span>
+          <span class="hidden w-[110px] text-right lg:block">{{ tr('Gasto del año') }}</span>
         </div>
         @if (store.loading()) {
           @for (i of [0, 1, 2, 3]; track i) {
@@ -60,12 +61,12 @@ import { dayKey, gtq } from '../../../../shared/utils/time';
                 </span>
                 <span class="hidden w-[170px] min-w-0 lg:block">
                   <span class="block truncate text-[12.5px] font-bold text-primary" [class.font-mono]="!!a.property_code">{{ where(a) }}</span>
-                  <span class="block truncate text-[11px] text-text-secondary">{{ a.property_id ? a.property_name : 'Edificio completo' }}</span>
+                  <span class="block truncate text-[11px] text-text-secondary">{{ a.property_id ? a.property_name : tr('Edificio completo') }}</span>
                 </span>
                 <span class="hidden w-[160px] md:block">
                   <span class="pill"><span class="dot"></span>{{ s(a).label }}</span>
                   @if (a.open_tickets) {
-                    <span class="mt-1 flex items-center gap-1 text-[11px] font-bold text-danger"><app-icon name="maintenance" [size]="12" />{{ a.open_tickets }} {{ a.open_tickets === 1 ? 'abierta' : 'abiertas' }}</span>
+                    <span class="mt-1 flex items-center gap-1 text-[11px] font-bold text-danger"><app-icon name="maintenance" [size]="12" />{{ a.open_tickets }} {{ a.open_tickets === 1 ? tr('abierta') : tr('abiertas') }}</span>
                   }
                 </span>
                 <span class="hidden w-[150px] md:block">
@@ -73,19 +74,19 @@ import { dayKey, gtq } from '../../../../shared/utils/time';
                     <span class="due" [class]="'due-' + due(d).tone">{{ due(d).label }}</span>
                     <span class="mt-1 block text-[11px] text-text-secondary">{{ asDate(d) | date: 'd MMM y' }}</span>
                   } @else {
-                    <span class="text-[12px] text-text-muted">Sin plan</span>
+                    <span class="text-[12px] text-text-muted">{{ tr('Sin plan') }}</span>
                   }
                 </span>
                 <span class="hidden w-[110px] text-right lg:block">
                   <span class="tabular block text-[15px] font-bold text-primary">{{ money(a.cost_year) }}</span>
-                  @if (!a.is_active) { <span class="block text-[11px] text-text-muted">inactivo</span> }
+                  @if (!a.is_active) { <span class="block text-[11px] text-text-muted">{{ tr('inactivo') }}</span> }
                 </span>
                 <app-icon name="chevron-right" [size]="16" class="chev hidden text-text-muted sm:block" />
               </button>
             </li>
           } @empty {
             @if (!store.loading()) {
-              <li class="px-5 py-10 text-center text-[13px] text-text-secondary">Ningún activo coincide con los filtros.</li>
+              <li class="px-5 py-10 text-center text-[13px] text-text-secondary">{{ tr('Ningún activo coincide con los filtros.') }}</li>
             }
           }
         </ul>
@@ -119,6 +120,7 @@ import { dayKey, gtq } from '../../../../shared/utils/time';
   `,
 })
 export class AssetsPanelComponent {
+  protected readonly tr = tr;
   protected readonly store = inject(MaintenanceStore);
 
   readonly active = input<string | null>(null);
@@ -137,7 +139,7 @@ export class AssetsPanelComponent {
   protected readonly asDate = (d: string) => new Date(`${d}T12:00:00`);
 
   protected readonly categoryOptions = [
-    { value: 'all', label: 'Toda categoría' },
+    { value: 'all', label: tr('Toda categoría') },
     ...CATEGORIES.map((c) => ({ value: c, label: CATEGORY_META[c].label })),
   ];
 
@@ -145,8 +147,8 @@ export class AssetsPanelComponent {
     const list = this.store.assets();
     const count = (s: AssetStatus) => list.filter((a) => a.status === s).length;
     return [
-      { value: 'all', label: 'Todos', count: list.length },
-      { value: 'failing', label: 'Con falla', count: list.filter((a) => a.status !== 'operational').length, dot: 'var(--color-danger)' },
+      { value: 'all', label: tr('Todos'), count: list.length },
+      { value: 'failing', label: tr('Con falla'), count: list.filter((a) => a.status !== 'operational').length, dot: 'var(--color-danger)' },
       ...(['operational', 'needs_attention', 'in_repair', 'out_of_service'] as AssetStatus[]).map((s) => ({ value: s, label: ASSET_STATUS[s].label, count: count(s) })),
     ].filter((c) => c.value === 'all' || c.count > 0);
   });
@@ -155,9 +157,9 @@ export class AssetsPanelComponent {
     const seen = new Map<string, string>();
     for (const a of this.store.assets()) {
       const k = a.property_id ?? `b:${a.building_id}`;
-      if (!seen.has(k)) seen.set(k, a.property_code ? `${a.property_code} · ${a.property_name}` : `${a.building_name} (edificio)`);
+      if (!seen.has(k)) seen.set(k, a.property_code ? `${a.property_code} · ${a.property_name}` : tr('{0} (edificio)', a.building_name));
     }
-    return [{ value: 'all', label: 'Todos los lugares' }, ...[...seen].sort((x, y) => x[1].localeCompare(y[1])).map(([value, label]) => ({ value, label }))];
+    return [{ value: 'all', label: tr('Todos los lugares') }, ...[...seen].sort((x, y) => x[1].localeCompare(y[1])).map(([value, label]) => ({ value, label }))];
   });
 
   /** Filtrados; primero lo que falla, luego el preventivo más cercano. */
@@ -177,8 +179,8 @@ export class AssetsPanelComponent {
   /** "en 12 d", "hoy", "vencido hace 3 d". */
   protected due(d: string): { label: string; tone: 'ok' | 'soon' | 'late' } {
     const days = Math.round((Date.parse(`${d}T12:00:00`) - Date.parse(`${this.today}T12:00:00`)) / 86_400_000);
-    if (days < 0) return { label: `Vencido hace ${-days} d`, tone: 'late' };
-    if (days === 0) return { label: 'Toca hoy', tone: 'soon' };
-    return { label: `En ${days} d`, tone: days <= 7 ? 'soon' : 'ok' };
+    if (days < 0) return { label: tr('Vencido hace {0} d', -days), tone: 'late' };
+    if (days === 0) return { label: tr('Toca hoy'), tone: 'soon' };
+    return { label: tr('En {0} d', days), tone: days <= 7 ? 'soon' : 'ok' };
   }
 }
