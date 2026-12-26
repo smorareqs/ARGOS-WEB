@@ -77,7 +77,7 @@ const STATUS: Record<string, string> = { pending: tr('Por confirmar'), confirmed
                   @if (c.reservation; as r) { <div class="truncate text-[11.5px] text-secondary">{{ r.property_code }} · {{ r.code }}</div> }
                   <div class="flex items-center gap-2">
                     <span class="min-w-0 flex-1 truncate text-[12.5px]" [class]="c.unread ? 'font-bold text-text-body' : 'text-text-secondary'">{{ preview(c) }}</span>
-                    @if (c.unread) { <span class="unread tabular">{{ c.unread }}</span> }
+                    @if (c.unread) { <span class="unread tabular" role="img" [attr.aria-label]="c.unread + ' ' + (c.unread === 1 ? tr('mensaje sin leer') : tr('mensajes sin leer'))">{{ c.unread }}</span> }
                   </div>
                 </div>
               </button>
@@ -103,7 +103,7 @@ const STATUS: Record<string, string> = { pending: tr('Por confirmar'), confirmed
             </div>
             @if (c.reservation; as r) { <a class="hidden text-[12.5px] font-bold text-action sm:block 2xl:hidden" routerLink="/reservas" [queryParams]="{ ver: r.code }">{{ tr('Ver reserva') }}</a> }
           </header>
-          <div #scroller class="min-h-0 flex-1 space-y-1 overflow-y-auto bg-surface-soft px-4 py-4">
+          <div #scroller role="log" tabindex="0" [attr.aria-label]="tr('Conversación con {0}', c.title)" class="min-h-0 flex-1 space-y-1 overflow-y-auto bg-surface-soft px-4 py-4">
             @if (messages(); as list) {
               @for (m of list; track m.id; let i = $index) {
                 @if (i === 0 || day(list[i - 1].created_at) !== day(m.created_at)) {
@@ -146,7 +146,7 @@ const STATUS: Record<string, string> = { pending: tr('Por confirmar'), confirmed
               </ul>
             }
             <form class="flex items-end gap-2" (submit)="$event.preventDefault(); send()">
-              <input #picker type="file" class="hidden" multiple [accept]="accept" (change)="pickFiles($any($event.target))" />
+              <input #picker type="file" class="hidden" [attr.aria-label]="tr('Adjuntar fotos o videos')" multiple [accept]="accept" (change)="pickFiles($any($event.target))" />
               <app-button variant="ghost" [ariaLabel]="tr('Adjuntar fotos o videos')" [disabled]="pending().length >= maxFiles" (pressed)="picker.click()"><app-icon name="camera" [size]="18" /></app-button>
               <textarea class="composer min-h-[44px] flex-1 resize-none rounded-[10px] border border-border-field bg-surface px-3 py-2.5 text-[13.5px] outline-none" rows="1"
                 [value]="draft()" (input)="draft.set($any($event.target).value)" (keydown.enter)="enter($event)" (paste)="paste($event)" [placeholder]="tr('Escribe un mensaje')" [attr.aria-label]="tr('Mensaje')"></textarea>
@@ -202,7 +202,7 @@ const STATUS: Record<string, string> = { pending: tr('Por confirmar'), confirmed
           <ul class="flex-1 space-y-2 overflow-y-auto px-6 py-5">
             @for (r of replies(); track r; let i = $index) {
               <li class="flex items-start gap-2 rounded-[10px] bg-surface-soft px-3 py-2.5 text-[13px]"><span class="flex-1">{{ r }}</span>
-                <app-button variant="icon" size="sm" [ariaLabel]="tr('Quitar')" (pressed)="removeReply(i)"><app-icon name="trash" [size]="14" /></app-button></li>
+                <app-button variant="icon" size="sm" [ariaLabel]="tr('Quitar {0}', r)" (pressed)="removeReply(i)"><app-icon name="trash" [size]="14" /></app-button></li>
             }
           </ul>
           <form class="flex gap-2 border-t border-divider px-6 py-4" (submit)="$event.preventDefault(); addReply()">
@@ -411,10 +411,12 @@ export class ChatComponent {
     if (!id || (!body && !files.length) || this.sending()) return;
     this.sending.set(true);
     try {
-      const m = await this.api.send(id, body, files);
+      const sent = await this.api.send(id, body, files);
+      const m = sent[sent.length - 1];
+      const ids = new Set(sent.map((x) => x.id));
       for (const p of this.pending()) URL.revokeObjectURL(p.url);
       this.pending.set([]);
-      this.messages.update((l) => [...(l ?? []), m]);
+      this.messages.update((l) => [...(l ?? []).filter((x) => !ids.has(x.id)), ...sent]);
       this.list.update((l) => (l ?? []).map((c) => (c.id === id ? { ...c, last_message: m, last_message_at: m.created_at } : c)));
       this.draft.set('');
       this.scrollDown();

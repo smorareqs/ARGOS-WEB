@@ -55,8 +55,8 @@ import { tr } from '../../../../core/i18n/i18n';
         <app-form-field [label]="tr('Notas para el colaborador')" for="tf-notes" [optional]="true">
           <textarea id="tf-notes" rows="3" class="field !h-auto py-2.5" [placeholder]="tr('Ej.: el huésped pidió cuna para la llegada')" [value]="notes()" (input)="notes.set($any($event.target).value)"></textarea>
         </app-form-field>
-        @if (serverError() && !serverError()!.errors.length) {
-          <p class="rounded-field bg-danger-soft px-4 py-3 text-[13px] text-danger" role="alert">{{ serverError()!.detail }}</p>
+        @if (serverError()?.rest('property_id', 'end'); as err) {
+          <p class="rounded-field bg-danger-soft px-4 py-3 text-[13px] text-danger" role="alert">{{ err }}</p>
         }
       </div>
       <div class="material-glass sticky bottom-0 flex justify-end gap-2.5 border-t border-divider px-6 py-4">

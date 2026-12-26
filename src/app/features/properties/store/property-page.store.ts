@@ -185,7 +185,8 @@ export class PropertyPageStore {
     } catch (err) {
       const e = toApiError(err);
       this._saveError.set(e);
-      if (!e.errors.length) this.toast.error(e.detail);
+      // Los datos se editan en un formulario que pinta sus propios errores de campo.
+      if (what !== 'datos' || !e.errors.length) this.toast.error(e.detail);
       return false;
     } finally {
       this._saving.set(null);

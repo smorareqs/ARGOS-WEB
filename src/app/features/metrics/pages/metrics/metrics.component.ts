@@ -1,7 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { Router } from '@angular/router';
 import { MetricsStore } from '../../store/metrics.store';
-import { Incentive, MetricsRange, PersonMetrics } from '../../services/metrics-api.service';
+import { Goal, GoalChanges, GoalDraft, Incentive, MetricsRange, PersonMetrics } from '../../services/metrics-api.service';
+import { GoalListComponent } from '../../components/goal-list/goal-list.component';
+import { GoalFormComponent } from '../../components/goal-form/goal-form.component';
 import { PageHeaderComponent } from '../../../../shared/molecules/page-header/page-header.component';
 import { DemoDataNoteComponent } from '../../../../shared/molecules/demo-data-note/demo-data-note.component';
 import { TabsComponent } from '../../../../shared/molecules/tabs/tabs.component';
@@ -9,6 +11,7 @@ import { SegmentedComponent } from '../../../../shared/molecules/segmented/segme
 import { StatTileComponent } from '../../../../shared/molecules/stat-tile/stat-tile.component';
 import { EmptyStateComponent } from '../../../../shared/molecules/empty-state/empty-state.component';
 import { BarChartComponent, ChartDatum } from '../../../../shared/molecules/bar-chart/bar-chart.component';
+import { DrawerComponent } from '../../../../shared/organisms/drawer/drawer.component';
 import { CellDefDirective, DataTableComponent, TableColumn } from '../../../../shared/organisms/data-table/data-table.component';
 import { ButtonComponent } from '../../../../shared/atoms/button/button.component';
 import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
@@ -42,6 +45,9 @@ import { tr } from '../../../../core/i18n/i18n';
     AvatarComponent,
     BadgeComponent,
     CheckboxComponent,
+    DrawerComponent,
+    GoalListComponent,
+    GoalFormComponent,
   ],
   providers: [MetricsStore],
   template: `
@@ -88,7 +94,7 @@ import { tr } from '../../../../core/i18n/i18n';
             </section>
           </div>
           <h2 class="mb-3 mt-7 font-display text-[20px] font-semibold text-primary">{{ tr('Ranking del equipo') }}</h2>
-          <app-data-table [columns]="cols" [rows]="ranking()" [rowKey]="key">
+          <app-data-table [label]="tr('Ranking del equipo')" [columns]="cols" [rows]="ranking()" [rowKey]="key">
             <ng-template appCell="name" let-p>
               <div class="flex items-center gap-2.5">
                 <span class="tabular w-5 text-right text-[12px] font-bold text-text-muted">{{ rankOf(p) }}</span>
@@ -106,30 +112,15 @@ import { tr } from '../../../../core/i18n/i18n';
             <ng-template appCell="late" let-p><span class="tabular" [class.text-warning]="p.late > 2" [class.font-bold]="p.late > 2">{{ p.late }}</span></ng-template>
           </app-data-table>
         } @else {
-          <div class="grid grid-cols-1 gap-6 xl:grid-cols-2">
+          <div class="grid grid-cols-1 gap-6" [class.xl:grid-cols-2]="store.canApprove()">
             <section>
-              <h2 class="mb-3 font-display text-[20px] font-semibold text-primary">{{ tr('Metas del mes') }}</h2>
-              <div class="space-y-3">
-                @for (g of store.goals(); track g.id; let i = $index) {
-                  @let pct = goalPct(g.current, g.target, g.unit);
-                  <article class="reveal rounded-card border border-border-card bg-surface p-4 shadow-e1" [style.--i]="i">
-                    <div class="flex items-start justify-between gap-3">
-                      <div class="min-w-0">
-                        <div class="text-[14px] font-bold text-primary">{{ g.title }}</div>
-                        <div class="text-[12px] text-text-secondary">{{ tr('{0} · premio: {1}', g.scope, g.reward) }}</div>
-                      </div>
-                      <span class="tabular shrink-0 font-display text-[20px] font-semibold text-primary">{{ g.current }}<span class="text-[13px] text-text-secondary">/{{ g.target }}{{ g.unit === '%' ? '%' : '' }}</span></span>
-                    </div>
-                    <div class="mt-3 h-[6px] overflow-hidden rounded-pill bg-track"><div class="h-full rounded-pill" [class]="pct >= 100 ? 'bg-success' : pct >= 70 ? 'bg-teal-muted' : 'bg-warning'" [style.width.%]="pct"></div></div>
-                    @if (pct >= 100) { <p class="mt-2 flex items-center gap-1.5 text-[12px] font-bold text-success"><app-icon name="check-circle" [size]="14" /> {{ tr('Meta cumplida') }}</p> }
-                  </article>
-                }
-              </div>
+              <app-goal-list [goals]="store.goals()" [canManage]="store.canApprove()" (create)="go({ meta: 'nueva' })" (edit)="go({ meta: $event.id })" />
             </section>
+            @if (store.canApprove()) {
             <section>
-              <div class="mb-3 flex items-center justify-between gap-3">
+              <div class="mb-3 flex min-h-9 items-center justify-between gap-3">
                 <h2 class="font-display text-[20px] font-semibold text-primary">{{ tr('Incentivos por aprobar') }}</h2>
-                @if (store.canApprove() && selected().size) {
+                @if (selected().size) {
                   <div class="flex gap-2">
                     <app-button variant="ghost" size="sm" [disabled]="store.busy()" (pressed)="decide('rejected')">{{ tr('Rechazar##incidencia') }}</app-button>
                     <app-button variant="primary" size="sm" [loading]="store.busy()" (pressed)="decide('approved')">{{ tr('Aprobar {0}', selected().size) }}</app-button>
@@ -137,13 +128,13 @@ import { tr } from '../../../../core/i18n/i18n';
                 }
               </div>
               <div class="rounded-card border border-border-card bg-surface shadow-e1">
-                @if (pending().length && store.canApprove()) {
+                @if (pending().length) {
                   <div class="border-b border-divider px-4 py-3"><app-checkbox [checked]="allSelected()" (checkedChange)="toggleAll($event)">{{ tr('Seleccionar todos ({0})', pending().length) }}</app-checkbox></div>
                 }
                 <ul class="divide-y divide-divider">
                   @for (inc of store.incentives(); track inc.id) {
                     <li class="flex items-center gap-3 px-4 py-3">
-                      @if (inc.status === 'pending' && store.canApprove()) {
+                      @if (inc.status === 'pending') {
                         <app-checkbox [checked]="selected().has(inc.id)" (checkedChange)="toggle(inc.id, $event)"><span class="sr-only">{{ tr('Seleccionar') }}</span></app-checkbox>
                       }
                       <app-avatar [initials]="inc.person_name.slice(0, 1)" [name]="inc.person_name" [size]="30" />
@@ -156,14 +147,23 @@ import { tr } from '../../../../core/i18n/i18n';
                         <app-badge size="sm" [tone]="inc.status === 'approved' ? 'success' : 'muted'">{{ inc.status === 'approved' ? tr('Aprobado') : tr('Rechazado') }}</app-badge>
                       }
                     </li>
+                  } @empty {
+                    <li class="px-4 py-5 text-[13px] leading-relaxed text-text-secondary">{{ tr('Nada por aprobar. Al cerrar cada semana o mes aparece aquí quien cumplió una meta con su premio.') }}</li>
                   }
                 </ul>
               </div>
             </section>
+            }
           </div>
         }
       </div>
     }
+    <app-drawer [open]="!!form()" (openChange)="!$event && go({ meta: null })" [label]="tr('Meta##formulario')" [width]="480">
+      @if (form(); as f) {
+        <app-goal-form [goal]="f.goal" [staff]="store.staff()" [roles]="store.roles()" [saving]="store.saving()" [serverError]="store.saveError()"
+          (created)="createGoal($event)" (changed)="f.goal && updateGoal(f.goal, $event)" (cancel)="go({ meta: null })" />
+      }
+    </app-drawer>
   `,
 })
 export class MetricsComponent {
@@ -171,8 +171,11 @@ export class MetricsComponent {
   protected readonly store = inject(MetricsStore);
   private readonly router = inject(Router);
 
-  readonly tab = input<string, string | undefined>('tablero', { transform: (v) => v || 'tablero' });
+  /** `incentivos` llega de avisos antiguos: es la misma pestaña. */
+  readonly tab = input<string, string | undefined>('tablero', { transform: (v) => (v === 'metas' || v === 'incentivos' ? 'metas' : 'tablero') });
   readonly periodo = input<string | undefined>();
+  /** Formulario abierto: `nueva` o el id de la meta que se edita. */
+  readonly meta = input<string | undefined>();
 
   protected readonly money = (v: number) => gtq(v, 0);
   protected readonly mins = (v: number) => tr('{0} min', v);
@@ -185,7 +188,7 @@ export class MetricsComponent {
   protected readonly rangeLabel = computed(() => ({ '7d': tr('los últimos 7 días'), '30d': tr('los últimos 30 días'), month: tr('este mes') })[this.range()]);
   protected readonly tabs = computed(() => [
     { value: 'tablero', label: tr('Tablero##métricas') },
-    { value: 'metas', label: tr('Metas e incentivos'), count: this.pending().length || null, attention: true },
+    { value: 'metas', label: this.store.canApprove() ? tr('Metas e incentivos') : tr('Metas'), count: this.pending().length || null, attention: true },
   ]);
   protected readonly perDay = computed<ChartDatum[]>(() => {
     const today = dayKey();
@@ -211,10 +214,21 @@ export class MetricsComponent {
   protected readonly pending = computed(() => this.store.incentives().filter((i: Incentive) => i.status === 'pending'));
   protected readonly allSelected = computed(() => this.pending().length > 0 && this.pending().every((i) => this.selected().has(i.id)));
 
+  protected readonly form = computed<{ readonly goal: Goal | null } | null>(() => {
+    const id = this.meta();
+    if (!id || !this.store.canApprove()) return null;
+    if (id === 'nueva') return { goal: null };
+    const goal = this.store.goals().find((g) => g.id === id);
+    return goal ? { goal } : null;
+  });
+
   constructor() {
     effect(() => {
       const r = this.range();
       untracked(() => void this.store.load(r));
+    });
+    effect(() => {
+      if (this.meta() && this.store.canApprove()) untracked(() => void this.store.loadAudience());
     });
   }
 
@@ -226,9 +240,12 @@ export class MetricsComponent {
     return this.ranking().indexOf(p) + 1;
   }
 
-  protected goalPct(current: number, target: number, unit: string): number {
-    if (unit.includes('máx')) return current <= target ? 100 : Math.max(0, Math.round((target / current) * 100));
-    return Math.min(100, Math.round((current / Math.max(1, target)) * 100));
+  protected async createGoal(draft: GoalDraft): Promise<void> {
+    if (await this.store.createGoal(draft)) this.go({ meta: null });
+  }
+
+  protected async updateGoal(goal: Goal, changes: GoalChanges): Promise<void> {
+    if (await this.store.updateGoal(goal, changes)) this.go({ meta: null });
   }
 
   protected toggle(id: string, on: boolean): void {

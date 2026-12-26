@@ -232,6 +232,8 @@ export interface AttendanceDay {
   readonly hours: number;
   readonly flag: AttendanceFlag | null;
   readonly punches: readonly Punch[];
+  /** Marcaje que se corrige desde el panel: el que no tiene salida o, si no hay, el primero. */
+  readonly record?: { readonly id: string; readonly in: string; readonly out: string | null };
 }
 
 export interface AttendanceMonth {

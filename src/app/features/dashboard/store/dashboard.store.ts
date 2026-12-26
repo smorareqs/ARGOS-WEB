@@ -48,11 +48,11 @@ export class DashboardStore {
     }
   }
 
-  /** Reconocer una alerta: se quita del hero (sigue abierta en Alertas hasta resolverse). */
+  /** Reconocer una alerta: sigue en la lista hasta resolverse, ya sin el botón de reconocer. */
   async acknowledge(alert: DashboardAlert): Promise<void> {
     const before = this._data();
     if (!before) return;
-    this.patchAlerts((list) => list.filter((a) => a.id !== alert.id), 0);
+    this._data.set({ ...before, alerts: before.alerts.map((a) => (a.id === alert.id ? { ...a, acknowledged: true } : a)) });
     try {
       await this.api.acknowledge(alert.id);
       this.toast.success(tr('Alerta reconocida: el equipo ve que ya la estás atendiendo.'));
@@ -60,9 +60,5 @@ export class DashboardStore {
       this._data.set(before);
       this.toast.error(toApiError(err).detail);
     }
-  }
-
-  private patchAlerts(fn: (a: readonly DashboardAlert[]) => readonly DashboardAlert[], delta: number): void {
-    this._data.update((d) => (d ? { ...d, alerts: fn(d.alerts), totalAlerts: d.totalAlerts + delta } : d));
   }
 }

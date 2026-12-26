@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
-import { Permission } from '../auth/permissions';
+import { FeatureFlag, Permission } from '../auth/permissions';
 import { SessionStore } from '../store/session.store';
 import { ToastService } from '../services/toast.service';
 import { tr } from '../i18n/i18n';
@@ -44,6 +44,15 @@ export function permissionGuard(...perms: Permission[]): CanActivateFn {
   return () => {
     if (inject(SessionStore).can(perms)) return true;
     inject(ToastService).show(tr('No tienes acceso a esa sección.'));
+    return inject(Router).createUrlTree(['/inicio']);
+  };
+}
+
+/** Exige que la empresa tenga encendido el módulo: el menú ya no lo muestra, pero la dirección se puede escribir. */
+export function featureGuard(flag: FeatureFlag): CanActivateFn {
+  return () => {
+    if (inject(SessionStore).hasFeature(flag)) return true;
+    inject(ToastService).show(tr('Este módulo no está activo en tu empresa.'));
     return inject(Router).createUrlTree(['/inicio']);
   };
 }

@@ -86,7 +86,7 @@ type Feats = Partial<Record<PlatformFeature, boolean>>;
     } @else if (!filtered().length) {
       <app-empty-state kind="search" [title]="tr('No hay empresas con ese nombre')" [message]="tr('Prueba con otra palabra o da de alta una nueva.')" />
     } @else {
-      <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         @for (t of filtered(); track t.id; let i = $index) {
           <article class="tenant reveal flex flex-col rounded-card border border-border-card bg-surface shadow-e1" [class.is-off]="!t.is_active" [style.--i]="i">
             <div class="flex items-start gap-3 p-5 pb-4">

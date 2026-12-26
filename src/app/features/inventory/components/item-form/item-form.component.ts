@@ -50,15 +50,18 @@ export class ItemFormComponent {
   protected readonly unit = signal(tr('unidades'));
   protected readonly min = signal('10');
   protected readonly tried = signal(false);
+  private readonly sent = signal<string | null>(null);
+  private readonly skuInvalid = computed(() => !/^[A-Z0-9-]{2,12}$/.test(this.sku().trim().toUpperCase()));
   protected readonly skuError = computed(() => {
-    const s = this.serverError()?.errors.find((e) => e.location === 'body.sku')?.message;
-    if (s) return s;
-    return this.tried() && !/^[A-Z0-9-]{2,12}$/.test(this.sku().trim().toUpperCase()) ? tr('De 2 a 12 letras, números o guiones.') : null;
+    if (this.tried() && this.skuInvalid()) return tr('De 2 a 12 letras, números o guiones.');
+    // El rechazo del servidor vale solo para el código que se envió.
+    return this.sku() === this.sent() ? (this.serverError()?.errors.find((e) => e.location === 'body.sku')?.message ?? null) : null;
   });
 
   protected submit(): void {
     this.tried.set(true);
-    if (this.skuError() || !this.name().trim()) return;
+    if (this.skuInvalid() || !this.name().trim()) return;
+    this.sent.set(this.sku());
     this.submitted.emit({ sku: this.sku(), name: this.name(), category: this.category() as ItemCategory, unit: this.unit(), min: Math.max(0, Number(this.min()) || 0) });
   }
 }

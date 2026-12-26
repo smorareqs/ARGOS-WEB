@@ -94,7 +94,7 @@ export class ActionFormComponent implements OnInit {
 
   protected readonly generalError = computed(() => {
     const e = this.store.saveError();
-    return e && !e.errors.length ? e.detail : null;
+    return e?.rest('employee_id', 'occurred_on', 'suspension_from', 'suspension_to', 'description', 'attachment_file_ids') ?? null;
   });
 
   ngOnInit(): void {

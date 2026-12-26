@@ -4,16 +4,14 @@ import { AvatarComponent } from '../../../../shared/atoms/avatar/avatar.componen
 import { BadgeComponent } from '../../../../shared/atoms/badge/badge.component';
 import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
 import { SpotIconComponent } from '../../../../shared/atoms/spot-icon/spot-icon.component';
-import { PhotoComponent } from '../../../../shared/atoms/photo/photo.component';
 import { SelectComponent, SelectOption } from '../../../../shared/atoms/select/select.component';
 import { ButtonComponent } from '../../../../shared/atoms/button/button.component';
 import { TabsComponent } from '../../../../shared/molecules/tabs/tabs.component';
-import { PHOTOS, Photo } from '../../../../shared/media/photos';
-import { STATUS_META, TYPE_META, Task, TaskMove, isLate, progress } from '../../models/task.model';
+import { EvidenceKind, EvidenceSection, STATUS_META, TYPE_META, Task, TaskMove, isLate, progress } from '../../models/task.model';
 import { Assignable } from '../../services/itinerary-api.service';
 import { tr } from '../../../../core/i18n/i18n';
 
-const EVIDENCE: readonly Photo[] = [PHOTOS.brightRoom, PHOTOS.cleaning, PHOTOS.lakeRoom, PHOTOS.beachPool];
+const EVIDENCE_LABEL: Record<EvidenceKind, string> = { before: tr('Antes'), after: tr('Después'), evidence: tr('Evidencia') };
 
 /**
  * Componente · ficha de tarea en el drawer (W-E3): estado, propiedad,
@@ -23,7 +21,7 @@ const EVIDENCE: readonly Photo[] = [PHOTOS.brightRoom, PHOTOS.cleaning, PHOTOS.l
 @Component({
   selector: 'app-task-detail',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AvatarComponent, BadgeComponent, IconComponent, SpotIconComponent, PhotoComponent, SelectComponent, ButtonComponent, TabsComponent, DatePipe],
+  imports: [AvatarComponent, BadgeComponent, IconComponent, SpotIconComponent, SelectComponent, ButtonComponent, TabsComponent, DatePipe],
   template: `
     @let t = task();
     @let late = isLate(t);
@@ -112,18 +110,31 @@ const EVIDENCE: readonly Photo[] = [PHOTOS.brightRoom, PHOTOS.cleaning, PHOTOS.l
         @case ('evidencias') {
           @if (t.photos === 0) {
             <p class="rounded-card border border-dashed border-border-field px-4 py-10 text-center text-[13px] text-text-secondary">{{ tr('Las fotos aparecen aquí cuando el colaborador las toma en la app.') }}</p>
-          } @else {
-            @for (s of evidenceSections(); track s.name) {
-              <h3 class="mb-2 mt-1 text-[12px] font-bold uppercase tracking-[0.8px] text-text-secondary">{{ s.name }}</h3>
+          } @else if (evidence()?.error; as error) {
+            <div role="alert" class="rounded-card border border-dashed border-border-field px-4 py-8 text-center text-[13px] text-text-secondary">
+              <p>{{ error }}</p>
+              <app-button class="mt-3 inline-block" variant="tertiary" size="sm" (pressed)="evidenceNeeded.emit()">{{ tr('Reintentar') }}</app-button>
+            </div>
+          } @else if (evidence()?.sections; as sections) {
+            @for (s of sections; track s.name) {
+              <h3 class="mb-2 mt-1 text-[12px] font-bold uppercase tracking-[0.8px] text-text-secondary">{{ s.name ?? tr('Fotos de la tarea') }}</h3>
               <div class="mb-5 grid grid-cols-2 gap-2.5">
-                @for (p of s.photos; track $index; let i = $index) {
-                  <figure class="relative overflow-hidden rounded-tile" style="aspect-ratio: 4 / 3">
-                    <app-photo [photo]="p" sizes="220px" />
-                    <figcaption class="absolute left-2 top-2 rounded-xs bg-surface/90 px-1.5 py-px text-[10.5px] font-bold text-primary">{{ i % 2 === 0 ? tr('Antes') : tr('Después') }}</figcaption>
+                @for (p of s.photos; track p.id) {
+                  <figure class="relative overflow-hidden rounded-tile bg-canvas" style="aspect-ratio: 4 / 3">
+                    @if (p.url) {
+                      <a [href]="p.url" target="_blank" rel="noopener" class="block h-full"><img [src]="p.url" [alt]="kinds[p.kind] + ' · ' + (s.name ?? tr('Fotos de la tarea'))" class="h-full w-full object-cover" loading="lazy" decoding="async" /></a>
+                    } @else {
+                      <p class="flex h-full items-center justify-center px-3 text-center text-[12px] text-text-secondary">{{ tr('No se pudo abrir la foto.') }}</p>
+                    }
+                    <figcaption class="pointer-events-none absolute left-2 top-2 rounded-xs bg-surface/90 px-1.5 py-px text-[10.5px] font-bold text-primary">{{ kinds[p.kind] }}</figcaption>
                   </figure>
                 }
               </div>
             }
+          } @else {
+            <div class="grid grid-cols-2 gap-2.5" aria-busy="true">
+              @for (i of [0, 1]; track i) { <div class="rounded-tile bg-canvas" style="aspect-ratio: 4 / 3"></div> }
+            </div>
           }
         }
         @case ('consumos') {
@@ -165,10 +176,15 @@ export class TaskDetailComponent {
   readonly people = input<readonly Assignable[]>([]);
   readonly canAssign = input<boolean>(false);
   readonly busy = input<boolean>(false);
+  /** Fotos de la tarea; `null` si todavía no se pidieron. */
+  readonly evidence = input<{ readonly sections: readonly EvidenceSection[] | null; readonly error: string | null } | null>(null);
   readonly move = output<TaskMove>();
+  /** La pestaña Evidencias está abierta y hay que traer sus fotos. */
+  readonly evidenceNeeded = output<void>();
 
   protected readonly types = TYPE_META;
   protected readonly status = STATUS_META;
+  protected readonly kinds = EVIDENCE_LABEL;
   protected readonly isLate = isLate;
   protected readonly tab = signal('resumen');
   protected readonly who = signal('');
@@ -187,14 +203,13 @@ export class TaskDetailComponent {
   ]);
   protected readonly changed = computed(() => this.who() !== (this.task().assignee_id ?? '') || this.when() !== this.task().date);
   protected readonly timelineDesc = computed(() => [...this.task().timeline].reverse());
-  protected readonly evidenceSections = computed(() => {
-    const t = this.task();
-    const names = t.checklist.map((s) => s.name).slice(0, Math.max(1, Math.ceil(t.photos / 4)));
-    let k = t.number;
-    return names.map((name) => ({ name, photos: [0, 1].map(() => EVIDENCE[k++ % EVIDENCE.length]) }));
-  });
+  /** Tarea y cantidad de fotos mientras la pestaña está abierta. */
+  private readonly evidenceKey = computed(() => (this.tab() === 'evidencias' && this.task().photos ? `${this.task().id}|${this.task().photos}` : null));
 
   constructor() {
+    effect(() => {
+      if (this.evidenceKey()) untracked(() => this.evidenceNeeded.emit());
+    });
     effect(() => {
       const t = this.task();
       untracked(() => {

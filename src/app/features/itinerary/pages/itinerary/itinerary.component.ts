@@ -127,7 +127,7 @@ const MOVE_REASONS = [tr('Cambio de turno'), tr('Huésped salió tarde'), tr('Ll
 
     <app-drawer [open]="!!selected()" (openChange)="!$event && set('tarea', null)" [label]="tr('Ficha de tarea')" [width]="520">
       @if (selected(); as t) {
-        <app-task-detail [task]="t" [people]="store.people()" [canAssign]="store.canAssign()" [busy]="store.busy() === t.id" (move)="moveFromDetail(t, $event)" />
+        <app-task-detail [task]="t" [evidence]="evidenceOf(t.id)" (evidenceNeeded)="store.loadEvidence(t.id)" [people]="store.people()" [canAssign]="store.canAssign()" [busy]="store.busy() === t.id" (move)="moveFromDetail(t, $event)" />
       }
       @if (selected(); as t) {
         @if (t.status === 'done' || t.status === 'pending' || t.status === 'in_progress' || t.status === 'returned') {
@@ -252,9 +252,16 @@ export class ItineraryComponent {
     }
     const count = (id: string | null) => tasks.filter((t) => t.assignee_id === id && t.status !== 'cancelled').length;
     const unassigned = count(null);
+    // Quien no asigna no recibe la lista de personas: las filas salen de las tareas que ve.
+    const people = this.store.people();
+    const listed = new Set(people.map((p) => p.id));
+    const others = new Map<string, string>();
+    for (const t of tasks) if (t.assignee_id && !listed.has(t.assignee_id)) others.set(t.assignee_id, t.assignee_name ?? tr('Sin nombre'));
+    const label = (id: string) => `${count(id)} ${isOne(count(id)) ? tr('tarea') : tr('tareas')}`;
     return [
       { id: null, title: tr('Sin asignar'), subtitle: unassigned ? tr('{0} por asignar', unassigned) : tr('Todo asignado'), kind: 'unassigned' as const },
-      ...this.store.people().map((p) => ({ id: p.id, title: p.name, subtitle: `${count(p.id)} ${isOne(count(p.id)) ? tr('tarea') : tr('tareas')} · ${p.role}`, initials: p.initials, kind: 'person' as const })),
+      ...people.map((p) => ({ id: p.id, title: p.name, subtitle: `${label(p.id)} · ${p.role}`, initials: p.initials, kind: 'person' as const })),
+      ...[...others].map(([id, name]) => ({ id, title: name, subtitle: label(id), initials: name.slice(0, 1), kind: 'person' as const })),
     ];
   });
 
@@ -268,7 +275,11 @@ export class ItineraryComponent {
     const id = this.tarea();
     return id ? (this.store.tasks().find((t) => t.id === id) ?? null) : null;
   });
-  protected readonly creating = computed(() => this.nueva() !== undefined);
+  protected readonly creating = computed(() => this.nueva() !== undefined && this.store.canManage());
+  protected evidenceOf(task: string) {
+    const e = this.store.evidence();
+    return e?.task === task ? e : null;
+  }
   protected readonly preset = computed<Partial<TaskDraft> | null>(() => {
     const n = this.nueva();
     if (!n || n === '1') return null;
@@ -287,6 +298,21 @@ export class ItineraryComponent {
     effect(() => {
       if (this.view() === 'hoy') untracked(() => void this.store.loadQueue());
     });
+    // Enlace a una tarea de otra semana (notificaciones): se trae y se abre su semana.
+    effect(() => {
+      const id = this.tarea();
+      if (!id || this.store.loading() || this.store.error()) return;
+      untracked(() => {
+        if (!this.store.tasks().some((t) => t.id === id)) void this.follow(id);
+      });
+    });
+  }
+
+  private async follow(id: string): Promise<void> {
+    const t = await this.store.find(id);
+    if (this.tarea() !== id) return;
+    if (!t) this.set('tarea', null);
+    else if (t.date < toDayKey(this.monday()) || t.date > toDayKey(this.sunday())) this.set('semana', t.date);
   }
 
   protected set(key: string, value: string | null): void {

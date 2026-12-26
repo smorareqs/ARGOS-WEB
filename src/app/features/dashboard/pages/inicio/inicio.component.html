@@ -31,10 +31,13 @@
 } @else if (store.data(); as d) {
   <!-- Nivel 1: el día y lo que pide acción. Nivel 2: las propiedades.
        Nivel 3 (columna lateral, más chica y sin tarjetas): actividad, mantenimientos y equipo. -->
-  <div class="layout">
+  <div class="layout" [class.is-wide]="!hasRail()">
     <div class="main">
-      <app-today-summary [data]="d.stats" [compliance]="d.compliance" [teams]="d.teamsInField" />
+      @if (hasSummary()) {
+        <app-today-summary [data]="d.stats" [compliance]="d.compliance" [teams]="d.teamsInField" [show]="show()" />
+      }
 
+      @if (show().alerts) {
       <section class="sec" aria-labelledby="hoy-pendiente">
         <div class="sec-head">
           <h2 id="hoy-pendiente" class="sec-title">
@@ -52,6 +55,7 @@
           (act)="onAlertAction($event)"
         />
       </section>
+      }
 
       <section class="sec" aria-labelledby="hoy-propiedades">
         <div class="sec-head">
@@ -73,7 +77,9 @@
       </section>
     </div>
 
+    @if (hasRail()) {
     <aside class="rail" [attr.aria-label]="tr('Contexto del día')">
+      @if (show().activity) {
       <section class="side" aria-labelledby="hoy-actividad">
         <div class="side-head">
           <h2 id="hoy-actividad" class="side-title">{{ tr('Actividad') }}</h2>
@@ -85,7 +91,9 @@
           <p class="quiet">{{ tr('Todavía no hay cambios hoy.') }}</p>
         }
       </section>
+      }
 
+      @if (show().incidents) {
       <section class="side" aria-labelledby="hoy-mantenimiento">
         <div class="side-head">
           <h2 id="hoy-mantenimiento" class="side-title">{{ tr('Próximos mantenimientos') }}</h2>
@@ -97,14 +105,18 @@
           <p class="quiet">{{ tr('Nada programado en los próximos 30 días.') }}</p>
         }
       </section>
+      }
 
+      @if (show().tasks) {
       <section class="side" aria-labelledby="hoy-equipo">
         <div class="side-head">
           <h2 id="hoy-equipo" class="side-title">{{ tr('Equipo esta semana') }}</h2>
-          <a routerLink="/colaboradores" class="more">{{ tr('Colaboradores') }}</a>
+          <a *argosCan="'users.read'" routerLink="/colaboradores" class="more">{{ tr('Colaboradores') }}</a>
         </div>
         <app-team-ranking [rows]="d.ranking" />
       </section>
+      }
     </aside>
+    }
   </div>
 }

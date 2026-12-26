@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { MaintenanceStore } from '../../store/maintenance.store';
 import { ACTIVE_STATUSES, CATEGORY_META, TICKET_STATUS, TicketDetail, TicketEvent, URGENCY_META, placeOf } from '../../models/maintenance.model';
@@ -191,6 +191,8 @@ export class TicketDetailComponent {
   private readonly confirm = inject(ConfirmService);
 
   readonly ticket = input.required<TicketDetail>();
+  /** Ponerle día o cambiárselo (también se puede arrastrando en el cronograma). */
+  readonly schedule = output<void>();
 
   protected readonly mode = signal<'view' | 'assign' | 'resolve'>('view');
   protected readonly pending = signal<string | null>(null);
@@ -248,6 +250,7 @@ export class TicketDetailComponent {
     if ((t.status === 'open' || t.status === 'assigned') && this.store.canManage()) out.push({ key: 'reject', label: tr('Rechazar##incidencia'), variant: 'ghost' });
     if (t.status === 'resolved' && this.store.canManage()) out.push({ key: 'reopen', label: tr('Reabrir'), variant: 'ghost' });
     if (t.status === 'rejected' && this.store.canManage()) out.push({ key: 'reopen', label: tr('Reabrir'), variant: 'secondary' });
+    if (this.canAssignNow()) out.push({ key: 'schedule', label: t.scheduled_for ? tr('Reprogramar') : tr('Programar'), variant: 'ghost' });
     if ((t.status === 'open' || t.status === 'assigned') && this.canWork()) out.push({ key: 'start', label: tr('Iniciar'), variant: 'secondary' });
     if (this.isActive() && this.canWork()) out.push({ key: 'resolve', label: tr('Resolver'), variant: 'primary' });
     if (t.status === 'resolved' && this.store.canManage()) out.push({ key: 'close', label: tr('Cerrar'), variant: 'primary' });
@@ -299,6 +302,7 @@ export class TicketDetailComponent {
   }
 
   protected async run(key: string): Promise<void> {
+    if (key === 'schedule') return this.schedule.emit();
     const id = this.ticket().id;
     this.pending.set(key);
     try {

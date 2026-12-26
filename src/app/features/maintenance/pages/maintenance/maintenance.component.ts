@@ -79,7 +79,7 @@ type Form = { kind: 'asset'; asset: Asset | null } | { kind: 'plan'; plan: Plan 
 
     <app-drawer [open]="!!ver()" (openChange)="!$event && set({ ver: null })" [label]="tr('Incidencia')" [width]="540">
       @if (store.ticket(); as t) {
-        <app-ticket-detail [ticket]="t" />
+        <app-ticket-detail [ticket]="t" (schedule)="set({ ver: null, programar: t.id, dia: null })" />
       } @else if (ver()) {
         <div class="flex justify-center py-16"><app-spinner /></div>
       }

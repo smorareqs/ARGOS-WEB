@@ -48,7 +48,7 @@ const HOUR_W = 64;
   providers: [SharedAreasStore],
   template: `
     <app-page-header [title]="tr('Áreas comunes')" [eyebrow]="tr('Operación')" [subtitle]="store.loading() ? tr('Cargando agenda…') : subtitle()">
-      @if (store.canBook()) {
+      @if (store.canBook() && !store.loading() && !store.error()) {
         <app-button variant="primary" (pressed)="openBook(null, null)"><app-icon name="plus" [size]="17" /> {{ tr('Reservar para un huésped') }}</app-button>
       }
     </app-page-header>
@@ -137,10 +137,10 @@ const HOUR_W = 64;
             <app-select [compact]="true" [options]="areaOptions()" [(value)]="fArea" [ariaLabel]="tr('Área##común')" />
           </app-form-field>
           <div class="grid grid-cols-2 gap-3">
-            <app-form-field [label]="tr('Día')" [required]="true"><app-select [compact]="true" [options]="dayOptions()" [(value)]="fDay" [ariaLabel]="tr('Día')" /></app-form-field>
+            <app-form-field [label]="tr('Día')" [required]="true" [error]="fieldError('date')"><app-select [compact]="true" [options]="dayOptions()" [(value)]="fDay" [ariaLabel]="tr('Día')" /></app-form-field>
             <app-form-field [label]="tr('Hora')" [required]="true" [error]="fieldError('start')"><app-select [compact]="true" [options]="startOptions()" [(value)]="fStart" [ariaLabel]="tr('Hora')" /></app-form-field>
           </div>
-          <app-form-field [label]="tr('Huésped')" [required]="true" [hint]="tr('Huéspedes con estancia en curso.')" [error]="tried() && !fGuest() ? tr('Elige al huésped.') : null">
+          <app-form-field [label]="tr('Huésped')" [required]="true" [hint]="tr('Huéspedes con estancia en curso.')" [error]="fieldError('guest') ?? (tried() && !fGuest() ? tr('Elige al huésped.') : null)">
             <app-select [compact]="true" [placeholder]="tr('Elige al huésped')" [options]="guestOptions()" [(value)]="fGuest" [ariaLabel]="tr('Huésped')" />
           </app-form-field>
           <app-form-field [label]="tr('Personas')" for="sa-people" [required]="true" [error]="fieldError('people')">
@@ -179,6 +179,7 @@ const HOUR_W = 64;
     .bk { background: color-mix(in srgb, var(--color-teal-muted) 12%, white); border: 1px solid color-mix(in srgb, var(--color-teal-muted) 30%, white); box-shadow: inset 3px 0 0 var(--color-teal-muted); }
     .bk .x { opacity: 0; }
     .bk:hover .x, .bk .x:focus-visible { opacity: 1; }
+    @media (hover: none) { .bk .x { opacity: 1; } }
   `,
 })
 export class SharedAreasComponent {
@@ -261,7 +262,7 @@ export class SharedAreasComponent {
   protected readonly eRules = signal('');
   protected readonly generalError = computed(() => {
     const e = this.store.saveError();
-    return e && !e.errors.length ? e.detail : null;
+    return e?.rest('start', 'people', 'date', 'guest', 'closes') ?? null;
   });
 
   constructor() {

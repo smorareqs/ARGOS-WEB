@@ -6,3 +6,4 @@ dist
 .idea
 *.log
 docker-compose.yml
+e2e

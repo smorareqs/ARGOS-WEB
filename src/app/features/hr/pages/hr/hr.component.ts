@@ -263,7 +263,7 @@ import { DAY_LETTERS, LANG, LOCALE, tr } from '../../../../core/i18n/i18n';
 
     <app-drawer [open]="!!punchView()" (openChange)="!$event && go({ marca: null })" [label]="tr('Marcajes')" [width]="460">
       @if (punchView(); as v) {
-        <app-form-sheet [eyebrow]="tr('Asistencia')" [title]="v.name" [subtitle]="(asDate(v.date) | date: 'EEEE d MMMM') + (v.day?.flag ? ' · ' + flagLabel(v.day!) : '')" spot="map" [submitLabel]="tr('Guardar corrección')" [saving]="store.busy() === 'fix'" [error]="store.saveError()?.detail ?? null" (submitted)="saveFix(v.employee, v.date)" (cancel)="go({ marca: null })">
+        <app-form-sheet [eyebrow]="tr('Asistencia')" [title]="v.name" [subtitle]="(asDate(v.date) | date: 'EEEE d MMMM') + (v.day?.flag ? ' · ' + flagLabel(v.day!) : '')" spot="map" [submitLabel]="tr('Guardar corrección')" [saving]="store.busy() === 'fix'" [error]="store.saveError()?.detail ?? null" (submitted)="saveFix(v.employee, v.date, v.day?.record?.id)" (cancel)="go({ marca: null })">
           @if (v.day?.punches?.length) {
             <ol class="space-y-2">
               @for (pu of v.day!.punches; track $index) {
@@ -504,9 +504,10 @@ export class HrComponent {
       untracked(() => {
         if (!v) return;
         const p = v.day?.punches ?? [];
+        const r = v.day?.record;
         const t = (k: 'in' | 'out', dflt: string) => {
-          const x = p.find((q) => q.kind === k);
-          return x ? new Date(x.at).toTimeString().slice(0, 5) : dflt;
+          const at = r ? r[k] : p.find((q) => q.kind === k)?.at;
+          return at ? new Date(at).toTimeString().slice(0, 5) : dflt;
         };
         this.fIn.set(t('in', '07:00'));
         this.fOut.set(t('out', '15:00'));
@@ -594,7 +595,7 @@ export class HrComponent {
     this.go({ manual: '1' });
   }
 
-  protected async saveFix(employee: string, date: string): Promise<void> {
+  protected async saveFix(employee: string, date: string, record?: string): Promise<void> {
     if (this.fOut() <= this.fIn() || !employee) return;
     const reason = await this.confirm.askReason({
       title: tr('Motivo de la corrección'),
@@ -603,6 +604,6 @@ export class HrComponent {
       reasons: [tr('Olvidó marcar la salida'), tr('Sin señal en la propiedad'), tr('Error de la app'), tr('Autorizado por supervisor')],
     });
     if (!reason) return;
-    if (await this.store.fix({ employee_id: employee, date, in: this.fIn(), out: this.fOut(), reason })) this.go({ marca: null, manual: null });
+    if (await this.store.fix({ record_id: record, employee_id: employee, date, in: this.fIn(), out: this.fOut(), reason })) this.go({ marca: null, manual: null });
   }
 }

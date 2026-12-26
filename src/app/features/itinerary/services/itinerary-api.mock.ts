@@ -15,9 +15,10 @@ import {
   seeded,
   toDayKey,
 } from '../../../core/mocks/demo-ops';
+import { PHOTOS } from '../../../shared/media/photos';
 import { ROLE_NAMES } from '../../../core/auth/permissions';
 import { Assignable, ItineraryApi, PropertyOption } from './itinerary-api.service';
-import { ChecklistSection, QueueTask, Task, TaskDraft, TaskMove, TaskQueue, TaskStatus, TaskType } from '../models/task.model';
+import { ChecklistSection, EvidenceSection, QueueTask, Task, TaskDraft, TaskMove, TaskQueue, TaskStatus, TaskType } from '../models/task.model';
 
 /** Estado de la cola de un día en el mock: quién ya salió y qué ya está lista. */
 interface QueueState {
@@ -55,6 +56,22 @@ export class MockItineraryApi extends ItineraryApi {
   async list(from: string, to: string): Promise<Page<Task>> {
     await latency(450, 800);
     return { items: this.table().all().filter((x) => x.date >= from && x.date <= to), next_cursor: null };
+  }
+
+  async get(id: string): Promise<Task> {
+    await latency(120, 240);
+    const t = this.table().all().find((x) => x.id === id);
+    if (!t) throw new ApiError(404, 'La tarea no existe.');
+    return t;
+  }
+
+  async evidence(id: string): Promise<readonly EvidenceSection[]> {
+    const t = await this.get(id);
+    const shots = [PHOTOS.brightRoom, PHOTOS.cleaning, PHOTOS.lakeRoom, PHOTOS.beachPool];
+    return t.checklist.slice(0, Math.ceil(t.photos / 4)).map((s, i) => ({
+      name: s.name,
+      photos: (['before', 'after'] as const).map((kind, k) => ({ id: `${id}-${i}-${k}`, kind, url: shots[(t.number + i * 2 + k) % shots.length].src })),
+    }));
   }
 
   async people(): Promise<readonly Assignable[]> {

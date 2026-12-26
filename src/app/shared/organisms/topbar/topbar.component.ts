@@ -5,7 +5,6 @@ import { LogoComponent } from '../../atoms/logo/logo.component';
 import { AvatarComponent } from '../../atoms/avatar/avatar.component';
 import { TenantMarkComponent } from '../../atoms/tenant-mark/tenant-mark.component';
 import { CompanyLockupComponent } from '../../molecules/company-lockup/company-lockup.component';
-import { SearchBarComponent } from '../../molecules/search-bar/search-bar.component';
 import { MenuComponent } from '../../molecules/menu/menu.component';
 import { LANG, LANGS, Lang, tr } from '../../../core/i18n/i18n';
 
@@ -44,7 +43,7 @@ export interface TopbarUser {
 @Component({
   selector: 'app-topbar',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, IconComponent, LogoComponent, AvatarComponent, TenantMarkComponent, CompanyLockupComponent, SearchBarComponent, MenuComponent],
+  imports: [RouterLink, IconComponent, LogoComponent, AvatarComponent, TenantMarkComponent, CompanyLockupComponent, MenuComponent],
   template: `
     <header
       class="material-glass bar flex h-16 items-center gap-3 px-3 font-sans sm:px-5 lg:px-6"
@@ -79,7 +78,7 @@ export interface TopbarUser {
       </div>
 
       <div class="ml-auto hidden w-full max-w-[360px] sm:block">
-        <app-search-bar [placeholder]="tr('Buscar propiedad, colaborador…')" [shortcut]="true" />
+        <ng-content select="[search]" />
       </div>
 
       <div class="ml-auto flex items-center gap-1.5 sm:ml-2">

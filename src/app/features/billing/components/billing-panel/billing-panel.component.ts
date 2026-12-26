@@ -72,9 +72,9 @@ import { LOCALE, tr } from '../../../../core/i18n/i18n';
             <span class="tabular text-[15px] opacity-80">{{ s.price === null ? tr('Precio —') : money(s.price) + (s.cycle === 'yearly' ? tr('/año') : tr('/mes')) }}</span>
           </div>
           <p class="mt-1 text-[13px] opacity-80">
-            @if (s.status === 'trialing' && s.trial_ends_at) {
+            @if (s.status === 'trialing' && s.trial_ends_at && !s.cancel_at_period_end) {
               {{ tr('Prueba hasta el {0}{1}.', (s.trial_ends_at | date: tr("d 'de' MMMM")), s.price === null ? '' : tr('; luego se factura el plan')) }}
-            } @else if (s.cancel_at_period_end) {
+            } @else if (s.cancel_at_period_end && s.status !== 'cancelled') {
               {{ tr('Termina el {0}: después la empresa queda en solo lectura.', (s.current_period_end | date: tr("d 'de' MMMM"))) }}
             } @else if (s.status === 'cancelled') {
               {{ tr('La suscripción terminó. Elige un plan para volver a operar.') }}
