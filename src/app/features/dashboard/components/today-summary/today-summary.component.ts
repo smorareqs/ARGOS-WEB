@@ -26,7 +26,8 @@ interface Minor {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, InkIconComponent],
   template: `
-    <section class="box" [attr.aria-label]="tr('Hoy')">
+    <section class="box" [class.no-lead]="!show().tasks" [attr.aria-label]="tr('Hoy')">
+      @if (show().tasks) {
       <div class="lead">
         <a class="head group" routerLink="/itinerario" [attr.aria-label]="aria()">
           <app-ink-icon name="broom" [size]="56" />
@@ -50,6 +51,7 @@ interface Minor {
           <li><i class="sw s-todo"></i><b class="tabular">{{ compliance().pending }}</b> {{ tr('por hacer') }}</li>
         </ul>
       </div>
+      }
 
       <ul class="minor">
         @for (m of minor(); track m.key) {
@@ -69,6 +71,8 @@ interface Minor {
     .box { display: grid; gap: 18px; padding: 18px 18px 16px; border-radius: var(--radius-hero); background: var(--color-surface);
       box-shadow: 0 1px 2px rgb(var(--primary-rgb) / 0.05), 0 10px 30px -14px rgb(var(--primary-rgb) / 0.14); }
     @media (min-width: 768px) { .box { grid-template-columns: minmax(0, 1fr) minmax(190px, 230px); gap: 28px; padding: 22px 26px; } }
+    .box.no-lead { grid-template-columns: minmax(0, 1fr); }
+    .no-lead .minor { padding: 0; border: 0; }
     .head { display: flex; align-items: center; gap: 16px; border-radius: 10px; }
     .big { display: block; font-family: var(--font-display); font-size: 40px; font-weight: 700; line-height: 1; letter-spacing: -1.2px; color: var(--color-primary); }
     @media (min-width: 768px) { .big { font-size: 48px; } }
@@ -98,6 +102,8 @@ interface Minor {
 })
 export class TodaySummaryComponent {
   protected readonly tr = tr;
+  /** Bloques que la persona puede ver. */
+  readonly show = input<{ readonly tasks: boolean; readonly incidents: boolean; readonly arrivals: boolean }>({ tasks: true, incidents: true, arrivals: true });
   protected readonly isOne = isOne;
   readonly data = input.required<DashboardStats>();
   readonly compliance = input.required<Compliance>();
@@ -110,11 +116,13 @@ export class TodaySummaryComponent {
   protected readonly minor = computed<Minor[]>(() => {
     const s = this.data();
     const one = (n: number, a: string, b: string) => (n === 1 ? a : b);
-    return [
-      { key: 'incidents', icon: 'wrench', value: s.incidentsOpen, label: one(s.incidentsOpen, tr('incidencia'), tr('incidencias')), link: '/mantenimiento' },
-      { key: 'arrivals', icon: 'suitcase', value: s.arrivals, label: one(s.arrivals, tr('llegada'), tr('llegadas')), link: '/reservas' },
-      { key: 'teams', icon: 'people', value: this.teams(), label: tr('en campo'), aria: this.teams() === 1 ? tr('equipo en campo') : tr('equipos en campo'), link: '/itinerario' },
+    const show = this.show();
+    const all: (Minor | false)[] = [
+      show.incidents && { key: 'incidents', icon: 'wrench', value: s.incidentsOpen, label: one(s.incidentsOpen, tr('incidencia'), tr('incidencias')), link: '/mantenimiento' },
+      show.arrivals && { key: 'arrivals', icon: 'suitcase', value: s.arrivals, label: one(s.arrivals, tr('llegada'), tr('llegadas')), link: '/reservas' },
+      show.tasks && { key: 'teams', icon: 'people', value: this.teams(), label: tr('en campo'), aria: this.teams() === 1 ? tr('equipo en campo') : tr('equipos en campo'), link: '/itinerario' },
     ];
+    return all.filter((m) => !!m);
   });
 
   protected pct(n: number): number {

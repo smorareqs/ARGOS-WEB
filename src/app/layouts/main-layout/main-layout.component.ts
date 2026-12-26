@@ -5,6 +5,7 @@ import {
   computed,
   effect,
   inject,
+  linkedSignal,
   signal,
   untracked,
 } from '@angular/core';
@@ -15,16 +16,19 @@ import { SidebarComponent } from '../../shared/organisms/sidebar/sidebar.compone
 import { PLATFORM_KEY, TopbarComponent } from '../../shared/organisms/topbar/topbar.component';
 import { NotificationTrayComponent } from '../../shared/organisms/notification-tray/notification-tray.component';
 import { NotificationsStore } from '../../core/store/notifications.store';
-import { PLATFORM_NAME, SessionStore } from '../../core/store/session.store';
+import { PLATFORM_NAME, SessionStore, SessionUser } from '../../core/store/session.store';
 import { BrandService } from '../../core/brand/brand.service';
 import { ToastService } from '../../core/services/toast.service';
 import { buildNav } from './navigation';
+import { GlobalSearchComponent } from './global-search.component';
 import { BillingBannerComponent } from '../../shared/molecules/billing-banner/billing-banner.component';
 import { tr } from '../../core/i18n/i18n';
 import { LanguageService } from '../../core/i18n/language.service';
 
 /** closed · peek (abierto por pasar el cursor) · open (abierto con clic). */
 type NavMode = 'closed' | 'peek' | 'open';
+
+const NO_USER: SessionUser = { id: '', nombre: '', email: '', iniciales: '', rol: '', roleKey: null, tenant: '', phone: null, totpEnabled: false };
 
 /**
  * Layout principal: topbar a todo el ancho + contenido al 100 % del ancho.
@@ -41,7 +45,7 @@ type NavMode = 'closed' | 'peek' | 'open';
 @Component({
   selector: 'app-main-layout',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterOutlet, SidebarComponent, TopbarComponent, NotificationTrayComponent, BillingBannerComponent],
+  imports: [RouterOutlet, SidebarComponent, TopbarComponent, GlobalSearchComponent, NotificationTrayComponent, BillingBannerComponent],
   template: `
     <a href="#contenido" class="skip">{{ tr('Saltar al contenido') }}</a>
     <div class="min-h-dvh bg-background font-sans">
@@ -64,7 +68,9 @@ type NavMode = 'closed' | 'peek' | 'open';
         (profile)="router.navigateByUrl('/perfil')"
         (sessions)="router.navigateByUrl('/perfil?tab=sesiones')"
         (language)="languages.choose($event)"
-      />
+      >
+        @if (!platformMode()) { <app-global-search search /> }
+      </app-topbar>
       @if (navMode() === 'open') {
         <div class="scrim fixed inset-0 z-40 md:hidden" (click)="closeNav()" animate.enter="fade-in" animate.leave="fade-out"></div>
       }
@@ -74,7 +80,7 @@ type NavMode = 'closed' | 'peek' | 'open';
         [tenant]="tenantName()"
         [signature]="!!brand()"
         [open]="navOpen()"
-        (hover)="hoverNav($event)"
+        (hover)="hoverPanel($event)"
         (navigate)="closeNav()"
       />
       <app-notification-tray [(open)]="trayOpen" />
@@ -130,7 +136,11 @@ export class MainLayoutComponent {
     );
   });
 
-  private readonly user = computed(() => this.session.user()!);
+  /** Al salir (o si la sesión vence) la barra conserva a la persona hasta que se va la pantalla. */
+  private readonly user = linkedSignal<SessionUser | null, SessionUser>({
+    source: this.session.user,
+    computation: (now, before) => now ?? before?.value ?? NO_USER,
+  });
   protected readonly platformMode = this.session.isPlatform;
   protected readonly platformAdmin = this.session.isPlatformAdmin;
   protected readonly tenantName = computed(() => this.session.tenant()?.name ?? PLATFORM_NAME);
@@ -200,7 +210,7 @@ export class MainLayoutComponent {
     }
   }
 
-  /** Vistazo con el cursor (botón o panel): abre tras una pausa breve y cierra al salir. */
+  /** Vistazo con el cursor en el botón: abre tras una pausa breve y cierra al salir. */
   protected hoverNav(inside: boolean): void {
     if (!this.canHover) return;
     clearTimeout(this.hoverTimer);
@@ -209,6 +219,16 @@ export class MainLayoutComponent {
     } else if (!inside && this.navMode() === 'peek') {
       this.hoverTimer = setTimeout(() => this.navMode.set('closed'), 280);
     }
+  }
+
+  /**
+   * Cursor sobre el panel: lo mantiene abierto al llegar desde el botón, pero
+   * no lo abre. Si lo abriera, al elegir una sección reaparecería, porque el
+   * panel sigue bajo el cursor mientras se desvanece.
+   */
+  protected hoverPanel(inside: boolean): void {
+    if (inside) clearTimeout(this.hoverTimer);
+    else this.hoverNav(false);
   }
 
   protected closeNav(): void {

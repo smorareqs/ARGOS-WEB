@@ -84,18 +84,23 @@ export class StockFormComponent {
   protected readonly whOptions = computed<SelectOption[]>(() => this.warehouses().map((w) => ({ value: w.id, label: w.name })));
   protected readonly unit = computed(() => this.items().find((i) => i.id === this.item())?.unit ?? tr('unidades'));
   protected readonly have = computed(() => (this.item() && this.from() ? this.stockOf()(this.item(), this.from()) : 0));
-  protected readonly qtyError = computed(() => {
-    const server = this.serverError()?.errors.find((e) => e.location === 'body.qty')?.message;
-    if (server) return server;
-    if (!this.tried()) return null;
+  private readonly sent = signal<string | null>(null);
+  private readonly movement = computed(() => [this.kind(), this.item(), this.from(), this.qty()].join('|'));
+  private readonly qtyInvalid = computed(() => {
     const n = Number(this.qty());
     if (!this.qty() || !Number.isInteger(n) || n === 0) return tr('Escribe una cantidad entera distinta de cero.');
     if (this.kind() !== 'adjustment' && n < 0) return tr('Debe ser positiva.');
     return null;
   });
+  protected readonly qtyError = computed(() => {
+    const invalid = this.tried() ? this.qtyInvalid() : null;
+    if (invalid) return invalid;
+    // El rechazo del servidor vale solo para el movimiento que se envió.
+    return this.movement() === this.sent() ? (this.serverError()?.errors.find((e) => e.location === 'body.qty')?.message ?? null) : null;
+  });
   protected readonly generalError = computed(() => {
     const e = this.serverError();
-    return e && !e.errors.length ? e.detail : null;
+    return e?.rest('qty') ?? null;
   });
 
   constructor() {
@@ -114,7 +119,8 @@ export class StockFormComponent {
 
   protected submit(): void {
     this.tried.set(true);
-    if (!this.item() || this.qtyError() || (this.kind() === 'adjustment' && !this.note().trim()) || (this.kind() === 'transfer' && this.to() === this.from())) return;
+    if (!this.item() || this.qtyInvalid() || (this.kind() === 'adjustment' && !this.note().trim()) || (this.kind() === 'transfer' && this.to() === this.from())) return;
+    this.sent.set(this.movement());
     this.submitted.emit({
       kind: this.kind(),
       item_id: this.item(),

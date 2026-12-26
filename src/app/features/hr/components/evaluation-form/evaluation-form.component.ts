@@ -134,7 +134,7 @@ export class EvaluationFormComponent {
   protected readonly generalError = computed(() => {
     const e = this.store.saveError();
     if (!e) return null;
-    return e.errors.find((x) => x.location === 'body.answers')?.message ?? (e.errors.length ? null : e.detail);
+    return e.rest('employee_id', 'evaluated_on', 'property_id', ...e.errors.map((x) => x.location.slice(5)).filter((f) => f.startsWith('answers.')));
   });
 
   constructor() {

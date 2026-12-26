@@ -30,7 +30,7 @@ import { tr } from '../../../core/i18n/i18n';
           <label class="add flex aspect-square cursor-pointer flex-col items-center justify-center gap-1 rounded-tile text-[11px] font-bold">
             <app-icon name="camera" [size]="18" />
             {{ tr('Agregar') }}
-            <input type="file" accept="image/png,image/jpeg,image/webp" multiple class="sr-only" (change)="add($event)" />
+            <input type="file" accept="image/png,image/jpeg,image/webp" multiple class="sr-only" [attr.aria-label]="tr('Agregar fotos')" (change)="add($event)" />
           </label>
         }
       </div>

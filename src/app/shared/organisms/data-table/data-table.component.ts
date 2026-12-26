@@ -43,7 +43,7 @@ export class CellDefDirective {
   imports: [NgTemplateOutlet, IconComponent],
   template: `
     <div class="overflow-x-auto rounded-card border border-border-card bg-surface shadow-e1">
-      <table class="w-full border-collapse text-left">
+      <table class="w-full border-collapse text-left" [attr.aria-label]="label() || null">
         <thead>
           <tr class="border-b border-divider">
             @for (c of columns(); track c.key) {
@@ -124,6 +124,8 @@ export class DataTableComponent<T extends object> {
   readonly columns = input.required<readonly TableColumn<T>[]>();
   readonly rows = input.required<readonly T[]>();
   readonly rowKey = input.required<(row: T) => string>();
+  /** Nombre de la tabla para lectores de pantalla. */
+  readonly label = input<string>('');
   readonly loading = input<boolean>(false);
   readonly activeKey = input<string | null>(null);
   readonly rowClick = output<T>();

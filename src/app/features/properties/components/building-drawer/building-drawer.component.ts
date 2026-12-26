@@ -38,8 +38,8 @@ import { tr } from '../../../../core/i18n/i18n';
           (submitted)="save()"
           (cancel)="editing.set(false)"
         >
-          <app-form-field [label]="tr('Nombre')" for="bf-name" [required]="true" [error]="err('name')">
-            <app-input inputId="bf-name" [compact]="true" placeholder="Torre Botánica" [invalid]="!!err('name')" [(value)]="name" />
+          <app-form-field [label]="tr('Nombre')" for="bf-name" [required]="true" [error]="nameError()">
+            <app-input inputId="bf-name" [compact]="true" placeholder="Torre Botánica" [invalid]="!!nameError()" [(value)]="name" />
           </app-form-field>
           <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <app-form-field [label]="tr('Zona')" for="bf-zone" [optional]="true">
@@ -84,6 +84,7 @@ export class BuildingDrawerComponent {
   protected readonly address = signal('');
   protected readonly notes = signal('');
   protected readonly active = signal(true);
+  protected readonly tried = signal(false);
 
   openCreate(): void {
     this.fill(null);
@@ -97,6 +98,10 @@ export class BuildingDrawerComponent {
     return this.error()?.field(field) ?? null;
   }
 
+  protected nameError(): string | null {
+    return this.tried() && !this.name().trim() ? tr('Escribe el nombre.') : this.err('name');
+  }
+
   protected coordsError(): string | null {
     if (this.err('lat')) return this.err('lat');
     return this.coords().trim() && !parseCoords(this.coords()) ? tr('Escribe latitud y longitud, p. ej. 14.5986, -90.5094.') : null;
@@ -104,11 +109,12 @@ export class BuildingDrawerComponent {
 
   protected generalError(): string | null {
     const e = this.error();
-    return e && !e.field('name') && !e.field('lat') ? e.detail : null;
+    return e?.rest('name', 'lat') ?? null;
   }
 
   protected async save(): Promise<void> {
-    if (this.coordsError()) return;
+    this.tried.set(true);
+    if (this.nameError() || this.coordsError()) return;
     const at = parseCoords(this.coords());
     const text = (v: string) => v.trim() || null;
     const draft: BuildingDraft = {
@@ -155,6 +161,7 @@ export class BuildingDrawerComponent {
 
   private fill(b: Building | null): void {
     this.current.set(b);
+    this.tried.set(false);
     this.error.set(null);
     this.name.set(b?.name ?? '');
     this.zone.set(b?.zone ?? '');

@@ -1,0 +1,108 @@
+# ARGOS desechable para las pruebas de punta a punta: la misma web de
+# producción (nginx) y la API real, con una base que se borra al apagar y la semilla de
+# demostración. No comparte nada con el entorno de desarrollo: otro proyecto de
+# Compose, otros puertos y ningún volumen con nombre. Se maneja con
+# `npm run e2e:up`, `e2e:reset` y `e2e:down` (stack/stack.mjs).
+#
+# Las claves de aquí solo existen en este entorno local; no son secretos.
+name: argos-e2e
+
+x-env: &env
+  ARGOS_ENVIRONMENT: testing
+  ARGOS_POSTGRES_HOST: db
+  ARGOS_POSTGRES_USER: argos
+  ARGOS_POSTGRES_PASSWORD: argos-e2e
+  ARGOS_POSTGRES_DB: argos
+  ARGOS_SECRET_KEY: solo-para-pruebas-e2e-0123456789abcdef
+  ARGOS_WEB_BASE_URL: http://localhost:4300
+  ARGOS_S3_BUCKET: argos-e2e
+  ARGOS_S3_ENDPOINT_URL: http://rustfs:9000
+  ARGOS_S3_PUBLIC_ENDPOINT_URL: http://localhost:9100
+  ARGOS_S3_ACCESS_KEY: argos-e2e
+  ARGOS_S3_SECRET_KEY: argos-e2e-secret
+  # Los correos quedan como HTML en e2e/.artifacts/mail (los lee ReadTheMail).
+  ARGOS_MAIL_DRIVER: log
+  ARGOS_MAIL_DIR: /mail
+  # Las pruebas entran muchas veces por minuto desde la misma IP.
+  ARGOS_RATE_LIMIT_AUTH: "0"
+  ARGOS_RATE_LIMIT_PUBLIC: "0"
+  # La contraseña de las cuentas de demostración (support/cast.ts).
+  ARGOS_SEED_PASSWORD: Argos.2026
+
+x-api: &api
+  build:
+    context: ../../../BACKEND
+    dockerfile: docker/Dockerfile
+  image: argos-api-e2e
+  environment: *env
+  # Raíz solo aquí, para poder escribir los correos en la carpeta del host.
+  user: "0:0"
+
+services:
+  db:
+    image: postgres:16-alpine
+    command: ["postgres", "-c", "fsync=off", "-c", "synchronous_commit=off", "-c", "full_page_writes=off"]
+    environment:
+      POSTGRES_USER: argos
+      POSTGRES_PASSWORD: argos-e2e
+      POSTGRES_DB: argos
+    ports: ["5533:5432"]
+    healthcheck:
+      # -h: durante el arranque inicial solo escucha por el socket.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U argos -d argos"]
+      interval: 1s
+      timeout: 3s
+      retries: 60
+
+  rustfs:
+    image: rustfs/rustfs:1.0.5
+    environment:
+      RUSTFS_ACCESS_KEY: argos-e2e
+      RUSTFS_SECRET_KEY: argos-e2e-secret
+      RUSTFS_VOLUMES: /data
+      RUSTFS_ADDRESS: ":9000"
+      RUSTFS_CORS_ALLOWED_ORIGINS: "*"
+    ports: ["9100:9000"]
+
+  migrate:
+    <<: *api
+    depends_on:
+      db: { condition: service_healthy }
+    command: ["migrate", "up"]
+
+  seed:
+    <<: *api
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      rustfs: { condition: service_started }
+    command: ["seed", "demo-tenant"]
+
+  seed-platform:
+    <<: *api
+    depends_on:
+      seed: { condition: service_completed_successfully }
+    command: ["seed", "platform-admin", "plataforma@argos.gt", "Argos.2026", "Paula Plataforma"]
+
+  api:
+    <<: *api
+    depends_on:
+      seed-platform: { condition: service_completed_successfully }
+
+  worker:
+    <<: *api
+    depends_on:
+      seed-platform: { condition: service_completed_successfully }
+    volumes: ["../.artifacts/mail:/mail"]
+    command: ["worker"]
+
+  web:
+    build:
+      context: ../..
+      dockerfile: docker/Dockerfile
+      args:
+        CONFIGURATION: production
+    image: argos-web-e2e
+    depends_on:
+      api: { condition: service_started }
+    ports: ["4300:80"]
+    volumes: ["./nginx.conf:/etc/nginx/conf.d/default.conf:ro"]

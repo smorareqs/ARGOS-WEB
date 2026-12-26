@@ -67,6 +67,7 @@ npm start            # http://localhost:4200 · acceso contra la API en :8000 (l
 npm run start:mock   # http://localhost:4200 · todo simulado, sin backend ("Modo demo" en el login)
 npm run build        # producción en dist/ (todo contra la API real)
 npm test             # vitest
+npm run e2e          # recorridos completos con Playwright (antes, npm run e2e:up); ver e2e/README.md
 npm run i18n         # textos sin traducir, sobrantes o con huecos distintos
 ```
 

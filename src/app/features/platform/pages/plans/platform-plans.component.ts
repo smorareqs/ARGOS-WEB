@@ -223,7 +223,7 @@ export class PlatformPlansComponent {
       const f: Record<string, string> = {};
       for (const x of err.errors) f[x.location.replace(/^body\./, '').split('.')[0]] = x.message;
       this.fields.set(f);
-      if (!err.errors.length) this.formError.set(err.detail);
+      this.formError.set(err.rest('key', 'name', 'price_monthly', 'price_yearly'));
     } finally {
       this.busy.set(false);
     }

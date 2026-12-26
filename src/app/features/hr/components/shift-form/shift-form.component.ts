@@ -95,7 +95,7 @@ export class ShiftFormComponent {
   });
   protected readonly generalError = computed(() => {
     const e = this.store.saveError();
-    return e && !e.errors.length ? e.detail : null;
+    return e?.rest('name', 'code', 'starts_at', 'ends_at') ?? null;
   });
 
   constructor() {

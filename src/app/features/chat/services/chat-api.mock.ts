@@ -112,7 +112,7 @@ export class MockChatApi extends ChatApi {
     return { items: s.messages, next_cursor: null };
   }
 
-  async send(id: string, body: string, files: readonly File[] = []): Promise<ChatMessage> {
+  async send(id: string, body: string, files: readonly File[] = []): Promise<readonly ChatMessage[]> {
     await latency(150, 300);
     if (!body.trim() && !files.length) throw new ApiError(422, 'Escribe un mensaje o adjunta una foto o un video.');
     const me = this.session.user();
@@ -129,7 +129,7 @@ export class MockChatApi extends ChatApi {
         body: '¡Perfecto, muchas gracias!', attachments: [], created_at: new Date().toISOString(), mine: false,
       }, false), 4000);
     }
-    return msg;
+    return [msg];
   }
 
   private push(id: string, msg: ChatMessage, read: boolean): void {

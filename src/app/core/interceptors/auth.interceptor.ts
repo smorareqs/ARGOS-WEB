@@ -28,13 +28,13 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(withToken(req, session.token())).pipe(
     catchError((err: unknown) => {
-      if (!(err instanceof HttpErrorResponse) || err.status !== 401 || isPublicAuth) {
+      if (!(err instanceof HttpErrorResponse) || err.status !== 401 || isPublicAuth || session.signedOut()) {
         return throwError(() => err);
       }
       return from(session.refreshAccess()).pipe(
         switchMap((token) => {
           if (!token) {
-            void router.navigate(['/login'], { queryParams: { motivo: 'sesion' } });
+            if (!session.signedOut()) void router.navigate(['/login'], { queryParams: { motivo: 'sesion' } });
             return throwError(() => err);
           }
           return next(withToken(req, token));

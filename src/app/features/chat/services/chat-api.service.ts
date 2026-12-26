@@ -17,8 +17,8 @@ import { tr } from '../../../core/i18n/i18n';
 export abstract class ChatApi {
   abstract conversations(kind: ConversationKind): Promise<readonly Conversation[]>;
   abstract messages(conversationId: string, before?: string): Promise<Page<ChatMessage>>;
-  /** Texto, adjuntos (fotos y videos, máximo 10) o ambos. */
-  abstract send(conversationId: string, body: string, files?: readonly File[]): Promise<ChatMessage>;
+  /** Texto, adjuntos (fotos y videos, máximo 10) o ambos. Devuelve los mensajes creados, en orden. */
+  abstract send(conversationId: string, body: string, files?: readonly File[]): Promise<readonly ChatMessage[]>;
   abstract read(conversationId: string): Promise<void>;
   abstract create(c: NewConversation): Promise<Conversation>;
   /** Personas de la empresa para una conversación interna nueva. */
@@ -49,13 +49,13 @@ export class HttpChatApi extends ChatApi {
     return { ...page, items: page.items.map(toMessage) };
   }
   /** La API acepta una foto por mensaje y no videos: varias fotos salen en mensajes seguidos. */
-  async send(id: string, body: string, files: readonly File[] = []): Promise<ChatMessage> {
+  async send(id: string, body: string, files: readonly File[] = []): Promise<readonly ChatMessage[]> {
     if (files.some((f) => f.type.startsWith('video/'))) throw new ApiError(422, tr('Los videos todavía no se pueden enviar. Quita el video y manda las fotos.'));
     const fileIds = await Promise.all(files.map((f) => this.files.upload(f, { module: 'chat', kind: 'image' })));
     const post = (b: object) => this.http.post<WireMessage>(`/chat/conversations/${id}/messages`, b);
-    let last = await post({ ...(body ? { body } : {}), ...(fileIds[0] ? { file_id: fileIds[0] } : {}) });
-    for (const file_id of fileIds.slice(1)) last = await post({ file_id });
-    return toMessage(last);
+    const sent = [await post({ ...(body ? { body } : {}), ...(fileIds[0] ? { file_id: fileIds[0] } : {}) })];
+    for (const file_id of fileIds.slice(1)) sent.push(await post({ file_id }));
+    return sent.map(toMessage);
   }
   async read(id: string): Promise<void> {
     await this.http.post(`/chat/conversations/${id}/read`);
@@ -63,8 +63,8 @@ export class HttpChatApi extends ChatApi {
   async create(c: NewConversation): Promise<Conversation> {
     return toConversation(await this.http.post<WireConversation>('/chat/conversations', { kind: 'internal', ...c }));
   }
-  async people(): Promise<readonly ChatPerson[]> {
-    const page = await this.http.get<Page<{ user_id: string | null; full_name: string; position: string | null; termination_date: string | null }>>('/employees', { limit: '500' });
-    return page.items.filter((e) => e.user_id && !e.termination_date).map((e) => ({ id: e.user_id as string, name: e.full_name, role: e.position }));
+  /** Quienes tienen chat en la empresa, menos yo (no hace falta permiso de RRHH ni que tengan ficha). */
+  people(): Promise<readonly ChatPerson[]> {
+    return this.http.get<readonly ChatPerson[]>('/chat/people');
   }
 }

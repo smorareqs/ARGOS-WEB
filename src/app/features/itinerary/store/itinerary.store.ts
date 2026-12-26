@@ -4,7 +4,7 @@ import { SessionStore } from '../../../core/store/session.store';
 import { ApiError, toApiError } from '../../../core/http/api-error';
 import { addDays, toDayKey } from '../../../shared/utils/time';
 import { Assignable, ItineraryApi, PropertyOption } from '../services/itinerary-api.service';
-import { AREA_TYPES, QueueTask, Task, TaskDraft, TaskMove, TaskQueue, TaskStatus, TaskType, isLate } from '../models/task.model';
+import { AREA_TYPES, EvidenceSection, QueueTask, Task, TaskDraft, TaskMove, TaskQueue, TaskStatus, TaskType, isLate } from '../models/task.model';
 import { tr } from '../../../core/i18n/i18n';
 
 /** Tienda del itinerario (W-E1–W-E4). Vive con la pantalla. */
@@ -24,6 +24,7 @@ export class ItineraryStore {
   private readonly _saveError = signal<ApiError | null>(null);
   private readonly _flash = signal<string | null>(null);
   private readonly _queue = signal<TaskQueue | null>(null);
+  private readonly _evidence = signal<{ readonly task: string; readonly sections: readonly EvidenceSection[] | null; readonly error: string | null } | null>(null);
   private range: [string, string] = ['', ''];
 
   readonly tasks = this._tasks.asReadonly();
@@ -38,6 +39,9 @@ export class ItineraryStore {
   readonly flash = this._flash.asReadonly();
   /** Cola de hoy por orden de salida (vista "Hoy"). */
   readonly queue = this._queue.asReadonly();
+
+  /** Fotos de la tarea abierta (`sections` es `null` mientras cargan). */
+  readonly evidence = this._evidence.asReadonly();
 
   readonly canManage = computed(() => this.session.can('tasks.manage'));
   readonly canAssign = computed(() => this.session.canAny(['tasks.assign', 'tasks.manage']));
@@ -80,7 +84,8 @@ export class ItineraryStore {
     try {
       const [page, people, props] = await Promise.all([
         this.api.list(this.range[0], this.range[1]),
-        this._people().length ? Promise.resolve(this._people()) : this.api.people(),
+        // La lista de a quién asignar solo existe para quien puede asignar.
+        this._people().length || !this.canAssign() ? Promise.resolve(this._people()) : this.api.people(),
         this._properties().length ? Promise.resolve(this._properties()) : this.api.properties(),
       ]);
       this._tasks.set(page.items);
@@ -91,6 +96,31 @@ export class ItineraryStore {
     } finally {
       this._loading.set(false);
     }
+  }
+
+  /** Trae una tarea que no está en la semana cargada (enlace de una notificación). */
+  async find(id: string): Promise<Task | null> {
+    try {
+      const t = await this.api.get(id);
+      this.replace(t, false);
+      return t;
+    } catch (err) {
+      this.toast.error(toApiError(err).detail);
+      return null;
+    }
+  }
+
+  /** Pide las fotos cada vez que se abre la pestaña: sus URL vencen a los 5 minutos. */
+  async loadEvidence(task: string): Promise<void> {
+    this._evidence.set({ task, sections: null, error: null });
+    let next: { sections: readonly EvidenceSection[] | null; error: string | null };
+    try {
+      next = { sections: await this.api.evidence(task), error: null };
+    } catch (err) {
+      next = { sections: null, error: toApiError(err).detail };
+    }
+    // Si mientras tanto se abrió otra tarea, esta respuesta ya no aplica.
+    if (this._evidence()?.task === task) this._evidence.set({ task, ...next });
   }
 
   async create(draft: TaskDraft): Promise<Task | null> {

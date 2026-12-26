@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { Router, RouterLink } from '@angular/router';
 import { DashboardStore } from '../../store/dashboard.store';
 import { DashboardAlert, MapPin } from '../../models/dashboard.model';
+import { SessionStore } from '../../../../core/store/session.store';
 import { CanDirective } from '../../../../core/auth/can.directive';
 import { MapsService } from '../../../../core/services/maps.service';
 import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
@@ -58,8 +59,10 @@ const PLACE_VIEW_KEY = 'argos.inicio.vista';
     .layout { display: grid; gap: 40px; }
     @media (min-width: 1100px) { .layout { grid-template-columns: minmax(0, 1fr) 320px; gap: 48px; align-items: start; } }
     @media (min-width: 1440px) { .layout { grid-template-columns: minmax(0, 1fr) 360px; } }
+    .layout.is-wide { grid-template-columns: minmax(0, 1fr); }
     .main, .rail { min-width: 0; }
     .sec { margin-top: 36px; }
+    .sec:first-child { margin-top: 0; }
     .sec-head, .side-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
     .sec-head { margin-bottom: 14px; }
     .sec-title { display: flex; align-items: center; gap: 8px; margin-right: auto; font-family: var(--font-display);
@@ -80,6 +83,7 @@ export class InicioComponent {
   protected readonly tr = tr;
   protected readonly store = inject(DashboardStore);
   private readonly router = inject(Router);
+  private readonly session = inject(SessionStore);
   private readonly maps = inject(MapsService);
   protected readonly mapFailed = signal(false);
   /** Mapa real de Google si el backend tiene clave (ARGOS_GOOGLE_MAPS_KEY). */
@@ -100,11 +104,22 @@ export class InicioComponent {
   }).format(new Date());
 
   protected readonly facts = computed<HeaderFact[]>(() => {
-    const d = this.store.data();
-    const facts: HeaderFact[] = [{ label: this.today.charAt(0).toUpperCase() + this.today.slice(1).replace(',', '') }];
-    if (d?.simulated?.tasks) facts.push({ label: tr('limpiezas de muestra'), tone: 'warn', sample: true });
-    return facts;
+    return [{ label: this.today.charAt(0).toUpperCase() + this.today.slice(1).replace(',', '') }];
   });
+
+  /** Cada bloque sale solo si la persona puede ver esos datos (ux-ui.md §1.4). */
+  protected readonly show = computed(() => {
+    const has = this.store.data()?.available;
+    return {
+      tasks: !!has?.tasks,
+      arrivals: !!has?.reservations,
+      incidents: this.session.can('maintenance.read'),
+      alerts: this.session.can('alerts.read'),
+      activity: this.session.can('audit.read'),
+    };
+  });
+  protected readonly hasSummary = computed(() => this.show().tasks || this.show().arrivals || this.show().incidents);
+  protected readonly hasRail = computed(() => this.show().activity || this.show().incidents || this.show().tasks);
 
   constructor() {
     void this.store.load();

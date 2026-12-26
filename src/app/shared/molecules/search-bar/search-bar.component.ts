@@ -29,6 +29,11 @@ import { tr } from '../../../core/i18n/i18n';
         #field
         class="min-w-0 flex-1 bg-transparent text-[13px] text-primary outline-none placeholder:text-text-muted focus-visible:outline-none"
         type="search"
+        [attr.role]="listId() ? 'combobox' : null"
+        [attr.aria-autocomplete]="listId() ? 'list' : null"
+        [attr.aria-expanded]="listId() ? expanded() : null"
+        [attr.aria-controls]="listId() && expanded() ? listId() : null"
+        [attr.aria-activedescendant]="activeId()"
         [placeholder]="placeholder()"
         [attr.aria-label]="placeholder()"
         [value]="value()"
@@ -56,6 +61,10 @@ export class SearchBarComponent {
   readonly value = model<string>('');
   readonly placeholder = input<string>(tr('Buscar…'));
   readonly shortcut = input<boolean>(false);
+  /** Con una lista de resultados debajo: su id, si está abierta y la opción activa. */
+  readonly listId = input<string | null>(null);
+  readonly expanded = input<boolean>(false);
+  readonly activeId = input<string | null>(null);
 
   protected readonly focused = signal(false);
   private readonly field = viewChild.required<ElementRef<HTMLInputElement>>('field');

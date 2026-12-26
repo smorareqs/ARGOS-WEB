@@ -196,7 +196,7 @@ export class GuestDetailComponent {
   protected readonly st = (r: Reservation) => RES_STATUS[r.status];
   protected readonly generalError = computed(() => {
     const e = this.store.saveError();
-    return e && !e.errors.length ? e.detail : null;
+    return e?.rest('email', 'document_number') ?? null;
   });
 
   constructor() {

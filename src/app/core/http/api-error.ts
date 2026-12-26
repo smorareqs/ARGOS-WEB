@@ -25,6 +25,17 @@ export class ApiError extends Error {
   field(name: string): string | null {
     return this.errors.find((e) => e.location.endsWith(name))?.message ?? null;
   }
+
+  /**
+   * Lo que el formulario debe decir abajo: el detalle si el error no es de un
+   * campo, o los mensajes de los campos que no están en `shown` (los que el
+   * formulario ya pinta junto a su control). Así nunca se calla un rechazo.
+   */
+  rest(...shown: readonly string[]): string | null {
+    if (!this.errors.length) return this.detail;
+    const hidden = this.errors.filter((e) => !shown.includes(e.location.replace(/^body\./, '')));
+    return [...new Set(hidden.map((e) => e.message))].join(' ') || null;
+  }
 }
 
 /** Convierte cualquier error (HTTP, red o mock) en ApiError. */

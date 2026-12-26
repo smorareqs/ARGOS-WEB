@@ -5,6 +5,8 @@ import { AttendanceDay, AttendanceMonth, StaffOption } from '../models/hr.model'
 import { tr } from '../../../core/i18n/i18n';
 
 export interface PunchFix {
+  /** Marcaje existente que se corrige; sin él se registra uno nuevo. */
+  readonly record_id?: string;
   readonly employee_id: string;
   readonly date: string;
   readonly in: string;
@@ -37,8 +39,9 @@ interface AttendanceRecord {
 
 /**
  * Contrato que la web espera de Persona B (documentado en avance.md):
- * `GET /attendance?from&to` → `{ items: AttendanceRecord[] }` y
- * `POST /attendance` `{ employee_id, clock_in_at, clock_out_at, edit_reason }`.
+ * `GET /attendance?from&to` → `{ items: AttendanceRecord[] }`,
+ * `POST /attendance` `{ employee_id, clock_in_at, clock_out_at, edit_reason }` para un
+ * marcaje que falta y `PATCH /attendance/{id}` para corregir uno que ya existe.
  */
 @Injectable()
 export class HttpAttendanceApi extends AttendanceApi {
@@ -56,12 +59,13 @@ export class HttpAttendanceApi extends AttendanceApi {
   }
 
   async fix(f: PunchFix): Promise<void> {
-    await this.http.post('/attendance', {
-      employee_id: f.employee_id,
+    const body = {
       clock_in_at: new Date(`${f.date}T${f.in}:00`).toISOString(),
       clock_out_at: new Date(`${f.date}T${f.out}:00`).toISOString(),
       edit_reason: f.reason,
-    });
+    };
+    if (f.record_id) await this.http.patch(`/attendance/${f.record_id}`, body);
+    else await this.http.post('/attendance', { employee_id: f.employee_id, ...body });
   }
 }
 
@@ -75,11 +79,13 @@ function summarize(list: readonly AttendanceRecord[]): AttendanceDay[] {
   return [...byDay.entries()].map(([key, rs]) => {
     const [employee_id, date] = key.split('|');
     const noOut = rs.some((r) => !r.clock_out_at);
+    const target = rs.find((r) => !r.clock_out_at) ?? rs.reduce((a, r) => (r.clock_in_at < a.clock_in_at ? r : a));
     const minutes = rs.reduce((a, r) => a + (r.worked_minutes ?? 0), 0);
     return {
       employee_id,
       date,
       hours: Math.round((minutes / 60) * 100) / 100,
+      record: { id: target.id, in: target.clock_in_at, out: target.clock_out_at },
       flag: noOut ? 'no_out' : rs.some((r) => r.off_schedule) ? 'off_schedule' : rs.some((r) => r.late) ? 'late' : null,
       punches: rs.flatMap((r) => [
         { at: r.clock_in_at, kind: 'in' as const, place: tr('Ubicación registrada'), manual: r.source === 'manual', note: r.edit_reason },
