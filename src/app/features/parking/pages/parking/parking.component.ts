@@ -51,7 +51,7 @@ const COL = 92;
   providers: [ParkingStore],
   template: `
     <app-page-header [title]="tr('Parqueos')" [eyebrow]="tr('Operación')" [subtitle]="store.loading() ? tr('Cargando espacios…') : subtitle()">
-      @if (store.canManage()) {
+      @if (store.canManage() && !store.loading() && !store.error()) {
         <app-button variant="primary" (pressed)="openAssign(null)"><app-icon name="car" [size]="17" /> {{ tr('Asignar espacio') }}</app-button>
       }
     </app-page-header>
@@ -293,7 +293,7 @@ export class ParkingComponent {
   protected readonly spaceOptions = computed(() => this.store.spaces().filter((s) => !s.blocked && s.kind === 'guest').map((s) => ({ value: s.id, label: `${s.code} · ${s.building}${this.store.today().has(s.id) ? tr(' (ocupado hoy)') : ''}` })));
   protected readonly generalError = computed(() => {
     const e = this.store.saveError();
-    return e && !e.errors.length ? e.detail : null;
+    return e?.rest('reservation_code', 'space_id', 'plate') ?? null;
   });
 
   constructor() {

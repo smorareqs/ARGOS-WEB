@@ -1,5 +1,7 @@
 import { Injectable, inject } from '@angular/core';
+import { ApiError } from '../../../core/http/api-error';
 import { ApiClient } from '../../../core/http/http-api';
+import { tr } from '../../../core/i18n/i18n';
 import { FilesApi } from '../../../core/http/files-api';
 import {
   Channel, ChannelDraft, Deposit, DepositTxDraft, Feed, FindingDraft, Guest, GuestDetail, GuestDraft, GuestPatch,
@@ -10,6 +12,8 @@ interface Page<T> {
   readonly items: readonly T[];
   readonly next_cursor: string | null;
 }
+
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
 /** Pasos del ciclo sin cuerpo. */
 export type ReservationMove = 'check-in' | 'check-out' | 'resend';
@@ -30,7 +34,8 @@ export interface GuestLinkDraft {
 export abstract class ReservationsApi {
   abstract reservations(q: ReservationQuery): Promise<readonly Reservation[]>;
   abstract today(): Promise<Today>;
-  abstract reservation(id: string): Promise<ReservationDetail>;
+  /** Por id, o por código (`RSV-…`): los avisos y el chat enlazan con el código. */
+  abstract reservation(idOrCode: string): Promise<ReservationDetail>;
   abstract create(d: ReservationDraft): Promise<ReservationDetail>;
   abstract update(id: string, p: ReservationPatch): Promise<ReservationDetail>;
   abstract confirm(id: string, sendEmail: boolean): Promise<ReservationDetail>;
@@ -72,7 +77,14 @@ export class HttpReservationsApi extends ReservationsApi {
   today(): Promise<Today> {
     return this.http.get<Today>('/reservations/today');
   }
-  reservation(id: string): Promise<ReservationDetail> {
+  async reservation(idOrCode: string): Promise<ReservationDetail> {
+    let id = idOrCode;
+    if (!UUID.test(id)) {
+      const page = await this.http.get<Page<Reservation>>('/reservations', { q: idOrCode, limit: 5 });
+      const match = page.items.find((r) => r.code.toUpperCase() === idOrCode.toUpperCase());
+      if (!match) throw new ApiError(404, tr('No encontramos la reserva {0}.', idOrCode));
+      id = match.id;
+    }
     return this.http.get<ReservationDetail>(`/reservations/${id}`);
   }
   create(d: ReservationDraft): Promise<ReservationDetail> {

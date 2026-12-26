@@ -11,6 +11,8 @@ export interface DashboardAlert {
   readonly title: string;
   readonly meta: string;
   readonly action: string;
+  /** Alguien ya la reconoció: sigue abierta, pero no se vuelve a pedir. */
+  readonly acknowledged?: boolean;
   /** Pantalla donde se atiende (API real). */
   readonly link?: { readonly path: string; readonly query: Readonly<Record<string, string>> };
 }
@@ -88,8 +90,8 @@ export interface DashboardData {
   readonly totalAlerts: number;
   /** Alertas abiertas de severidad alta (el número grande del hero). */
   readonly highAlerts?: number;
-  /** Bloques con datos de muestra porque su API aún no existe (tareas: Persona B; reservas: fase 4). */
-  readonly simulated?: { readonly tasks: boolean; readonly reservations: boolean };
+  /** Lo que la API no manda (módulo apagado o sin permiso) no se muestra. */
+  readonly available: { readonly tasks: boolean; readonly reservations: boolean };
   readonly alerts: readonly DashboardAlert[];
   readonly stats: DashboardStats;
   readonly compliance: Compliance;

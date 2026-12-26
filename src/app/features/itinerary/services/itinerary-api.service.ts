@@ -1,10 +1,11 @@
 import { Injectable, inject } from '@angular/core';
 import { ApiError } from '../../../core/http/api-error';
+import { FilesApi } from '../../../core/http/files-api';
 import { ApiClient } from '../../../core/http/http-api';
 import { Page } from '../../../core/http/page';
 import { addDays, toDayKey } from '../../../shared/utils/time';
 import { QueueBooking, buildQueue } from '../models/queue';
-import { Task, TaskDraft, TaskMove, TaskQueue, TaskStatus } from '../models/task.model';
+import { EvidenceKind, EvidenceSection, Task, TaskDraft, TaskMove, TaskQueue, TaskStatus } from '../models/task.model';
 
 export interface Assignable {
   readonly id: string;
@@ -21,10 +22,26 @@ export interface PropertyOption {
   readonly building_name: string | null;
 }
 
+/** Foto como la da `GET /tasks/{id}`. */
+interface TaskPhoto {
+  readonly file_id: string;
+  readonly kind: EvidenceKind;
+}
+
+/** Lo que el detalle agrega a la tarea para armar las evidencias. */
+interface TaskPhotos {
+  readonly items: readonly { readonly section: string; readonly photos: readonly TaskPhoto[] }[];
+  readonly evidence: readonly TaskPhoto[];
+}
+
 /** Servicio puro del itinerario (fase02.md §4). Sin estado. */
 export abstract class ItineraryApi {
   /** Tareas entre dos días locales, inclusive. */
   abstract list(from: string, to: string): Promise<Page<Task>>;
+  /** Una tarea por su id (enlace de una notificación, de cualquier semana). */
+  abstract get(id: string): Promise<Task>;
+  /** Fotos de la tarea por sección, con su URL firmada. */
+  abstract evidence(id: string): Promise<readonly EvidenceSection[]>;
   abstract people(): Promise<readonly Assignable[]>;
   abstract properties(): Promise<readonly PropertyOption[]>;
   abstract create(draft: TaskDraft): Promise<Task>;
@@ -43,9 +60,25 @@ export abstract class ItineraryApi {
 @Injectable()
 export class HttpItineraryApi extends ItineraryApi {
   private readonly http = inject(ApiClient);
+  private readonly files = inject(FilesApi);
 
   list(from: string, to: string): Promise<Page<Task>> {
     return this.http.get<Page<Task>>('/tasks', { from, to, limit: 500 });
+  }
+  get(id: string): Promise<Task> {
+    return this.http.get<Task>(`/tasks/${id}`);
+  }
+  async evidence(id: string): Promise<readonly EvidenceSection[]> {
+    const task = await this.http.get<TaskPhotos>(`/tasks/${id}`);
+    const bySection = new Map<string | null, TaskPhoto[]>();
+    for (const it of task.items) if (it.photos.length) bySection.set(it.section, [...(bySection.get(it.section) ?? []), ...it.photos]);
+    if (task.evidence.length) bySection.set(null, [...task.evidence]);
+    return Promise.all(
+      [...bySection].map(async ([name, photos]) => ({
+        name,
+        photos: await Promise.all(photos.map(async (p) => ({ id: p.file_id, kind: p.kind, url: await this.files.url(p.file_id).catch(() => null) }))),
+      })),
+    );
   }
   people(): Promise<readonly Assignable[]> {
     return this.http.get<readonly Assignable[]>('/tasks/assignables');

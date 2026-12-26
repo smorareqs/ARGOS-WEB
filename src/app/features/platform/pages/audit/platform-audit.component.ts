@@ -19,6 +19,22 @@ const ACTIONS: Record<string, { readonly label: string; readonly icon: IconName;
   'tenant.updated': { label: tr('Cambio de empresa'), icon: 'settings', tone: 'bg-info-soft text-primary' },
   'tenant.suspended': { label: tr('Empresa suspendida'), icon: 'ban', tone: 'bg-warning-soft text-warning' },
   'tenant.reactivated': { label: tr('Empresa reactivada'), icon: 'refresh', tone: 'bg-success-soft text-success' },
+  'demo.requested': { label: tr('Solicitud de demo'), icon: 'mail', tone: 'bg-info-soft text-primary' },
+  'plan.created': { label: tr('Plan nuevo'), icon: 'plus', tone: 'bg-success-soft text-success' },
+  'plan.updated': { label: tr('Cambio de plan'), icon: 'badge', tone: 'bg-info-soft text-primary' },
+  'billing.trial_started': { label: tr('Prueba iniciada'), icon: 'clock', tone: 'bg-info-soft text-primary' },
+  'billing.plan_changed': { label: tr('La empresa cambió de plan'), icon: 'badge', tone: 'bg-info-soft text-primary' },
+  'billing.invoice_issued': { label: tr('Factura emitida'), icon: 'file', tone: 'bg-info-soft text-primary' },
+  'billing.payment_succeeded': { label: tr('Pago recibido'), icon: 'check-circle', tone: 'bg-success-soft text-success' },
+  'billing.payment_failed': { label: tr('Cobro rechazado'), icon: 'alert-triangle', tone: 'bg-warning-soft text-warning' },
+  'billing.cancel_scheduled': { label: tr('Cancelación pedida'), icon: 'ban', tone: 'bg-warning-soft text-warning' },
+  'billing.cancel_undone': { label: tr('Sigue con el plan'), icon: 'undo', tone: 'bg-success-soft text-success' },
+  'billing.reactivated': { label: tr('Suscripción reactivada'), icon: 'refresh', tone: 'bg-success-soft text-success' },
+  'billing.status_changed': { label: tr('Cambio de estado de la suscripción'), icon: 'clock', tone: 'bg-info-soft text-primary' },
+};
+
+const SUB_STATUS: Record<string, string> = {
+  trialing: tr('en prueba'), active: tr('al día'), past_due: tr('con pago vencido'), suspended: tr('en solo lectura'), cancelled: tr('terminada'),
 };
 
 /**
@@ -55,7 +71,7 @@ const ACTIONS: Record<string, { readonly label: string; readonly icon: IconName;
               <span class="min-w-0 flex-1">
                 <span class="flex flex-wrap items-baseline gap-x-2">
                   <span class="text-[13.5px] font-bold text-primary">{{ meta(e).label }}</span>
-                  <span class="text-[13px] text-text-body">{{ e.tenant_name ?? tr('Empresa eliminada') }}</span>
+                  <span class="text-[13px] text-text-body">{{ subject(e) }}</span>
                 </span>
                 <span class="block truncate text-[12px] text-text-secondary">
                   {{ e.actor_name ?? tr('Sistema') }}@if (e.ip) { · {{ e.ip }} } · {{ summary(e) }}
@@ -117,12 +133,49 @@ export class PlatformAuditComponent {
     return ACTIONS[e.action] ?? { label: e.action, icon: 'logbook' as IconName, tone: 'bg-background text-primary' };
   }
 
+  /** De qué trata el registro: la empresa o, en los cambios del catálogo, el plan. */
+  protected subject(e: PlatformAuditEntry): string {
+    if (e.tenant_name) return e.tenant_name;
+    const m = e.metadata as { name?: string; key?: string; company?: string; after?: { name?: string } };
+    if (e.entity === 'demo_request') return m.company ?? '';
+    if (e.entity !== 'plan') return tr('Empresa eliminada');
+    return m.name ?? m.after?.name ?? m.key ?? tr('Plan');
+  }
+
   protected summary(e: PlatformAuditEntry): string {
     const m = e.metadata as Record<string, unknown>;
     if (e.action === 'tenant.created') {
       const admin = m['admin_email'] as string | undefined;
       const how = m['admin'] === 'invited' ? tr('invitación enviada') : tr('ya tenía cuenta');
       return admin ? tr('Administración: {0} ({1})', admin, how) : tr('Sin persona administradora');
+    }
+    const text = (k: string) => (typeof m[k] === 'string' || typeof m[k] === 'number' ? String(m[k]) : '');
+    switch (e.action) {
+      case 'demo.requested':
+        return [text('full_name'), text('email'), text('phone'), tr('{0} propiedades', text('properties'))].filter(Boolean).join(' · ');
+      case 'plan.created':
+        return tr('Clave: {0}', text('key'));
+      case 'plan.updated': {
+        const was = m['before'] as Record<string, unknown> | undefined;
+        const now = m['after'] as Record<string, unknown> | undefined;
+        const out: string[] = [];
+        const differs = (k: string) => JSON.stringify(was?.[k]) !== JSON.stringify(now?.[k]);
+        if (differs('name')) out.push(tr('nombre: {0}', now?.['name']));
+        if (differs('price_monthly') || differs('price_yearly')) out.push(tr('precios'));
+        if (differs('limits')) out.push(tr('límites y módulos'));
+        if (differs('is_active')) out.push(now?.['is_active'] ? tr('activado') : tr('desactivado'));
+        return out.length ? out.join(' · ') : tr('Sin cambios visibles');
+      }
+      case 'billing.plan_changed':
+        return tr('De {0} a {1}', text('from'), text('to'));
+      case 'billing.status_changed':
+        return tr('De {0} a {1}', SUB_STATUS[text('from')] ?? text('from'), SUB_STATUS[text('to')] ?? text('to'));
+      case 'billing.invoice_issued':
+      case 'billing.payment_succeeded':
+      case 'billing.payment_failed':
+        return [tr('Factura {0}', text('number')), text('reason')].filter(Boolean).join(' · ');
+      case 'billing.trial_started':
+        return tr('{0} días de prueba', text('days'));
     }
     const before = m['before'] as Record<string, unknown> | undefined;
     const after = m['after'] as Record<string, unknown> | undefined;

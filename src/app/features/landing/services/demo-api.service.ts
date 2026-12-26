@@ -6,7 +6,7 @@ import { toApiError } from '../../../core/http/api-error';
 
 export type FleetSize = '1-10' | '11-50' | '51-200' | '200+';
 
-/** Cuerpo de `POST /public/demo-requests` (endpoint público, pendiente en backend). */
+/** Cuerpo de `POST /public/demo-requests` (endpoint público). */
 export interface DemoRequest {
   readonly full_name: string;
   readonly company: string;

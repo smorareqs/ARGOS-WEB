@@ -43,7 +43,7 @@ export class ParkingStore {
     this._loading.set(true);
     this._error.set(null);
     try {
-      const [spaces, assignments, stays] = await Promise.all([this.api.spaces(), this.api.assignments(dayKey(-1), dayKey(8)), this.api.stays()]);
+      const [spaces, assignments, stays] = await Promise.all([this.api.spaces(), this.api.assignments(dayKey(-1), dayKey(8)), this.canManage() ? this.api.stays() : []]);
       this._spaces.set(spaces);
       this._assignments.set(assignments);
       this._stays.set(stays);

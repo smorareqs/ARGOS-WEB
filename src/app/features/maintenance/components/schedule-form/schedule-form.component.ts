@@ -82,7 +82,7 @@ export class ScheduleFormComponent {
   protected readonly vendors = computed(() => [{ value: '', label: tr('Sin proveedor') }, ...this.store.activeVendors().map((v) => ({ value: v.id, label: v.name }))]);
   protected readonly error = computed(() => {
     const e = this.store.saveError();
-    return e && !e.errors.length ? e.detail : null;
+    return e?.rest('date', 'assignee_id', 'vendor_id') ?? null;
   });
 
   constructor() {

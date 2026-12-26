@@ -205,12 +205,16 @@ export class TicketsPanelComponent {
   });
 
   protected readonly filtered = computed(() => {
-    const q = this.search().trim().toLowerCase().replace(/^#/, '');
+    const typed = this.search().trim().toLowerCase();
+    const q = typed.replace(/^#/, '');
+    // "#24" es la incidencia 24, no las que mencionan un 24.
+    const matches = (t: Ticket) =>
+      !q || String(t.number) === q || (!typed.startsWith('#') && `${t.title} ${placeOf(t)} ${t.property_name ?? ''} ${t.asset_name ?? ''}`.toLowerCase().includes(q));
     return this.store.tickets().filter((t) =>
       (this.urgency() === 'all' || t.urgency === this.urgency()) &&
       (this.place() === 'all' || t.property_id === this.place() || t.building_id === this.place()) &&
       (!this.onlyMine() || t.assigned_to === this.store.meId()) &&
-      (!q || String(t.number) === q || `${t.title} ${placeOf(t)} ${t.property_name ?? ''} ${t.asset_name ?? ''}`.toLowerCase().includes(q)),
+      matches(t),
     );
   });
 

@@ -15,8 +15,8 @@ const KIND_ICON: Record<AlertKind, InkIconName> = {
  * Lo pendiente en Inicio (segunda vuelta, 2026-12-07). Cada alerta es una
  * fila suave con su dibujo a tinta, el aviso en dos líneas como máximo y su
  * acción; reconocer es un ícono con texto de ayuda. La cabecera de la
- * sección (título y "Ver todas") la pone la página. Al reconocer, la fila
- * se retira con un colapso corto.
+ * sección (título y "Ver todas") la pone la página. Una alerta reconocida
+ * sigue en la lista hasta resolverse, sin el botón de reconocer.
  */
 @Component({
   selector: 'app-attention-list',
@@ -31,7 +31,7 @@ const KIND_ICON: Record<AlertKind, InkIconName> = {
           <p class="title" [title]="a.title">@if (t.lead) {<b>{{ t.lead }}</b>}{{ t.rest }}</p>
           <div class="acts">
             <button type="button" class="act" (click)="act.emit(a)">{{ a.action }}</button>
-            @if (canManage()) {
+            @if (canManage() && !a.acknowledged) {
               <button type="button" class="ack" [title]="tr('Reconocer')" [attr.aria-label]="tr('Reconocer: {0}', a.title)" (click)="ack.emit(a)">
                 <app-icon name="check" [size]="16" />
               </button>

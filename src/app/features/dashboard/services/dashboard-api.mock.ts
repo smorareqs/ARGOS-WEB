@@ -7,6 +7,7 @@ import { DashboardAlert, DashboardData } from '../models/dashboard.model';
 import { projectPins } from './map-projection';
 
 const GARRENT: DashboardData = {
+  available: { tasks: true, reservations: true },
   teamsInField: 9,
   totalAlerts: 5,
   alerts: [
@@ -67,6 +68,7 @@ const GARRENT: DashboardData = {
 };
 
 const COSTA: DashboardData = {
+  available: { tasks: true, reservations: true },
   teamsInField: 3,
   totalAlerts: 1,
   alerts: [
@@ -99,12 +101,6 @@ const COSTA: DashboardData = {
   ],
 };
 
-/** Datos de muestra de tareas y reservas para el Inicio con la API real (hasta que existan sus APIs). */
-export function sampleOps(tenantKey: string): Pick<DashboardData, 'teamsInField' | 'stats' | 'compliance' | 'ranking'> {
-  const base = tenantKey === 'tn_costa' ? COSTA : GARRENT;
-  return { teamsInField: base.teamsInField, stats: base.stats, compliance: base.compliance, ranking: base.ranking };
-}
-
 /** Mock de `GET /dashboard` por tenant, con alertas reconocibles. */
 @Injectable()
 export class MockDashboardApi extends DashboardApi {
@@ -116,7 +112,7 @@ export class MockDashboardApi extends DashboardApi {
     const base = mockTenantKey(this.session.tenant()) === 'tn_costa' ? COSTA : GARRENT;
     const acked = new Set(this.acked.all());
     const alerts: DashboardAlert[] = base.alerts.filter((a) => !acked.has(a.id));
-    return { ...base, alerts, totalAlerts: base.totalAlerts - (base.alerts.length - alerts.length), simulated: { tasks: true, reservations: true } };
+    return { ...base, alerts, totalAlerts: base.totalAlerts - (base.alerts.length - alerts.length) };
   }
 
   async acknowledge(alertId: string): Promise<void> {

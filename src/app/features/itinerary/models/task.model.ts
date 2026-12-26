@@ -27,6 +27,22 @@ export interface TaskConsumption {
   readonly unit: string;
 }
 
+export type EvidenceKind = 'before' | 'after' | 'evidence';
+
+/** Foto que tomó el colaborador; la URL firmada dura 5 minutos. */
+export interface EvidencePhoto {
+  readonly id: string;
+  readonly kind: EvidenceKind;
+  /** `null` si no se pudo firmar. */
+  readonly url: string | null;
+}
+
+/** Fotos de una sección del checklist (o de la tarea en general, sin nombre). */
+export interface EvidenceSection {
+  readonly name: string | null;
+  readonly photos: readonly EvidencePhoto[];
+}
+
 export interface Task {
   readonly id: string;
   readonly number: number;

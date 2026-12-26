@@ -105,7 +105,8 @@
       } @else {
         <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
           @for (inv of store.invitations(); track inv.id; let i = $index) {
-            <div
+            <article
+              [attr.aria-label]="tr('Invitación para {0}', inv.email)"
               class="inv reveal flex flex-col rounded-card border border-border-card bg-surface p-5 shadow-e1"
               [class.is-new]="store.justInvited() === inv.id"
               [style.--i]="i"
@@ -146,7 +147,7 @@
                   </div>
                 }
               </div>
-            </div>
+            </article>
           }
         </div>
       }

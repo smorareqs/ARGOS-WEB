@@ -60,7 +60,8 @@ export class SettingsStore {
     } catch (err) {
       const e = toApiError(err);
       this._saveError.set(e);
-      if (!e.errors.length) this.toast.error(e.detail);
+      const rest = e.rest('name', 'legal_name', 'nit', 'timezone', 'currency', 'checkin_time', 'checkout_time', 'checkout_alarm_minutes', 'guest_instructions');
+      if (rest) this.toast.error(rest);
       return false;
     } finally {
       this._busy.set(null);

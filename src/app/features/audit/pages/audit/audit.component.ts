@@ -142,7 +142,7 @@ export class AuditStore {
                   <div class="grid grid-cols-1 gap-3 bg-surface-soft px-4 pb-4 pt-1 md:grid-cols-2">
                     <div>
                       <div class="mb-1.5 text-[10.5px] font-bold uppercase tracking-[1px] text-text-secondary">{{ tr('Antes') }}</div>
-                      <pre class="code">{{ e.before ? (e.before | json) : 'Sin datos previos (consulta o alta).' }}</pre>
+                      <pre class="code">{{ e.before ? (e.before | json) : tr('Sin datos previos (consulta o alta).') }}</pre>
                     </div>
                     <div>
                       <div class="mb-1.5 text-[10.5px] font-bold uppercase tracking-[1px] text-text-secondary">{{ tr('Después') }}</div>

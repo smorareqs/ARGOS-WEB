@@ -1,13 +1,10 @@
 import { Injectable, inject } from '@angular/core';
 import { ApiClient } from '../../../core/http/http-api';
 import { AuditRecord, auditPhrase } from '../../../core/http/audit-api';
-import { SessionStore } from '../../../core/store/session.store';
-import { mockTenantKey } from '../../../core/mocks/demo-seed';
 import { IconName } from '../../../shared/atoms/icon/icon.component';
 import { BadgeTone } from '../../../shared/atoms/badge/badge.component';
 import { Alert, alertLink } from '../../alerts/services/alerts-api.service';
 import { Plan } from '../../maintenance/models/maintenance.model';
-import { sampleOps } from './dashboard-api.mock';
 import { projectPins } from './map-projection';
 import { ActivityItem, AlertKind, DashboardAlert, DashboardData, PinStatus, UpcomingMaintenance } from '../models/dashboard.model';
 import { LOCALE, tr } from '../../../core/i18n/i18n';
@@ -52,44 +49,39 @@ const KIND: Record<Alert['type'], { kind: AlertKind; action: string }> = {
 };
 
 /**
- * Inicio con la API real. Lo de tareas (limpiezas, cumplimiento, ranking,
- * equipos en campo) sigue con datos de muestra y marcado como simulado hasta
- * que exista esa API; las llegadas son reales si la empresa tiene reservas.
+ * Inicio con la API real. Lo que la API marca como no disponible (módulo
+ * apagado o sin permiso) va en cero y la pantalla lo omite: nunca se rellena.
  */
 @Injectable()
 export class HttpDashboardApi extends DashboardApi {
   private readonly http = inject(ApiClient);
-  private readonly session = inject(SessionStore);
 
   async get(): Promise<DashboardData> {
     const raw = await this.http.get<RawDashboard>('/dashboard');
-    const sample = sampleOps(mockTenantKey(this.session.tenant()));
     const t = raw.tasks;
     const res = raw.reservations;
     return {
-      teamsInField: t.available ? t.in_field : sample.teamsInField,
+      teamsInField: t.in_field,
       totalAlerts: raw.alerts.open,
       highAlerts: raw.alerts.high,
       alerts: raw.top_alerts.map(toAlert),
       stats: {
-        cleaningsDone: t.available ? t.done : sample.stats.cleaningsDone,
-        cleaningsTotal: t.available ? t.total : sample.stats.cleaningsTotal,
-        late: t.available ? t.late : sample.stats.late,
+        cleaningsDone: t.done,
+        cleaningsTotal: t.total,
+        late: t.late,
         incidentsOpen: raw.incidents.open,
         incidentsUnassigned: raw.incidents.unassigned,
-        arrivals: res?.available ? res.arrivals : sample.stats.arrivals,
-        departures: res?.available ? res.departures : sample.stats.departures,
+        arrivals: res?.arrivals ?? 0,
+        departures: res?.departures ?? 0,
         checkinTime: res?.available ? res.checkin_time : undefined,
         inHouse: res?.available ? res.in_house : undefined,
       },
-      compliance: t.available ? { done: t.done, inProgress: t.in_progress, late: t.late, pending: t.pending } : sample.compliance,
-      ranking: t.available
-        ? t.ranking.map((r) => ({ name: r.full_name, initials: '', score: r.done, progress: r.total ? Math.round((r.done / r.total) * 100) : 0 }))
-        : sample.ranking,
+      compliance: { done: t.done, inProgress: t.in_progress, late: t.late, pending: t.pending },
+      ranking: t.ranking.map((r) => ({ name: r.full_name, initials: '', score: r.done, progress: r.total ? Math.round((r.done / r.total) * 100) : 0 })),
       pins: projectPins(raw.pins.map((p) => ({ ...p, status: pinStatus(p.status) }))),
       activity: raw.activity.map(toActivity),
       upcoming: raw.upcoming.map(toUpcoming),
-      simulated: { tasks: !t.available, reservations: !res?.available },
+      available: { tasks: t.available, reservations: !!res?.available },
     };
   }
 
@@ -101,7 +93,7 @@ export class HttpDashboardApi extends DashboardApi {
 function toAlert(a: Alert): DashboardAlert {
   const k = KIND[a.type] ?? { kind: 'maintenance' as AlertKind, action: tr('Ver') };
   const place = a.property_name ?? tr('Toda la empresa');
-  return { id: a.id, kind: k.kind, title: a.message, meta: `${place} · ${ago(a.created_at)}`, action: k.action, link: alertLink(a) };
+  return { id: a.id, kind: k.kind, title: a.message, meta: `${place} · ${ago(a.created_at)}`, action: k.action, acknowledged: a.status === 'acknowledged', link: alertLink(a) };
 }
 
 function pinStatus(s: string): PinStatus {

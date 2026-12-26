@@ -46,7 +46,7 @@ export class PeriodFormComponent implements OnInit {
   protected readonly name = signal('');
   protected readonly generalError = computed(() => {
     const e = this.store.saveError();
-    return e && !e.errors.length ? e.detail : null;
+    return e?.rest('period_start', 'period_end') ?? null;
   });
 
   ngOnInit(): void {

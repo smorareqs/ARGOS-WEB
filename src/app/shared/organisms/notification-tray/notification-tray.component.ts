@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, model } from '@an
 import { Router } from '@angular/router';
 import { NotificationsStore } from '../../../core/store/notifications.store';
 import { AppNotification } from '../../../core/http/notifications-api';
+import { CanDirective } from '../../../core/auth/can.directive';
 import { MOCK_MODULES } from '../../../core/tokens/api.tokens';
 import { IconComponent, IconName } from '../../atoms/icon/icon.component';
 import { RelativeDatePipe } from '../../pipes/relative-date.pipe';
@@ -28,7 +29,7 @@ const KIND: Record<string, { icon: IconName; tone: string }> = {
 @Component({
   selector: 'app-notification-tray',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IconComponent, RelativeDatePipe],
+  imports: [IconComponent, RelativeDatePipe, CanDirective],
   template: `
     @if (open()) {
       <div class="fixed inset-0 z-[60]" (click)="open.set(false)" aria-hidden="true"></div>
@@ -58,7 +59,7 @@ const KIND: Record<string, { icon: IconName; tone: string }> = {
                       </span>
                       <span class="mt-0.5 line-clamp-2 block text-[12.5px] leading-snug text-text-body">{{ n.body }}</span>
                     </span>
-                    @if (!n.read_at) { <span class="dot mt-1.5 h-2 w-2 shrink-0 rounded-pill" [attr.aria-label]="tr('Sin leer')"></span> }
+                    @if (!n.read_at) { <span role="img" class="dot mt-1.5 h-2 w-2 shrink-0 rounded-pill" [attr.aria-label]="tr('Sin leer')"></span> }
                   </button>
                 </li>
               }
@@ -71,7 +72,7 @@ const KIND: Record<string, { icon: IconName; tone: string }> = {
             </div>
           }
         </div>
-        <footer class="border-t border-divider px-4 py-2.5">
+        <footer *argosCan="'alerts.read'" class="border-t border-divider px-4 py-2.5">
           <button type="button" class="link flex w-full items-center justify-center gap-1.5 rounded-xs py-1 text-[12.5px] font-bold" (click)="toAlerts()">
             {{ tr('Ver panel de alertas') }} <app-icon name="arrow-right" [size]="14" />
           </button>

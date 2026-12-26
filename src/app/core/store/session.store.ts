@@ -42,6 +42,8 @@ export class SessionStore {
   private readonly _account = signal<MeResponse | null>(null);
   private readonly _status = signal<SessionStatus>('unknown');
   private refreshing: Promise<string | null> | null = null;
+  /** La persona cerró la sesión aquí: lo que quede en vuelo no debe decir que venció. */
+  private closed = false;
 
   readonly token = this._access.asReadonly();
   readonly status = this._status.asReadonly();
@@ -114,6 +116,7 @@ export class SessionStore {
 
   /** Promueve una respuesta de sesión autenticada (login / select-tenant / invitación). */
   async establish(res: Extract<SessionResponse, { status: 'authenticated' }>, remember: boolean) {
+    this.closed = false;
     this._access.set(res.access_token);
     TokenStorage.writeRefresh(res.refresh_token, remember);
     await this.loadMe();
@@ -129,6 +132,11 @@ export class SessionStore {
       }
       try {
         const res = await this.api.refresh(rt, TokenStorage.device().id);
+        // Cerró sesión mientras se renovaba: el token nuevo se descarta, no la reabre.
+        if (this.closed) {
+          await this.api.logout(res.refresh_token).catch(() => undefined);
+          return null;
+        }
         TokenStorage.rotateRefresh(res.refresh_token);
         this._access.set(res.access_token);
         return res.access_token;
@@ -162,7 +170,13 @@ export class SessionStore {
     this._account.update((a) => (a ? { ...a, user: { ...a.user, ...user } } : a));
   }
 
+  /** `true` desde que la persona cierra la sesión hasta que alguien vuelve a entrar. */
+  signedOut(): boolean {
+    return this.closed;
+  }
+
   async signOut(): Promise<void> {
+    this.closed = true;
     const rt = TokenStorage.readRefresh();
     this.clear();
     if (rt) await this.api.logout(rt).catch(() => undefined);

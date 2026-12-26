@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import {
   anyPermissionGuard,
   authGuard,
+  featureGuard,
   guestGuard,
   permissionGuard,
   platformGuard,
@@ -103,19 +104,19 @@ export const routes: Routes = [
           },
           {
             path: 'reservas',
-            canActivate: [permissionGuard('reservations.read')],
+            canActivate: [permissionGuard('reservations.read'), featureGuard('reservations')],
             loadChildren: () =>
               import('./features/reservations/reservations.routes').then((m) => m.RESERVATIONS_ROUTES),
           },
           {
             path: 'areas-comunes',
-            canActivate: [permissionGuard('shared_areas.read')],
+            canActivate: [permissionGuard('shared_areas.read'), featureGuard('shared_areas')],
             loadChildren: () =>
               import('./features/shared-areas/shared-areas.routes').then((m) => m.SHARED_AREAS_ROUTES),
           },
           {
             path: 'parqueos',
-            canActivate: [permissionGuard('parking.read')],
+            canActivate: [permissionGuard('parking.read'), featureGuard('parking')],
             loadChildren: () => import('./features/parking/parking.routes').then((m) => m.PARKING_ROUTES),
           },
           {

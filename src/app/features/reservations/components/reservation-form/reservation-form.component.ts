@@ -192,7 +192,7 @@ export class ReservationFormComponent implements OnInit {
 
   protected readonly generalError = computed(() => {
     const e = this.store.saveError();
-    return e && !e.errors.length ? e.detail : null;
+    return e?.rest('channel_id', 'check_in_date', 'check_out_date', 'guest.full_name', 'guest.email', 'guest.document_number') ?? null;
   });
 
   ngOnInit(): void {

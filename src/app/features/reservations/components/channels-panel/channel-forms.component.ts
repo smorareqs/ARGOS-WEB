@@ -49,7 +49,7 @@ export class ChannelFormComponent implements OnInit {
   protected readonly tried = signal(false);
   protected readonly generalError = computed(() => {
     const e = this.store.saveError();
-    return e && !e.errors.length ? e.detail : null;
+    return e?.rest('name') ?? null;
   });
 
   ngOnInit(): void {
@@ -122,7 +122,7 @@ export class FeedFormComponent implements OnInit {
   protected readonly channelOptions = computed(() => this.store.activeChannels().filter((c) => c.kind !== 'direct').map((c) => ({ value: c.id, label: c.name })));
   protected readonly generalError = computed(() => {
     const e = this.store.saveError();
-    return e && !e.errors.length ? e.detail : null;
+    return e?.rest('channel_id', 'url') ?? null;
   });
 
   ngOnInit(): void {
