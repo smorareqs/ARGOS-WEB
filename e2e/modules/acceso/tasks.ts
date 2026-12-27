@@ -1,8 +1,10 @@
-import { BrowseTheWeb, Click, Enter, Ensure, Interaction, Open, ReadTheMail, Task, containsText, isGone, isVisible } from '@screenplay';
-import { Account, Button, MenuItem, Toast } from '@support';
+import { expect } from '@playwright/test';
+import { Actor, BrowseTheWeb, Click, Enter, Ensure, Interaction, Open, ReadTheMail, Task, containsText, isGone, isVisible } from '@screenplay';
+import { Account, Button, MenuItem, PASSWORD, Toast } from '@support';
 import { freshCode, wrongCode } from './totp';
 import {
-  ActivateButton, CodeDigit, EmailField, ForgotPasswordLink, PasswordField, SendLinkButton, SignInButton, TotpSecret, UserMenu,
+  ActivateButton, CodeDigit, CompanyName, CreatePasswordField, EmailField, ForgotPasswordLink, InviteeName, PasswordField, SendLinkButton, SignInButton,
+  SignUpButton, TotpSecret, UserMenu, WorkEmail,
 } from './ui';
 
 export const SignIn = {
@@ -45,6 +47,36 @@ export const OpenAgain = (path: '/restablecer' | '/invitacion') =>
   Interaction.where(`vuelve a abrir el enlace ${path}`, async (actor) => {
     await BrowseTheWeb.as(actor).page.goto(actor.recalls<string>(path));
   });
+
+export const FillTheSignUp = (data: { name: string; company: string; email: string }) =>
+  Task.where(
+    `se registra como ${data.email}`,
+    Enter.theValue(data.name).into(InviteeName),
+    Enter.theValue(data.company).into(CompanyName),
+    Enter.theValue(data.email).into(WorkEmail),
+    Enter.thePassword(PASSWORD).into(CreatePasswordField),
+    Click.on(SignUpButton),
+  );
+
+export const TypeTheMailedCode = (email: string) =>
+  Interaction.where('escribe el código que le llegó por correo', async (actor) => {
+    await typeDigits(actor, await ReadTheMail.as(actor).codeFor(email));
+  });
+
+export const TypeAWrongSignUpCode = (email: string) =>
+  Interaction.where('escribe un código equivocado', async (actor) => {
+    const right = await ReadTheMail.as(actor).codeFor(email);
+    await typeDigits(actor, right === '000000' ? '000001' : '000000');
+  });
+
+export const ReceivesTheMail = (email: string, subject: string) =>
+  Interaction.where(`recibe el correo «${subject}»`, async (actor) => {
+    await expect.poll(() => ReadTheMail.as(actor).sentTo(email).at(-1)?.subject, { timeout: 20_000 }).toBe(subject);
+  });
+
+const typeDigits = async (actor: Actor, digits: string) => {
+  for (let i = 0; i < 6; i++) await CodeDigit(i + 1).resolveFor(actor).fill(digits[i]);
+};
 
 const TypeCode = (code: () => string | Promise<string>) =>
   Interaction.where('escribe el código de 6 dígitos', async (actor) => {

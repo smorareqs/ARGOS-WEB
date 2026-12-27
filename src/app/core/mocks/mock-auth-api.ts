@@ -11,6 +11,9 @@ import {
   SelectTenantRequest,
   SessionInfo,
   SessionResponse,
+  SignupRequest,
+  SignupStarted,
+  SignupVerification,
   TotpSetup,
 } from '../auth/auth.models';
 import { ROLE_NAMES } from '../auth/permissions';
@@ -208,6 +211,16 @@ export class MockAuthApi extends AuthApi {
   async acceptInvitation(_body: AcceptInvitationRequest): Promise<SessionResponse> {
     await latency(300, 500);
     throw new ApiError(404, 'En el modo demo no hay invitaciones.');
+  }
+
+  async startSignup(_body: SignupRequest): Promise<SignupStarted> {
+    await latency(300, 500);
+    throw new ApiError(404, 'En el modo demo no se crean cuentas: el código llega por correo con el backend real.');
+  }
+
+  async verifySignup(_id: string, _body: SignupVerification): Promise<SessionResponse> {
+    await latency(300, 500);
+    throw new ApiError(404, 'En el modo demo no se crean cuentas.');
   }
 
   private issue(user: DemoUser, tenantId: string, deviceId: string): SessionResponse {

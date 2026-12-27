@@ -21,7 +21,7 @@ const authLayout = () =>
  */
 export const routes: Routes = [
   {
-    // Sitio público: presenta la plataforma y lleva al login o a "Solicitar demo".
+    // Sitio público: presenta la plataforma y lleva al login o a crear una cuenta.
     path: '',
     pathMatch: 'full',
     loadChildren: () => import('./features/landing/landing.routes').then((m) => m.LANDING_ROUTES),
@@ -31,6 +31,18 @@ export const routes: Routes = [
     canActivate: [guestGuard],
     loadComponent: authLayout,
     children: [{ path: '', loadChildren: () => import('./features/auth/auth.routes').then((m) => m.AUTH_ROUTES) }],
+  },
+  {
+    path: 'registro',
+    canActivate: [guestGuard],
+    loadComponent: authLayout,
+    children: [
+      {
+        path: '',
+        title: tr('Crea tu cuenta · ARGOS'),
+        loadComponent: () => import('./features/auth/pages/register/register.component').then((m) => m.RegisterComponent),
+      },
+    ],
   },
   {
     // Enlaces de los correos: funcionan con o sin sesión abierta (W-A4, W-A5).

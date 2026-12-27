@@ -138,6 +138,26 @@ export interface AcceptInvitationRequest {
   readonly device: Device;
 }
 
+/** Registro desde la página pública (POST /public/signups). */
+export interface SignupRequest {
+  readonly full_name: string;
+  readonly company: string;
+  readonly email: string;
+  readonly password: string;
+  readonly plan_key?: string;
+  readonly timezone?: string;
+}
+
+export interface SignupStarted {
+  readonly id: string;
+  readonly expires_at: string;
+}
+
+export interface SignupVerification {
+  readonly code: string;
+  readonly device: Device;
+}
+
 export interface ProfileUpdate {
   readonly full_name?: string;
   readonly phone?: string;

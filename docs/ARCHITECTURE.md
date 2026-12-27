@@ -199,7 +199,7 @@ El panel está en español, inglés y francés (`src/app/core/i18n`). No se usa 
 - Fechas y cifras: `LOCALE` de `i18n.ts`, nunca `'es-GT'` escrito a mano.
 - Cada petición lleva `Accept-Language`, y la API devuelve sus propios mensajes ya traducidos. No los traduzcas en la web ni compares contra su texto: usa `status` o el campo (`errors[].location`).
 - Francés: trato de «vous» y espacio fijo (U+00A0) antes de `: ; ? ! %`. `tr` apocopa «de» y «que» ante vocal al llenar el hueco («d'Ana»). El singular incluye el cero («0 tâche»): usa `isOne(n)` o `plural`, nunca `n === 1`.
-- Agregar un idioma: sumarlo a `LANGS`, `LOCALE` y `load()` en `i18n.ts`, registrar su `locale` de Angular en `app.config.ts`, crear su diccionario, sumarlo a `scripts/i18n.mjs`, tomar la captura de la landing (`panel-inicio-<código>.webp`) y agregarlo también en la API.
+- Agregar un idioma: sumarlo a `LANGS`, `LOCALE` y `load()` en `i18n.ts`, registrar su `locale` de Angular en `app.config.ts`, crear su diccionario, sumarlo a `scripts/i18n.mjs`, tomar las seis capturas del panel que usa la landing (`public/images/producto/*-<código>.webp`), elegirle bandera y agregarlo también en la API.
 
 ---
 

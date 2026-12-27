@@ -1,10 +1,10 @@
-import { Click, Ensure, Enter, Open, Reload, hasAttribute, isGone, isVisible } from '@screenplay';
-import { Button, Cast, ErrorMessage, Field, Heading, Link, Text, test, token } from '@support';
+import { Click, Ensure, Enter, Open, Reload, containsText, hasAttribute, isGone, isVisible } from '@screenplay';
+import { Button, Cast, ErrorMessage, Field, Heading, Link, Option, Text, test, token } from '@support';
 import { TheHorizontalOverflow } from './questions';
 import { OpenTheDemoForm, RequestADemo } from './tasks';
 import {
-  DemoPanel, Footer, Header, Hero, LanguageButton, LanguageChoice, PanelShot, SectionLinks, SectionsMenuButton,
-  SecurityHeading, SendDemo, WhyHeading, isInViewport, isLoaded,
+  Companies, DemoPanel, Footer, Header, Hero, LanguageButton, LanguageChoice, PanelScreens, PanelShot, Picture, Places, Plan, PricingHeading,
+  PropertiesSlider, SectionLinks, SectionsMenuButton, SecurityHeading, SendDemo, WhyHeading, isInViewport, isLoaded,
 } from './ui';
 
 test.describe('Sitio público', () => {
@@ -17,21 +17,77 @@ test.describe('Sitio público', () => {
       Click.on(Link('Seguridad').inside(SectionLinks)),
       Ensure.theUrl(/#seguridad$/),
       Ensure.that(SecurityHeading, isInViewport()),
-      Click.on(Link('Por qué ARGOS').inside(SectionLinks)),
+      Click.on(Link('Precios').inside(SectionLinks)),
+      Ensure.theUrl(/#precios$/),
+      Ensure.that(PricingHeading, isInViewport()),
+      Click.on(Link('Por qué ARGOS').inside(Footer)),
       Ensure.theUrl(/#nombre$/),
       Ensure.that(WhyHeading, isInViewport()),
       Ensure.that(Link('Operación').inside(Footer), hasAttribute('href', '/#operacion')),
     );
   });
 
-  test('de la portada se llega al acceso, y del acceso al formulario de demo', async ({ stage }) => {
+  test('los precios cambian entre mensual y anual, y cada plan lleva a crear la cuenta con él', async ({ stage }) => {
+    const visitor = await stage.visitor();
+    await visitor.attemptsTo(
+      Open.url('/#precios'),
+      Ensure.that(Plan('Inicio'), containsText('$19')),
+      Ensure.that(Plan('Operación'), containsText('$49')),
+      Ensure.that(Plan('Completo'), containsText('$99')),
+      Click.on(Option('Anual')),
+      Ensure.that(Plan('Operación'), containsText('$490')),
+      Click.on(Link('Probar el plan Inicio')),
+      Ensure.theUrl(/\/registro\?plan=inicio$/),
+      Ensure.that(Text(/15 días de prueba con el plan Inicio/), isVisible()),
+    );
+  });
+
+  test('el control de propiedades señala el plan que alcanza', async ({ stage }) => {
+    const visitor = await stage.visitor();
+    await visitor.attemptsTo(
+      Open.url('/#precios'),
+      Ensure.that(Text('Te alcanza el plan Operación: sale en $3.50 al mes por propiedad.'), isVisible()),
+      Enter.theValue(6).into(PropertiesSlider),
+      Ensure.that(Text('Te alcanza el plan Inicio: sale en $3.17 al mes por propiedad.'), isVisible()),
+      Enter.theValue(60).into(PropertiesSlider),
+      Ensure.that(Text('Te alcanza el plan Completo, y cuesta lo mismo con 60 o con 300 propiedades.'), isVisible()),
+    );
+  });
+
+  test('las fotos de la portada se pausan y las de lugares se eligen', async ({ stage }) => {
+    const visitor = await stage.visitor();
+    await visitor.attemptsTo(
+      Open.url('/'),
+      // Las pruebas corren con "reducir movimiento": la portada empieza quieta.
+      Click.on(Button('Seguir pasando fotos')),
+      Click.on(Button('Pausar las fotos')),
+      Ensure.that(Button('Seguir pasando fotos'), isVisible()),
+      Click.on(Button(/^Quebec/).inside(Places)),
+      Ensure.that(Button(/^Quebec/).inside(Places), hasAttribute('aria-pressed', 'true')),
+    );
+  });
+
+  test('el panel se recorre por pantallas y cada empresa muestra su marca', async ({ stage }) => {
+    const visitor = await stage.visitor();
+    await visitor.attemptsTo(
+      Open.url('/'),
+      Click.on(Button('Mantenimiento').inside(PanelScreens)),
+      Ensure.that(Picture('Tablero de mantenimiento de ARGOS'), isLoaded()),
+      Click.on(Button(/^Bugambilia Stays/).inside(Companies)),
+      Ensure.that(Picture('El panel de Bugambilia Stays, con su logo y sus colores.'), isVisible()),
+    );
+  });
+
+  test('de la portada se llega al acceso, y del acceso a crear una cuenta', async ({ stage }) => {
     const visitor = await stage.visitor();
     await visitor.attemptsTo(
       Open.url('/'),
       Click.on(Link('Iniciar sesión').inside(Header)),
       Ensure.theUrl(/\/login$/),
-      Click.on(Link('Solicita una demo')),
-      Ensure.theUrl(/#demo$/),
+      Click.on(Link('Crea tu cuenta')),
+      Ensure.theUrl(/\/registro$/),
+      Ensure.that(Heading('Crea tu cuenta'), isVisible()),
+      Open.url('/#demo'),
       Ensure.that(DemoPanel, isVisible()),
       Click.on(Button('Cancelar').inside(DemoPanel)),
       Ensure.that(DemoPanel, isGone()),
@@ -106,8 +162,9 @@ test.describe('Sitio público', () => {
       Ensure.theUrl(/#seguridad$/),
       Ensure.that(SecurityHeading, isInViewport()),
       Ensure.eventually(TheHorizontalOverflow(), (it) => it.toBeLessThanOrEqual(0)),
-      Click.on(Button('Solicitar demo').inside(Header)),
-      Ensure.that(DemoPanel, isVisible()),
+      Click.on(Link('Crear cuenta').inside(Header)),
+      Ensure.theUrl(/\/registro$/),
+      Ensure.eventually(TheHorizontalOverflow(), (it) => it.toBeLessThanOrEqual(0)),
     );
   });
 });

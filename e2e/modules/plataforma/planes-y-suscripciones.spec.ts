@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { Choose, Click, Ensure, Enter, Question, Reload, containsText, isGone, isVisible } from '@screenplay';
+import { Choose, Click, Ensure, Enter, Question, Reload, containsText, isFocused, isGone, isVisible } from '@screenplay';
 import { Button, Cast, Confirmation, Field, Option, Row, Stage, Text, Toast, test, token, unique } from '@support';
 import { owesAnInvoice } from '../facturacion/data';
 import { Console, DownloadFromPanel } from './tasks';
@@ -58,6 +58,8 @@ test.describe('Planes', () => {
       Ensure.that(PlanCard(name), containsText(/Q\s?100/)),
       Ensure.eventually(planByKey(stage, key), (it) => it.toMatchObject({ price_monthly: 100 })),
       Click.on(PlanCard(name)),
+      // El panel toma el foco al abrirse; borrar un campo antes de eso se pierde.
+      Ensure.that(EditPlanPanel, isFocused()),
       Enter.theValue('').into(Field('Precio mensual (Q)').inside(EditPlanPanel)),
       Enter.theValue('').into(Field('Precio anual (Q)').inside(EditPlanPanel)),
       Click.on(Text('Se ofrece a las empresas')),

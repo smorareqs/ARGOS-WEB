@@ -10,10 +10,11 @@
  */
 export type Lang = 'es' | 'en' | 'fr';
 
-export const LANGS: readonly { readonly code: Lang; readonly label: string }[] = [
-  { code: 'es', label: 'Español' },
-  { code: 'en', label: 'English' },
-  { code: 'fr', label: 'Français' },
+/** `flag`: el país donde lo habla quien usa ARGOS, no el de origen del idioma. */
+export const LANGS: readonly { readonly code: Lang; readonly label: string; readonly flag: 'gt' | 'us' | 'ca' }[] = [
+  { code: 'es', label: 'Español', flag: 'gt' },
+  { code: 'en', label: 'English', flag: 'us' },
+  { code: 'fr', label: 'Français', flag: 'ca' },
 ];
 
 const KEY = 'argos.lang';

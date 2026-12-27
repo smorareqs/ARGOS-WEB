@@ -19,7 +19,6 @@ Fuente de verdad: `src/app/shared/tokens/argos-tokens.css` (tokens) y `docs/DISE
 | `--color-surface` / `-soft` | `#fff` / `#fbfaf6` | Tarjetas |
 | `--color-text-body/secondary/muted` | `#5a5a52` / `#7d7d72` / `#9a9a90` | Texto |
 | `--color-border-field/card`, `--color-divider` | `#e2ded3` / `#ede9de` / `#f0ece2` | Bordes |
-| crema de la landing | `#f6f2ea` (`--cream` en la landing) | Fondos de sección |
 
 **Radios:** `--radius-xs` 4 · `-sm` 6 · `-field` 8 (botones, campos) · `-tile` 10 · `-card` 12 ·
 `-hero` 14 (fotos) · `-sheet` 16 · `-pill` (solo chips y avatares).
@@ -28,7 +27,7 @@ Fuente de verdad: `src/app/shared/tokens/argos-tokens.css` (tokens) y `docs/DISE
 fotos), `--shadow-edge` (brillo interno en superficies oscuras).
 
 **Tipografía:** `font-display` + `tracking-display` para títulos (Plus Jakarta 600, tracking
--0.024 em; la landing lo cierra a -0.034 em). Texto en `font-sans` (Plus Jakarta 400/500/700).
+-0.024 em; la landing lo cierra a -0.036 em). Texto en `font-sans` (Plus Jakarta 400/500/700).
 `tabular` para cifras. El wordmark del logo siempre en EB Garamond 600.
 
 **Movimiento:** `--dur-fast/base/slow` (150/250/400 ms), `--ease-enter/exit/standard`,
@@ -47,6 +46,8 @@ pantalla la respete:
 * La columna de hoy en tableros usa `--today-tint`.
 * Los textos no nombran colores ("va en dorado"): di "va resaltado".
 * Landing, acceso y plataforma no llevan marca de empresa.
+* Para mostrar una marca en un pedazo de página sin tocar el resto, usa la clase `.brand-scope` con los cuatro
+  colores en `style` (lo hace `app-brand-preview` en la landing).
 
 ## Componentes compartidos (`src/app/shared`)
 
@@ -63,6 +64,7 @@ pantalla la respete:
 | `app-tenant-mark` | `name`, `logo`, `size` | Empresas (logo o marca generada) |
 | `app-photo` | `photo` (de `PHOTOS`), `sizes`, `eager` | Fotos con srcset y fundido |
 | `app-logo` | `size`, `tone`, `wordmark`, `intro` | Logo (trazo animado con `intro`) |
+| `app-flag` | `code` (gt, us, ca), `width` | Bandera de un idioma (`LANGS[].flag`) o de un lugar. Es decorativa: el nombre siempre va al lado |
 | `app-badge`, `app-checkbox`, `app-input`, `app-select`, `app-spinner`, `app-count-up` | — | Formularios y estados |
 
 **Moléculas:** `app-company-lockup` (logo de la empresa y "Con tecnología de ARGOS"; `name`, `wordmark`,
@@ -126,12 +128,18 @@ mantiene textos y trazos a tamaño fijo según `unit`), `properties-map` (cámar
 `map-card`. Para sumar un lugar, un volcán o una carretera, agrégalo en coordenadas en
 `region-geo.ts`.
 
-**Solo en la landing** (`features/landing/components`): `app-topo-lines` (curvas de nivel
-procedurales: seed, color, opacity, peaks), `app-hero-visual`, `app-tenant-switch`. Si el panel
-necesita uno, se mueve a `shared` (como se hizo con `spot-icon`).
+**Enlaces que son botón principal:** `.cta` (y `.cta-sm`, `.cta-lg`) en `styles.css`, igual a `app-button` primary.
 
-**Medios:** `shared/media/photos.ts` (`PHOTOS`: antiguaArch, antiguaStreet, atitlan, lakeRoom,
-beachPool, brightRoom, cleaning, maintenance, checkin; créditos en `PHOTO_CREDITS`),
+**Solo en la landing** (`features/landing`). La retícula y la escala de texto están en `landing.css`: `.land-wrap`
+(crece hasta 1760 px), `.land-h2`, `.land-h3`, `.land-text` y `.land-pad`. Componentes, en el orden de la página:
+`app-landing-hero`, `app-four-hours` (la historia; `key-line.ts` traza la greca), `app-panel-tour`,
+`app-places-strips`, `app-pricing`, `app-brand-preview`, `app-logbook`, `app-greca` y `app-faq`. `app-phone`
+(`clock`, `light`) es el teléfono: pone el marco y la barra de estado sobre lo que lleve dentro. `rotation()`
+(`data/rotation.ts`) pasa fotos y se puede pausar. Las clases propias no se pueden llamar como una utilidad de
+Tailwind (`.inline`, `.grid`, `.ring`): heredan sus estilos. Si el panel necesita una pieza, se mueve a `shared`.
+
+**Medios:** `shared/media/photos.ts` (`PHOTOS`: antiguaArch, antiguaStreet, antiguaView, atitlan, miamiBeach,
+laJolla, tremblant, banff, quebec, lakeRoom, beachPool, brightRoom, cleaning, maintenance; créditos en `PHOTO_CREDITS`),
 `demo-brands.ts` (logos de las empresas de demo), `generated-art.ts` (DiceBear).
 
 ## Cómo dibujar un ícono con volumen (`app-dim-icon`)

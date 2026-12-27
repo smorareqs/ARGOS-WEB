@@ -11,6 +11,7 @@
 @import './app/shared/tokens/argos-tokens.css';
 @import './app/shared/atoms/dim-icon/dim-icon.css';
 @import './app/shared/atoms/ink-icon/ink-icon.css';
+@import './app/features/landing/landing.css';
 
 @layer base {
   /* ── Base ─────────────────────────────────────────────────────────── */
@@ -130,6 +131,29 @@
   .link-action.is-quiet { color: var(--color-text-body); }
   .link-action:hover { text-decoration: underline; text-underline-offset: 3px; }
   .link-action:disabled { opacity: 0.55; }
+
+  /* Enlace con el aspecto del botón principal (app-button primary): el mismo
+     naranja de "Nueva reserva". Para lo que navega; lo que ejecuta usa app-button. */
+  .cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 48px;
+    padding: 0 22px;
+    border-radius: var(--radius-field);
+    background: var(--color-action);
+    box-shadow: var(--shadow-edge), var(--shadow-cta);
+    font-size: 14.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    color: var(--color-on-action);
+    transition: filter var(--dur-fast), transform var(--dur-fast) var(--ease-standard);
+  }
+  .cta:hover { filter: brightness(1.07); }
+  .cta:active { filter: brightness(0.95); transform: scale(0.97); }
+  .cta-sm { height: 40px; padding: 0 16px; font-size: 14px; }
+  .cta-lg { height: clamp(58px, 3.2vw, 78px); padding: 0 clamp(30px, 1.8vw, 44px); font-size: clamp(17px, 1vw, 23px); }
 
   /* El bloque que manda en una pantalla: uno por vista. */
   .surface-lead {
