@@ -1,6 +1,6 @@
 # Precios de ARGOS: propuesta del 2026-12-26
 
-Propuesta para aprobar. Está en la landing (`features/landing/data/plans.ts`), sin publicar. En la API los
+Publicada en la landing el 2026-12-26 (`features/landing/data/plans.ts`). En la API los
 planes siguen sin precio.
 
 ## Precio base

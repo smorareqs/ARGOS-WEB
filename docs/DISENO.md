@@ -796,7 +796,7 @@ principales naranjas como "Nueva reserva" y banderas en los idiomas. Esta es la 
 * **Lugares** (`places-strips`): siete franjas de borde a borde; la que se señala se abre. Ahí van los tres idiomas
   con su bandera. No dice que haya clientes en esos países.
 * **Precios** (`pricing`, `data/plans.ts`): se elige cuántas propiedades se administran y el plan que alcanza pasa
-  al frente, con lo que sale cada una. Es una propuesta sin aprobar; la comparación está en [PRECIOS.md](PRECIOS.md).
+  al frente, con lo que sale cada una. Están publicados desde el 2026-12-26; la comparación está en [PRECIOS.md](PRECIOS.md).
   No se anuncian las cerraduras, porque su proveedor es simulado, y la nómina dice "para Guatemala".
 * **Empresas** (`brand-preview`): al elegir una, el bloque entero y la ventana toman sus colores. La ventana está
   hecha con las piezas del panel y la clase `.brand-scope`, no es una captura. Las tres empresas son inventadas:

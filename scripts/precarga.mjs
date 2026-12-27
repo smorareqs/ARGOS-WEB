@@ -26,8 +26,9 @@ const links = [...initial].filter((f) => !html.includes(`href="${f}"`)).map((f) 
 
 const css = readFileSync(join(root, readdirSync(root).find((f) => /^styles-.*\.css$/.test(f))), 'utf8');
 const font = css.match(/@font-face\s*\{[^}]*\}/g)?.find((f) => /Plus Jakarta/.test(f) && /font-style:\s*normal/.test(f) && /U\+0000-00FF/i.test(f));
-const url = font && /url\(["']?(https:[^"')]+\.woff2)/.exec(font)?.[1];
-if (url && !html.includes(url)) links.unshift(`<link rel="preload" as="font" type="font/woff2" href="${url}" crossorigin>`);
+// Google da a veces ".woff2" y a veces "/l/font?kit=…&skey=…".
+const url = font && /url\(["']?(https:[^"')]+)["']?\)\s*format\(["']?woff2/.exec(font)?.[1].replaceAll('&', '&amp;');
+if (url && !html.includes('as="font"')) links.unshift(`<link rel="preload" as="font" type="font/woff2" href="${url}" crossorigin>`);
 
 html = html.replace('</head>', `${links.join('')}</head>`);
 writeFileSync(page, html);
