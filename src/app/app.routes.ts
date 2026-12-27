@@ -161,7 +161,7 @@ export const routes: Routes = [
           },
           {
             path: 'configuracion',
-            canActivate: [anyPermissionGuard('tenant.settings', 'tenant.billing')],
+            canActivate: [anyPermissionGuard('tenant.settings', 'tenant.billing', 'roles.manage')],
             loadChildren: () => import('./features/settings/settings.routes').then((m) => m.SETTINGS_ROUTES),
           },
         ],

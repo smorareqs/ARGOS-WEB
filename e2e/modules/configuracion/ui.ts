@@ -51,7 +51,15 @@ export const Permission = (label: string) =>
   Target.the(`permiso «${label}»`).by((s) => s.getByRole('checkbox', { name: label, exact: true }));
 /** Todas las propiedades de la empresa o solo las suyas: se toca su ficha. */
 export const ScopeTile = (label: string) =>
-  Target.the(`alcance «${label}»`).by((s) => s.getByRole('radiogroup', { name: 'Qué propiedades ve' }).getByText(label));
+  Target.the(`alcance «${label}»`).by((s) => s.getByRole('radiogroup', { name: '¿Qué propiedades ve?' }).getByText(label));
+/** Barra de abajo que cuenta lo que cambió; solo está si hay algo sin guardar. */
+export const SaveBar = Target.the('barra de cambios').by((s) => s.locator('app-role-save-bar'));
+export const PeoplePanel = Drawer('Personas con este rol');
+/** Dentro del panel: quiénes tienen el rol, o a quiénes se les puede dar. */
+export const PeopleList = (name: 'Lo tienen' | 'Dárselo a alguien más') =>
+  Target.the(`lista «${name}»`).by((s) => s.getByRole('dialog').getByRole('list', { name, exact: true }));
+export const RoleOf = (person: string) =>
+  Target.the(`rol de «${person}»`).by((s) => s.getByRole('dialog').getByRole('combobox', { name: `Rol de ${person}` }));
 /** El texto de la ficha, que es donde se hace clic. */
 export const PermissionLabel = (label: string) =>
   Target.the(`etiqueta del permiso «${label}»`).by((s) => s.getByRole('main').getByText(label, { exact: true }));

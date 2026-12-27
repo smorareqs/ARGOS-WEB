@@ -89,7 +89,7 @@ Inicio y Fin para moverse; dentro de la cabecera con `headerTabs`),
 con miniaturas y quitar; reporte y solución de incidencias).
 
 **Elegir opciones** (Roles, 2026-12-27): `app-pick-tile` (`label`, `ink`, `hint`, `checked`, `disabled`, `(picked)`; `radio`
-con `group` si es una sola, `row` para acostarla). Es una casilla o un radio de verdad con su dibujo; úsala en vez de una
+con `group` si es una sola, `row` para acostarla). Es una casilla (con forma de interruptor) o un radio de verdad con su dibujo; úsala en vez de una
 lista de casillas o un desplegable cuando cada opción representa algo.
 
 **Bloque que manda, con foto** (Configuración, 2026-12-27): `app-lead-panel` (`title`, `hint`, `photo` de `PHOTOS`,

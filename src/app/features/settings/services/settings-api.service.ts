@@ -48,8 +48,10 @@ export interface RoleDef {
   readonly key: string;
   readonly name: string;
   readonly description: string | null;
-  /** Los siete de sistema los mantiene ARGOS: solo lectura. */
+  /** Lo trae ARGOS: se ajusta (menos `admin`, que siempre puede todo) pero no se borra. */
   readonly is_system: boolean;
+  /** La empresa cambió un rol de los que trae ARGOS; se puede volver a como venía. */
+  readonly customized: boolean;
   readonly scoped: boolean;
   readonly members: number;
   readonly permissions: readonly Permission[];
@@ -57,7 +59,9 @@ export interface RoleDef {
 
 /** Quién tiene cada rol (de `/tenants/{id}/members`; pide `users.read`). */
 export interface RolePerson {
+  /** Id de la membresía; el de la persona es `user_id`. */
   readonly id: string;
+  readonly user_id: string;
   readonly full_name: string;
   readonly role_key: string;
 }
@@ -80,7 +84,10 @@ export abstract class SettingsApi {
   abstract people(): Promise<readonly RolePerson[]>;
   abstract createRole(draft: RoleDraft): Promise<RoleDef>;
   abstract updateRole(id: string, changes: Partial<RoleDraft>): Promise<RoleDef>;
+  abstract resetRole(id: string): Promise<RoleDef>;
   abstract deleteRole(id: string): Promise<void>;
+  /** Le da el rol a una persona; deja el que tenía. */
+  abstract giveRole(memberId: string, roleKey: string): Promise<RolePerson>;
 }
 
 @Injectable()
@@ -118,7 +125,13 @@ export class HttpSettingsApi extends SettingsApi {
   updateRole(id: string, changes: Partial<RoleDraft>): Promise<RoleDef> {
     return this.http.patch<RoleDef>(`${this.base}/roles/${id}`, changes);
   }
+  resetRole(id: string): Promise<RoleDef> {
+    return this.http.post<RoleDef>(`${this.base}/roles/${id}/reset`, {});
+  }
   deleteRole(id: string): Promise<void> {
     return this.http.delete<void>(`${this.base}/roles/${id}`);
+  }
+  giveRole(memberId: string, roleKey: string): Promise<RolePerson> {
+    return this.http.patch<RolePerson>(`${this.base}/members/${memberId}/role`, { role_key: roleKey });
   }
 }

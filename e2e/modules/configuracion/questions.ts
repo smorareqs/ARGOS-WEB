@@ -20,6 +20,7 @@ export interface Role {
   readonly key: string;
   readonly name: string;
   readonly scoped: boolean;
+  readonly customized: boolean;
   readonly permissions: readonly string[];
 }
 
@@ -29,6 +30,11 @@ export const TheSettings = (companyId: string) =>
 export const TheRole = (companyId: string, name: string) =>
   Question.about(`el rol «${name}»`, async (actor) =>
     (await CallTheApi.as(actor).get<{ items: Role[] }>(`/tenants/${companyId}/roles`)).items.find((r) => r.name === name),
+  );
+
+export const TheRoleOf = (companyId: string, email: string) =>
+  Question.about(`el rol de ${email}`, async (actor) =>
+    (await CallTheApi.as(actor).get<{ items: { email: string; role_key: string }[] }>(`/tenants/${companyId}/members`)).items.find((m) => m.email === email)?.role_key,
   );
 
 /** El color principal con el que está pintado el panel (lo pone la marca). */

@@ -1,10 +1,12 @@
-import { Click, Ensure, Enter, Open, Reload, containsText, hasCount, hasText, isChecked, isDisabled, isGone, isVisible } from '@screenplay';
+import { Choose, Click, Ensure, Enter, Open, Reload, containsText, hasCount, isChecked, isDisabled, isGone, isVisible } from '@screenplay';
 import { expect } from '@playwright/test';
-import { Button, Confirmation, Field, Heading, Row, Tab, Toast, test, unique } from '@support';
+import { Button, Confirmation, Field, Row, Tab, Toast, test, unique } from '@support';
 import { aCompany } from './data';
-import { Role, TheRole } from './questions';
+import { Role, TheRole, TheRoleOf } from './questions';
 import { OpenTheMenu, Visit } from './tasks';
-import { Abilities, AccessPreset, BaseRole, ModuleOfTheRole, NavLink, NewRolePanel, PageBody, Permission, PermissionLabel, RoleInList, ScopeTile, Section } from './ui';
+import {
+  Abilities, AccessPreset, BaseRole, ModuleOfTheRole, NavLink, NewRolePanel, PeopleList, PeoplePanel, Permission, PermissionLabel, RoleInList, RoleOf, SaveBar, ScopeTile, Section,
+} from './ui';
 
 const PHONE = { viewport: { width: 390, height: 844 }, hasTouch: true };
 
@@ -41,14 +43,15 @@ test.describe('Configuración: roles y permisos', () => {
     await admin.attemptsTo(
       Reload.thePage(),
       Click.on(RoleInList(name)),
-      Click.on(Button('Editar rol')),
-      Ensure.that(Button('Guardar'), isDisabled()),
+      Ensure.that(SaveBar, isGone()),
       Click.on(ModuleOfTheRole('Colaboradores')),
       Click.on(PermissionLabel('Ver colaboradores')),
       Ensure.that(ModuleOfTheRole('Colaboradores'), containsText('Sin acceso')),
-      Ensure.that(PageBody, containsText('1 cambio sin guardar')),
-      Click.on(Button('Guardar')),
+      Ensure.that(SaveBar, containsText('Le quitas Ver colaboradores')),
+      Ensure.that(SaveBar, containsText('Cambia para 1 persona.')),
+      Click.on(Button('Guardar cambios')),
       Ensure.that(Toast, containsText('1 persona verá el cambio')),
+      Ensure.that(SaveBar, isGone()),
       Ensure.eventually(TheRole(company.id, name), (it) =>
         it.toMatchObject({ permissions: expect.not.arrayContaining(['users.read']) }),
       ),
@@ -63,30 +66,54 @@ test.describe('Configuración: roles y permisos', () => {
     );
   });
 
-  test('los roles del sistema no se editan ni se borran; uno propio sin gente se borra', async ({ stage }) => {
-    const { company, admin, api } = await aCompany(stage);
-    const name = unique('Temporal');
-    await api.post(`/tenants/${company.id}/roles`, { name, permissions: ['properties.read'] });
+  test('un rol que trae ARGOS se ajusta, se deshace y vuelve a como venía', async ({ stage }) => {
+    const { company, admin } = await aCompany(stage);
 
     await admin.attemptsTo(
-      Visit.settings('?tab=roles&rol=cleaner'),
-      Ensure.that(Section('Colaborador de limpieza'), containsText('Hace desde la app las limpiezas')),
-      Ensure.that(Button('Duplicar y ajustar'), isVisible()),
-      Ensure.that(Button('Editar rol'), hasCount(0)),
-      Ensure.that(Button('Borrar'), hasCount(0)),
-      Click.on(RoleInList(name)),
-      Ensure.that(Heading(name), isVisible()),
-      Click.on(Button('Borrar')),
-      Click.on(Button('Borrar rol').inside(Confirmation)),
-      Ensure.that(Toast, containsText(`Borraste el rol ${name}.`)),
-      Reload.thePage(),
-      Ensure.that(RoleInList('Supervisor'), isVisible()),
-      Ensure.that(RoleInList(name), hasCount(0)),
-      Ensure.eventually(TheRole(company.id, name), (it) => it.toBeUndefined()),
+      Visit.settings('?tab=roles&rol=supervisor'),
+      Ensure.that(Section('Supervisor'), containsText('Dirige la operación del día.')),
+      Click.on(ModuleOfTheRole('Control')),
+      Click.on(PermissionLabel('Ver la bitácora')),
+      Click.on(Button('Guardar cambios')),
+      Ensure.that(Toast, containsText('Guardamos Supervisor.')),
+      Ensure.that(Section('Supervisor'), containsText('Ajustado por tu empresa.')),
+      Ensure.eventually(TheRole(company.id, 'Supervisor'), (it) => it.toMatchObject({ customized: true })),
+      Click.on(Button('Deshacer')),
+      Ensure.that(Button('Volver a como venía'), hasCount(0)),
+      Ensure.eventually(TheRole(company.id, 'Supervisor'), (it) => it.toMatchObject({ customized: false })),
+
+      Click.on(Button('Cambiar nombre')),
+      Enter.theValue('Coordinación').into(Field('Nombre')),
+      Click.on(Button('Guardar')),
+      Ensure.that(Section('Coordinación'), containsText('Tu empresa ajustó lo que puede hacer.')),
+      Click.on(Button('Volver a como venía')),
+      Ensure.that(Confirmation, containsText('Se pierde lo que ajustó tu empresa.')),
+      Click.on(Button('Volver a como venía').inside(Confirmation)),
+      Ensure.that(Section('Supervisor'), containsText('Dirige la operación del día.')),
+      Ensure.eventually(TheRole(company.id, 'Supervisor'), (it) => it.toMatchObject({ key: 'supervisor', customized: false })),
     );
   });
 
-  test('el tablero muestra lo que puede y lo que no, y un módulo se ajusta de un toque', async ({ stage }) => {
+  test('Administrador solo se lee y dice por qué; los de ARGOS no se borran', async ({ stage }) => {
+    const { admin } = await aCompany(stage);
+
+    await admin.attemptsTo(
+      Visit.settings('?tab=roles'),
+      Ensure.that(Section('Administrador'), containsText('Siempre puede todo')),
+      Ensure.that(Abilities, isVisible()),
+      Ensure.that(Button('Cambiar nombre'), hasCount(0)),
+      Click.on(RoleInList('Supervisor')),
+      Ensure.that(Button('Cambiar nombre'), isVisible()),
+      Ensure.that(Button('Borrar'), hasCount(0)),
+      Click.on(Button('Crear uno parecido')),
+      Ensure.that(BaseRole('Supervisor'), isVisible()),
+      Enter.theValue(unique('Suplente')).into(Field('Nombre').inside(NewRolePanel)),
+      Click.on(Button('Crear rol').inside(NewRolePanel)),
+      Ensure.that(Button('Borrar'), isVisible()),
+    );
+  });
+
+  test('el tablero muestra lo que puede, y un módulo se ajusta de un toque', async ({ stage }) => {
     const { company, admin, api } = await aCompany(stage);
     const name = unique('Recepción');
     const role = await api.post<Role>(`/tenants/${company.id}/roles`, { name, permissions: ['reservations.read'] });
@@ -94,13 +121,7 @@ test.describe('Configuración: roles y permisos', () => {
     await admin.attemptsTo(
       Visit.settings(`?tab=roles&rol=${role.key}`),
       Ensure.that(ModuleOfTheRole('Reservas'), containsText('1 de 9')),
-      Ensure.that(Abilities, hasText('Ver reservas')),
-      Ensure.that(Section(name), containsText('Cobrar y devolver depósitos')),
       Click.on(ModuleOfTheRole('Inventario')),
-      Ensure.that(Section(name), containsText('No entra a este módulo')),
-      Ensure.that(Permission('Ver inventario'), hasCount(0)),
-
-      Click.on(Button('Editar rol')),
       Click.on(AccessPreset('Solo ver')),
       Ensure.that(Permission('Ver inventario'), isChecked()),
       Ensure.that(ModuleOfTheRole('Inventario'), containsText('1 de 4')),
@@ -111,9 +132,10 @@ test.describe('Configuración: roles y permisos', () => {
       Click.on(AccessPreset('Nada')),
       Ensure.that(ModuleOfTheRole('Reservas'), containsText('Sin acceso')),
       Click.on(ScopeTile('Solo las suyas')),
-      Ensure.that(Section(name), containsText('Entra a 2 de 13 módulos con 3 permisos.')),
-      Ensure.that(PageBody, containsText('5 cambios sin guardar')),
-      Click.on(Button('Guardar')),
+      Ensure.that(SaveBar, containsText('Le das Ver inventario · Usar el chat interno · Chatear con huéspedes')),
+      Ensure.that(SaveBar, containsText('Le quitas Ver reservas')),
+      Ensure.that(SaveBar, containsText('Verá solo sus propiedades')),
+      Click.on(Button('Guardar cambios')),
       Ensure.that(Toast, containsText(`Guardamos ${name}.`)),
       Ensure.eventually(TheRole(company.id, name), (it) =>
         it.toMatchObject({ scoped: true, permissions: expect.arrayContaining(['inventory.read', 'chat.internal', 'chat.guest']) }),
@@ -122,19 +144,122 @@ test.describe('Configuración: roles y permisos', () => {
     );
   });
 
-  test('si deja un rol a medio editar, avisa antes de perder los cambios', async ({ stage }) => {
+  test('un permiso trae los que necesita y lo dice; un rol vacío no se guarda', async ({ stage }) => {
+    const { company, admin, api } = await aCompany(stage);
+    const name = unique('Puerta');
+    const role = await api.post<Role>(`/tenants/${company.id}/roles`, { name, permissions: ['properties.read'] });
+
+    await admin.attemptsTo(
+      Visit.settings(`?tab=roles&rol=${role.key}`),
+      Click.on(ModuleOfTheRole('Reservas')),
+      Click.on(PermissionLabel('Crear, editar y cancelar reservas')),
+      Ensure.that(Section(name), containsText('También prendimos «Ver reservas»')),
+      Ensure.that(Permission('Ver reservas'), isChecked()),
+      Click.on(PermissionLabel('Ver reservas')),
+      Ensure.that(Section(name), containsText('También apagamos «Crear, editar y cancelar reservas»')),
+      Ensure.that(SaveBar, isGone()),
+      Click.on(ModuleOfTheRole('Propiedades')),
+      Click.on(AccessPreset('Nada')),
+      Ensure.that(SaveBar, containsText('Déjale al menos un permiso.')),
+      Ensure.that(Button('Guardar cambios'), isDisabled()),
+      Click.on(Button('Descartar')),
+      Ensure.that(Permission('Ver propiedades'), isChecked()),
+      Ensure.that(SaveBar, isGone()),
+    );
+  });
+
+  test('le da el rol a alguien sin salir de ahí, y un rol con gente no se borra', async ({ stage }) => {
+    const { company, admin, api } = await aCompany(stage);
+    const name = unique('Lavandería');
+    const role = await api.post<Role>(`/tenants/${company.id}/roles`, { name, permissions: ['properties.read'] });
+    const person = await stage.newMember(company, 'cleaner');
+
+    await admin.attemptsTo(
+      Visit.settings(`?tab=roles&rol=${role.key}`),
+      Ensure.that(Section(name), containsText('Nadie lo tiene todavía')),
+      Click.on(Button('Dar este rol a alguien')),
+      Ensure.that(PeopleList('Dárselo a alguien más'), containsText('Hoy es Colaborador de limpieza')),
+      Click.on(Button(`Dar este rol a ${person.name}`)),
+      Ensure.that(Toast, containsText(`ahora es ${name}.`)),
+      Ensure.that(PeopleList('Lo tienen'), containsText(person.name)),
+      Ensure.eventually(TheRoleOf(company.id, person.email), (it) => it.toBe(role.key)),
+      Click.on(Button('Cerrar panel').inside(PeoplePanel)),
+      Ensure.that(Section(name), containsText('Lo tiene 1 persona')),
+
+      Click.on(Button('Borrar')),
+      Ensure.that(Confirmation, containsText('Dales otro rol y después lo borras.')),
+      Click.on(Button('Ver quién lo tiene').inside(Confirmation)),
+      Choose.option('Supervisor').from(RoleOf(person.name)),
+      Ensure.that(PeopleList('Lo tienen'), containsText('Nadie todavía.')),
+      Ensure.eventually(TheRoleOf(company.id, person.email), (it) => it.toBe('supervisor')),
+      Click.on(Button('Cerrar panel').inside(PeoplePanel)),
+      Click.on(Button('Borrar')),
+      Click.on(Button('Borrar rol').inside(Confirmation)),
+      Ensure.that(Toast, containsText(`Borraste el rol ${name}.`)),
+      Reload.thePage(),
+      Ensure.that(RoleInList('Supervisor'), isVisible()),
+      Ensure.that(RoleInList(name), hasCount(0)),
+      Ensure.eventually(TheRole(company.id, name), (it) => it.toBeUndefined()),
+    );
+  });
+
+  test('quien solo puede editar roles entra a Configuración y cambia los que puede', async ({ stage }) => {
+    const { company, api } = await aCompany(stage);
+    const mine = unique('Coordina');
+    const door = unique('Portería');
+    const role = await api.post<Role>(`/tenants/${company.id}/roles`, { name: mine, permissions: ['roles.manage', 'properties.read', 'chat.internal'] });
+    await api.post(`/tenants/${company.id}/roles`, { name: door, permissions: ['properties.read'] });
+    const person = await stage.signedIn(await stage.newMember(company, role.key));
+
+    await person.attemptsTo(
+      Open.url('/inicio'),
+      OpenTheMenu(),
+      Click.on(NavLink('Configuración')),
+      Ensure.that(Tab('Roles y permisos'), isVisible()),
+      Ensure.that(Tab('Empresa'), hasCount(0)),
+      Click.on(RoleInList('Supervisor')),
+      Ensure.that(Section('Supervisor'), containsText('Este rol puede hacer cosas que tú no.')),
+      Click.on(RoleInList(door)),
+      Click.on(ModuleOfTheRole('Chat')),
+      Ensure.that(Permission('Chatear con huéspedes'), isDisabled()),
+      Ensure.that(Section(door), containsText('Los del candado no los puedes dar')),
+      Click.on(PermissionLabel('Usar el chat interno')),
+      Click.on(Button('Guardar cambios')),
+      Ensure.that(Toast, containsText(`Guardamos ${door}.`)),
+
+      Click.on(RoleInList(mine)),
+      Click.on(ModuleOfTheRole('Colaboradores')),
+      Click.on(PermissionLabel('Editar roles y permisos')),
+      Click.on(Button('Guardar cambios')),
+      Ensure.that(Confirmation, containsText('ya no podrás cambiar permisos')),
+      Click.on(Button('Seguir aquí').inside(Confirmation)),
+      Ensure.that(SaveBar, isVisible()),
+    );
+    expect((await api.get<{ items: Role[] }>(`/tenants/${company.id}/roles`)).items.find((r) => r.name === door)?.permissions).toContain('chat.internal');
+  });
+
+  test('si deja un rol a medio cambiar, avisa antes de perder los cambios', async ({ stage }) => {
     const { company, admin, api } = await aCompany(stage);
     const name = unique('Turno');
     const role = await api.post<Role>(`/tenants/${company.id}/roles`, { name, permissions: ['properties.read'] });
 
     await admin.attemptsTo(
       Visit.settings(`?tab=roles&rol=${role.key}`),
-      Click.on(Button('Editar rol')),
+      Click.on(ModuleOfTheRole('Propiedades')),
       Click.on(PermissionLabel('Crear y editar propiedades')),
       Click.on(RoleInList('Supervisor')),
       Ensure.that(Confirmation, containsText(`Los cambios de ${name} se pierden.`)),
-      Click.on(Button('Cancelar').inside(Confirmation)),
+      Click.on(Button('Seguir aquí').inside(Confirmation)),
       Ensure.that(Permission('Crear y editar propiedades'), isChecked()),
+      // Mirar otra pestaña no pierde nada; salir de Configuración pregunta.
+      Click.on(Tab('Marca')),
+      Click.on(Tab('Roles y permisos')),
+      Click.on(RoleInList(name)),
+      Ensure.that(SaveBar, isVisible()),
+      OpenTheMenu(),
+      Click.on(NavLink('Propiedades')),
+      Click.on(Button('Seguir aquí').inside(Confirmation)),
+      Ensure.theUrl(/\/configuracion/),
       Click.on(RoleInList('Supervisor')),
       Click.on(Button('Salir sin guardar').inside(Confirmation)),
       Ensure.that(Section('Supervisor'), containsText('Dirige la operación del día.')),
@@ -142,7 +267,7 @@ test.describe('Configuración: roles y permisos', () => {
     );
   });
 
-  test('desde el teléfono el módulo se abre bajo su fila y se edita igual', async ({ stage }) => {
+  test('desde el teléfono el módulo se abre bajo su fila y se cambia igual', async ({ stage }) => {
     const { company, api } = await aCompany(stage);
     const name = unique('Ronda');
     const role = await api.post<Role>(`/tenants/${company.id}/roles`, { name, permissions: ['properties.read'] });
@@ -150,11 +275,11 @@ test.describe('Configuración: roles y permisos', () => {
 
     await admin.attemptsTo(
       Visit.settings(`?tab=roles&rol=${role.key}`),
-      Click.on(Button('Editar rol')),
+      Ensure.that(Button('Nuevo rol'), isVisible()),
       Click.on(ModuleOfTheRole('Mantenimiento')),
       Click.on(PermissionLabel('Reportar incidencias')),
       Ensure.that(ModuleOfTheRole('Mantenimiento'), containsText('1 de 5')),
-      Click.on(Button('Guardar')),
+      Click.on(Button('Guardar cambios')),
       Ensure.that(Toast, containsText(`Guardamos ${name}.`)),
       Ensure.eventually(TheRole(company.id, name), (it) =>
         it.toMatchObject({ permissions: expect.arrayContaining(['properties.read', 'maintenance.report']) }),

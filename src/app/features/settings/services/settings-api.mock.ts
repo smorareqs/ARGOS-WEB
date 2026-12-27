@@ -25,7 +25,15 @@ export class MockSettingsApi extends SettingsApi {
   }
   private roleTable(): MockTable<RoleDef> {
     const t = this.tenant;
-    return new MockTable<RoleDef>(`roles_v3_${t}`, () => seedRoles(t));
+    return new MockTable<RoleDef>(`roles_v4_${t}`, () => seedRoles(t));
+  }
+  private peopleTable(): MockTable<RolePerson> {
+    const t = this.tenant;
+    return new MockTable<RolePerson>(`role_people_v1_${t}`, () => opsPeople(t).map((p) => ({ id: p.id, user_id: p.id, full_name: p.name, role_key: p.role })));
+  }
+  /** Las personas de cada rol salen de la lista, para que cuadren al cambiarlas. */
+  private withMembers(r: RoleDef): RoleDef {
+    return { ...r, members: this.peopleTable().all().filter((p) => p.role_key === r.key).length };
   }
 
   async company(): Promise<CompanySettings> {
@@ -67,12 +75,12 @@ export class MockSettingsApi extends SettingsApi {
 
   async roles(): Promise<readonly RoleDef[]> {
     await latency(350, 600);
-    return this.roleTable().all();
+    return this.roleTable().all().map((r) => this.withMembers(r));
   }
 
   async people(): Promise<readonly RolePerson[]> {
     await latency(200, 400);
-    return opsPeople(this.tenant).map((p) => ({ id: p.id, full_name: p.name, role_key: p.role }));
+    return this.peopleTable().all();
   }
 
   async createRole(draft: RoleDraft): Promise<RoleDef> {
@@ -87,6 +95,7 @@ export class MockSettingsApi extends SettingsApi {
       name,
       description: draft.description ?? null,
       is_system: false,
+      customized: false,
       scoped: draft.scoped ?? false,
       members: 0,
       permissions: [...draft.permissions],
@@ -99,25 +108,47 @@ export class MockSettingsApi extends SettingsApi {
     await latency(450, 750);
     const role = this.roleTable().all().find((r) => r.id === id);
     if (!role) throw new ApiError(404, 'El rol ya no existe.');
-    if (role.is_system) throw new ApiError(422, 'Los roles del sistema no se editan. Duplícalo para crear uno personalizado.');
+    if (role.key === 'admin') throw new ApiError(422, 'Administrador siempre puede todo, para que la empresa no se quede sin quien la maneje.');
     const next: RoleDef = {
       ...role,
       name: changes.name?.trim() ?? role.name,
       description: changes.description === undefined ? role.description : changes.description,
       permissions: changes.permissions ? [...changes.permissions] : role.permissions,
       scoped: changes.scoped ?? role.scoped,
+      customized: role.is_system,
     };
     this.roleTable().update((rows) => rows.map((r) => (r.id === id ? next : r)));
-    return next;
+    return this.withMembers(next);
+  }
+
+  async resetRole(id: string): Promise<RoleDef> {
+    await latency(450, 750);
+    const original = seedRoles(this.tenant).find((r) => r.id === id && r.is_system);
+    if (!original) throw new ApiError(422, 'Este rol lo creó tu empresa: no tiene una versión original a la cual volver.');
+    this.roleTable().update((rows) => rows.map((r) => (r.id === id ? original : r)));
+    return this.withMembers(original);
   }
 
   async deleteRole(id: string): Promise<void> {
     await latency(350, 600);
     const role = this.roleTable().all().find((r) => r.id === id);
-    if (role?.members) throw new ApiError(422, 'El rol tiene colaboradores. Cámbialos de rol antes de borrarlo.');
+    if (role?.is_system) throw new ApiError(422, 'Los roles que trae ARGOS no se borran. Si no lo usas, déjalo sin personas.');
+    if (role && this.withMembers(role).members) throw new ApiError(422, 'El rol tiene colaboradores. Cámbialos de rol antes de borrarlo.');
     this.roleTable().update((rows) => rows.filter((r) => r.id !== id));
   }
 
+  async giveRole(memberId: string, roleKey: string): Promise<RolePerson> {
+    await latency(350, 600);
+    const people = this.peopleTable().all();
+    const person = people.find((p) => p.id === memberId);
+    if (!person) throw new ApiError(404, 'Ese colaborador ya no está en la empresa.');
+    if (person.role_key === 'admin' && people.filter((p) => p.role_key === 'admin').length === 1) {
+      throw new ApiError(422, 'Debe quedar al menos un administrador activo.');
+    }
+    const next = { ...person, role_key: roleKey };
+    this.peopleTable().update((rows) => rows.map((p) => (p.id === memberId ? next : p)));
+    return next;
+  }
 }
 
 function seedCompany(tenant: string, name: string, features?: Readonly<Record<string, boolean>>): CompanySettings {
@@ -148,7 +179,6 @@ function seedCompany(tenant: string, name: string, features?: Readonly<Record<st
 }
 
 function seedRoles(tenant: string): RoleDef[] {
-  const people = opsPeople(tenant);
   const keys: RoleKey[] = ['admin', 'supervisor', 'housekeeper', 'maintenance_lead', 'cleaner', 'maintenance', 'security', 'owner'];
   return [
     ...keys.map((k) => ({
@@ -157,8 +187,9 @@ function seedRoles(tenant: string): RoleDef[] {
       name: ROLE_NAMES[k],
       description: null,
       is_system: true,
+      customized: false,
       scoped: k === 'cleaner' || k === 'maintenance' || k === 'owner',
-      members: people.filter((p) => p.role === k).length,
+      members: 0,
       permissions: ROLE_PERMISSIONS[k],
     })),
     {
@@ -167,6 +198,7 @@ function seedRoles(tenant: string): RoleDef[] {
       name: 'Recepción',
       description: 'Turno de recepción en el lobby',
       is_system: false,
+      customized: false,
       scoped: false,
       members: 0,
       permissions: ['properties.read', 'reservations.read', 'reservations.checkin', 'guests.read', 'parking.read', 'shared_areas.read', 'shared_areas.book', 'chat.guest'],
