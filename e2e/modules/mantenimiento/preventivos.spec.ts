@@ -53,6 +53,7 @@ test.describe('Mantenimiento · preventivos y cronograma', () => {
       Click.on(Button('Programar').inside(ScheduleDrawer)),
       Ensure.that(Toast.withText(`#${ticket.number} quedó para el`), isVisible()),
       Ensure.eventually(TheTicket(ticket.title), (it) => it.toMatchObject({ scheduled_for: day, assigned_to: diego.user_id })),
+      Ensure.that(ScheduleDrawer, isGone()),
       Reload.thePage(),
       Ensure.that(Item(ticket.title).inside(ScheduleTray), isGone()),
       // Una incidencia con día se saca del cronograma arrastrándola a la bandeja.

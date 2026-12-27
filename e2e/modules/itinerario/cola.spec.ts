@@ -8,8 +8,9 @@ test.describe('Itinerario · cola de hoy en orden de salida', () => {
   test('cada habitación entra a la cola cuando sale su huésped, en ese orden', async ({ stage }) => {
     const home = await aHome(stage);
     const second = await aSecondProperty(stage, home);
-    await aStayLeavingToday(stage, home, 'Primero Pérez', '11:00');
-    await aStayLeavingToday(stage, second, 'Segundo Sosa', '12:00');
+    // De noche: al pasar la hora de salida ARGOS la marca solo, y a esta hora aún no llega.
+    await aStayLeavingToday(stage, home, 'Primero Pérez', '23:00');
+    await aStayLeavingToday(stage, second, 'Segundo Sosa', '23:30');
     const admin = await stage.signedIn(home.company.admin);
     await stage.apiOf(home.company.admin).post('/tasks/generate-from-reservations', { from: dayFromToday(0), to: dayFromToday(0) });
     await admin.attemptsTo(
