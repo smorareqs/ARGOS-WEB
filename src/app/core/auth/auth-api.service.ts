@@ -47,6 +47,8 @@ export abstract class AuthApi {
   abstract startSignup(body: SignupRequest): Promise<SignupStarted>;
   /** Con el código correcto crea la cuenta y la empresa, y abre la sesión. */
   abstract verifySignup(id: string, body: SignupVerification): Promise<SessionResponse>;
+  /** Otra empresa de la misma persona, que queda como administradora (`POST /tenants`). */
+  abstract addCompany(name: string): Promise<{ readonly id: string; readonly name: string }>;
 }
 
 /** Implementación HTTP contra `/api/v1/auth/*`. */
@@ -134,6 +136,10 @@ export class HttpAuthApi extends AuthApi {
 
   verifySignup(id: string, body: SignupVerification): Promise<SessionResponse> {
     return this.call(this.http.post<SessionResponse>(`${this.root}/public/signups/${id}/verify`, body));
+  }
+
+  addCompany(name: string): Promise<{ readonly id: string; readonly name: string }> {
+    return this.call(this.http.post<{ id: string; name: string }>(`${this.root}/tenants`, { name }));
   }
 
   private async call<T>(req: Observable<T>): Promise<T> {

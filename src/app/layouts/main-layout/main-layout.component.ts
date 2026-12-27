@@ -20,6 +20,7 @@ import { PLATFORM_NAME, SessionStore, SessionUser } from '../../core/store/sessi
 import { BrandService } from '../../core/brand/brand.service';
 import { ToastService } from '../../core/services/toast.service';
 import { buildNav } from './navigation';
+import { AddCompanyComponent } from './add-company.component';
 import { GlobalSearchComponent } from './global-search.component';
 import { BillingBannerComponent } from '../../shared/molecules/billing-banner/billing-banner.component';
 import { tr } from '../../core/i18n/i18n';
@@ -45,7 +46,7 @@ const NO_USER: SessionUser = { id: '', nombre: '', email: '', iniciales: '', rol
 @Component({
   selector: 'app-main-layout',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterOutlet, SidebarComponent, TopbarComponent, GlobalSearchComponent, NotificationTrayComponent, BillingBannerComponent],
+  imports: [RouterOutlet, SidebarComponent, TopbarComponent, GlobalSearchComponent, NotificationTrayComponent, BillingBannerComponent, AddCompanyComponent],
   template: `
     <a href="#contenido" class="skip">{{ tr('Saltar al contenido') }}</a>
     <div class="min-h-dvh bg-background font-sans">
@@ -54,15 +55,18 @@ const NO_USER: SessionUser = { id: '', nombre: '', email: '', iniciales: '', rol
         [scrolled]="scrolled()"
         [user]="topbarUser()"
         [tenantName]="tenantName()"
+        [tenantId]="tenantId()"
         [brand]="brand()"
         [tenants]="tenants()"
         [hasAlerts]="!platformMode() && notifications.hasUnread()"
         [platformAdmin]="platformAdmin()"
         [platformMode]="platformMode()"
+        [canAddCompany]="canAddCompany()"
         [menuOpen]="navOpen()"
         (menu)="toggleNav($event)"
         (menuHover)="hoverNav($event)"
         (switchTenant)="switchTenant($event)"
+        (addCompany)="addingCompany.set(true)"
         (signOut)="signOut()"
         (notifications)="toggleTray()"
         (profile)="router.navigateByUrl('/perfil')"
@@ -84,6 +88,7 @@ const NO_USER: SessionUser = { id: '', nombre: '', email: '', iniciales: '', rol
         (navigate)="closeNav()"
       />
       <app-notification-tray [(open)]="trayOpen" />
+      @defer (when addingCompany()) { <app-add-company [(open)]="addingCompany" /> }
       <main id="contenido" tabindex="-1" class="page w-full pb-20 outline-none">
         <app-billing-banner />
         @for (view of [outletView()]; track view.key) {
@@ -143,6 +148,10 @@ export class MainLayoutComponent {
   });
   protected readonly platformMode = this.session.isPlatform;
   protected readonly platformAdmin = this.session.isPlatformAdmin;
+  protected readonly tenantId = computed(() => this.session.tenant()?.id ?? null);
+  /** Quien administra una empresa puede tener varias, cada una con sus datos. */
+  protected readonly canAddCompany = computed(() => !this.session.isPlatform() && this.session.can(['tenant.settings', 'tenant.billing']));
+  protected readonly addingCompany = signal(false);
   protected readonly tenantName = computed(() => this.session.tenant()?.name ?? PLATFORM_NAME);
   /** Con logo propio, la barra lleva la marca de la empresa y firma ARGOS. */
   protected readonly brand = computed(() => {
