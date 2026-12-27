@@ -1,0 +1,213 @@
+--- a/lib/core/utils/photo_image.dart
++++ b/lib/core/utils/photo_image.dart
+@@ -5,4 +5,4 @@
+ /// Imagen de una foto ya subida: una ruta del teléfono (modo demo, donde la
+ /// foto se guarda localmente) o una URL firmada del servidor.
+ ImageProvider uploadedPhoto(String url) =>
+-    url.startsWith('/') || url.startsWith('file:') ? FileImage(File(url.replaceFirst('file://', ''))) : NetworkImage(url);
++    url.startsWith('/') || url.startsWith('C:') || url.startsWith('file:') ? FileImage(File(url.replaceFirst('file://', ''))) : NetworkImage(url);
+--- a/lib/features/hospitality/data/mock/hospitality_mock_routes.dart
++++ b/lib/features/hospitality/data/mock/hospitality_mock_routes.dart
+@@ -200,13 +200,13 @@
+     tomas.txs.add(_tx('received', 150, 'cash', null, 'Sofía Méndez', tomas.checkIn.add(const Duration(hours: 15))));
+ 
+     final lucia = _Stay(
+-      id: 'res-lucia', code: 'ARG-4M8T2W', property: 0, building: 'Casa Laurel', channel: _direct,
++      id: 'res-lucia', code: 'ARG-4M8T2W', property: 0, building: 'Casa del Arco', channel: _direct,
+       status: 'confirmed', checkIn: _day(0), checkOut: _day(3), inTime: '15:00', outTime: '11:00',
+-      adults: 2, deposit: 200, depositStatus: 'pending', total: 780, notes: 'Llegan en vuelo de la tarde; piden cuna.',
++      adults: 2, deposit: 200, depositStatus: 'received', total: 780, notes: 'Llegan en vuelo de la tarde; piden cuna.',
+     );
+     stay(lucia, [
+-      (g('g-lucia', 'Lucía Hernández', email: 'lucia.hdz@correo.sv', doc: 'X4829103', type: 'passport', nat: 'MX', photos: false), true),
+-      (g('g-diego', 'Diego Hernández'), false),
++      (g('g-lucia', 'Lucía Morales', email: 'lucia.morales@correo.com', doc: 'X4829103', type: 'passport', nat: 'MX'), true),
++      (g('g-diego', 'Diego Morales', email: 'diego.morales@correo.com', doc: 'X4829104', type: 'passport', nat: 'MX'), false),
+     ]);
+ 
+     final marco = _Stay(
+@@ -367,7 +367,7 @@
+     final b = req.json;
+     _Stay? stay;
+     if (b['token'] != null) {
+-      if (b['token'] == 'demo-huesped') stay = _stays['res-tomas'];
++      if (b['token'] == 'demo-huesped') stay = _stays['res-lucia'];
+       if (stay == null) return MockResponse.problem(401, 'Este enlace ya no sirve. Entra con el código de tu reserva.');
+     } else {
+       final code = _norm(b['code']);
+@@ -405,7 +405,7 @@
+     final mine = _bookings.where((b) => b['reservation_id'] == s.id && !_past(b)).length;
+     return MockResponse.json({
+       'code': s.code, 'status': s.status, 'property_code': _code(s), 'property_name': _name(s),
+-      'property_address': garrent ? 'Avenida Reforma 12-40, Zona 9' : 'Torre Olivo, piso 3, Santa Ana',
++      'property_address': garrent ? 'Avenida Reforma 12-40, Zona 9' : '5a Avenida Norte 28, Antigua Guatemala',
+       'building': s.building, 'lat': garrent ? 14.6037 : 9.9326, 'lng': garrent ? -90.5131 : -84.1825,
+       'check_in_date': dayKey(s.checkIn), 'check_out_date': dayKey(s.checkOut), 'check_in_time': s.inTime,
+       'check_out_time': s.outTime, 'nights': s.checkOut.difference(s.checkIn).inDays, 'adults': s.adults,
+@@ -413,8 +413,8 @@
+       'instructions': garrent
+           ? 'Hola, Ana. Al llegar, anúnciate en la garita con el código ${s.code}. La llave está en la caja '
+               'de seguridad junto a la puerta; el código es 4821. El Wi-Fi es "Garrent-H03" y la clave "bienvenidos".'
+-          : 'Hola, Tomás. Tu apartamento es el 3B de la Torre Olivo. En recepción te entregan la tarjeta del '
+-              'ascensor. Wi-Fi: "Olivo-3B", clave "olivo2026". El parqueo está en el sótano 1.',
++          : 'Hola, Lucía. La casa está lista desde las 14:05. La llave está en la caja junto a la puerta y '
++              'las toallas extra en el baño. La cuna quedó armada en tu habitación.',
+       'contact_name': garrent ? 'Recepción Garrent' : 'Recepción Costa Limpia',
+       'contact_phone': garrent ? '+502 2333 4455' : '+506 2222 1010',
+       'contact_email': garrent ? 'reservas@garrent.gt' : 'hola@costalimpia.cr',
+--- a/lib/features/tasks/data/mock/tasks_mock_routes.dart
++++ b/lib/features/tasks/data/mock/tasks_mock_routes.dart
+@@ -33,13 +33,16 @@
+ }
+ 
+ const _properties = [
+-  ('LAU-01', 'Casa Laurel', 'Calle de los Laureles 14, Escazú', 9.9187, -84.1398),
+-  ('OLI-3B', 'Apartamento Olivo 3B', 'Torre Olivo, piso 3, Santa Ana', 9.9326, -84.1825),
+-  ('CED-12', 'Villa Cedro', 'Residencial Los Cedros 12, Ciudad Colón', 9.9130, -84.2402),
+-  ('PIN-07', 'Loft Pino', 'Avenida 9, Barrio Escalante, San José', 9.9351, -84.0627),
+-  ('ROB-02', 'Casa Roble', 'Lomas de Ayarco 2, Curridabat', 9.9050, -84.0170),
+-  ('ALM-05', 'Cabaña Almendro', 'Camino a Tabarcia km 3, Mora', 9.8397, -84.2470),
++  ('ANT-02', 'Casa del Arco', '5a Avenida Norte 28, Antigua', 14.5586, -90.7335),
++  ('ANT-05', 'Casa Jacaranda', '4a Calle Oriente 11, Antigua', 14.5569, -90.7301),
++  ('ANT-07', 'Loft Santa Clara', '2a Avenida Sur 30, Antigua', 14.5541, -90.7288),
++  ('ANT-09', 'Casa de la Fuente', '7a Calle Poniente 4, Antigua', 14.5530, -90.7350),
++  ('ANT-11', 'Casa Tanque', '1a Avenida Sur 8, Antigua', 14.5550, -90.7270),
++  ('ANT-14', 'Patio San José', 'Calle del Desengaño 21, Antigua', 14.5600, -90.7380),
+ ];
++
++/// Puntos ya marcados de la limpieza en curso.
++int shotDone = 0;
+ 
+ const _windows = [
+   ('07:30', '09:30'),
+@@ -63,12 +66,12 @@
+   ('Habitación principal', 'Tender la cama', true, false),
+   ('Habitación principal', 'Aspirar y trapear el piso', false, false),
+   ('Habitación principal', 'Limpiar mesas de noche y lámparas', false, false),
+-  ('Baño', 'Desinfectar inodoro y lavamanos', false, true),
++  ('Baño', 'Desinfectar inodoro y lavamanos', false, false),
+   ('Baño', 'Limpiar ducha y mampara', false, false),
+   ('Baño', 'Reponer toallas', true, false),
+   ('Baño', 'Reponer papel, jabón y shampoo', false, false),
+   ('Cocina', 'Lavar y guardar la vajilla', false, false),
+-  ('Cocina', 'Limpiar estufa y refrigerador por dentro', false, true),
++  ('Cocina', 'Limpiar estufa y refrigerador por dentro', false, false),
+   ('Cocina', 'Reponer café y bolsas de basura', false, false),
+   ('Sala', 'Ordenar cojines y mantas', false, false),
+   ('Sala', 'Limpiar vidrios y espejos', false, false),
+@@ -601,6 +604,19 @@
+   required String userId,
+   String? assigneeName,
+ }) {
++  if (userId == 'u-ana' && date.day == today.day) {
++    final d = DateTime(date.year, date.month, date.day);
++    Map<String, dynamic> mk(int i, int prop, (String, String) w, String type, String status, String? notes) => _task(
++      id: 'task-u-ana-${TasksRemoteDataSource.isoDate(d)}-$i', number: 410 + i, iso: TasksRemoteDataSource.isoDate(d), day: d,
++      index: i, property: _properties[prop], window: w, relation: 0, yesterday: false, type: type, notes: notes,
++      userId: userId, assigneeName: 'Ana López', forced: status);
++    return [
++      mk(0, 2, ('08:30', '10:30'), 'touch_up', 'done', null),
++      mk(1, 0, ('11:00', '14:30'), 'checkout_cleaning', shotScene == 0 ? 'pending' : shotScene >= 4 ? 'done' : 'in_progress',
++          'Llega Lucía a las 15:00. Dejar toallas extra y la terraza lista.'),
++      mk(2, 1, ('15:00', '16:00'), 'inspection', 'pending', null),
++    ];
++  }
+   final day = DateTime(date.year, date.month, date.day);
+   final ref = DateTime(today.year, today.month, today.day);
+   if (day.weekday == DateTime.sunday) return [];
+@@ -647,10 +663,11 @@
+   required String? notes,
+   required String userId,
+   required String assigneeName,
++  String? forced,
+ }) {
+   // Hoy: la 1.ª terminada, la 2.ª en progreso, la 3.ª retrasada, el resto
+   // pendientes. Ayer, terminadas sin validar; antes, validadas.
+-  final status = relation < 0
++  final status = forced ?? (relation < 0
+       ? (yesterday ? 'done' : 'validated')
+       : relation > 0
+       ? 'pending'
+@@ -658,8 +675,8 @@
+           0 => 'done',
+           1 => 'in_progress',
+           _ => 'pending',
+-        };
+-  final late = relation == 0 && index == 2;
++        });
++  final late = forced == null && relation == 0 && index == 2;
+   DateTime at(String hhmm, int minutes) => DateTime(
+     day.year,
+     day.month,
+@@ -682,7 +699,7 @@
+         // Lo ya terminado no exige fotos (no hay en memoria).
+         'requires_photo': photo && finished == null,
+         'requires_before_after': pair && finished == null,
+-        'is_done': finished != null || (status == 'in_progress' && pos.isEven && !photo && !pair),
++        'is_done': finished != null || (forced != null ? status == 'in_progress' && pos < shotDone : (status == 'in_progress' && pos.isEven && !photo && !pair)),
+         'done_at': null,
+         'notes': null,
+       },
+--- a/lib/features/tickets/data/mock/tickets_mock_routes.dart
++++ b/lib/features/tickets/data/mock/tickets_mock_routes.dart
+@@ -23,6 +23,7 @@
+   // (propiedad, id, nombre, categoría, ubicación)
+   (0, 'as-lau-lav', 'Lavamanos del baño principal', 'plumbing', 'Baño principal'),
+   (0, 'as-lau-cal', 'Calentador de agua', 'water', 'Cuarto de pilas'),
++  (0, 'as-lau-ac', 'Aire acondicionado', 'hvac', 'Habitación principal'),
+   (1, 'as-oli-ac', 'Aire acondicionado de la sala', 'hvac', 'Sala'),
+   (1, 'as-oli-ref', 'Refrigeradora', 'appliance', 'Cocina'),
+   (2, 'as-ced-luz', 'Iluminación del pasillo', 'electrical', 'Pasillo'),
+@@ -35,8 +36,8 @@
+     final p = mockPropertyOptions;
+     _add('tk-41', 41, 0, 'as-lau-lav', 'Fuga en el lavamanos', 'Gotea debajo del mueble; puse un balde.', 'high',
+         'assigned', 'u-ana', 'Ana López', 'u-luis', 'Luis Pérez', const Duration(hours: 26), photos: 2);
+-    _add('tk-42', 42, 1, 'as-oli-ac', 'Aire acondicionado no enfría', 'Enciende pero sale aire caliente. Huéspedes llegan hoy.',
+-        'critical', 'in_progress', 'u-sofia', 'Sofía Méndez', 'u-luis', 'Luis Pérez', const Duration(hours: 7), photos: 1);
++    _add('tk-42', 42, 0, 'as-lau-ac', 'El aire no enfría', 'Enciende, pero sale aire tibio. La huésped llega a las 15:00.',
++        'high', 'in_progress', 'u-ana', 'Ana López', 'u-luis', 'Luis Pérez', const Duration(minutes: 22), photos: 1);
+     _add('tk-38', 38, 2, 'as-ced-luz', 'Cambiar foco del pasillo', 'El foco del pasillo parpadea.', 'low', 'resolved',
+         'u-ana', 'Ana López', 'u-luis', 'Luis Pérez', const Duration(days: 2),
+         resolution: 'Cambié el foco por uno LED de 9 W.', cost: 35);
+@@ -74,9 +75,9 @@
+     final events = <Map<String, dynamic>>[
+       _event('created', reporterId, reporterName, created, {}),
+       if (assigneeName != null)
+-        _event('assigned', 'u-sofia', 'Sofía Méndez', created.add(const Duration(minutes: 20)), {'assignee_name': assigneeName}),
++        _event('assigned', 'u-sofia', 'Sofía Méndez', created.add(const Duration(minutes: 3)), {'assignee_name': assigneeName}),
+       if (status == 'in_progress' || status == 'resolved')
+-        _event('started', assigneeId, assigneeName, created.add(const Duration(hours: 1)), {}),
++        _event('started', assigneeId, assigneeName, created.add(const Duration(minutes: 14)), {}),
+       if (status == 'resolved')
+         _event('resolved', assigneeId, assigneeName, created.add(const Duration(hours: 3)), {'resolution': resolution}),
+     ];
+@@ -117,7 +118,7 @@
+           {
+             'file_id': '$id-ph-$i',
+             'stage': 'report',
+-            'url': 'https://picsum.photos/seed/$id-$i/800/600',
++            'url': '__FOTOS__/aire.jpg',
+             'created_at': created.toIso8601String(),
+           },
+       ],
+--- a/lib/features/uploads/data/mock/files_mock_routes.dart
++++ b/lib/features/uploads/data/mock/files_mock_routes.dart
+@@ -79,7 +79,7 @@
+     })
+     ..on('GET', '/files/{id}/url', (req) {
+       final id = req.pathParams['id']!;
+-      if (!ready.contains(id)) return MockResponse.problem(404, 'Archivo no encontrado.');
++      if (!ready.contains(id) && !mockFileLocalPaths.containsKey(id)) return MockResponse.problem(404, 'Archivo no encontrado.');
+       return MockResponse.json({'url': mockFileLocalPaths[id] ?? 'https://picsum.photos/seed/$id/800/600'});
+     })
+     ..on('POST', '/files/{id}/confirm', (req) {
+--- a/packages/design_system/lib/molecules/section_header.dart
++++ b/packages/design_system/lib/molecules/section_header.dart
+@@ -21,6 +21,7 @@
+       crossAxisAlignment: CrossAxisAlignment.center,
+       children: [
+         Flexible(
++          flex: 100,
+           child: Text(
+             text.toUpperCase(),
+             maxLines: 1,

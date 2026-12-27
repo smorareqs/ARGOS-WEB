@@ -1,0 +1,31 @@
+/* Landing · retícula y escala de texto que comparten sus secciones. Crecen con
+   la pantalla: a 2500 px la página sigue llenando el ancho, no se queda en una
+   columna al centro. */
+@layer components {
+  .land-wrap {
+    width: min(1760px, 100% - 2 * clamp(20px, 5vw, 128px));
+    margin-inline: auto;
+  }
+  .land-h2 {
+    font-family: var(--font-display);
+    font-size: clamp(34px, 3.9vw, 84px);
+    font-weight: 600;
+    line-height: 1.04;
+    letter-spacing: -0.036em;
+    text-wrap: balance;
+  }
+  .land-h3 {
+    font-family: var(--font-display);
+    font-size: clamp(22px, 1.75vw, 36px);
+    font-weight: 600;
+    line-height: 1.16;
+    letter-spacing: -0.022em;
+    text-wrap: balance;
+  }
+  .land-text {
+    font-size: clamp(16.5px, 1.25vw, 24px);
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+  .land-pad { padding-block: clamp(88px, 9vw, 200px); }
+}

@@ -39,4 +39,11 @@ export class ReadTheMail extends Ability {
     await expect.poll(find, { message: `correo para ${email} con enlace a ${path}`, timeout: 20_000 }).not.toBeNull();
     return find()!;
   }
+
+  /** Espera el código de 6 dígitos del último correo de registro. */
+  async codeFor(email: string): Promise<string> {
+    const find = () => this.sentTo(email).map((m) => />(\d{6})</.exec(m.html)?.[1]).filter((c) => !!c).at(-1) ?? null;
+    await expect.poll(find, { message: `código para ${email}`, timeout: 20_000 }).not.toBeNull();
+    return find()!;
+  }
 }

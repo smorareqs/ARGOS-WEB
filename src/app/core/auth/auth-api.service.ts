@@ -13,6 +13,9 @@ import {
   SelectTenantRequest,
   SessionInfo,
   SessionResponse,
+  SignupRequest,
+  SignupStarted,
+  SignupVerification,
   TotpSetup,
 } from './auth.models';
 
@@ -40,13 +43,18 @@ export abstract class AuthApi {
   abstract totpDisable(password: string, code: string): Promise<void>;
   abstract previewInvitation(token: string): Promise<InvitationPreview>;
   abstract acceptInvitation(body: AcceptInvitationRequest): Promise<SessionResponse>;
+  /** Manda el código al correo; la cuenta aún no existe. */
+  abstract startSignup(body: SignupRequest): Promise<SignupStarted>;
+  /** Con el código correcto crea la cuenta y la empresa, y abre la sesión. */
+  abstract verifySignup(id: string, body: SignupVerification): Promise<SessionResponse>;
 }
 
 /** Implementación HTTP contra `/api/v1/auth/*`. */
 @Injectable()
 export class HttpAuthApi extends AuthApi {
   private readonly http = inject(HttpClient);
-  private readonly base = `${inject(API_BASE_URL)}/api/v1/auth`;
+  private readonly root = `${inject(API_BASE_URL)}/api/v1`;
+  private readonly base = `${this.root}/auth`;
 
   login(body: LoginRequest): Promise<SessionResponse> {
     return this.call(this.http.post<SessionResponse>(`${this.base}/login`, body));
@@ -118,6 +126,14 @@ export class HttpAuthApi extends AuthApi {
 
   acceptInvitation(body: AcceptInvitationRequest): Promise<SessionResponse> {
     return this.call(this.http.post<SessionResponse>(`${this.base}/invitations/accept`, body));
+  }
+
+  startSignup(body: SignupRequest): Promise<SignupStarted> {
+    return this.call(this.http.post<SignupStarted>(`${this.root}/public/signups`, body));
+  }
+
+  verifySignup(id: string, body: SignupVerification): Promise<SessionResponse> {
+    return this.call(this.http.post<SessionResponse>(`${this.root}/public/signups/${id}/verify`, body));
   }
 
   private async call<T>(req: Observable<T>): Promise<T> {

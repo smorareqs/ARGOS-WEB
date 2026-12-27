@@ -13,6 +13,8 @@ tomadas: no se vuelven a proponer alternativas salvo que lo pida.
 | 4 (22-11-2026) | Sidebar fijo que se come ancho de pantalla. | Navegación como panel flotante que sale del botón de menú de la topbar; el contenido usa siempre el 100 % del ancho. |
 | 9 (07-12-2026) | Inicio de la primera vuelta del rediseño: "demasiado texto", "no se ve tan suave" y los íconos "demasiado AI slop" (los `app-dim-icon` 3D con brillo, seis tarjetas iguales con borde, código y estado en cada ficha, notas bajo cada número). | Segunda vuelta: cifras sueltas con dibujos a tinta, postales de edificio con unidades teñidas, filas suaves, actividad con caras y equipo como fila de caras. Luego dijo "le falta jerarquía a la información" (todas las secciones pesaban igual). Tercera vuelta: tres niveles, con el resumen del día y Pendiente arriba, las propiedades después y una columna lateral más chica para el contexto. Falta su veredicto. |
 | 10 (22-12-2026) | Configuración: "no me gusta" (formularios siempre abiertos en tarjetas iguales y matriz de permisos). También los precios de ejemplo de los planes: "no hemos definido nada de eso". | La pestaña de suscripción "está bien": se quedó igual, con el precio en "—". Configuración se rehízo: datos que se leen y se editan por fila, un bloque que manda por pestaña y roles en frases. Falta su veredicto. |
+| 11 (26-12-2026) | La portada de la landing con bloque teal, curva y tarjeta ("esta sección no me gusta nada"); en su pantalla de 2504 px se veía como una caja flotando. "Solicitar demo" como botón principal. | "Me gusta todo menos esto": cabecera flotante, fotos de Estados Unidos, Canadá y Guatemala, tarjeta central invertida en precios y tarjetas por persona. Portada nueva: titular al centro, un botón y la captura de Reservas sobre foto de borde a borde. "Crear cuenta" con 15 días de prueba. |
+| 12 (26-12-2026) | Nada en concreto: "lúcete más en la landing, sé que puede quedar mucho mejor". | Todos los botones principales en el naranja de "Nueva reserva". Banderas en los idiomas. Landing rehecha como una historia (las cuatro horas entre una salida y la siguiente llegada), con pantallas reales de la app y la greca del símbolo como línea de tiempo. Falta su veredicto. |
 | 8 (04-12-2026, demo con el cliente) | La barra de secciones con íconos bajo la topbar (ronda 6): "no quiero los íconos arriba, para eso es el sidebar". El cliente y Persona A coincidieron. | Íconos del menú dibujados a tinta (`app-ink-icon`), con trazo de pluma y mancha de color corrida. La activa lleva un trazo de marcador. Hecho el 2026-12-06; falta verlo con el cliente. |
 
 Las rondas 5 a 7 (íconos con volumen, mapa 3D, listas visuales) quedaron como propuestas sin veredicto
@@ -30,11 +32,12 @@ explícito; están en `docs/DISENO.md`.
 4. **Contraste suficiente en la estructura**: barras, cabeceras y bordes deben separarse del
    fondo. Crema sobre crema o gris claro sobre blanco "no se mira". Cabeceras blancas con filete
    `0 1px 0 rgba(0,56,65,.1)`; enlaces de navegación en teal oscuro a 14 px.
-5. **El fondo nunca es blanco plano en páginas grandes**: crema `#f6f2ea` / blanco / bloque teal,
-   y textura sutil (curvas de nivel al 7–11 %) donde haya espacio. En el panel el fondo es
+5. **El fondo nunca es blanco plano en páginas grandes**: en la landing, fotos y bloques de color a todo
+   el ancho (teal, el color de la empresa, terracota) entre las secciones blancas. En el panel el fondo es
    `--color-background` y las tarjetas blancas.
 6. **Botones casi rectos**: 8 px (`--radius-field`); tarjetas 12 px; fotos 14 px. Nada de píldoras
-   salvo chips/filtros pequeños y avatares.
+   salvo chips/filtros pequeños y avatares. El principal siempre es el naranja de "Nueva reserva"
+   (`app-button` o, si es un enlace, `.cta`), también en la landing (ronda 12).
 7. **Una sola sans** (Plus Jakarta Sans) para títulos y texto. EB Garamond solo en el wordmark.
 8. **Fotos reales** de propiedades, Antigua y Atitlán, y personas trabajando; nunca ilustraciones
    genéricas de "personas felices".
@@ -45,6 +48,11 @@ explícito; están en `docs/DISENO.md`.
     movimiento".
 11. **La navegación flota y es una sola**: el menú sale de la topbar y no ocupa columna. No hay
     nada fijo a los lados del contenido ni barras de íconos de secciones arriba.
+12. **Todo lo público se revisa también a 2504 px**, el ancho de la pantalla del usuario. El contenido y el texto
+    crecen con la pantalla (`.land-*`); una caja de 1400 px ahí se ve flotando (ronda 11).
+13. **Los idiomas llevan bandera** junto al nombre: Guatemala, Estados Unidos y Canadá (`app-flag`).
+14. **Garrent es cliente de verdad**: no sale en la landing con datos de ejemplo. Para mostrar varias empresas están
+    las inventadas de `features/landing/data/companies.ts`.
 
 ## Lo que se lee "hecho con IA" (evitar)
 

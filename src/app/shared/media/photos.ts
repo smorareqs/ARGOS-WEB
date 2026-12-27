@@ -75,6 +75,14 @@ export const PHOTOS = {
     'CC BY 2.0',
     '50% 45%',
   ),
+  antiguaView: commons(
+    '1/17/Cerro_de_la_Cruz%2C_Antigua_Guatemala_04.jpg',
+    'Antigua desde el Cerro de la Cruz',
+    tr('Antigua Guatemala desde el Cerro de la Cruz, con el Volcán de Agua al fondo'),
+    'Simon Burchell',
+    'CC BY-SA 4.0',
+    '50% 30%',
+  ),
   atitlan: commons(
     '6/6a/1_lake_atitlan_panorama_2009.jpg',
     'Lago de Atitlán',
@@ -82,6 +90,48 @@ export const PHOTOS = {
     'chensiyuan',
     'CC BY-SA 4.0',
     '50% 55%',
+  ),
+
+  /* Lugares de Estados Unidos y Canadá */
+  miamiBeach: commons(
+    'e/ed/Miami_Beach_-_Ocean_Drive_%282023%29.jpg',
+    'Ocean Drive, Miami Beach',
+    tr('Edificios blancos y palmeras de Ocean Drive, en Miami Beach'),
+    'P. Hughes',
+    'CC BY 4.0',
+    '78% 50%',
+  ),
+  laJolla: commons(
+    '2/24/La_Jolla_coast_%2870324%29.jpg',
+    'Costa de La Jolla, San Diego',
+    tr('Costa de La Jolla, en San Diego, con el mar en calma'),
+    'Rhododendrites',
+    'CC BY-SA 4.0',
+    '70% 40%',
+  ),
+  tremblant: commons(
+    '1/10/MtTremblant_Village_Dusk.JPG',
+    'Mont-Tremblant al anochecer',
+    tr('Calle nevada del pueblo de Mont-Tremblant al anochecer'),
+    'Jpatokal',
+    'CC BY-SA 4.0',
+    '60% 50%',
+  ),
+  quebec: commons(
+    '7/7e/Petit_Champlain._Quebec_city_Historic_downtown_3.jpg',
+    'Petit-Champlain, Quebec',
+    tr('Casas de piedra del barrio Petit-Champlain, en la ciudad de Quebec'),
+    'Wilfredo Rodríguez',
+    'CC0',
+    '50% 45%',
+  ),
+  banff: commons(
+    '5/5f/Cascade_Mountain_Banff_Avenue.jpg',
+    'Monte Cascade, Banff',
+    tr('Monte Cascade sobre la avenida principal de Banff'),
+    'Adam Bishop',
+    'CC BY-SA 4.0',
+    '50% 45%',
   ),
 
   /* Propiedades */
@@ -92,7 +142,6 @@ export const PHOTOS = {
   /* Personas trabajando */
   cleaning: unsplash('1581578731548-c64695cc6952', tr('Integrante del equipo de limpieza limpiando una ventana'), '40% 30%'),
   maintenance: unsplash('1621905251189-08b45d6a269e', tr('Técnico de mantenimiento revisando una instalación eléctrica'), '30% 40%'),
-  checkin: unsplash('1556745757-8d76bdb6984b', tr('Registro de llegada en recepción con una tablet'), '50% 40%'),
 } satisfies Record<string, Photo>;
 
 export type PhotoKey = keyof typeof PHOTOS;

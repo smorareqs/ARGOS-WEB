@@ -280,7 +280,7 @@ export class ProfileComponent {
   protected readonly name = signal(this.session.user()?.nombre ?? '');
   protected readonly phone = signal(this.session.user()?.phone ?? '');
   protected readonly lang = signal<string>(LANG);
-  protected readonly languages = LANGS.map((l) => ({ value: l.code, label: l.label }));
+  protected readonly languages = LANGS.map((l) => ({ value: l.code, label: l.label, flag: l.flag }));
   protected readonly savingProfile = signal(false);
   protected readonly nameError = computed(() => (this.name().trim() ? null : tr('Escribe tu nombre.')));
   protected readonly profileDirty = computed(() => {

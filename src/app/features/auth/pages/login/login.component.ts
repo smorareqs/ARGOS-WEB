@@ -25,6 +25,8 @@ import { SpinnerComponent } from '../../../../shared/atoms/spinner/spinner.compo
 import { TenantMarkComponent } from '../../../../shared/atoms/tenant-mark/tenant-mark.component';
 import { LangSwitchComponent } from '../../../../shared/molecules/lang-switch/lang-switch.component';
 import { tr } from '../../../../core/i18n/i18n';
+import { idle } from '../../../../core/routing/panel-preload';
+import { warmPersonArt } from '../../../../shared/media/generated-art';
 
 /**
  * Screen · Acceso (W-A1 iniciar sesión, W-A2 elegir empresa, W-A3 olvidé mi
@@ -83,6 +85,7 @@ export class LoginComponent {
   protected readonly demoOpen = signal(true);
 
   constructor() {
+    void idle().then(warmPersonArt);
     effect(() => {
       if (this.recuperar()) untracked(() => this.store.go('forgot'));
     });

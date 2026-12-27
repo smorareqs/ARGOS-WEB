@@ -156,8 +156,11 @@
    (--color-primary, --color-secondary, --color-action, --color-background) y
    `data-brand`. De ellos salen todos los demás tonos. Sin marca, este bloque no
    aplica y quedan los colores de ARGOS. Los colores de estado (éxito, aviso,
-   peligro) no cambian: significan lo mismo en todas las empresas. */
-:root[data-brand] {
+   peligro) no cambian: significan lo mismo en todas las empresas.
+   `.brand-scope` hace lo mismo en un solo bloque (la vista previa de la landing):
+   lleva los mismos colores en su `style`. */
+:root[data-brand],
+.brand-scope {
   --color-primary-deep: color-mix(in oklab, var(--color-primary) 80%, #000);
   --color-secondary-light: color-mix(in oklab, var(--color-secondary) 62%, #fff);
   --color-teal-muted: color-mix(in oklab, var(--color-primary) 80%, #fff);
@@ -185,7 +188,7 @@
 
 /* Los dibujos llevan sus colores escritos en el SVG: el trazo sigue al color
    principal y el detalle dorado, al acento. */
-:root[data-brand] :is(app-ink-icon, app-spot-icon, app-dim-icon) {
+:is(:root[data-brand], .brand-scope) :is(app-ink-icon, app-spot-icon, app-dim-icon) {
   [fill='#003841' i] { fill: var(--color-primary); }
   [stroke='#003841' i] { stroke: var(--color-primary); }
   [fill='#c5873c' i] { fill: var(--color-secondary); }

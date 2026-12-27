@@ -1,10 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, input, model } from '@angular/core';
+import { FlagCode, FlagComponent } from '../../atoms/flag/flag.component';
 import { IconComponent, IconName } from '../../atoms/icon/icon.component';
 
 export interface SegmentOption {
   readonly value: string;
   readonly label: string;
   readonly icon?: IconName;
+  readonly flag?: FlagCode;
 }
 
 /**
@@ -14,7 +16,7 @@ export interface SegmentOption {
 @Component({
   selector: 'app-segmented',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IconComponent],
+  imports: [FlagComponent, IconComponent],
   template: `
     <div
       class="relative grid rounded-field bg-primary/[0.06] p-1"
@@ -47,6 +49,9 @@ export interface SegmentOption {
         >
           @if (opt.icon) {
             <app-icon [name]="opt.icon" [size]="16" />
+          }
+          @if (opt.flag) {
+            <app-flag [code]="opt.flag" [width]="18" />
           }
           @if (!iconOnly()) {
             <span>{{ opt.label }}</span>

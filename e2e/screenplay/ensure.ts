@@ -12,6 +12,7 @@ const expectation = (description: string, check: (l: Locator) => Promise<void>):
 
 export const isVisible = () => expectation('se ve', (l) => expect(l).toBeVisible());
 export const isGone = () => expectation('no se ve', (l) => expect(l).toBeHidden());
+export const isFocused = () => expectation('tiene el foco', (l) => expect(l).toBeFocused());
 export const isEnabled = () => expectation('se puede usar', (l) => expect(l).toBeEnabled());
 export const isDisabled = () => expectation('está deshabilitado', (l) => expect(l).toBeDisabled());
 export const isChecked = () => expectation('está marcado', (l) => expect(l).toBeChecked());

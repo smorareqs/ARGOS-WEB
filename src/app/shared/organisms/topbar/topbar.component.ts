@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { FlagComponent } from '../../atoms/flag/flag.component';
 import { IconComponent } from '../../atoms/icon/icon.component';
 import { LogoComponent } from '../../atoms/logo/logo.component';
 import { AvatarComponent } from '../../atoms/avatar/avatar.component';
@@ -43,7 +44,7 @@ export interface TopbarUser {
 @Component({
   selector: 'app-topbar',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, IconComponent, LogoComponent, AvatarComponent, TenantMarkComponent, CompanyLockupComponent, MenuComponent],
+  imports: [RouterLink, FlagComponent, IconComponent, LogoComponent, AvatarComponent, TenantMarkComponent, CompanyLockupComponent, MenuComponent],
   template: `
     <header
       class="material-glass bar flex h-16 items-center gap-3 px-3 font-sans sm:px-5 lg:px-6"
@@ -156,7 +157,7 @@ export interface TopbarUser {
           </button>
           @for (l of languages; track l.code) {
             <button type="button" class="menu-item" role="menuitem" [attr.lang]="l.code" [attr.title]="tr('Cambiar idioma')" (click)="language.emit(l.code)">
-              <app-icon name="globe" [size]="17" class="text-text-secondary" /> {{ l.label }}
+              <app-flag [code]="l.flag" [width]="18" /> {{ l.label }}
             </button>
           }
           <div class="menu-sep"></div>

@@ -22,7 +22,7 @@ import { tr } from '../../../../core/i18n/i18n';
             <app-logo [size]="18" />
           </a>
           <div class="flex items-center gap-4">
-            <a routerLink="/login" class="font-bold text-primary underline decoration-border-field underline-offset-4 hover:decoration-primary">
+            <a routerLink="/login" class="whitespace-nowrap font-bold text-primary underline decoration-border-field underline-offset-4 hover:decoration-primary">
               {{ tr('Iniciar sesión') }}
             </a>
             <app-lang-switch class="-mr-2.5" />

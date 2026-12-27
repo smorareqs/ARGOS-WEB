@@ -1,5 +1,5 @@
 import { Target } from '@screenplay';
-import { Button, Drawer, Field, Heading } from '@support';
+import { Button, Field, Heading } from '@support';
 
 export const EmailField = Field('Correo electrónico');
 export const PasswordField = Field('Contraseña');
@@ -56,7 +56,10 @@ export const PageTitle = (name: string | RegExp) =>
     s.getByRole('heading', { level: 1, name, exact: typeof name === 'string' }),
   );
 
-export const DemoDrawer = Drawer('Solicitar una demo');
+// Crear cuenta.
+export const SignUpButton = Button('Crear cuenta');
+export const CompanyName = Field('Nombre de tu empresa');
+export const WorkEmail = Field('Correo de trabajo');
 
 /** Opción del selector de idioma del sitio y del acceso. */
 export const LanguageChoice = (label: string) =>
