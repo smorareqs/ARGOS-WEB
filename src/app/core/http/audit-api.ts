@@ -101,6 +101,7 @@ const VERBS: Record<string, string> = {
   'invitation.accepted': tr('Aceptó la invitación'),
   'role.created': tr('Creó el rol'),
   'role.updated': tr('Editó el rol'),
+  'role.reset': tr('Devolvió a como venía el rol'),
   'role.deleted': tr('Borró el rol'),
   'tenant.created': tr('Creó la empresa'),
   'tenant.settings_updated': tr('Cambió la configuración de la empresa'),

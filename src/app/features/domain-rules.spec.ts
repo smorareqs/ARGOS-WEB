@@ -4,9 +4,10 @@ import { Task, isLate, progress } from './itinerary/models/task.model';
 import { plural } from '../shared/utils/plural';
 import { Plan, overLimits, priceLabel, priceOf, yearlySaving } from './billing/models/billing.model';
 import { changedFields, durationLabel, fillMessage, stayLine } from './settings/models/company';
-import { PERMISSION_GROUPS, presetKeys, presetOf, roleAccess } from './settings/models/permission-labels';
+import { PERMISSION_GROUPS, presetKeys, presetOf, roleAccess, setPermission, uselessPermissions } from './settings/models/permission-labels';
 import { CompanySettings } from './settings/services/settings-api.service';
-import { PERMISSIONS } from '../core/auth/permissions';
+import { PERMISSIONS, Permission } from '../core/auth/permissions';
+import { ROLE_PERMISSIONS } from '../core/mocks/demo-seed';
 import { addDays, mondayOf, toDayKey } from '../shared/utils/time';
 
 /** Reglas de negocio de los módulos de operación (las usan pantallas y mocks). */
@@ -129,6 +130,36 @@ describe('reglas de dominio', () => {
     // Quien edita no puede dar "Editar roles y permisos": con el resto ya es todo lo que puede dar.
     const mine = (p: string) => p !== 'roles.manage';
     expect(presetOf(group('Colaboradores'), new Set(['users.read', 'users.manage'] as const), mine)).toBe('all');
+  });
+
+  it('dar o quitar un permiso no deja el rol a medias', () => {
+    const on = (list: readonly Permission[], p: Permission, mine?: (p: Permission) => boolean) => setPermission(list, p, true, mine);
+    const off = (list: readonly Permission[], p: Permission, mine?: (p: Permission) => boolean) => setPermission(list, p, false, mine);
+
+    // Lo que necesita se prende con él, aunque sea en cadena.
+    expect(on([], 'guests.documents')).toEqual({ permissions: ['guests.documents', 'guests.read', 'reservations.read'], also: ['guests.read', 'reservations.read'] });
+    expect(on(['reservations.read'], 'reservations.manage').also).toEqual([]);
+    // Al quitar "Ver reservas" se va lo que sin ella no sirve, y nada más.
+    const out = off(['properties.read', 'reservations.read', 'guests.read', 'guests.manage'], 'reservations.read');
+    expect(out.permissions).toEqual(['properties.read']);
+    expect([...out.also].sort()).toEqual(['guests.manage', 'guests.read']);
+
+    // Sin el área de la tarea el itinerario sale vacío.
+    expect(on([], 'tasks.read').also).toEqual(['tasks.housekeeping', 'tasks.maintenance']);
+    expect(on(['tasks.read', 'tasks.housekeeping'], 'tasks.manage').also).toEqual([]);
+    expect(off(['tasks.read', 'tasks.housekeeping', 'tasks.maintenance'], 'tasks.maintenance').also).toEqual([]);
+    expect(off(['tasks.read', 'tasks.housekeeping'], 'tasks.housekeeping').permissions).toEqual([]);
+
+    // Lo que quien edita no puede dar no se mueve.
+    const mine = (p: Permission) => p !== 'reservations.read';
+    expect(on([], 'reservations.manage', mine)).toEqual({ permissions: ['reservations.manage'], also: [] });
+  });
+
+  it('ningún rol de fábrica ni preajuste trae permisos que no sirven', () => {
+    for (const list of Object.values(ROLE_PERMISSIONS)) expect(uselessPermissions(new Set(list))).toEqual([]);
+    for (const g of PERMISSION_GROUPS) {
+      for (const preset of ['read', 'all'] as const) expect(uselessPermissions(new Set(presetKeys(g, preset)))).toEqual([]);
+    }
   });
 
   it('el número y la palabra concuerdan', () => {

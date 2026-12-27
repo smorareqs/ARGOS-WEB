@@ -167,7 +167,7 @@ existan fotos, la portada quedará como respaldo si una foto falla.
 * **Enlaces de correo** (`/restablecer`, `/invitacion`): el mismo panel partido del login (`app-auth-shell`). El token se quita de la barra de direcciones al leerlo. La invitación muestra el logo de la empresa, el rol y quién invita antes de pedir datos; si la persona ya tiene cuenta, solo pide su contraseña (y su código 2FA).
 * **Mi perfil** (`/perfil`, pestañas por `?tab=`): datos, seguridad (contraseña con medidor de fuerza y 2FA con QR generado en el navegador, clave en grupos de 4 para copiar) y sesiones por dispositivo con "Esta sesión" marcada.
 * **Modo plataforma**: "Administración ARGOS" aparece como una empresa más en "Elige una empresa" y en el selector de la barra superior, con el símbolo de ARGOS. Su menú solo tiene Empresas y Bitácora de plataforma; las rutas de empresa redirigen a `/plataforma`.
-* **Configuración**: los módulos del plan son de solo lectura (check o candado); los roles del sistema muestran la matriz bloqueada con "Duplicar"; los roles propios se renombran en el mismo título y su matriz bloquea los permisos que la persona no tiene.
+* **Configuración**: los módulos del plan son de solo lectura (check o candado); los roles se cambian en su tablero (ver "El tablero de un rol") y los permisos que la persona no tiene llevan candado.
 
 ## Fase 2 con la API real (2026-11-21)
 
@@ -780,12 +780,27 @@ lista larga nadie entiende qué puede hacer una persona. La referencia es la ele
   hacer. En el teléfono se abre debajo de la fila tocada; con más ancho, al final, para que nada se mueva.
 * **Cada permiso tiene su objeto**: un sello para validar, una puerta para el check-in, un cono para bloquear un parqueo.
   Se dibujaron 12 (`app-ink-tool`), aparte de los del menú para no cargarlos en el arranque.
-* **Se edita en el mismo tablero.** Cada permiso es una ficha que se prende y se apaga (`app-pick-tile`; por dentro sigue
-  siendo una casilla). Un módulo entero se ajusta de un toque: Nada, Solo ver o Todo.
-* **La portada lleva las caras** de quienes tienen el rol, y al editar dice hasta dónde llega: "Entra a 9 de 13 módulos
-  con 30 permisos".
+* **Un módulo entero se ajusta de un toque**: Nada, Solo ver o Todo.
+* **La portada lleva las caras** de quienes tienen el rol.
 * **Nuevo rol** elige el de partida entre fichas dibujadas en vez de una lista desplegable.
-* Salir de un rol a medio editar **avisa** antes de perder los cambios.
+
+El diseño gustó, pero al abrirlo en producción la pregunta fue "¿dónde se editan las cosas?". Los roles que trae ARGOS
+estaban bloqueados y los propios se editaban con un botón arriba a la derecha. El pedido: que cualquiera pueda operarla,
+según sus permisos, sin depender de nosotros. Las decisiones:
+
+* **No hay modo de edición.** Quien puede cambiar un rol ve sus permisos como interruptores desde que entra. Al tocar uno
+  aparece abajo una barra que dice con palabras qué le da, qué le quita y a cuánta gente le cambia, con Descartar y
+  Guardar cambios (`app-role-save-bar`).
+* **Los roles que trae ARGOS también se ajustan**, y "Volver a como venía" los deja como de fábrica. Se queda fijo solo
+  Administrador, para que ninguna empresa se quede sin quien la maneje; la pantalla lo explica y ofrece crear uno parecido.
+* **Un permiso trae los que necesita.** "Crear reservas" sin "Ver reservas" no servía de nada, y "Solo ver" en Itinerario
+  lo dejaba vacío. Ahora se prenden o se apagan juntos y se dice cuáles (`setPermission`).
+* **El rol se da ahí mismo**: el panel de personas dice quién lo tiene y lo da a alguien más, sin ir a Colaboradores.
+* **Todo se deshace** desde el aviso. Se pregunta antes solo si hay algo que perder: salir con cambios, volver a como venía,
+  borrar un rol o quitarse uno mismo el permiso de cambiar roles.
+* **Lo que no se puede dice por qué**: un rol que puede más que quien mira, un permiso con candado, un rol con gente que se
+  quiere borrar (lleva a cambiarla).
+* **Entra quien tenga solo "Editar roles y permisos".** Antes Configuración no le aparecía. Cada quien ve solo sus pestañas.
 
 ## Varias empresas (2026-12-27)
 

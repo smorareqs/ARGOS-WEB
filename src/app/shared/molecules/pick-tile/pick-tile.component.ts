@@ -9,9 +9,10 @@ import { InkToolComponent, InkToolName } from '../../atoms/ink-tool/ink-tool.com
  * casilla (o un botón de radio con `radio`), así que el teclado y los lectores
  * de pantalla funcionan igual.
  *
- * Elegida: borde del color principal y marca. Una casilla apagada pierde además
- * el color del dibujo, porque es algo que no se tiene; entre opciones (`radio`)
- * todas lo conservan. `row` la acuesta en una línea.
+ * Lleva un interruptor, para que se note que se toca y que es de prender y
+ * apagar. Apagada pierde además el color del dibujo, porque es algo que no se
+ * tiene. Entre opciones (`radio`) la marca es redonda y todas conservan el
+ * color. `row` la acuesta en una línea.
  */
 @Component({
   selector: 'app-pick-tile',
@@ -22,9 +23,13 @@ import { InkToolComponent, InkToolName } from '../../atoms/ink-tool/ink-tool.com
       <input class="sr-only" [type]="radio() ? 'radio' : 'checkbox'" [attr.name]="group()" [checked]="checked()" [disabled]="disabled()" (change)="pick($event)" />
       <app-ink-tool class="art" [name]="ink()" [size]="row() ? 30 : 36" />
       <span class="text">{{ label() }}@if (hint()) { <small>{{ hint() }}</small> }</span>
-      <i class="mark" [class.is-round]="radio()" aria-hidden="true">
-        @if (disabled()) { <app-icon name="lock" [size]="12" /> } @else if (checked()) { <app-icon name="check" [size]="13" /> }
-      </i>
+      @if (disabled()) {
+        <app-icon class="mark" name="lock" [size]="16" />
+      } @else if (radio()) {
+        <i class="mark is-round" aria-hidden="true">@if (checked()) { <app-icon name="check" [size]="13" /> }</i>
+      } @else {
+        <i class="mark is-switch" aria-hidden="true"></i>
+      }
     </label>
   `,
   styles: `
@@ -40,12 +45,16 @@ import { InkToolComponent, InkToolName } from '../../atoms/ink-tool/ink-tool.com
     .text { font-size: 14px; line-height: 1.4; color: var(--color-text-body); }
     .is-on .text { font-weight: 700; color: var(--color-primary); }
     small { display: block; margin-top: 2px; font-size: 12.5px; font-weight: 400; color: var(--color-text-body); }
-    .mark { position: absolute; top: 12px; right: 12px; display: grid; width: 20px; height: 20px; place-items: center; border-radius: 6px; box-shadow: inset 0 0 0 1.5px rgb(var(--primary-rgb) / 0.3); color: #fff; }
-    .mark.is-round { border-radius: 50%; }
-    .is-on .mark { background: var(--color-primary); box-shadow: none; }
-    .is-locked .mark { background: none; box-shadow: none; color: var(--color-text-secondary); }
+    .mark { position: absolute; top: 12px; right: 12px; color: var(--color-text-secondary); }
+    .is-round { display: grid; width: 20px; height: 20px; place-items: center; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgb(var(--primary-rgb) / 0.3); color: #fff; }
+    .is-on .is-round { background: var(--color-primary); box-shadow: none; }
+    .is-switch { width: 40px; height: 24px; border-radius: 12px; background: rgb(var(--primary-rgb) / 0.42); transition: background-color var(--dur-fast); }
+    .is-switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 0.25); transition: transform var(--dur-fast) var(--ease-standard); }
+    .is-on .is-switch { background: var(--color-primary); }
+    .is-on .is-switch::after { transform: translateX(16px); }
     .is-row { flex-direction: row; align-items: center; min-height: 58px; padding: 10px 42px 10px 12px; }
-    .is-row .mark { top: calc(50% - 10px); }
+    .is-row .is-round { top: calc(50% - 10px); }
+    @media (prefers-reduced-motion: reduce) { .is-switch::after { transition: none; } }
   `,
 })
 export class PickTileComponent {

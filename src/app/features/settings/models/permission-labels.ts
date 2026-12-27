@@ -18,12 +18,12 @@ const LABELS: Record<Permission, string> = {
   'tasks.assign': tr('Asignar y reprogramar'),
   'tasks.execute': tr('Ejecutar tareas en la app'),
   'tasks.validate': tr('Validar o devolver tareas'),
-  'tasks.housekeeping': tr('Tareas de limpieza e inspección'),
-  'tasks.maintenance': tr('Tareas de mantenimiento'),
+  'tasks.housekeeping': tr('Ver tareas de limpieza e inspección'),
+  'tasks.maintenance': tr('Ver tareas de mantenimiento'),
   'inventory.read': tr('Ver inventario'),
-  'inventory.manage': tr('Entradas, ajustes y artículos'),
+  'inventory.manage': tr('Registrar entradas, ajustes y artículos'),
   'inventory.checkout': tr('Sacar artículos a custodia'),
-  'inventory.reconcile': tr('Conciliar discrepancias'),
+  'inventory.reconcile': tr('Resolver discrepancias'),
   'maintenance.read': tr('Ver incidencias y activos'),
   'maintenance.report': tr('Reportar incidencias'),
   'maintenance.manage': tr('Gestionar activos y proveedores'),
@@ -43,19 +43,19 @@ const LABELS: Record<Permission, string> = {
   'shared_areas.manage': tr('Configurar áreas comunes'),
   'shared_areas.book': tr('Reservar áreas comunes'),
   'shared_areas.read': tr('Ver áreas comunes'),
-  'security.dashboard': tr('Tablero de seguridad'),
+  'security.dashboard': tr('Ver el tablero de seguridad'),
   'hr.attendance.own': tr('Marcar su propia asistencia'),
   'hr.attendance.manage': tr('Ver y corregir asistencia'),
   'hr.payroll.manage': tr('Calcular y cerrar nómina'),
   'hr.payroll.export': tr('Descargar nómina y boletas'),
   'hr.disciplinary.manage': tr('Registrar acciones disciplinarias'),
-  'hr.disciplinary.own': tr('Ver sus propias acciones'),
-  'hr.schedules.manage': tr('Turnos, rotaciones y cuadro de todas las áreas'),
+  'hr.disciplinary.own': tr('Ver sus propias acciones disciplinarias'),
+  'hr.schedules.manage': tr('Armar turnos y rotaciones de todas las áreas'),
   'hr.schedules.team': tr('Armar el cuadro de turnos de su área'),
   'hr.requests.own': tr('Pedir vacaciones, permisos y cambios de turno'),
   'hr.requests.team': tr('Aprobar las solicitudes de su área'),
   'hr.requests.manage': tr('Aprobar todas las solicitudes'),
-  'hr.evaluations.own': tr('Ver sus propias evaluaciones y dar acuse'),
+  'hr.evaluations.own': tr('Ver y confirmar sus propias evaluaciones'),
   'hr.evaluations.team': tr('Evaluar a las personas de su área'),
   'hr.evaluations.manage': tr('Evaluar a todos y editar los formatos'),
   'metrics.own': tr('Ver sus propias métricas'),
@@ -63,8 +63,8 @@ const LABELS: Record<Permission, string> = {
   'metrics.all': tr('Ver todas las métricas'),
   'alerts.read': tr('Ver alertas'),
   'alerts.manage': tr('Reconocer y resolver alertas'),
-  'chat.internal': tr('Chat interno'),
-  'chat.guest': tr('Chat con huéspedes'),
+  'chat.internal': tr('Usar el chat interno'),
+  'chat.guest': tr('Chatear con huéspedes'),
   'audit.read': tr('Ver la bitácora'),
   'reports.export': tr('Exportar reportes'),
 };
@@ -223,13 +223,94 @@ export function roleAccess(permissions: Iterable<Permission>): readonly ModuleAc
   });
 }
 
+/** Lo que hace falta para que un permiso sirva: sin ver las reservas no se entra a crearlas. */
+const NEEDS: Partial<Record<Permission, Permission>> = {
+  'users.manage': 'users.read',
+  'properties.manage': 'properties.read',
+  'properties.access_info': 'properties.read',
+  'tasks.manage': 'tasks.read',
+  'tasks.assign': 'tasks.read',
+  'tasks.execute': 'tasks.read',
+  'tasks.validate': 'tasks.read',
+  'tasks.housekeeping': 'tasks.read',
+  'tasks.maintenance': 'tasks.read',
+  'inventory.manage': 'inventory.read',
+  'inventory.checkout': 'inventory.read',
+  'inventory.reconcile': 'inventory.read',
+  'maintenance.manage': 'maintenance.read',
+  'maintenance.assign': 'maintenance.read',
+  'maintenance.execute': 'maintenance.read',
+  'reservations.manage': 'reservations.read',
+  'reservations.checkin': 'reservations.read',
+  'reservations.departure': 'reservations.read',
+  'guests.read': 'reservations.read',
+  'guests.manage': 'guests.read',
+  'guests.documents': 'guests.read',
+  'deposits.read': 'reservations.read',
+  'deposits.manage': 'deposits.read',
+  'parking.manage': 'parking.read',
+  'shared_areas.manage': 'shared_areas.read',
+  'shared_areas.book': 'shared_areas.read',
+  'alerts.manage': 'alerts.read',
+};
+
+/** Una tarea solo se ve con el permiso de su área: sin ninguna, el itinerario sale vacío. */
+const AREAS: readonly Permission[] = ['tasks.housekeeping', 'tasks.maintenance'];
+
+const isTask = (p: Permission) => p.startsWith('tasks.');
+
+/** Solo se dan permisos que uno tiene; los de alcance propio (*.own), siempre. */
+export const isGrantable = (session: { can(p: Permission): boolean }, p: Permission): boolean => p.endsWith('.own') || session.can(p);
+export const canGrant = (session: { can(p: Permission): boolean }, list: readonly Permission[]): boolean => list.every((p) => isGrantable(session, p));
+
+export const permissionLabel = (p: Permission): string => LABELS[p];
+
+/** Permisos que no sirven de nada tal como está el rol. */
+export function uselessPermissions(has: ReadonlySet<Permission>): readonly Permission[] {
+  const noArea = !AREAS.some((a) => has.has(a));
+  return PERMISSIONS.filter((p) => has.has(p) && ((NEEDS[p] && !has.has(NEEDS[p])) || (noArea && isTask(p))));
+}
+
+export interface PermissionChange {
+  readonly permissions: readonly Permission[];
+  /** Lo que cambió además de lo que se tocó, para contarlo en pantalla. */
+  readonly also: readonly Permission[];
+}
+
+/**
+ * Da o quita un permiso sin dejar el rol a medias: al dar uno se dan también
+ * los que necesita, y al quitar uno se quitan los que sin él no sirven. Solo
+ * mueve los que quien edita puede dar.
+ */
+export function setPermission(list: readonly Permission[], key: Permission, on: boolean, grantable: (p: Permission) => boolean = () => true): PermissionChange {
+  const has = new Set(list);
+  const also: Permission[] = [];
+  if (on) {
+    has.add(key);
+    const add = (p: Permission) => {
+      if (has.has(p) || !grantable(p)) return;
+      has.add(p);
+      also.push(p);
+    };
+    for (let p = NEEDS[key]; p; p = NEEDS[p]) add(p);
+    if (isTask(key) && !AREAS.some((a) => has.has(a))) AREAS.forEach(add);
+  } else {
+    has.delete(key);
+    for (let left = uselessPermissions(has).filter(grantable); left.length; left = uselessPermissions(has).filter(grantable)) {
+      left.forEach((p) => has.delete(p));
+      also.push(...left);
+    }
+  }
+  return { permissions: [...has], also };
+}
+
 /** Lo que se puede dar de un toque en un módulo. */
 export type AccessPreset = 'none' | 'read' | 'all';
 
 /** Permisos de cada preajuste; `read` solo existe si el módulo se puede ver sin tocar nada. */
 export function presetKeys(g: PermissionGroup, preset: AccessPreset): readonly Permission[] {
   if (preset === 'none') return [];
-  return g.items.map((p) => p.key).filter((k) => preset === 'all' || k.endsWith('.read'));
+  return g.items.map((p) => p.key).filter((k) => preset === 'all' || k.endsWith('.read') || AREAS.includes(k));
 }
 
 /**
