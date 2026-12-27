@@ -717,7 +717,7 @@ Configuración → Marca; si no lo hace, todo queda con el aspecto de ARGOS.
 * **"Con tecnología de ARGOS".** `app-company-lockup` pone el logo de la empresa, un filete y la firma. En
   pantallas chicas la firma va al pie del menú, para no apretar la barra.
 * **Dónde no aplica:** landing, acceso y administración de ARGOS. Ahí la marca es ARGOS.
-* **Garrent** usa la guía de Entre Arenas: Space Cadet `#12304E` en títulos y botones, Weldon Blue
+* **Entre Arenas** (hasta el 2026-12-27 la usaba Garrent, que ahora lleva la de ARGOS) usa su guía: Space Cadet `#12304E` en títulos y botones, Weldon Blue
   `#709AA4` de acento y fondo `#F4F3F2`, sacado de su Silver Sand. Se probó un botón `#4D7480` (Weldon
   Blue oscurecido) y se descartó: no es un color de la guía y contrasta menos.
 
