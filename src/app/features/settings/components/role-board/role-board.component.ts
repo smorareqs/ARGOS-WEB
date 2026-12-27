@@ -1,11 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, model } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, Injector, afterNextRender, computed, inject, input, linkedSignal, model } from '@angular/core';
 import { Permission } from '../../../../core/auth/permissions';
 import { SessionStore } from '../../../../core/store/session.store';
 import { InkIconComponent } from '../../../../shared/atoms/ink-icon/ink-icon.component';
 import { InkToolComponent } from '../../../../shared/atoms/ink-tool/ink-tool.component';
 import { PickTileComponent } from '../../../../shared/molecules/pick-tile/pick-tile.component';
 import { SegmentOption, SegmentedComponent } from '../../../../shared/molecules/segmented/segmented.component';
-import { AccessPreset, ModuleAccess, presetKeys, presetOf, roleAccess } from '../../models/permission-labels';
+import { AccessPreset, ModuleAccess, isGrantable, permissionLabel, presetKeys, presetOf, roleAccess, setPermission } from '../../models/permission-labels';
 import { tr } from '../../../../core/i18n/i18n';
 
 /**
@@ -13,7 +13,8 @@ import { tr } from '../../../../core/i18n/i18n';
  * cuánto puede en cada uno, siempre en el mismo lugar: al pasar de un rol a
  * otro se ve qué cambia. Al tocar uno se abre lo que puede hacer ahí, permiso
  * por permiso. Con `editable`, cada permiso es una ficha que se prende y se
- * apaga, y el módulo entero se ajusta de un toque (nada, solo ver, todo).
+ * apaga, y el módulo entero se ajusta de un toque (nada, solo ver, todo). Lo
+ * que un permiso necesita se prende o se apaga con él, y se dice.
  *
  * En el teléfono el detalle se abre debajo de la fila que se tocó; con más
  * ancho va al final, para que los módulos no se muevan.
@@ -26,7 +27,7 @@ import { tr } from '../../../../core/i18n/i18n';
     <ul class="board" [attr.aria-label]="tr('Acceso por módulo')">
       @for (m of modules(); track m.module) {
         <li>
-          <button type="button" class="cell group" [class]="(m.module === current() ? 'is-open on-dark ' : '') + 'is-' + m.level" [attr.aria-pressed]="m.module === current()" (click)="open.set(m.module)">
+          <button type="button" class="cell group" [class]="(m.module === current() ? 'is-open on-dark ' : '') + 'is-' + m.level" [attr.aria-pressed]="m.module === current()" (click)="show(m.module)">
             <app-ink-icon [name]="m.ink" [size]="42" />
             <b>{{ m.module }}</b>
             <span class="meter" aria-hidden="true">@for (p of m.items; track p.key) { <i [class.is-on]="$index < filled(m)"></i> }</span>
@@ -44,10 +45,11 @@ import { tr } from '../../../../core/i18n/i18n';
             @if (editable()) {
               <div class="tiles">
                 @for (p of m.items; track p.key) {
-                  @let locked = !grantable(p.key);
-                  <app-pick-tile [label]="p.label" [ink]="p.ink" [checked]="has().has(p.key)" [disabled]="locked" [attr.title]="locked ? tr('No puedes dar un permiso que tú no tienes.') : null" (picked)="toggle(p.key, $event)" />
+                  <app-pick-tile [label]="p.label" [ink]="p.ink" [checked]="has().has(p.key)" [disabled]="!grantable(p.key)" (picked)="toggle(p.key, $event)" />
                 }
               </div>
+              <p class="note" role="status">{{ note() }}</p>
+              @if (anyLocked(m)) { <p class="note">{{ tr('Los del candado no los puedes dar porque tú no los tienes.') }}</p> }
             } @else {
               @if (m.can.length) {
                 <ul class="can" [attr.aria-label]="tr('Puede')">
@@ -83,10 +85,12 @@ import { tr } from '../../../../core/i18n/i18n';
     .is-open .level { color: rgb(255 255 255 / 0.84); }
     .is-open .meter i { background: rgb(255 255 255 / 0.26); }
     .is-open .meter .is-on { background: #fff; }
-    .board > .detail { display: block; grid-column: 1 / -1; margin-bottom: 8px; padding: 16px 12px; border-radius: var(--radius-card); background: rgb(var(--primary-rgb) / 0.05); animation: detail-in var(--dur-base) var(--ease-enter); }
+    .board > .detail { display: block; grid-column: 1 / -1; scroll-margin-block: 90px 130px; margin-bottom: 8px; padding: 16px 12px; border-radius: var(--radius-card); background: rgb(var(--primary-rgb) / 0.05); animation: detail-in var(--dur-base) var(--ease-enter); }
     @keyframes detail-in { from { opacity: 0; transform: translateY(6px); } }
     .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-bottom: 16px; }
     .presets { width: min(100%, 320px); }
+    .note { max-width: 68ch; font-size: 14px; line-height: 1.5; color: var(--color-text-body); }
+    .note:not(:empty) { margin-top: 14px; }
     .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .can { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 16px 28px; }
     .can li { display: flex; align-items: center; gap: 14px; font-size: 15px; font-weight: 600; line-height: 1.35; color: var(--color-primary); }
@@ -99,7 +103,7 @@ import { tr } from '../../../../core/i18n/i18n';
       .board { grid-template-columns: repeat(5, minmax(0, 1fr)); }
       .cell { padding: 14px; }
       b { font-size: 14px; }
-      .board > .detail { order: 1; margin: 14px 0 0; padding: 26px 14px 8px; border-radius: 0; background: none; border-top: 1px solid rgb(var(--primary-rgb) / 0.14); }
+      .board > .detail { order: 1; margin: 14px 0 0; padding: 26px 0 8px; border-radius: 0; background: none; border-top: 1px solid rgb(var(--primary-rgb) / 0.14); }
       .tiles { grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); }
     }
     @container (min-width: 860px) { .board { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
@@ -110,6 +114,8 @@ import { tr } from '../../../../core/i18n/i18n';
 export class RoleBoardComponent {
   protected readonly tr = tr;
   private readonly session = inject(SessionStore);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
 
   readonly permissions = model.required<readonly Permission[]>();
   readonly editable = input(false);
@@ -124,6 +130,21 @@ export class RoleBoardComponent {
     return this.open() ?? this.modules().reduce((top, m) => (weight(m) > weight(top) ? m : top)).module;
   });
   protected readonly preset = computed(() => presetOf(this.modules().find((m) => m.module === this.current())!, this.has(), (p) => this.grantable(p)));
+
+  /** Lo que se movió junto con lo último que se tocó; se borra al ver otro módulo. */
+  protected readonly note = linkedSignal<string | null, string>({ source: this.current, computation: () => '' });
+
+  /** Abre un módulo y lo trae a la vista: en pantallas bajas el detalle queda fuera. */
+  protected show(module: string): void {
+    this.open.set(module);
+    afterNextRender(
+      () => {
+        const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        this.host.nativeElement.querySelector('.detail')?.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
+      },
+      { injector: this.injector },
+    );
+  }
 
   protected filled(m: ModuleAccess): number {
     return m.level === 'full' ? m.items.length : m.can.length;
@@ -140,13 +161,18 @@ export class RoleBoardComponent {
     ];
   }
 
-  /** Solo se dan permisos que uno tiene (los de alcance propio, *.own, sí). */
   protected grantable(p: Permission): boolean {
-    return p.endsWith('.own') || this.session.can(p);
+    return isGrantable(this.session, p);
+  }
+  protected anyLocked(m: ModuleAccess): boolean {
+    return m.items.some((p) => !this.grantable(p.key));
   }
 
   protected toggle(p: Permission, on: boolean): void {
-    this.permissions.update((l) => (on ? [...l, p] : l.filter((x) => x !== p)));
+    const next = setPermission(this.permissions(), p, on, (x) => this.grantable(x));
+    this.permissions.set(next.permissions);
+    const also = next.also.map((x) => `«${permissionLabel(x)}»`).join(', ');
+    this.note.set(!also ? '' : on ? tr('También prendimos {0}: sin eso no funciona.', also) : tr('También apagamos {0}: sin lo que quitaste no funciona.', also));
   }
 
   /** Cambia el módulo entero; lo que quien edita no puede dar se queda como está. */
@@ -154,5 +180,6 @@ export class RoleBoardComponent {
     const want = presetKeys(m, preset as AccessPreset);
     const mine = m.items.map((p) => p.key).filter((k) => this.grantable(k));
     this.permissions.update((l) => [...l.filter((k) => !mine.includes(k)), ...mine.filter((k) => want.includes(k))]);
+    this.note.set('');
   }
 }
