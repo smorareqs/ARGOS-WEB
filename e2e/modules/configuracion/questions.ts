@@ -19,6 +19,7 @@ export interface Role {
   readonly id: string;
   readonly key: string;
   readonly name: string;
+  readonly scoped: boolean;
   readonly permissions: readonly string[];
 }
 

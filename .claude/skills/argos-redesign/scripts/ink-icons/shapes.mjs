@@ -278,4 +278,218 @@ export const ICONS = {
       { t: 'poly', w: 2, pts: [[22.4, 20], [22.4, 23.5], [27.5, 23.5], [27.5, 27], [22.6, 27], [22.6, 29.6], [26.2, 29.6], [26.2, 33], [20, 36], [17.6, 33]] },
     ],
   },
+  // Configuración · zona horaria, moneda y sitio web: globo terráqueo con su pie.
+  globe: {
+    c: PALETTE.sky,
+    c2: PALETTE.sage,
+    parts: [
+      { t: 'ellipse', cx: 19, cy: 17, rx: 11.5, fill: 'c' },
+      { t: 'curve', close: true, fill: 'c2', w: 1.5, pts: [[11, 12], [16, 9], [20, 11.5], [18, 15.5], [14, 16.5]] },
+      { t: 'curve', close: true, fill: 'c2', w: 1.5, pts: [[19, 19.5], [25, 18], [26.5, 21.5], [22, 25.5]] },
+      { t: 'curve', pts: [[27, 4.5], [33.5, 11], [33.5, 22], [26, 30], [14, 31]], w: 2, move: 'sway' },
+      { t: 'line', pts: [[21, 31], [21, 35.5]], w: 2 },
+      { t: 'line', pts: [[13, 35.8], [29, 35.8]], w: 2.2 },
+    ],
+  },
+  // Configuración · rol de seguridad.
+  shield: {
+    c: PALETTE.blue,
+    c2: PALETTE.gold,
+    parts: [
+      { t: 'poly', close: true, fill: 'c', pts: [[20, 5], [32.5, 9.5], [31.5, 22], [27, 29.5], [20, 35], [13, 29.5], [8.5, 22], [7.5, 9.5]] },
+      { t: 'poly', pts: [[14, 19.5], [18.4, 24], [26.5, 14.5]], w: 2.6, move: 'tick' },
+    ],
+  },
+  // Configuración · razón social y NIT: recibo con el borde cortado.
+  receipt: {
+    c: PALETTE.mint,
+    c2: PALETTE.gold,
+    parts: [
+      { t: 'poly', close: true, fill: 'c', pts: [[9, 5.5], [31, 5.5], [31, 34], [27.3, 30.8], [23.6, 34], [20, 30.8], [16.4, 34], [12.7, 30.8], [9, 34]] },
+      { t: 'line', pts: [[13.5, 12], [22, 12]], w: 1.7 },
+      { t: 'line', pts: [[13.5, 17], [26.5, 17]], w: 1.5 },
+      { t: 'line', pts: [[13.5, 21.5], [19, 21.5]], w: 1.5 },
+      { t: 'rect', r: [22, 21, 5, 4.6], fill: 'c2', w: 1.5, move: 'hop' },
+    ],
+  },
+  // Configuración · colaborador de limpieza: cubeta con agua y espuma.
+  bucket: {
+    c: PALETTE.aqua,
+    c2: PALETTE.gold,
+    parts: [
+      { t: 'curve', pts: [[8.5, 17], [11, 8], [20, 4.8], [29, 8], [31.5, 17]], w: 1.9, move: 'sway' },
+      { t: 'poly', close: true, fill: 'c', pts: [[7, 17], [33, 17], [29.5, 34.5], [10.5, 34.5]] },
+      { t: 'line', pts: [[8.6, 22.5], [31.4, 22.5]], w: 1.6 },
+      { t: 'poly', close: true, fill: 'c2', w: 1.7, move: 'pop', pts: [[22, 17], [23, 12], [31, 13], [30, 17]] },
+    ],
+  },
+  // Configuración · marca: paleta de pintor con tres colores.
+  palette: {
+    c: PALETTE.sand,
+    c2: PALETTE.coral,
+    parts: [
+      { t: 'curve', close: true, fill: 'c', pts: [[20, 6.5], [30, 9.5], [34.5, 18], [31, 24.5], [24.5, 24], [22.5, 28], [24, 32], [19, 34], [10, 30], [5.5, 20.5], [9.5, 10.5]] },
+      { t: 'ellipse', cx: 13, cy: 17, rx: 2.7, fill: 'c2', w: 1.6, move: 'pop' },
+      { t: 'ellipse', cx: 20.5, cy: 12.6, rx: 2.7, fill: 'c2', w: 1.6, move: 'pop' },
+      { t: 'ellipse', cx: 28, cy: 16.4, rx: 2.7, fill: 'c2', w: 1.6, move: 'pop' },
+      { t: 'ellipse', cx: 14, cy: 25.6, rx: 2.2, fill: 'w', w: 1.6 },
+    ],
+  },
+  // Configuración · integraciones: enchufe con su cable.
+  plug: {
+    c: PALETTE.aqua,
+    c2: PALETTE.gold,
+    parts: [
+      { t: 'line', pts: [[15.5, 5], [15.5, 12]], w: 2.6, move: 'hop' },
+      { t: 'line', pts: [[24.5, 5], [24.5, 12]], w: 2.6, move: 'hop' },
+      { t: 'poly', close: true, fill: 'c', pts: [[10, 12], [30, 12], [29.5, 19.5], [25, 25], [15, 25], [10.5, 19.5]] },
+      { t: 'line', pts: [[14.5, 16.6], [25.5, 16.6]], w: 1.5 },
+      { t: 'curve', pts: [[20, 25], [20, 30], [24, 34], [32, 33.5]], w: 2.2 },
+    ],
+  },
+};
+
+/**
+ * Dibujos de una acción concreta (permisos de un rol). Van aparte, en
+ * `app-ink-tool`, para no cargar en el arranque lo que solo usa una pantalla.
+ */
+export const TOOLS = {
+  // Crear y editar.
+  pencil: {
+    c: PALETTE.gold,
+    c2: PALETTE.coral,
+    parts: [
+      { t: 'poly', close: true, fill: 'c', pts: [[10.5, 24], [26, 8.5], [31.5, 14], [16, 29.5]], move: 'write' },
+      { t: 'poly', close: true, fill: 'c2', w: 1.9, pts: [[26, 8.5], [29.2, 5.4], [34.6, 10.8], [31.5, 14]] },
+      { t: 'poly', close: true, fill: 'w', w: 1.9, pts: [[10.5, 24], [16, 29.5], [6.5, 33.5]] },
+      { t: 'line', pts: [[13.6, 26.6], [28.6, 11.6]], w: 1.3 },
+      { t: 'line', pts: [[21, 34.5], [34, 34.5]], w: 1.8 },
+    ],
+  },
+  // Fechas y turnos.
+  calendar: {
+    c: PALETTE.sky,
+    c2: PALETTE.gold,
+    parts: [
+      { t: 'rect', r: [6.5, 9, 27, 25], fill: 'c' },
+      { t: 'line', pts: [[7, 16], [33, 16]], w: 2.1 },
+      { t: 'line', pts: [[13.5, 5.5], [13.5, 11.5]], w: 2.2 },
+      { t: 'line', pts: [[26.5, 5.5], [26.5, 11.5]], w: 2.2 },
+      ...[[11, 20], [18, 20], [11, 26.6]].map(([x, y]) => ({ t: 'rect', r: [x, y, 3.8, 3.4], fill: 'w', w: 1.2 })),
+      { t: 'rect', r: [18, 25.6, 11, 5], fill: 'c2', w: 1.6, move: 'hop' },
+    ],
+  },
+  // Lo que se hace desde la app.
+  phone: {
+    c: PALETTE.stone,
+    c2: PALETTE.sage,
+    parts: [
+      { t: 'rect', r: [11.5, 4.5, 17, 31], fill: 'c' },
+      { t: 'rect', r: [14, 9, 12, 20], fill: 'w', w: 1.5 },
+      { t: 'poly', pts: [[16.4, 18.6], [19.2, 21.8], [24, 15.4]], w: 2.3, move: 'tick' },
+      { t: 'line', pts: [[18, 32.4], [22, 32.4]], w: 1.7 },
+    ],
+  },
+  // Validar y aprobar: sello de mano.
+  stamp: {
+    c: PALETTE.coral,
+    c2: PALETTE.gold,
+    parts: [
+      { t: 'curve', close: true, fill: 'c', pts: [[15, 12], [15.6, 6.6], [20, 4.8], [24.4, 6.6], [25, 12], [22.6, 16.5], [23.4, 21.5], [16.6, 21.5], [17.4, 16.5]], move: 'hop' },
+      { t: 'poly', close: true, fill: 'c2', pts: [[8.5, 21.8], [31.5, 21.8], [31.5, 28.4], [8.5, 28.4]] },
+      { t: 'line', pts: [[6.5, 33.6], [33.5, 33.6]], w: 2.2 },
+    ],
+  },
+  // Conciliar: báscula de dos platos.
+  scale: {
+    c: PALETTE.kraft,
+    c2: PALETTE.aqua,
+    parts: [
+      { t: 'line', pts: [[20, 6], [20, 32.5]], w: 2.4 },
+      { t: 'line', pts: [[7.5, 11.5], [32.5, 9.5]], w: 2.1, move: 'sway' },
+      { t: 'poly', pts: [[4.5, 22], [8.5, 11.8], [13, 22]], w: 1.4 },
+      { t: 'poly', pts: [[27, 20], [31.5, 10], [35.8, 20]], w: 1.4 },
+      { t: 'curve', close: true, fill: 'c', w: 1.9, pts: [[3.6, 22], [13.8, 22], [11.6, 26.2], [6, 26.2]] },
+      { t: 'curve', close: true, fill: 'c2', w: 1.9, pts: [[26.2, 20], [36.4, 20], [34.2, 24.2], [28.6, 24.2]] },
+      { t: 'line', pts: [[12.5, 33.6], [27.5, 33.6]], w: 2.6 },
+    ],
+  },
+  // Reportar: megáfono.
+  megaphone: {
+    c: PALETTE.terracotta,
+    c2: PALETTE.gold,
+    parts: [
+      { t: 'poly', close: true, fill: 'c', pts: [[11.5, 15.5], [27, 7], [27, 30], [11.5, 23]], move: 'swing' },
+      { t: 'poly', close: true, fill: 'c2', w: 2, pts: [[5, 15.5], [11.5, 15.5], [11.5, 23], [5, 23]] },
+      { t: 'poly', w: 2, pts: [[9, 23.4], [11.4, 33], [16.4, 33], [15, 25]] },
+      { t: 'line', pts: [[31, 13], [34.6, 10.4]], w: 1.8 },
+      { t: 'line', pts: [[31.6, 18.6], [36, 18.6]], w: 1.8 },
+      { t: 'line', pts: [[31, 24], [34.6, 26.8]], w: 1.8 },
+    ],
+  },
+  // Entrada y salida: puerta abierta.
+  door: {
+    c: PALETTE.terracotta,
+    c2: PALETTE.gold,
+    parts: [
+      { t: 'poly', w: 2, pts: [[10, 34], [10, 6], [29.5, 6], [29.5, 34]] },
+      { t: 'poly', close: true, fill: 'c', pts: [[10, 6], [23, 10.5], [23, 37], [10, 34]] },
+      { t: 'rect', r: [18.4, 21.6, 2, 4], fill: 'c2', w: 1.3 },
+      { t: 'line', pts: [[27, 34], [36, 34]], w: 2 },
+      { t: 'poly', w: 1.5, pts: [[13.2, 11.6], [19.6, 13.6], [19.6, 18.4], [13.2, 17]] },
+    ],
+  },
+  // Dinero: billetes con una moneda.
+  cash: {
+    c: PALETTE.sage,
+    c2: PALETTE.gold,
+    parts: [
+      { t: 'rect', r: [8, 7.5, 27, 14.5], fill: 'c', w: 1.9 },
+      { t: 'rect', r: [4.5, 12.5, 27, 15], fill: 'c' },
+      { t: 'poly', close: true, fill: 'w', w: 1.5, pts: [[18, 15.6], [22.4, 20], [18, 24.4], [13.6, 20]] },
+      { t: 'ellipse', cx: 29, cy: 29.4, rx: 5.4, fill: 'c2', w: 2, move: 'hop' },
+      { t: 'line', pts: [[29, 27], [29, 31.8]], w: 1.7 },
+    ],
+  },
+  // Bloquear un espacio: cono.
+  cone: {
+    c: PALETTE.apricot,
+    parts: [
+      { t: 'poly', close: true, fill: 'c', pts: [[17.6, 6], [22.4, 6], [30, 31], [10, 31]], move: 'sway' },
+      { t: 'poly', close: true, fill: 'w', w: 1.7, pts: [[15.4, 13.6], [24.6, 13.6], [26.2, 19], [13.8, 19]] },
+      { t: 'line', pts: [[11.8, 25.2], [28.2, 25.2]], w: 1.6 },
+      { t: 'poly', close: true, fill: 'c', w: 2.1, pts: [[5.5, 31], [34.5, 31], [34.5, 34.8], [5.5, 34.8]] },
+    ],
+  },
+  // Evaluaciones.
+  star: {
+    c: PALETTE.gold,
+    parts: [
+      { t: 'poly', close: true, fill: 'c', move: 'pop', pts: [[20, 4.5], [24.6, 14.6], [35.4, 15.8], [27.4, 23.2], [29.6, 34], [20, 28.6], [10.4, 34], [12.6, 23.2], [4.6, 15.8], [15.4, 14.6]] },
+      { t: 'line', pts: [[17, 18], [15.4, 22.4]], w: 1.5 },
+    ],
+  },
+  // Llevarse artículos: bolsa de herramientas.
+  bag: {
+    c: PALETTE.coral,
+    c2: PALETTE.gold,
+    parts: [
+      { t: 'poly', w: 2.1, pts: [[14, 15], [14, 8], [26, 8], [26, 15]], move: 'hop' },
+      { t: 'poly', close: true, fill: 'c', pts: [[5.5, 15], [34.5, 15], [33, 33.5], [7, 33.5]] },
+      { t: 'line', pts: [[6.2, 21.6], [33.8, 21.6]], w: 1.8 },
+      { t: 'rect', r: [17, 19.4, 6, 5], fill: 'c2', w: 1.6 },
+    ],
+  },
+  // Invitar a alguien: sobre.
+  letter: {
+    c: PALETTE.sand,
+    c2: PALETTE.coral,
+    parts: [
+      { t: 'rect', r: [5, 10, 30, 21], fill: 'c' },
+      { t: 'poly', pts: [[5.4, 10.6], [20, 22.4], [34.6, 10.6]], w: 2.1, move: 'tape' },
+      { t: 'line', pts: [[5.6, 30.4], [14.6, 20.4]], w: 1.5 },
+      { t: 'line', pts: [[34.4, 30.4], [25.4, 20.4]], w: 1.5 },
+      { t: 'ellipse', cx: 20, cy: 22.4, rx: 3.2, fill: 'c2', w: 1.6 },
+    ],
+  },
 };

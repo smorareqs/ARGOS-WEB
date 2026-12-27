@@ -223,6 +223,11 @@ export class MockAuthApi extends AuthApi {
     throw new ApiError(404, 'En el modo demo no se crean cuentas.');
   }
 
+  async addCompany(_name: string): Promise<{ readonly id: string; readonly name: string }> {
+    await latency(300, 500);
+    throw new ApiError(404, 'En el modo demo no se agregan empresas.');
+  }
+
   private issue(user: DemoUser, tenantId: string, deviceId: string): SessionResponse {
     const session: MockSession = { refresh: uid('rt'), userId: user.id, tenantId, deviceId };
     this.sessions_.update((rows) => [...rows, session]);

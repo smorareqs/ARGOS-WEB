@@ -3,14 +3,14 @@
 //   marker → plumón de grosor fijo + relleno exacto con sombra dura
 //   pencil → lápiz de doble pasada + rayado de color
 import { blob, brush, centerline, exact, rng, samples } from './ink.mjs';
-import { ICONS } from './shapes.mjs';
+import { ICONS, TOOLS } from './shapes.mjs';
 
 export const INK = '#003841';
 
 const color = (icon, key) => (key === 'c2' ? icon.c2 ?? icon.c : icon.c);
 
 export function renderIcon(name, variant = 'ink', uid = name) {
-  const icon = ICONS[name];
+  const icon = ICONS[name] ?? TOOLS[name];
   if (!icon) throw new Error(`No existe el ícono ${name}`);
   const rand = rng(`${name}:${variant}`);
   const blobs = [];
@@ -54,3 +54,4 @@ export function renderIcon(name, variant = 'ink', uid = name) {
 }
 
 export const NAMES = Object.keys(ICONS);
+export const TOOL_NAMES = Object.keys(TOOLS);

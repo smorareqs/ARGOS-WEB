@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { Click, Ensure, Enter, Open, Reload, Upload, containsText, isDisabled, isVisible } from '@screenplay';
+import { Click, Ensure, Enter, Open, Reload, Upload, containsText, hasValue, isDisabled, isVisible } from '@screenplay';
 import { Button, Tab, Toast, aPhoto, test } from '@support';
 import { aCompany } from './data';
 import { ThePanelColor, TheSettings } from './questions';
@@ -21,6 +21,8 @@ test.describe('Configuración: marca', () => {
       Ensure.that(Button('Guardar colores'), isDisabled()),
       Ensure.that(Button(/^Usar #/), isVisible()),
       Click.on(Button('Descartar')),
+      // El campo vuelve solo a su color; hasta entonces no hay dónde escribir otro.
+      Ensure.that(ColorCode('Principal'), hasValue(/^(?!#FFFF66$)#[0-9a-f]{6}$/i)),
       Enter.theValue('#7A1F3D').into(ColorCode('Principal')),
       Ensure.eventually(ThePanelColor, (it) => it.toBe('#7a1f3d')),
       // Probar no guarda: al recargar vuelven los de antes.

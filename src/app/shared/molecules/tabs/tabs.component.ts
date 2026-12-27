@@ -1,8 +1,11 @@
 import { ChangeDetectionStrategy, Component, ElementRef, inject, input, model } from '@angular/core';
+import { InkIconComponent, InkIconName } from '../../atoms/ink-icon/ink-icon.component';
 
 export interface TabOption {
   readonly value: string;
   readonly label: string;
+  /** Dibujo a tinta delante del nombre; en una fila, lo llevan todas o ninguna. */
+  readonly ink?: InkIconName;
   /** Contador opcional (pendientes, abiertas…). */
   readonly count?: number | null;
   /** Resalta el contador cuando pide atención. */
@@ -26,19 +29,22 @@ export interface TabOption {
 @Component({
   selector: 'app-tabs',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [InkIconComponent],
   template: `
     <div class="scroller flex gap-1 overflow-x-auto" role="tablist" [attr.aria-label]="ariaLabel()" (keydown)="key($event)">
       @for (t of options(); track t.value) {
         <button
           type="button"
           role="tab"
-          class="tab relative flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap px-3 text-[13.5px] font-medium"
+          class="tab group relative flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap px-3 text-[13.5px] font-medium"
           [class.is-on]="t.value === value()"
+          [class.has-ink]="t.ink"
           [attr.aria-selected]="t.value === value()"
           [attr.tabindex]="t.value === value() ? 0 : -1"
           [attr.data-value]="t.value"
           (click)="value.set(t.value)"
         >
+          @if (t.ink) { <app-ink-icon [name]="t.ink" [size]="26" /> }
           {{ t.label }}
           @if (t.count !== undefined && t.count !== null) {
             <span class="count tabular" [class.is-attn]="t.attention && t.count > 0">{{ t.count }}</span>
@@ -60,6 +66,7 @@ export interface TabOption {
     .tab::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: 0; height: 2px; border-radius: 2px; background: var(--color-primary); transform: scaleX(0); transition: transform var(--spring-snappy-dur) var(--spring-snappy); }
     .tab.is-on { color: var(--color-primary); font-weight: 700; }
     .tab.is-on::after { transform: scaleX(1); }
+    .has-ink { height: 50px; gap: 9px; font-size: 14.5px; }
     .count { font-size: 12px; font-weight: 600; color: var(--color-text-muted); }
     .tab.is-on .count { color: var(--color-text-secondary); }
     .count.is-attn, .tab.is-on .count.is-attn { color: var(--color-attention); font-weight: 700; }
