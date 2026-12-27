@@ -4,7 +4,7 @@ import { Task, isLate, progress } from './itinerary/models/task.model';
 import { plural } from '../shared/utils/plural';
 import { Plan, overLimits, priceLabel, priceOf, yearlySaving } from './billing/models/billing.model';
 import { changedFields, durationLabel, fillMessage, stayLine } from './settings/models/company';
-import { roleSummary } from './settings/models/permission-labels';
+import { PERMISSION_GROUPS, presetKeys, presetOf, roleAccess } from './settings/models/permission-labels';
 import { CompanySettings } from './settings/services/settings-api.service';
 import { PERMISSIONS } from '../core/auth/permissions';
 import { addDays, mondayOf, toDayKey } from '../shared/utils/time';
@@ -104,20 +104,31 @@ describe('reglas de dominio', () => {
     expect(changedFields(c, { name: 'Garrent' })).toEqual({});
   });
 
-  it('un rol se lee como lo que puede hacer', () => {
+  it('un rol se lee por módulos: todo, una parte o nada', () => {
     // Al administrador del backend le falta ver "sus propias acciones": aun así RRHH está completo.
-    const admin = roleSummary(PERMISSIONS.filter((p) => p !== 'hr.disciplinary.own'));
-    expect(admin.can).toEqual([]);
-    expect(admin.cannot).toBe('');
-    expect(admin.full).toContain('RRHH');
-    expect(roleSummary(PERMISSIONS, true).can.length).toBeGreaterThan(8);
-    const door = roleSummary(['properties.read', 'reservations.read', 'reservations.departure']);
-    expect(door.full).toBe('');
-    expect(door.can).toEqual([
-      { module: 'Propiedades', text: 'Ver propiedades.' },
-      { module: 'Reservas', text: 'Ver reservas; marcar que el huésped ya salió.' },
+    const admin = roleAccess(PERMISSIONS.filter((p) => p !== 'hr.disciplinary.own'));
+    expect(admin.every((m) => m.level === 'full' && !m.cannot.length)).toBe(true);
+    expect(admin.length).toBeGreaterThan(8);
+    const door = roleAccess(['properties.read', 'reservations.read', 'reservations.departure']);
+    expect(door.map((m) => m.module)).toEqual(admin.map((m) => m.module));
+    expect(door.filter((m) => m.level === 'full')).toEqual([]);
+    expect(door.filter((m) => m.level === 'some').map((m) => [m.module, m.can.map((p) => p.label)])).toEqual([
+      ['Propiedades', ['Ver propiedades']],
+      ['Reservas', ['Ver reservas', 'Marcar que el huésped ya salió']],
     ]);
-    expect(door.cannot).toMatch(/^Empresa, .+ y Chat$/);
+    expect(door.find((m) => m.module === 'Propiedades')?.cannot.map((p) => p.key)).toEqual(['properties.manage', 'properties.access_info']);
+  });
+
+  it('el acceso de un módulo se da de un toque y se reconoce', () => {
+    const group = (name: string) => PERMISSION_GROUPS.find((g) => g.module === name)!;
+    const all = () => true;
+    expect(presetKeys(group('Reservas'), 'read')).toEqual(['reservations.read', 'guests.read', 'deposits.read']);
+    expect(presetOf(group('Reservas'), new Set(presetKeys(group('Reservas'), 'read')), all)).toBe('read');
+    expect(presetOf(group('Reservas'), new Set(), all)).toBe('none');
+    expect(presetOf(group('Reservas'), new Set(['guests.manage'] as const), all)).toBe('');
+    // Quien edita no puede dar "Editar roles y permisos": con el resto ya es todo lo que puede dar.
+    const mine = (p: string) => p !== 'roles.manage';
+    expect(presetOf(group('Colaboradores'), new Set(['users.read', 'users.manage'] as const), mine)).toBe('all');
   });
 
   it('el número y la palabra concuerdan', () => {

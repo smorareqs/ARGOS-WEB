@@ -4,7 +4,7 @@ import { SessionStore } from '../../../../core/store/session.store';
 import { DemoDataNoteComponent } from '../../../../shared/molecules/demo-data-note/demo-data-note.component';
 import { EmptyStateComponent } from '../../../../shared/molecules/empty-state/empty-state.component';
 import { HeaderFact, PageHeaderComponent } from '../../../../shared/molecules/page-header/page-header.component';
-import { TabsComponent } from '../../../../shared/molecules/tabs/tabs.component';
+import { TabOption, TabsComponent } from '../../../../shared/molecules/tabs/tabs.component';
 import { ApiKeysPanelComponent } from '../../../billing/components/api-keys-panel/api-keys-panel.component';
 import { BillingPanelComponent } from '../../../billing/components/billing-panel/billing-panel.component';
 import { BillingApi } from '../../../billing/services/billing-api.service';
@@ -53,9 +53,10 @@ import { tr } from '../../../../core/i18n/i18n';
         @default { <app-billing-panel /> }
       }
     } @else {
-      <div class="max-w-[1440px]">
-        <div class="skeleton h-[230px] !rounded-hero"></div>
-        <div class="skeleton mt-8 h-[180px] !rounded-hero"></div>
+      <div class="skeleton h-[420px] !rounded-hero"></div>
+      <div class="mt-10 grid gap-10 lg:grid-cols-2">
+        <div class="skeleton h-[280px] !rounded-hero"></div>
+        <div class="skeleton h-[280px] !rounded-hero"></div>
       </div>
     }
   `,
@@ -72,12 +73,12 @@ export class SettingsComponent {
   /** Datos, marca e integraciones: quien puede cambiar la configuración. */
   protected readonly canEdit = this.session.can('tenant.settings');
   private readonly canBill = this.session.can('tenant.billing');
-  protected readonly tabs = [
-    { value: 'empresa', label: tr('Empresa') },
-    ...(this.canEdit ? [{ value: 'marca', label: tr('Marca') }] : []),
-    { value: 'roles', label: tr('Roles y permisos') },
-    ...(this.canEdit ? [{ value: 'integraciones', label: tr('Integraciones') }] : []),
-    ...(this.canBill ? [{ value: 'facturacion', label: tr('Facturación') }] : []),
+  protected readonly tabs: readonly TabOption[] = [
+    { value: 'empresa', label: tr('Empresa'), ink: 'building' },
+    ...(this.canEdit ? [{ value: 'marca', label: tr('Marca'), ink: 'palette' as const }] : []),
+    { value: 'roles', label: tr('Roles y permisos'), ink: 'badge' },
+    ...(this.canEdit ? [{ value: 'integraciones', label: tr('Integraciones'), ink: 'plug' as const }] : []),
+    ...(this.canBill ? [{ value: 'facturacion', label: tr('Facturación'), ink: 'card' as const }] : []),
   ];
 
   /** Lo que incluye el plan; null = sin permiso para verlo o sin dato. */

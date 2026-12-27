@@ -1,13 +1,15 @@
-// Genera src/app/shared/atoms/ink-icon (componente + CSS global) a partir de
-// shapes.mjs y render.mjs. Uso: node emit.mjs
+// Genera src/app/shared/atoms/ink-icon (componente + CSS global) y
+// src/app/shared/atoms/ink-tool (dibujos de acciones, aparte del arranque) a
+// partir de shapes.mjs y render.mjs. Uso: node emit.mjs
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { NAMES, renderIcon } from './render.mjs';
+import { NAMES, TOOL_NAMES, renderIcon } from './render.mjs';
 import { ICONS } from './shapes.mjs';
 
 const web = fileURLToPath(new URL('../../../../../', import.meta.url)).split('\\').join('/');
 
-const cases = NAMES.map((n) => `        @case ('${n}') {\n          ${renderIcon(n, 'ink')}\n        }`).join('\n');
+const casesOf = (names, pad = '') => names.map((n) => `${pad}        @case ('${n}') {\n${pad}          ${renderIcon(n, 'ink')}\n${pad}        }`).join('\n');
+const cases = casesOf(NAMES);
 const colors = NAMES.map((n) => `  ${n}: '${ICONS[n].c}',`).join('\n');
 
 const ts = `// Generado por .claude/skills/argos-redesign/scripts/ink-icons/emit.mjs: no editar a mano.
@@ -49,6 +51,47 @@ export class InkIconComponent {
 }
 `;
 
+const tool = `// Generado por .claude/skills/argos-redesign/scripts/ink-icons/emit.mjs: no editar a mano.
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { InkIconComponent, InkIconName } from '../ink-icon/ink-icon.component';
+
+const TOOLS = [
+${TOOL_NAMES.map((n) => `  '${n}',`).join('\n')}
+] as const;
+
+export type InkToolName = (typeof TOOLS)[number] | InkIconName;
+
+/**
+ * Átomo · dibujos a tinta de una acción concreta (editar, validar, reportar…),
+ * con la misma mano que \`app-ink-icon\`. También acepta los de ese átomo, así
+ * que donde se mezclan basta con este. Va aparte porque el menú carga
+ * \`app-ink-icon\` en el arranque: úsalo solo en pantallas perezosas.
+ */
+@Component({
+  selector: 'app-ink-tool',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [InkIconComponent],
+  host: { class: 'ink', '[style.width.px]': 'size()', '[style.height.px]': 'size()' },
+  template: \`
+    @if (base(); as b) {
+      <app-ink-icon [name]="b" [size]="size()" />
+    } @else {
+      <svg viewBox="0 0 40 40" width="100%" height="100%" aria-hidden="true">
+        @switch (name()) {
+${casesOf(TOOL_NAMES, '  ')}
+        }
+      </svg>
+    }
+  \`,
+})
+export class InkToolComponent {
+  readonly name = input.required<InkToolName>();
+  readonly size = input<number>(32);
+
+  protected readonly base = computed(() => ((TOOLS as readonly string[]).includes(this.name()) ? null : (this.name() as InkIconName)));
+}
+`;
+
 const css = `/* Generado por scripts/ink-icons/emit.mjs (global: lo importa styles.css). */
 .ink { display: inline-block; flex: none; line-height: 0; }
 .ink svg { overflow: visible; }
@@ -83,9 +126,13 @@ mkdirSync(dir, { recursive: true });
 writeFileSync(dir + 'ink-icon.component.ts', ts);
 writeFileSync(dir + 'ink-icon.css', css);
 
+const toolDir = web + 'src/app/shared/atoms/ink-tool/';
+mkdirSync(toolDir, { recursive: true });
+writeFileSync(toolDir + 'ink-tool.component.ts', tool);
+
 const styles = web + 'src/styles.css';
 const s = readFileSync(styles, 'utf8');
 if (!s.includes('ink-icon/ink-icon.css')) {
   writeFileSync(styles, s.replace("@import './app/shared/atoms/dim-icon/dim-icon.css';", "@import './app/shared/atoms/dim-icon/dim-icon.css';\n@import './app/shared/atoms/ink-icon/ink-icon.css';"));
 }
-console.log('ok', NAMES.length);
+console.log('ok', NAMES.length, '+', TOOL_NAMES.length);

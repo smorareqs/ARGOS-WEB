@@ -138,6 +138,8 @@ export const PHOTOS = {
   lakeRoom: unsplash('1596394516093-501ba68a0ba6', tr('Habitación con terraza frente al lago y las montañas'), '50% 60%'),
   beachPool: unsplash('1520250497591-112f2f40a3f4', tr('Piscina rodeada de palmeras en una casa de playa')),
   brightRoom: unsplash('1615874959474-d609969a20ed', tr('Dormitorio luminoso con plantas, listo para el siguiente huésped')),
+  whiteVilla: unsplash('1564013799919-ab600027ffc6', tr('Casa blanca de dos pisos con piscina y jardín'), '50% 60%'),
+  patioHouse: unsplash('1512917774080-9991f1c4c750', tr('Casa moderna de un piso con patio y piscina'), '60% 55%'),
 
   /* Personas trabajando */
   cleaning: unsplash('1581578731548-c64695cc6952', tr('Integrante del equipo de limpieza limpiando una ventana'), '40% 30%'),

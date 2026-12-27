@@ -741,12 +741,62 @@ casillas, agrupadas por área, solo para editarlo.
 * **Roles se lee en frases**: qué puede y qué no puede hacer, por área (`roleSummary`). El detalle está en "Ver cada
   permiso" y las casillas salen solo al editar un rol propio. Van por jerarquía, no por orden alfabético.
 * **Marca** junta la vista previa y los colores en un bloque; los logos van debajo.
-* **Integraciones** dice por dónde entran reservas (tu sitio web; Airbnb, Booking y otros). El ejemplo
-  técnico va cerrado, bajo "Para quien programa tu sitio".
-* **Secciones sin tarjeta** (`app-setting-section`): filete, título y ayuda a la izquierda. La tarjeta
-  blanca (`.surface-lead`) queda para el único bloque que manda en cada pestaña.
+* **Integraciones** dice por dónde entran reservas (tu sitio web; Airbnb, Booking y otros).
 * **Precio "—"** donde aún no hay precio, con una sola nota al pie: "Los precios están por definirse: por
   ahora no se cobra nada."
+
+### Con el lenguaje de la landing (2026-12-27)
+
+Funcionaba, pero el usuario la veía "muy monótono y blanco y aburrido" y pidió más íconos. Una primera vuelta
+con bloques tipo bento en colores pastel y dibujos grandes le gustó, pero "no está profesional": quería el nivel
+de la landing, sin tanto blanco. Lo que cambió entre una y otra:
+
+* **La vida sale de una foto, no de muchos colores.** Cada pestaña de lectura abre con `app-lead-panel`: una foto
+  real bajo un velo del color principal, título grande y una acción. En Empresa es el horario, con las horas
+  grandes sobre el cuarto que se limpia entre las dos; en Roles, el trabajo de ese rol; en Integraciones, el lugar que se reserva.
+* **Un solo color profundo**, el de la empresa. Con la marca de Garrent todo pasa a su azul sin tocar nada. El
+  naranja queda para la acción.
+* **Filetes en vez de cajas** para lo que se lee (datos, permisos), con el título de sección en `.section-title`.
+* **Un bloque oscuro cierra** Empresa (Módulos) y Marca (Logos), como los precios de la landing: lo que la empresa
+  usa va en blanco y lo que le falta se queda en el color.
+* **Los dibujos a tinta son acentos** de 26 a 40 px. Sobre color, su trazo pasa a blanco (`.on-dark`; lo que va
+  en blanco ahí dentro lleva `.on-light`).
+* **Contraste medido** sobre la foto real a 390, 1440 y 2504 px: 4.5:1 o más en textos y 4:1 en las horas grandes.
+  En móvil el velo es parejo, porque el texto ocupa todo el ancho.
+* **Las fotos son de Unsplash**: las de Commons exigen el crédito a la vista.
+* El ejemplo técnico de Integraciones queda abierto en su propia columna.
+
+* **Las pestañas llevan dibujo** (`ink` en `app-tabs`): el usuario vio la fila de solo texto y pidió íconos. En una fila
+  lo llevan todas o ninguna; por ahora, solo Configuración.
+
+### El tablero de un rol (2026-12-27)
+
+Roles y permisos seguía siendo texto y casillas: "súper triste, no hay elementos visuales". Son 61 permisos; en una
+lista larga nadie entiende qué puede hacer una persona. La referencia es la elección de servicios de un anuncio en Airbnb.
+
+* **Un tablero con los 13 módulos dibujados** (`app-role-board`), cada uno con una barra de cuánto puede: todo, una parte
+  o nada. Siempre en el mismo orden y lugar, así que al pasar de un rol a otro se ve qué cambia.
+* **Al tocar un módulo se abre lo que puede hacer ahí**, y aparte lo que no. Sin tocar nada, abre donde ese rol más puede
+  hacer. En el teléfono se abre debajo de la fila tocada; con más ancho, al final, para que nada se mueva.
+* **Cada permiso tiene su objeto**: un sello para validar, una puerta para el check-in, un cono para bloquear un parqueo.
+  Se dibujaron 12 (`app-ink-tool`), aparte de los del menú para no cargarlos en el arranque.
+* **Se edita en el mismo tablero.** Cada permiso es una ficha que se prende y se apaga (`app-pick-tile`; por dentro sigue
+  siendo una casilla). Un módulo entero se ajusta de un toque: Nada, Solo ver o Todo.
+* **La portada lleva las caras** de quienes tienen el rol, y al editar dice hasta dónde llega: "Entra a 9 de 13 módulos
+  con 30 permisos".
+* **Nuevo rol** elige el de partida entre fichas dibujadas en vez de una lista desplegable.
+* Salir de un rol a medio editar **avisa** antes de perder los cambios.
+
+## Varias empresas (2026-12-27)
+
+Un cliente puede tener dos empresas con personal distinto (Garrent y Entre Arenas). Se manejan con una sola cuenta.
+
+* **"Agregar empresa" vive en el selector** de arriba a la derecha, debajo de las que ya tiene. Lo ve quien administra la
+  empresa, aunque tenga una sola; por eso a esa persona el selector le sale siempre.
+* **Solo pide el nombre.** La zona horaria, la moneda y los módulos se toman de la empresa actual. El panel dice lo que
+  importa saber antes: todo va aparte y lleva su propia suscripción.
+* **Al crearla se entra de una vez**, sin volver a iniciar sesión.
+* **En el teléfono** el selector queda en el logo de la empresa. Antes no salía y no había cómo cambiarse.
 
 ## Idiomas (2026-12-23)
 

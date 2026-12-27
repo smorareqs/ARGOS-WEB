@@ -15,6 +15,7 @@ tomadas: no se vuelven a proponer alternativas salvo que lo pida.
 | 10 (22-12-2026) | Configuración: "no me gusta" (formularios siempre abiertos en tarjetas iguales y matriz de permisos). También los precios de ejemplo de los planes: "no hemos definido nada de eso". | La pestaña de suscripción "está bien": se quedó igual, con el precio en "—". Configuración se rehízo: datos que se leen y se editan por fila, un bloque que manda por pestaña y roles en frases. Falta su veredicto. |
 | 11 (26-12-2026) | La portada de la landing con bloque teal, curva y tarjeta ("esta sección no me gusta nada"); en su pantalla de 2504 px se veía como una caja flotando. "Solicitar demo" como botón principal. | "Me gusta todo menos esto": cabecera flotante, fotos de Estados Unidos, Canadá y Guatemala, tarjeta central invertida en precios y tarjetas por persona. Portada nueva: titular al centro, un botón y la captura de Reservas sobre foto de borde a borde. "Crear cuenta" con 15 días de prueba. |
 | 12 (26-12-2026) | Nada en concreto: "lúcete más en la landing, sé que puede quedar mucho mejor". | Todos los botones principales en el naranja de "Nueva reserva". Banderas en los idiomas. Landing rehecha como una historia (las cuatro horas entre una salida y la siguiente llegada), con pantallas reales de la app y la greca del símbolo como línea de tiempo. Falta su veredicto. |
+| 13 (27-12-2026) | Configuración: "muy monótono y blanco y aburrido". Luego, la vuelta en bento con pasteles y dibujos grandes: "me gusta, pero no está profesional". | Quiere "algo como la landing, así de profesional, pero no tan blanco ni sin vida". Rehecha con foto real bajo velo del color de la empresa, títulos grandes, filetes y un bloque oscuro que cierra. **"Sí me gusta el rediseño"**; solo pidió íconos en las pestañas, que eran puro texto. Después, Roles y permisos: "súper triste, son solo casillas, no hay elementos visuales". Rehecho como tablero dibujado; falta su veredicto. |
 | 8 (04-12-2026, demo con el cliente) | La barra de secciones con íconos bajo la topbar (ronda 6): "no quiero los íconos arriba, para eso es el sidebar". El cliente y Persona A coincidieron. | Íconos del menú dibujados a tinta (`app-ink-icon`), con trazo de pluma y mancha de color corrida. La activa lleva un trazo de marcador. Hecho el 2026-12-06; falta verlo con el cliente. |
 
 Las rondas 5 a 7 (íconos con volumen, mapa 3D, listas visuales) quedaron como propuestas sin veredicto
@@ -53,6 +54,9 @@ explícito; están en `docs/DISENO.md`.
 13. **Los idiomas llevan bandera** junto al nombre: Guatemala, Estados Unidos y Canadá (`app-flag`).
 14. **Garrent es cliente de verdad**: no sale en la landing con datos de ejemplo. Para mostrar varias empresas están
     las inventadas de `features/landing/data/companies.ts`.
+15. **El panel también puede llevar foto y color**, con el lenguaje de la landing (ronda 13): un bloque con foto por
+    pantalla (`app-lead-panel`), un solo color profundo y filetes. No se le da vida con un color pastel por tarjeta
+    ni con dibujos gigantes: se lee infantil.
 
 ## Lo que se lee "hecho con IA" (evitar)
 
@@ -68,6 +72,8 @@ explícito; están en `docs/DISENO.md`.
   la misma etiqueta ("Muestra") repetida en cada bloque.
 * Ajustes como formulario siempre abierto, campos deshabilitados para mostrar datos y matrices de casillas
   (ronda 10). Se lee como texto y se edita por fila.
+* Listas de casillas con su texto para elegir cosas que tienen forma propia (ronda 13). Cada opción lleva su dibujo
+  (`app-pick-tile`).
 * Datos inventados que parecen decididos, como precios. Lo que no está definido se muestra "—".
 * Todas las secciones con el mismo título y el mismo peso (ronda 9). Cada pantalla tiene una cifra
   o bloque que manda, lo accionable va arriba y el contexto se achica (título menor, sin tarjeta).

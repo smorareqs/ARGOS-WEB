@@ -98,6 +98,7 @@ test.describe('Métricas', () => {
       Enter.theValue('').into(GoalField('Premio en dinero')),
       Click.on(Save('Guardar cambios')),
       Ensure.that(Toast, containsText('Meta actualizada.')),
+      Ensure.that(GoalPanel, isGone()),
       Reload.thePage(),
       Ensure.that(GoalCard(better), containsText('0/30')),
       Ensure.that(GoalCard(better), containsText('premio: Almuerzo')),

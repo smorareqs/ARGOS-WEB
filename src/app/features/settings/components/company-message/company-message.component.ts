@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, input, signal, viewChild } from '@angular/core';
 import { ButtonComponent } from '../../../../shared/atoms/button/button.component';
+import { TenantMarkComponent } from '../../../../shared/atoms/tenant-mark/tenant-mark.component';
 import { addDays } from '../../../../shared/utils/time';
 import { MESSAGE_VARS, MessageVar, changedFields, fillMessage } from '../../models/company';
 import { CompanySettings } from '../../services/settings-api.service';
@@ -21,8 +22,15 @@ function sampleDay(): string {
 @Component({
   selector: 'app-company-message',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ButtonComponent],
+  imports: [ButtonComponent, TenantMarkComponent],
   template: `
+    <section [attr.aria-label]="tr('Mensaje al huésped')">
+    <header class="mb-5 flex items-baseline justify-between gap-4">
+      <h2 class="section-title">{{ tr('Mensaje al huésped') }}</h2>
+      @if (canEdit() && !editing()) {
+        <button type="button" class="link-action" (click)="edit()">{{ parts().length ? tr('Editar mensaje') : tr('Escribir mensaje') }}</button>
+      }
+    </header>
     @if (editing()) {
       <form novalidate (submit)="$event.preventDefault(); save()" (keydown.escape)="editing.set(false)">
         <div class="mb-2 flex flex-wrap items-center gap-1.5">
@@ -39,25 +47,22 @@ function sampleDay(): string {
     }
     @if (parts().length) {
       <figure [class.mt-5]="editing()">
-        <blockquote class="letter">@for (p of parts(); track $index) {@if (p.filled) {<mark>{{ p.text }}</mark>} @else {{{ p.text }}}}</blockquote>
-        <figcaption class="mt-2.5 flex items-center justify-between gap-4 text-[12.5px] text-text-secondary">
-          <span>{{ tr('Ejemplo: lo resaltado cambia en cada reserva.') }}</span>
-          @if (canEdit() && !editing()) { <button type="button" class="link-action" (click)="edit()">{{ tr('Editar mensaje') }}</button> }
-        </figcaption>
+        <blockquote class="letter"><span class="from"><app-tenant-mark [name]="company().name" [logo]="company().logo_url" [size]="34" /> {{ company().name }}</span>@for (p of parts(); track $index) {@if (p.filled) {<mark>{{ p.text }}</mark>} @else {{{ p.text }}}}</blockquote>
+        <figcaption class="mt-3 text-[12.5px] text-text-body">{{ tr('Va en los correos de su reserva y en su página Mi reserva.') }} {{ tr('Ejemplo: lo resaltado cambia en cada reserva.') }}</figcaption>
       </figure>
     } @else if (!editing()) {
-      <p class="text-[14px] text-text-secondary">{{ tr('Sin mensaje: los correos salen solo con los datos de la reserva.') }}</p>
-      @if (canEdit()) { <button type="button" class="link-action mt-2" (click)="edit()">{{ tr('Escribir mensaje') }}</button> }
+      <p class="text-[14px] text-text-body">{{ tr('Sin mensaje: los correos salen solo con los datos de la reserva.') }}</p>
     }
+    </section>
   `,
   styles: `
-    :host { display: block; }
-    .letter { max-width: 620px; padding: 18px 20px; border-radius: 4px 16px 16px 16px; background: var(--color-surface); box-shadow: var(--shadow-e1);
-      font-size: 15px; line-height: 1.6; color: var(--color-primary); white-space: pre-line; overflow-wrap: anywhere; }
-    form, figcaption { max-width: 620px; }
+    :host { display: block; min-width: 0; }
+    .from { display: flex; align-items: center; gap: 12px; margin: -24px -26px 22px; padding: 16px 26px; background: var(--color-primary); font-size: 15px; font-weight: 700; line-height: 1.2; color: #fff; }
+    .letter { overflow: hidden; padding: 24px 26px 28px; border-radius: var(--radius-hero); background: var(--color-surface); box-shadow: 0 24px 48px -30px rgb(var(--primary-rgb) / 0.5);
+      font-size: clamp(16px, 1.25vw, 20px); line-height: 1.65; color: var(--color-primary); white-space: pre-line; overflow-wrap: anywhere; }
     mark { padding: 1px 4px; border-radius: 4px; background: color-mix(in srgb, var(--color-secondary) 22%, #fff); color: inherit; }
-    .var { height: 30px; padding: 0 10px; border-radius: 6px; background: color-mix(in srgb, var(--color-secondary) 22%, #fff); font-size: 12.5px; font-weight: 600; color: var(--color-primary); }
-    .var:hover { background: color-mix(in srgb, var(--color-secondary) 34%, #fff); }
+    .var { height: 30px; padding: 0 10px; border-radius: 6px; background: var(--color-surface); box-shadow: inset 0 0 0 1px var(--color-border-field); font-size: 12.5px; font-weight: 600; color: var(--color-primary); }
+    .var:hover { box-shadow: inset 0 0 0 1px var(--color-primary); }
   `,
 })
 export class CompanyMessageComponent {

@@ -83,19 +83,19 @@ export interface TopbarUser {
       </div>
 
       <div class="ml-auto flex items-center gap-1.5 sm:ml-2">
-        @if (tenants().length > 1 || platformAdmin()) {
+        @if (tenants().length > 1 || platformAdmin() || canAddCompany()) {
           <app-menu [(open)]="tenantMenu">
             <button
               trigger
               type="button"
-              class="press hidden h-10 items-center gap-2 rounded-field border border-border-field bg-surface/70 pl-1.5 pr-2.5 text-[12.5px] font-bold text-primary hover:bg-surface md:flex"
-              [attr.aria-label]="tr('Cambiar de empresa')"
+              class="press flex h-10 items-center gap-2 rounded-field border border-border-field bg-surface/70 px-1.5 text-[12.5px] font-bold text-primary hover:bg-surface md:pr-2.5"
+              [attr.aria-label]="tenants().length > 1 || platformAdmin() ? tr('Cambiar de empresa') : tr('Tus empresas')"
             >
               <app-tenant-mark [name]="tenantName()" [logo]="currentLogo()" [size]="26" />
-              <span class="max-w-[170px] truncate">{{ tenantName() }}</span>
-              <app-icon name="chevron-up-down" [size]="16" class="text-text-muted" />
+              <span class="hidden max-w-[170px] truncate md:block">{{ tenantName() }}</span>
+              <app-icon name="chevron-up-down" [size]="16" class="hidden text-text-muted md:block" />
             </button>
-            <div class="menu-label">{{ tr('Cambiar de empresa') }}</div>
+            <div class="menu-label">{{ tr('Tus empresas') }}</div>
             @for (t of tenants(); track t.id) {
               <button type="button" class="menu-item" role="menuitem" (click)="switchTenant.emit(t.id)">
                 <app-tenant-mark [name]="t.name" [logo]="t.logo" [size]="32" />
@@ -103,9 +103,18 @@ export interface TopbarUser {
                   <span class="block truncate font-bold">{{ t.name }}</span>
                   <span class="block text-[11px] text-text-secondary">{{ t.role }}</span>
                 </span>
-                @if (!platformMode() && t.name === tenantName()) {
+                @if (!platformMode() && t.id === tenantId()) {
                   <app-icon name="check" [size]="16" class="text-secondary" />
                 }
+              </button>
+            }
+            @if (canAddCompany()) {
+              <button type="button" class="menu-item" role="menuitem" (click)="addCompany.emit()">
+                <span class="add"><app-icon name="plus" [size]="17" /></span>
+                <span class="min-w-0 flex-1">
+                  <span class="block font-bold">{{ tr('Agregar empresa') }}</span>
+                  <span class="block text-[11px] text-text-secondary">{{ tr('Con su propio personal y sus datos aparte') }}</span>
+                </span>
               </button>
             }
             @if (platformAdmin()) {
@@ -175,6 +184,7 @@ export interface TopbarUser {
     .compact-title { opacity: 0; transform: translateY(6px); pointer-events: none;
       transition: opacity var(--dur-base) var(--ease-standard), transform var(--spring-standard-dur) var(--spring-standard); }
     .compact-title.is-on { opacity: 1; transform: none; }
+    .add { display: grid; width: 32px; height: 32px; flex: none; place-items: center; border-radius: 8px; border: 1.5px dashed var(--color-action); color: var(--color-action); }
     .nav-toggle.is-on { background: rgb(var(--primary-rgb) / 0.08); }
   `,
 })
@@ -184,19 +194,22 @@ export class TopbarComponent {
   readonly scrolled = input<boolean>(false);
   readonly user = input.required<TopbarUser>();
   readonly tenantName = input<string>('');
+  readonly tenantId = input<string | null>(null);
   /** Marca de la empresa; null = logo de ARGOS. */
   readonly brand = input<TopbarBrand | null>(null);
   readonly tenants = input<readonly TopbarTenant[]>([]);
   readonly hasAlerts = input<boolean>(false);
   /** La persona puede entrar a la administración de ARGOS. */
   readonly platformAdmin = input<boolean>(false);
+  /** Administra la empresa: puede crear otra suya. */
+  readonly canAddCompany = input<boolean>(false);
   /** La sesión está en la administración de ARGOS. */
   readonly platformMode = input<boolean>(false);
   /** Valor que emite switchTenant para entrar a la administración de ARGOS. */
   protected readonly platformKey = PLATFORM_KEY;
   protected readonly argosMark = '/brand/argos-mark.svg';
   protected readonly currentLogo = computed(() =>
-    this.platformMode() ? this.argosMark : (this.tenants().find((t) => t.name === this.tenantName())?.logo ?? null),
+    this.platformMode() ? this.argosMark : (this.tenants().find((t) => t.id === this.tenantId())?.logo ?? null),
   );
 
   /** El menú flotante está abierto (estado del botón). */
@@ -207,6 +220,7 @@ export class TopbarComponent {
   /** El cursor entra o sale del botón de menú (vistazo en escritorio). */
   readonly menuHover = output<boolean>();
   readonly switchTenant = output<string>();
+  readonly addCompany = output<void>();
   readonly signOut = output<void>();
   readonly notifications = output<void>();
   readonly profile = output<void>();

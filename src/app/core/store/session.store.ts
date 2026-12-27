@@ -155,6 +155,21 @@ export class SessionStore {
     await this.select({ tenant_id: tenantId });
   }
 
+  /**
+   * Crea otra empresa de esta persona y entra a ella. `false` si se creó pero
+   * no se pudo entrar: ya sale en el selector y no hay que crearla de nuevo.
+   */
+  async addCompany(name: string): Promise<boolean> {
+    const { id } = await this.api.addCompany(name);
+    try {
+      await this.switchTenant(id);
+      return true;
+    } catch {
+      await this.reload().catch(() => undefined);
+      return false;
+    }
+  }
+
   /** Entra a la administración de ARGOS sin cerrar sesión. */
   async enterPlatform(): Promise<void> {
     await this.select({ platform: true });

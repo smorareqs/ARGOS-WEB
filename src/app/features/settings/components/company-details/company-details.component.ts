@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { ARGOS_PALETTE } from '../../../../core/brand/brand';
 import { ButtonComponent } from '../../../../shared/atoms/button/button.component';
+import { InkIconComponent } from '../../../../shared/atoms/ink-icon/ink-icon.component';
 import { InputComponent } from '../../../../shared/atoms/input/input.component';
 import { SelectComponent, SelectOption } from '../../../../shared/atoms/select/select.component';
 import { TenantMarkComponent } from '../../../../shared/atoms/tenant-mark/tenant-mark.component';
@@ -30,15 +32,16 @@ const labelOf = (options: readonly SelectOption[], value: string) => options.fin
 @Component({
   selector: 'app-company-details',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, ButtonComponent, InputComponent, SelectComponent, TenantMarkComponent, FormFieldComponent],
+  imports: [RouterLink, ButtonComponent, InkIconComponent, InputComponent, SelectComponent, TenantMarkComponent, FormFieldComponent],
   template: `
     <dl>
       @for (r of rows(); track r.key) {
-        <div class="row">
-          <dt>{{ r.label }}</dt>
+        <div class="row group">
+          <app-ink-icon [name]="r.ink" [size]="36" />
           @if (editing() === r.key) {
+            <dt class="sr-only">{{ r.label }}</dt>
             <dd class="min-w-0 flex-1">
-              <form class="pt-2 sm:pt-0" novalidate (submit)="$event.preventDefault(); save()" (keydown.escape)="editing.set(null)">
+              <form novalidate (submit)="$event.preventDefault(); save()" (keydown.escape)="editing.set(null)">
                 @switch (r.key) {
                   @case ('name') {
                     <app-form-field [label]="tr('Nombre')" for="cd-name" [error]="error('name')"><app-input inputId="cd-name" [compact]="true" [maxlength]="128" [(value)]="fName" /></app-form-field>
@@ -63,36 +66,36 @@ const labelOf = (options: readonly SelectOption[], value: string) => options.fin
               </form>
             </dd>
           } @else {
-            <dd class="min-w-0 flex-1 text-[14px]" [class]="r.value ? 'font-semibold text-primary' : 'text-text-secondary'">
-              {{ r.value || tr('Sin agregar') }}
-              @if (r.note) { <span class="mt-0.5 block text-[12.5px] font-normal text-text-body">{{ r.note }}</span> }
-            </dd>
+            <div class="min-w-0 flex-1">
+              <dt class="text-[13px] text-text-body">{{ r.label }}</dt>
+              <dd class="text-[16px] leading-snug" [class]="r.value ? 'font-semibold text-primary' : 'text-text-secondary'">
+                {{ r.value || tr('Sin agregar') }}
+                @if (r.note) { <span class="mt-0.5 block text-[12.5px] font-normal text-text-body">{{ r.note }}</span> }
+              </dd>
+            </div>
             @if (canEdit()) {
               <button type="button" class="link-action" [attr.aria-label]="(r.value ? tr('Editar ') : tr('Agregar ')) + r.label.toLowerCase()" (click)="edit(r.key)">{{ r.value ? tr('Editar') : tr('Agregar') }}</button>
             }
           }
         </div>
       }
-      <div class="row">
-        <dt>{{ tr('Logo y colores') }}</dt>
-        <dd class="flex flex-1 items-center gap-3">
-          <app-tenant-mark [name]="company().name" [logo]="company().logo_url" [size]="36" />
-          <span class="flex" aria-hidden="true">
-            @for (c of palette(); track $index) { <i class="chip" [style.background]="c"></i> }
-          </span>
-        </dd>
+      <div class="row group">
+        <app-tenant-mark [name]="company().name" [logo]="company().logo_url" [size]="34" />
+        <div class="min-w-0 flex-1">
+          <dt class="text-[13px] text-text-body">{{ tr('Logo y colores') }}</dt>
+          <dd class="mt-1.5 flex h-[18px] max-w-[220px] overflow-hidden rounded-xs" aria-hidden="true">
+            @for (c of palette(); track $index) { <i class="flex-1" [style.background]="c"></i> }
+          </dd>
+        </div>
         @if (canEdit()) { <a class="link-action" routerLink="/configuracion" [queryParams]="{ tab: 'marca' }" [attr.aria-label]="tr('Cambiar logo y colores')">{{ tr('Cambiar') }}</a> }
       </div>
     </dl>
   `,
   styles: `
-    :host { display: block; margin-top: -14px; }
-    .row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; padding: 15px 0; border-bottom: 1px solid var(--color-border-card); }
-    .row:last-child { border-bottom: 0; padding-bottom: 0; align-items: center; }
-    dt { flex: none; width: 100%; font-size: 13.5px; color: var(--color-text-body); }
-    @media (min-width: 640px) { dt { width: 176px; } }
-    .chip { width: 22px; height: 22px; margin-left: -6px; border-radius: 50%; box-shadow: 0 0 0 2px var(--color-background), inset 0 0 0 1px rgb(0 0 0 / 0.1); }
-    .chip:first-child { margin-left: 0; }
+    :host { display: block; }
+    .row { display: flex; align-items: center; gap: 18px; min-height: 78px; padding: 14px 0; border-top: 1px solid rgb(var(--primary-rgb) / 0.16); }
+    .row:has(form) { align-items: flex-start; }
+    .row:last-child { border-bottom: 1px solid rgb(var(--primary-rgb) / 0.16); }
   `,
 })
 export class CompanyDetailsComponent {
@@ -114,9 +117,9 @@ export class CompanyDetailsComponent {
   protected readonly rows = computed(() => {
     const c = this.company();
     return [
-      { key: 'name' as const, label: tr('Nombre'), value: c.name, note: null },
-      { key: 'legal' as const, label: tr('Razón social y NIT'), value: [c.legal_name, c.nit].filter(Boolean).join(' · '), note: legalNote(c) },
-      { key: 'region' as const, label: tr('Zona horaria y moneda'), value: `${labelOf(TIMEZONES, c.timezone)} · ${labelOf(CURRENCIES, c.currency)}`, note: null },
+      { key: 'name' as const, ink: 'house' as const, label: tr('Nombre'), value: c.name, note: null },
+      { key: 'legal' as const, ink: 'receipt' as const, label: tr('Razón social y NIT'), value: [c.legal_name, c.nit].filter(Boolean).join(' · '), note: legalNote(c) },
+      { key: 'region' as const, ink: 'globe' as const, label: tr('Zona horaria y moneda'), value: `${labelOf(TIMEZONES, c.timezone)} · ${labelOf(CURRENCIES, c.currency)}`, note: null },
     ];
   });
   /** La zona guardada puede no estar en la lista: se conserva como opción. */
@@ -124,9 +127,10 @@ export class CompanyDetailsComponent {
     const tz = this.company().timezone;
     return TIMEZONES.some((o) => o.value === tz) ? TIMEZONES : [...TIMEZONES, { value: tz, label: tz }];
   });
+
   protected readonly palette = computed(() => {
-    const b = this.company().brand;
-    return b ? [b.primary, b.action, b.accent] : ['var(--color-primary)', 'var(--color-action)', 'var(--color-secondary)'];
+    const p = this.company().brand ?? ARGOS_PALETTE;
+    return [p.primary, p.action, p.accent];
   });
 
   protected error(field: string): string | null {

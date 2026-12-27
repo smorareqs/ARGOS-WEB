@@ -5,7 +5,7 @@ import { MockTable, latency, uid } from '../../../core/mocks/mock-utils';
 import { opsPeople } from '../../../core/mocks/demo-ops';
 import { ApiError } from '../../../core/http/api-error';
 import { ROLE_NAMES, RoleKey } from '../../../core/auth/permissions';
-import { CompanyChanges, CompanySettings, LogoKind, RoleDef, RoleDraft, SettingsApi } from './settings-api.service';
+import { CompanyChanges, CompanySettings, LogoKind, RoleDef, RoleDraft, RolePerson, SettingsApi } from './settings-api.service';
 
 const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
 
@@ -68,6 +68,11 @@ export class MockSettingsApi extends SettingsApi {
   async roles(): Promise<readonly RoleDef[]> {
     await latency(350, 600);
     return this.roleTable().all();
+  }
+
+  async people(): Promise<readonly RolePerson[]> {
+    await latency(200, 400);
+    return opsPeople(this.tenant).map((p) => ({ id: p.id, full_name: p.name, role_key: p.role }));
   }
 
   async createRole(draft: RoleDraft): Promise<RoleDef> {
