@@ -26,7 +26,7 @@ import { Photo } from '../../media/photos';
     />
   `,
   styles: `
-    img { opacity: 0; transition: opacity 600ms var(--ease-standard); }
+    img { opacity: 0; transition: opacity 240ms var(--ease-standard); }
     img.loaded { opacity: 1; }
     @media (prefers-reduced-motion: reduce) { img { transition: none; } }
   `,

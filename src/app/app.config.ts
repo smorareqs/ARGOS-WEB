@@ -10,13 +10,16 @@ import {
   provideRouter,
   withComponentInputBinding,
   withInMemoryScrolling,
+  withPreloading,
   withViewTransitions,
 } from '@angular/router';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { registerLocaleData } from '@angular/common';
 import localeEsGt from '@angular/common/locales/es-GT';
 
-import { routes } from './app.routes';
+import { panelLayout, routes } from './app.routes';
+import { PanelPreload } from './core/routing/panel-preload';
+import { TokenStorage } from './core/auth/token-storage';
 import { API_BASE_URL, DEMO_TENANT_LOGOS, MOCK_MODULES } from './core/tokens/api.tokens';
 import { authInterceptor } from './core/interceptors/auth.interceptor';
 import { AuthApi, HttpAuthApi } from './core/auth/auth-api.service';
@@ -46,6 +49,7 @@ export const appConfig: ApplicationConfig = {
     provideRouter(
       routes,
       withComponentInputBinding(),
+      withPreloading(PanelPreload),
       withViewTransitions({ skipInitialTransition: true }),
       withInMemoryScrolling({ scrollPositionRestoration: 'top', anchorScrolling: 'enabled' }),
     ),
@@ -70,6 +74,10 @@ export const appConfig: ApplicationConfig = {
       useFactory: () => (inject(MOCK_MODULES).notifications ? new MockNotificationsApi() : new HttpNotificationsApi()),
     },
     // Restaura la sesión (refresh + /auth/me) antes de la primera navegación.
-    provideAppInitializer(() => inject(SessionStore).restore()),
+    // Con sesión guardada, el marco del panel se baja a la vez y no después.
+    provideAppInitializer(() => {
+      if (TokenStorage.readRefresh() && location.pathname !== '/') void panelLayout().catch(() => undefined);
+      return inject(SessionStore).restore();
+    }),
   ],
 };

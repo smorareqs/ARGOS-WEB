@@ -9,8 +9,9 @@ import type { Style } from '@dicebear/core';
  *
  * Los estilos son JSON estáticos que angular.json copia a `/vendor/dicebear`
  * (Notionists pesa ~110 kB comprimido) y el motor se importa aparte del bundle
- * inicial: nada se descarga hasta que se dibuja el primer avatar, y después
- * queda en caché del navegador. Cada imagen se guarda en memoria por semilla.
+ * inicial: nada se descarga hasta que se dibuja el primer avatar (el login lo
+ * adelanta con `warmPersonArt`). Los dibujos hechos se guardan en el navegador,
+ * así que al volver salen de inmediato y sin bajar el motor ni los estilos.
  */
 
 type Core = typeof import('@dicebear/core');
@@ -21,7 +22,48 @@ export const PERSON_BACKDROPS = ['#e3eeea', '#f3e3cc', '#dbe7ea', '#efe4d3'] as 
 
 let core: Promise<Core> | null = null;
 const styles = new Map<StyleName, Promise<Style>>();
-const images = new Map<string, string>();
+/** Cambia el número si cambian los estilos o las opciones de `personArt` y `companyArt`. */
+const SAVED_KEY = 'argos.arte.1';
+/** Tope de dibujos guardados: se van los más viejos. */
+const SAVED_MAX = 60;
+const images = new Map<string, string>(readSaved());
+
+function readSaved(): [string, string][] {
+  try {
+    return JSON.parse(localStorage.getItem(SAVED_KEY) ?? '[]') as [string, string][];
+  } catch {
+    return [];
+  }
+}
+
+let saving: ReturnType<typeof setTimeout> | undefined;
+function save(): void {
+  clearTimeout(saving);
+  saving = setTimeout(() => {
+    try {
+      localStorage.setItem(SAVED_KEY, JSON.stringify([...images].slice(-SAVED_MAX)));
+    } catch {
+      // Sin espacio o sin permiso: se vuelve a dibujar la próxima vez.
+    }
+  }, 500);
+}
+
+/** Clave sin el nombre de la persona: en el navegador solo queda este número. */
+function keyOf(name: StyleName, seed: string): string {
+  let a = 0xdeadbeef;
+  let b = 0x41c6ce57;
+  for (let i = 0; i < seed.length; i++) {
+    const c = seed.charCodeAt(i);
+    a = Math.imul(a ^ c, 2654435761);
+    b = Math.imul(b ^ c, 1597334677);
+  }
+  return `${name[0]}${(a >>> 0).toString(36)}${(b >>> 0).toString(36)}`;
+}
+
+/** Baja el motor y el estilo de los retratos sin dibujar ninguno. */
+export function warmPersonArt(): void {
+  if (!images.size) void loadStyle('notionists').catch(() => undefined);
+}
 
 function loadStyle(name: StyleName): Promise<Style> {
   let style = styles.get(name);
@@ -38,12 +80,13 @@ function loadStyle(name: StyleName): Promise<Style> {
 }
 
 async function render(name: StyleName, seed: string, options: Record<string, unknown>): Promise<string> {
-  const key = `${name}:${seed}`;
+  const key = keyOf(name, seed);
   const hit = images.get(key);
   if (hit) return hit;
   const [{ Avatar }, style] = await Promise.all([core ?? import('@dicebear/core'), loadStyle(name)]);
   const uri = new Avatar(style, { seed, ...options }).toDataUri();
   images.set(key, uri);
+  save();
   return uri;
 }
 
@@ -56,7 +99,7 @@ export function personBackdrop(seed: string): string {
 
 /** Ya generado (para pintarlo sin esperar). */
 export function cachedPersonArt(seed: string): string | null {
-  return images.get(`notionists:${seed}`) ?? null;
+  return images.get(keyOf('notionists', seed)) ?? null;
 }
 
 /**

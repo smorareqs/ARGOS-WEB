@@ -23,9 +23,8 @@ export class NotificationsStore {
 
   readonly hasUnread = computed(() => this.unread() > 0);
 
-  /** Arranca el sondeo (lo llama el layout principal). */
+  /** Arranca el sondeo. La primera lectura la hace el layout, que también la repite al cambiar de empresa. */
   start(destroy: DestroyRef): void {
-    void this.refresh();
     this.timer = setInterval(() => {
       if (document.visibilityState === 'visible') void this.refresh();
     }, POLL_MS);

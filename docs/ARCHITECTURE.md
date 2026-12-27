@@ -138,6 +138,17 @@ export const DASHBOARD_ROUTES: Routes = [
 ];
 ```
 
+### Precarga: que entrar no se sienta lento
+
+Cada petición a producción cuesta unos 160 ms desde Guatemala, así que lo que se baja en fila se nota. Reglas:
+
+- **El login adelanta el panel** (`core/routing/panel-preload.ts`): el marco, Inicio y el motor de los retratos se bajan mientras la persona escribe. Dentro del panel se adelantan las demás secciones en los ratos libres.
+- **Los retratos quedan guardados en el navegador** (`shared/media/generated-art.ts`). Si cambian sus opciones, sube el número de `SAVED_KEY`.
+- **`node scripts/precarga.mjs` va después de `ng build`** (lo hace `infra/desplegar.sh`): anuncia en `index.html` todos los archivos iniciales y la letra principal. Angular solo anuncia diez.
+- **Las URLs de logos y fotos se repiten por horas** (las firma la API). No les agregues parámetros que cambien: el navegador dejaría de guardarlas.
+
+Medido con 160 ms por petición, de elegir la empresa a tener los datos de Inicio: de 1.6 s a 0.6 s (2026-12-26).
+
 ### Providers con ciclo de vida de ruta
 
 Si una tienda de estado o servicio requiere tener el mismo ciclo de vida que la ruta (destruirse automáticamente cuando el usuario sale de la sección), se debe declarar dentro del arreglo `providers` de la ruta correspondiente.

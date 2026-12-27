@@ -13,6 +13,10 @@ import { tr } from './core/i18n/i18n';
 const authLayout = () =>
   import('./layouts/auth-layout/auth-layout.component').then((m) => m.AuthLayoutComponent);
 
+/** Marco del panel. Se exporta para pedirlo mientras se restaura la sesión (app.config.ts). */
+export const panelLayout = () =>
+  import('./layouts/main-layout/main-layout.component').then((m) => m.MainLayoutComponent);
+
 /**
  * Fronteras de enrutamiento raíz (ARCHITECTURE.md §4).
  * Sólo despacha de alto nivel con `loadChildren` / lazy `loadComponent`.
@@ -68,8 +72,7 @@ export const routes: Routes = [
   {
     path: '',
     canActivate: [authGuard],
-    loadComponent: () =>
-      import('./layouts/main-layout/main-layout.component').then((m) => m.MainLayoutComponent),
+    loadComponent: panelLayout,
     children: [
       {
         path: 'perfil',
