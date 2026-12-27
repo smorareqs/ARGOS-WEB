@@ -59,7 +59,8 @@ pantalla la respete:
 | `app-icon` | `name` (~100 íconos de línea; nuevos en fase 2: pencil, grip, camera, checklist, chevron-up; en fase 3: droplet, wrench, bolt, wind, plug, brush, sofa, file, upload; en fase 4: arrow-down, arrow-up, wallet), `size` | Controles, navegación, metadatos |
 | `app-spot-icon` | `name`, `size`, `tint` | Ilustración que representa un concepto o tipo de tarea. Hay 21: offline, evidence, companies, alerts, compliance, map, isolated, roles, switch, features, two-step, retention, logbook, sessions, cleaning, maintenance, arrivals, inventory, parking, pool, payroll |
 | `app-dim-icon` (incluye objetos de inventario: `linens`, `amenities`, `kitchen`, `key`) | `name`, `size`, `animate` | Ícono con volumen (ref. Airbnb 2025) cuando un ícono representa algo: indicadores (`app-stat-tile` lo usa solo vía `DIM_FROM_LINE`), tipos de propiedad, alertas, estados vacíos, pines. Hay 19: house, apartment, room, building, other, cleaning, clock, incident, arrivals, warning, balance, box, team, chart, calendar, done, lock, blocked, search. `animate=false` en listas largas y pines |
-| `app-ink-icon` | `name`, `size` (32) | Dibujo a tinta con mancha de color corrida y gesto al pasar el cursor (con `.group`). Se usa en el menú y en Inicio (cifras del día, filas de Pendiente, vacíos). Hay 21: sun, house, clipboard, box, wrench, suitcase, umbrella, car, chat, people, badge, chart, bell, notebook, gear, building, clock, broom, ticket, card, key; el color de cada uno está en `INK_COLORS`. Se genera, no se edita (ver abajo) |
+| `app-ink-icon` | `name`, `size` (32) | Dibujo a tinta con mancha de color corrida y gesto al pasar el cursor (con `.group`). Se usa en el menú y en Inicio (cifras del día, filas de Pendiente, vacíos) y en Configuración. Hay 27: sun, house, clipboard, box, wrench, suitcase, umbrella, car, chat, people, badge, chart, bell, notebook, gear, building, clock, broom, ticket, card, key, globe, shield, receipt, bucket, palette, plug; el color de cada uno está en `INK_COLORS`. Se genera, no se edita (ver abajo) |
+| `app-ink-tool` | `name`, `size` (32) | Los mismos dibujos más 12 de acciones concretas (lápiz, sello, puerta, cono, billetes…). Va aparte para no pesar en el arranque: solo en pantallas perezosas. |
 | `app-avatar` | `initials`, `name`, `size`, `photo`, `ring` | Personas (foto o Notionists; iniciales solo si falla) |
 | `app-tenant-mark` | `name`, `logo`, `size` | Empresas (logo o marca generada) |
 | `app-photo` | `photo` (de `PHOTOS`), `sizes`, `eager` | Fotos con srcset y fundido |
@@ -74,7 +75,7 @@ o `subtitle` con " · " que se parte en cifras, acciones como contenido, y las r
 miniatura o avatar y `[headerMeta]` para insignias; `eyebrow` ya no se muestra; un `HeaderFact`
 con `sample: true` lo quitan las capturas de producto), `app-stat-tile` (label, value,
 total, icon, tone, note), `app-card`, `app-empty-state`, `app-filter-chips`, `app-segmented`,
-`app-tabs` (subpantallas con subrayado y contador; `attention` lo pinta con `--color-attention`; flechas,
+`app-tabs` (subpantallas con subrayado y contador; `ink` pone un dibujo delante, en todas o en ninguna; `attention` lo pinta con `--color-attention`; flechas,
 Inicio y Fin para moverse; dentro de la cabecera con `headerTabs`),
 `app-unit-tile` (ficha de unidad: `label` corto con `unitLabel(nombre, edificio)`, `code`, `meta`,
 `state` con punto y texto, `people`, `incidents`),
@@ -87,10 +88,18 @@ Inicio y Fin para moverse; dentro de la cabecera con `headerTabs`),
 `app-demo-data-note` (aviso "Simulado"), `app-photo-picker` (`[(files)]`, `label`, `max`: elegir fotos
 con miniaturas y quitar; reporte y solución de incidencias).
 
-**Ajustes** (Configuración, 2026-12-22): `app-setting-section` (`title`, `hint`, ranura `[sectionAside]`) es
-una sección sin tarjeta, con filete arriba y el título a la izquierda. Dos utilidades de `styles.css` la
-acompañan: `.link-action` (acción de fila, "Editar"; con `.is-quiet` para quitar o revocar) y `.surface-lead`
-(tarjeta blanca del bloque que manda; una por pantalla). Los datos se leen como texto y se editan por fila.
+**Elegir opciones** (Roles, 2026-12-27): `app-pick-tile` (`label`, `ink`, `hint`, `checked`, `disabled`, `(picked)`; `radio`
+con `group` si es una sola, `row` para acostarla). Es una casilla o un radio de verdad con su dibujo; úsala en vez de una
+lista de casillas o un desplegable cuando cada opción representa algo.
+
+**Bloque que manda, con foto** (Configuración, 2026-12-27): `app-lead-panel` (`title`, `hint`, `photo` de `PHOTOS`,
+`nested` si va dentro de una sección con el mismo nombre; ranuras `[leadIntro]` y `[leadAction]`). Lleva la foto bajo un velo del
+color principal; sin `photo`, solo el color. Uno por pantalla y con fotos de Unsplash (las de Commons exigen crédito).
+Utilidades de `styles.css` que lo acompañan: `.lead-action` (botón blanco sobre color; `.is-ghost` para el
+secundario), `.on-dark` y `.on-light` (trazo de los dibujos a tinta sobre color o sobre blanco), `.section-title` (título
+suelto sobre el fondo), `.link-action` (acción de fila, "Editar"; con `.is-quiet` para quitar o revocar) y `.surface-lead`
+(tarjeta blanca). Los datos se leen como texto, con filetes, y se editan por fila. `app-setting-section` existe
+pero ya no se usa.
 
 **Organismos:** `app-sidebar` (la única navegación desde 2026-12-06; ya no hay barra de secciones
 arriba): panel flotante que sale del botón de menú de la topbar, con una fila por sección y su
@@ -158,6 +167,7 @@ componente, su CSS y los degradados `#dg-*` de index.html). Lienzo 48×48:
 
 ## Cómo dibujar un ícono a tinta (`app-ink-icon`)
 
+Los del menú van en `ICONS` y los de una acción, que salen en `app-ink-tool`, en `TOOLS`.
 Tampoco se edita el componente. Se dibuja en `scripts/ink-icons/`:
 
 1. Agrega la forma en `shapes.mjs`, en el lienzo 40×40, con líneas, polígonos, elipses y curvas
@@ -169,7 +179,7 @@ Tampoco se edita el componente. Se dibuja en `scripts/ink-icons/`:
 4. Corre `node emit.mjs`, que escribe el componente y `ink-icon.css`, global e importado desde
    `styles.css`.
 
-El color va en `INK_COLORS`. Se usa en la navegación y en Inicio. En el resto de pantallas
+El color va en `INK_COLORS`. Se usa en la navegación, en Inicio y en Configuración. En el resto de pantallas
 siguen `app-dim-icon` y `app-spot-icon`, aunque el usuario llamó "AI slop" a los dim-icons de
 Inicio (ronda 9). Antes de ponerlos en una pantalla nueva, prefiere la tinta.
 

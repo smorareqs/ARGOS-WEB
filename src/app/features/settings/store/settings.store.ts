@@ -4,7 +4,7 @@ import { ApiError, toApiError } from '../../../core/http/api-error';
 import { ToastService } from '../../../core/services/toast.service';
 import { SessionStore } from '../../../core/store/session.store';
 import { plural } from '../../../shared/utils/plural';
-import { CompanyChanges, CompanySettings, LogoKind, RoleDef, RoleDraft, SettingsApi } from '../services/settings-api.service';
+import { CompanyChanges, CompanySettings, LogoKind, RoleDef, RoleDraft, RolePerson, SettingsApi } from '../services/settings-api.service';
 import { tr } from '../../../core/i18n/i18n';
 
 /** Tienda de Configuración (W-O1, W-O3, W-O4). Vive con la pantalla. */
@@ -15,6 +15,7 @@ export class SettingsStore {
   private readonly session = inject(SessionStore);
   private readonly _company = signal<CompanySettings | null>(null);
   private readonly _roles = signal<readonly RoleDef[]>([]);
+  private readonly _people = signal<readonly RolePerson[]>([]);
   private readonly _loading = signal(true);
   private readonly _error = signal<string | null>(null);
   private readonly _busy = signal<string | null>(null);
@@ -22,6 +23,7 @@ export class SettingsStore {
   private readonly _progress = signal<{ readonly kind: LogoKind; readonly pct: number } | null>(null);
   readonly company = this._company.asReadonly();
   readonly roles = this._roles.asReadonly();
+  readonly people = this._people.asReadonly();
   readonly loading = this._loading.asReadonly();
   readonly error = this._error.asReadonly();
   readonly busy = this._busy.asReadonly();
@@ -41,6 +43,12 @@ export class SettingsStore {
     } finally {
       this._loading.set(false);
     }
+  }
+
+  /** Las caras de cada rol. Es un adorno: si falla o no hay permiso, el rol se lee igual. */
+  async loadPeople(): Promise<void> {
+    if (!this.session.can('users.read')) return;
+    this._people.set(await this.api.people().catch(() => []));
   }
 
   /** Al abrir otra sección no debe quedar el error de la anterior. */

@@ -11,7 +11,8 @@ export interface SegmentOption {
 
 /**
  * Molécula · control segmentado (tabs compactos). El indicador blanco se
- * desliza con resorte entre opciones de igual ancho, como el de Apple.
+ * desliza con resorte entre opciones de igual ancho, como el de Apple. Si el
+ * valor no es ninguna de las opciones, no hay indicador.
  */
 @Component({
   selector: 'app-segmented',
@@ -28,6 +29,7 @@ export interface SegmentOption {
         class="thumb pointer-events-none absolute bottom-1 left-1 top-1 rounded-sm bg-surface shadow-e1"
         [style.width]="'calc((100% - 8px) / ' + options().length + ')'"
         [style.transform]="'translateX(' + index() * 100 + '%)'"
+        [class.opacity-0]="!known()"
         aria-hidden="true"
       ></span>
       @for (opt of options(); track opt.value) {
@@ -75,4 +77,5 @@ export class SegmentedComponent {
   protected readonly index = computed(() =>
     Math.max(0, this.options().findIndex((o) => o.value === this.value())),
   );
+  protected readonly known = computed(() => this.options().some((o) => o.value === this.value()));
 }

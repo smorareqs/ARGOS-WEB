@@ -33,9 +33,25 @@ export const RoleInList = (name: string) =>
     s.getByRole('navigation', { name: 'Roles', exact: true }).getByRole('button', { name: new RegExp(`^\\s*${escape(name)}(\\s+\\d+ personas?|\\s+\\d+)?\\s*$`) }),
   );
 export const NewRolePanel = Drawer('Nuevo rol');
-export const BaseRole = Target.the('«Rol de partida»').by((s) => s.getByRole('combobox', { name: 'Rol de partida' }));
+/** Rol del que se copian los permisos: se toca su ficha. */
+export const BaseRole = (name: string) =>
+  Target.the(`rol de partida «${name}»`).by((s) =>
+    s.getByRole('dialog').getByRole('radiogroup', { name: 'Rol de partida' }).getByText(name, { exact: true }),
+  );
+/** Un módulo del tablero de acceso; su nombre lleva también cuánto puede el rol ahí. */
+export const ModuleOfTheRole = (name: string) =>
+  Target.the(`módulo «${name}» del tablero`).by((s) =>
+    s.getByRole('list', { name: 'Acceso por módulo' }).getByRole('button', { name: new RegExp(`^\\s*${escape(name)}\\s*(Todo|Sin acceso|\\d+ de \\d+)\\s*$`) }),
+  );
+export const AccessPreset = (label: string) =>
+  Target.the(`acceso «${label}»`).by((s) => s.getByRole('radiogroup', { name: /^Acceso a / }).getByRole('radio', { name: label, exact: true }));
+/** Lo que el rol puede hacer en el módulo abierto, al leerlo. */
+export const Abilities = Target.the('lo que puede hacer').by((s) => s.getByRole('list', { name: 'Puede', exact: true }));
 export const Permission = (label: string) =>
   Target.the(`permiso «${label}»`).by((s) => s.getByRole('checkbox', { name: label, exact: true }));
-/** El texto de la casilla, que es donde se hace clic. */
+/** Todas las propiedades de la empresa o solo las suyas: se toca su ficha. */
+export const ScopeTile = (label: string) =>
+  Target.the(`alcance «${label}»`).by((s) => s.getByRole('radiogroup', { name: 'Qué propiedades ve' }).getByText(label));
+/** El texto de la ficha, que es donde se hace clic. */
 export const PermissionLabel = (label: string) =>
   Target.the(`etiqueta del permiso «${label}»`).by((s) => s.getByRole('main').getByText(label, { exact: true }));

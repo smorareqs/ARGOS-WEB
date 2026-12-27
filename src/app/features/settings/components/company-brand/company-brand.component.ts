@@ -8,7 +8,6 @@ import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
 import { InkIconComponent } from '../../../../shared/atoms/ink-icon/ink-icon.component';
 import { TenantMarkComponent } from '../../../../shared/atoms/tenant-mark/tenant-mark.component';
 import { CompanyLockupComponent } from '../../../../shared/molecules/company-lockup/company-lockup.component';
-import { SettingSectionComponent } from '../../../../shared/molecules/setting-section/setting-section.component';
 import { CompanySettings, LogoKind } from '../../services/settings-api.service';
 import { SettingsStore } from '../../store/settings.store';
 import { tr } from '../../../../core/i18n/i18n';
@@ -32,7 +31,7 @@ const COLORS: readonly { readonly key: BrandColor; readonly label: string; reado
 @Component({
   selector: 'app-company-brand',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [BadgeComponent, ButtonComponent, IconComponent, InkIconComponent, TenantMarkComponent, CompanyLockupComponent, SettingSectionComponent],
+  imports: [BadgeComponent, ButtonComponent, IconComponent, InkIconComponent, TenantMarkComponent, CompanyLockupComponent],
   template: `
     <section class="box surface-lead" [attr.aria-label]="tr('Colores')">
       <div class="preview" [attr.aria-label]="tr('Vista previa')" role="img" inert>
@@ -40,7 +39,7 @@ const COLORS: readonly { readonly key: BrandColor; readonly label: string; reado
           <app-icon name="menu" [size]="19" class="text-primary" />
           <app-company-lockup [name]="company().name" [wordmark]="company().wordmark_url" [mark]="company().logo_url" [always]="true" />
         </div>
-        <div class="px-5 py-6 sm:px-8 sm:py-8">
+        <div class="max-w-[1200px] px-5 py-6 sm:px-8 sm:py-8">
           <div class="font-display text-[24px] font-semibold tracking-display text-primary">{{ tr('Buenos días') }}</div>
           <div class="mt-5 rounded-card bg-surface p-5 shadow-e1 sm:p-6">
             <div class="flex items-center gap-4">
@@ -67,7 +66,7 @@ const COLORS: readonly { readonly key: BrandColor; readonly label: string; reado
       </div>
 
       <form class="flex flex-col p-5 sm:p-7" novalidate (submit)="$event.preventDefault(); save()">
-        <h2 class="font-display text-[20px] font-semibold tracking-display text-primary">{{ tr('Colores') }}</h2>
+        <h2 class="section-title">{{ tr('Colores') }}</h2>
         <p class="mt-1 text-[13px] text-text-body">{{ tr('Al moverlos, todo el panel los prueba. Nadie más los ve hasta que guardes.') }}</p>
         <div class="mt-4">
           @for (c of colors; track c.key) {
@@ -112,44 +111,48 @@ const COLORS: readonly { readonly key: BrandColor; readonly label: string; reado
       </form>
     </section>
 
-    <div class="mt-3">
-      <app-setting-section [title]="tr('Logos')" [hint]="tr('PNG, JPG o WebP de hasta 2 MB. Junto al tuyo va “Con tecnología de ARGOS”.')">
-        <ul>
-          @for (l of logos(); track l.kind) {
-            <li class="logo">
-              <span class="tile">
-                @if (uploading(l.kind) !== null) {
-                  <span class="tabular text-[14px] font-bold text-primary">{{ uploading(l.kind) }}%</span>
-                } @else if (l.kind === 'logo') {
-                  <app-tenant-mark [name]="company().name" [logo]="l.url" [size]="56" />
-                } @else if (l.url) {
-                  <img [src]="l.url" [alt]="tr('Logo horizontal de {0}', company().name)" class="max-h-[44px] max-w-full object-contain" />
-                } @else {
-                  <span class="text-[12.5px] text-text-secondary">{{ tr('Sin logo') }}</span>
-                }
-              </span>
+    <section class="logos on-dark" [attr.aria-label]="tr('Logos')">
+      <header>
+        <h2 class="section-title">{{ tr('Logos') }}</h2>
+        <p class="mt-1.5 text-[14px] text-white/85">{{ tr('PNG, JPG o WebP de hasta 2 MB. Junto al tuyo va “Con tecnología de ARGOS”.') }}</p>
+      </header>
+      <ul>
+        @for (l of logos(); track l.kind) {
+          <li>
+            <span class="plate">
+              @if (uploading(l.kind) !== null) {
+                <span class="tabular text-[20px] font-bold text-primary">{{ uploading(l.kind) }}%</span>
+              } @else if (l.kind === 'logo') {
+                <app-tenant-mark [name]="company().name" [logo]="l.url" [size]="88" />
+              } @else if (l.url) {
+                <img [src]="l.url" [alt]="tr('Logo horizontal de {0}', company().name)" class="max-h-[72px] max-w-full object-contain" />
+              } @else {
+                <span class="text-[13px] text-text-body">{{ tr('Sin logo') }}</span>
+              }
+            </span>
+            <span class="flex flex-wrap items-center gap-x-5 gap-y-3">
               <span class="min-w-0 flex-1 basis-[180px]">
-                <b class="block text-[14px] font-bold text-primary">{{ l.label }}</b>
-                <span class="block text-[13px] text-text-body">{{ l.hint }}</span>
+                <b class="block text-[16px] font-bold">{{ l.label }}</b>
+                <span class="mt-0.5 block text-[13px] text-white/80">{{ l.hint }}</span>
               </span>
-              <span class="flex items-center gap-4">
+              <span class="flex items-center gap-2">
                 @if (l.url) {
-                  <button type="button" class="link-action is-quiet" [attr.aria-label]="tr('Quitar {0}', l.label.toLowerCase())" [disabled]="busy()" (click)="store.removeLogo(l.kind)">{{ tr('Quitar') }}</button>
+                  <button type="button" class="lead-action is-ghost" [attr.aria-label]="tr('Quitar {0}', l.label.toLowerCase())" [disabled]="busy()" (click)="store.removeLogo(l.kind)">{{ tr('Quitar') }}</button>
                 }
-                <label class="link-action upload cursor-pointer" [class.pointer-events-none]="busy()" [class.opacity-55]="busy()">
-                  {{ l.url ? tr('Cambiar') : tr('Subir') }}
+                <label class="lead-action upload cursor-pointer" [class.pointer-events-none]="busy()" [class.opacity-55]="busy()">
+                  <app-icon name="upload" [size]="15" /> {{ l.url ? tr('Cambiar') : tr('Subir') }}
                   <input type="file" accept="image/png,image/jpeg,image/webp" class="sr-only" [attr.aria-label]="(l.url ? tr('Cambiar ') : tr('Subir ')) + l.label.toLowerCase()" [disabled]="busy()" (change)="pick(l.kind, $event)" />
                 </label>
               </span>
-            </li>
-          }
-        </ul>
-      </app-setting-section>
-    </div>
+            </span>
+          </li>
+        }
+      </ul>
+    </section>
   `,
   styles: `
-    :host { display: block; max-width: 1440px; }
-    .box { display: grid; overflow: hidden; }
+    :host { display: block; }
+    .box { display: grid; overflow: hidden; border-radius: var(--radius-hero); }
     @media (min-width: 1024px) { .box { grid-template-columns: minmax(0, 1fr) 392px; } }
     .preview { background: var(--color-background); box-shadow: inset 0 0 0 1px var(--color-border-card); }
     .color { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 12px 0; border-bottom: 1px solid var(--color-divider); }
@@ -162,9 +165,12 @@ const COLORS: readonly { readonly key: BrandColor; readonly label: string; reado
       font-family: var(--font-mono); font-size: 13px; text-transform: uppercase; color: var(--color-primary); }
     .hex:focus { outline: 2px solid var(--color-secondary); outline-offset: 1px; }
     .hex[aria-invalid='true'] { box-shadow: inset 0 0 0 1px var(--color-danger); }
-    .logo { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 18px 0; border-bottom: 1px solid var(--color-border-card); }
-    .logo:first-child { padding-top: 0; } .logo:last-child { border-bottom: 0; padding-bottom: 0; }
-    .tile { display: flex; width: 184px; height: 84px; flex: none; align-items: center; justify-content: center; padding: 0 16px; border-radius: 10px; background: var(--color-surface); box-shadow: var(--shadow-e1); }
+    .logos { margin-top: 28px; padding: 28px 20px; border-radius: var(--radius-hero); background: var(--color-primary); color: #fff; }
+    .logos .section-title { color: #fff; }
+    .logos ul { display: grid; gap: 28px; margin-top: 24px; }
+    .logos li { display: flex; min-width: 0; flex-direction: column; gap: 18px; }
+    @media (min-width: 768px) { .logos { padding: clamp(28px, 2.6vw, 52px) clamp(28px, 2.8vw, 56px); } .logos ul { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 32px; } }
+    .plate { display: flex; height: clamp(164px, 13vw, 260px); align-items: center; justify-content: center; padding: 0 24px; border-radius: 10px; background: var(--color-surface); }
     .upload:focus-within { outline: 2px solid var(--color-secondary); outline-offset: 3px; }
   `,
 })

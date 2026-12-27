@@ -1,4 +1,6 @@
 import { PERMISSIONS, Permission } from '../../../core/auth/permissions';
+import { InkIconName } from '../../../shared/atoms/ink-icon/ink-icon.component';
+import { InkToolName } from '../../../shared/atoms/ink-tool/ink-tool.component';
 import { tr } from '../../../core/i18n/i18n';
 
 /** Etiquetas en español de la matriz de permisos (W-O3), agrupadas por módulo. */
@@ -67,6 +69,72 @@ const LABELS: Record<Permission, string> = {
   'reports.export': tr('Exportar reportes'),
 };
 
+/** Con qué se hace cada cosa: el dibujo del permiso en el tablero del rol. */
+const PERMISSION_INK: Record<Permission, InkToolName> = {
+  'tenant.settings': 'building',
+  'tenant.billing': 'card',
+  'users.read': 'people',
+  'users.manage': 'letter',
+  'roles.manage': 'key',
+  'properties.read': 'house',
+  'properties.manage': 'pencil',
+  'properties.access_info': 'key',
+  'tasks.read': 'clipboard',
+  'tasks.manage': 'pencil',
+  'tasks.assign': 'calendar',
+  'tasks.execute': 'phone',
+  'tasks.validate': 'stamp',
+  'tasks.housekeeping': 'broom',
+  'tasks.maintenance': 'wrench',
+  'inventory.read': 'box',
+  'inventory.manage': 'pencil',
+  'inventory.checkout': 'bag',
+  'inventory.reconcile': 'scale',
+  'maintenance.read': 'wrench',
+  'maintenance.report': 'megaphone',
+  'maintenance.manage': 'gear',
+  'maintenance.assign': 'people',
+  'maintenance.execute': 'phone',
+  'reservations.read': 'calendar',
+  'reservations.manage': 'pencil',
+  'reservations.checkin': 'door',
+  'reservations.departure': 'suitcase',
+  'guests.read': 'people',
+  'guests.manage': 'notebook',
+  'guests.documents': 'badge',
+  'deposits.read': 'receipt',
+  'deposits.manage': 'cash',
+  'parking.read': 'car',
+  'parking.manage': 'cone',
+  'shared_areas.manage': 'gear',
+  'shared_areas.book': 'ticket',
+  'shared_areas.read': 'umbrella',
+  'security.dashboard': 'shield',
+  'hr.attendance.own': 'clock',
+  'hr.attendance.manage': 'notebook',
+  'hr.payroll.manage': 'cash',
+  'hr.payroll.export': 'receipt',
+  'hr.disciplinary.manage': 'megaphone',
+  'hr.disciplinary.own': 'badge',
+  'hr.schedules.manage': 'calendar',
+  'hr.schedules.team': 'people',
+  'hr.requests.own': 'umbrella',
+  'hr.requests.team': 'stamp',
+  'hr.requests.manage': 'letter',
+  'hr.evaluations.own': 'star',
+  'hr.evaluations.team': 'pencil',
+  'hr.evaluations.manage': 'clipboard',
+  'metrics.own': 'star',
+  'metrics.team': 'people',
+  'metrics.all': 'chart',
+  'alerts.read': 'bell',
+  'alerts.manage': 'stamp',
+  'chat.internal': 'chat',
+  'chat.guest': 'suitcase',
+  'audit.read': 'notebook',
+  'reports.export': 'receipt',
+};
+
 const MODULES: Record<string, string> = {
   tenant: tr('Empresa'),
   users: tr('Colaboradores'),
@@ -89,50 +157,90 @@ const MODULES: Record<string, string> = {
   chat: tr('Chat'),
 };
 
+/** Dibujo de cada módulo: el mismo del menú. */
+const MODULE_INK: Record<string, InkIconName> = {
+  tenant: 'building',
+  users: 'people',
+  properties: 'house',
+  tasks: 'clipboard',
+  inventory: 'box',
+  maintenance: 'wrench',
+  reservations: 'suitcase',
+  parking: 'car',
+  security: 'shield',
+  hr: 'badge',
+  metrics: 'chart',
+  alerts: 'bell',
+  chat: 'chat',
+};
+
+export interface PermissionItem {
+  readonly key: Permission;
+  readonly label: string;
+  readonly ink: InkToolName;
+}
+
 export interface PermissionGroup {
   readonly module: string;
-  readonly items: readonly { readonly key: Permission; readonly label: string }[];
+  readonly ink: InkIconName;
+  readonly items: readonly PermissionItem[];
 }
 
 export const PERMISSION_GROUPS: readonly PermissionGroup[] = (() => {
-  const out = new Map<string, { key: Permission; label: string }[]>();
+  const out = new Map<string, { ink: InkIconName; items: PermissionItem[] }>();
   for (const p of PERMISSIONS) {
-    const mod = MODULES[p.split('.')[0]] ?? tr('Otros');
-    out.set(mod, [...(out.get(mod) ?? []), { key: p, label: LABELS[p] }]);
+    const prefix = p.split('.')[0];
+    const mod = MODULES[prefix] ?? tr('Otros');
+    const group = out.get(mod) ?? { ink: MODULE_INK[prefix] ?? 'notebook', items: [] };
+    group.items.push({ key: p, label: LABELS[p], ink: PERMISSION_INK[p] });
+    out.set(mod, group);
   }
-  return [...out].map(([module, items]) => ({ module, items }));
+  return [...out].map(([module, g]) => ({ module, ...g }));
 })();
 
-export interface RoleSummary {
-  /** Módulos donde puede todo, en una sola línea; '' si no hay ninguno. */
-  readonly full: string;
-  /** Módulos donde puede solo una parte, con esa parte escrita como frase. */
-  readonly can: readonly { readonly module: string; readonly text: string }[];
-  /** Módulos sin ningún permiso, en una sola línea; '' si entra a todos. */
-  readonly cannot: string;
+/** Cuánto puede en un módulo: todo, una parte o nada. */
+export type AccessLevel = 'full' | 'some' | 'none';
+
+export interface ModuleAccess extends PermissionGroup {
+  readonly level: AccessLevel;
+  /** Lo que puede hacer ahí y lo que no. */
+  readonly can: readonly PermissionItem[];
+  readonly cannot: readonly PermissionItem[];
 }
 
-const listed = (names: readonly string[]) => names.join(', ').replace(/, ([^,]+)$/, `${tr(' y ')}$1`);
+/**
+ * Lee un rol por módulos, siempre en el mismo orden para poder comparar uno con
+ * otro. Un módulo está completo aunque falten los permisos sobre lo propio
+ * (*.own): quien gestiona todo no los necesita, así que tampoco se le cuentan
+ * como algo que no puede.
+ */
+export function roleAccess(permissions: Iterable<Permission>): readonly ModuleAccess[] {
+  const has = new Set(permissions);
+  return PERMISSION_GROUPS.map((g) => {
+    const can = g.items.filter((p) => has.has(p.key));
+    const full = g.items.every((p) => has.has(p.key) || p.key.endsWith('.own'));
+    return { ...g, can, cannot: full ? [] : g.items.filter((p) => !has.has(p.key)), level: full ? 'full' : can.length ? 'some' : 'none' };
+  });
+}
+
+/** Lo que se puede dar de un toque en un módulo. */
+export type AccessPreset = 'none' | 'read' | 'all';
+
+/** Permisos de cada preajuste; `read` solo existe si el módulo se puede ver sin tocar nada. */
+export function presetKeys(g: PermissionGroup, preset: AccessPreset): readonly Permission[] {
+  if (preset === 'none') return [];
+  return g.items.map((p) => p.key).filter((k) => preset === 'all' || k.endsWith('.read'));
+}
 
 /**
- * Lee un rol como texto en lugar de una matriz de casillas. Un módulo está
- * completo aunque falten los permisos sobre lo propio (*.own): quien gestiona
- * todo no los necesita. Con `detail`, también los completos se escriben.
+ * Preajuste que coincide con lo marcado, o '' si es una mezcla. Se compara solo
+ * lo que quien edita puede dar: lo demás no depende de esa persona.
  */
-export function roleSummary(permissions: readonly Permission[], detail = false): RoleSummary {
-  const has = new Set(permissions);
-  const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
-  const rows = PERMISSION_GROUPS.map((g) => ({
-    module: g.module,
-    labels: g.items.filter((p) => has.has(p.key)).map((p) => p.label),
-    full: g.items.every((p) => has.has(p.key) || p.key.endsWith('.own')),
-  }));
-  const names = (keep: (r: (typeof rows)[number]) => boolean) => listed(rows.filter(keep).map((r) => r.module));
-  return {
-    full: names((r) => r.full),
-    can: rows
-      .filter((r) => r.labels.length && (detail || !r.full))
-      .map((r) => ({ module: r.module, text: `${r.labels.map((l, i) => (i ? lower(l) : l)).join('; ')}.` })),
-    cannot: names((r) => !r.labels.length),
+export function presetOf(g: PermissionGroup, has: ReadonlySet<Permission>, grantable: (p: Permission) => boolean): AccessPreset | '' {
+  const mine = g.items.map((p) => p.key).filter(grantable);
+  const same = (preset: AccessPreset) => {
+    const keys = presetKeys(g, preset);
+    return mine.every((k) => has.has(k) === keys.includes(k));
   };
+  return (['none', 'all', 'read'] as const).find(same) ?? '';
 }

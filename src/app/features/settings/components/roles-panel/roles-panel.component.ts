@@ -4,19 +4,24 @@ import { Permission, RoleKey } from '../../../../core/auth/permissions';
 import { ApiError } from '../../../../core/http/api-error';
 import { ConfirmService } from '../../../../core/services/confirm.service';
 import { SessionStore } from '../../../../core/store/session.store';
+import { AvatarComponent } from '../../../../shared/atoms/avatar/avatar.component';
 import { ButtonComponent } from '../../../../shared/atoms/button/button.component';
-import { CheckboxComponent } from '../../../../shared/atoms/checkbox/checkbox.component';
 import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
+import { InkIconComponent, InkIconName } from '../../../../shared/atoms/ink-icon/ink-icon.component';
 import { InputComponent } from '../../../../shared/atoms/input/input.component';
 import { SelectComponent, SelectOption } from '../../../../shared/atoms/select/select.component';
 import { EmptyStateComponent } from '../../../../shared/molecules/empty-state/empty-state.component';
 import { FormFieldComponent } from '../../../../shared/molecules/form-field/form-field.component';
+import { LeadPanelComponent } from '../../../../shared/molecules/lead-panel/lead-panel.component';
 import { FormSheetComponent } from '../../../../shared/molecules/form-sheet/form-sheet.component';
+import { PickTileComponent } from '../../../../shared/molecules/pick-tile/pick-tile.component';
+import { PHOTOS, Photo } from '../../../../shared/media/photos';
 import { DrawerComponent } from '../../../../shared/organisms/drawer/drawer.component';
 import { plural } from '../../../../shared/utils/plural';
-import { PERMISSION_GROUPS, PermissionGroup, roleSummary } from '../../models/permission-labels';
+import { PERMISSION_GROUPS, roleAccess } from '../../models/permission-labels';
 import { RoleDef } from '../../services/settings-api.service';
 import { SettingsStore } from '../../store/settings.store';
+import { RoleBoardComponent } from '../role-board/role-board.component';
 import { tr } from '../../../../core/i18n/i18n';
 
 /** Para qué es cada rol del sistema, en una línea. El orden es el de la lista. */
@@ -31,26 +36,58 @@ const ABOUT: Partial<Record<RoleKey, string>> = {
   owner: tr('Consulta sus propiedades, sus reservas y sus números.'),
 };
 
+/** Con qué trabaja cada quien; los roles propios llevan un gafete. */
+const ROLE_INK: Partial<Record<RoleKey, InkIconName>> = {
+  admin: 'key',
+  supervisor: 'clipboard',
+  housekeeper: 'broom',
+  maintenance_lead: 'gear',
+  cleaner: 'bucket',
+  maintenance: 'wrench',
+  security: 'shield',
+  owner: 'house',
+};
+
+/** La foto de cada rol: su trabajo o lo que cuida. */
+const ROLE_PHOTO: Partial<Record<RoleKey, Photo>> = {
+  admin: PHOTOS.beachPool,
+  supervisor: PHOTOS.brightRoom,
+  housekeeper: PHOTOS.cleaning,
+  cleaner: PHOTOS.cleaning,
+  maintenance_lead: PHOTOS.maintenance,
+  maintenance: PHOTOS.maintenance,
+  security: PHOTOS.whiteVilla,
+  owner: PHOTOS.lakeRoom,
+};
+
+/** Caras que caben en la portada del rol. */
+const MAX_FACES = 5;
+
 /**
- * Roles y permisos (W-O3). Un rol se lee como lo que puede hacer, módulo por
- * módulo, y al final a qué no entra. Las casillas solo aparecen al editar un rol
- * propio: los del sistema los mantiene ARGOS y se duplican para ajustarlos.
- * Nadie puede dar un permiso que no tiene.
+ * Roles y permisos (W-O3). Cada rol abre con su foto, qué hace y las caras de
+ * quienes lo tienen; debajo, su tablero de acceso (app-role-board), el mismo
+ * para leer y para editar. Solo se editan los roles propios: los del sistema
+ * los mantiene ARGOS y se duplican para ajustarlos. Nadie puede dar un permiso
+ * que no tiene.
  */
 @Component({
   selector: 'app-roles-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     RouterLink,
+    AvatarComponent,
     ButtonComponent,
-    CheckboxComponent,
     IconComponent,
+    InkIconComponent,
     InputComponent,
     SelectComponent,
     EmptyStateComponent,
     FormFieldComponent,
     FormSheetComponent,
     DrawerComponent,
+    LeadPanelComponent,
+    PickTileComponent,
+    RoleBoardComponent,
   ],
   template: `
     <div class="grid grid-cols-1 gap-5 lg:grid-cols-[250px_minmax(0,1fr)] lg:gap-10">
@@ -59,14 +96,14 @@ const ABOUT: Partial<Record<RoleKey, string>> = {
       </div>
       <nav class="hidden lg:block" [attr.aria-label]="tr('Roles')">
         @for (r of systemRoles(); track r.id) {
-          <button type="button" class="role" [class.is-on]="r.key === roleKey()" [attr.aria-current]="r.key === roleKey() || null" (click)="pick(r.key)">
-            <span class="min-w-0 flex-1 truncate">{{ r.name }}</span><span class="n tabular" [attr.aria-label]="people(r.members)">{{ r.members || '' }}</span>
+          <button type="button" class="role" [class]="r.key === roleKey() ? 'is-on on-dark' : ''" [attr.aria-current]="r.key === roleKey() || null" (click)="pick(r.key)">
+            <app-ink-icon [name]="inkOf(r)" [size]="26" /><span class="min-w-0 flex-1 truncate">{{ r.name }}</span><span class="n tabular" [attr.aria-label]="people(r.members)">{{ r.members || '' }}</span>
           </button>
         }
         <h3 class="mb-1 mt-6 px-3 text-[13px] text-text-body">{{ tr('De tu empresa') }}</h3>
         @for (r of customRoles(); track r.id) {
-          <button type="button" class="role" [class.is-on]="r.key === roleKey()" [attr.aria-current]="r.key === roleKey() || null" (click)="pick(r.key)">
-            <span class="min-w-0 flex-1 truncate">{{ r.name }}</span><span class="n tabular" [attr.aria-label]="people(r.members)">{{ r.members || '' }}</span>
+          <button type="button" class="role" [class]="r.key === roleKey() ? 'is-on on-dark' : ''" [attr.aria-current]="r.key === roleKey() || null" (click)="pick(r.key)">
+            <app-ink-icon [name]="inkOf(r)" [size]="26" /><span class="min-w-0 flex-1 truncate">{{ r.name }}</span><span class="n tabular" [attr.aria-label]="people(r.members)">{{ r.members || '' }}</span>
           </button>
         }
         @if (canEdit()) {
@@ -77,79 +114,48 @@ const ABOUT: Partial<Record<RoleKey, string>> = {
       </nav>
 
       @if (role(); as r) {
-        <section class="card surface-lead self-start" [attr.aria-label]="r.name">
-          <header class="flex flex-wrap items-start gap-x-6 gap-y-4">
-            <div class="min-w-0 flex-1 basis-[300px]">
-              @if (editing()) {
-                <app-form-field class="max-w-[420px]" [label]="tr('Nombre')" for="rp-name"><app-input inputId="rp-name" [compact]="true" [maxlength]="128" [(value)]="dName" /></app-form-field>
-                <div class="mt-4"><app-checkbox [(checked)]="dScoped">{{ tr('Solo ve sus propiedades asignadas o propias') }}</app-checkbox></div>
-              } @else {
-                <h2 class="font-display text-[24px] font-semibold leading-tight tracking-display text-primary">{{ r.name }}</h2>
-                <p class="mt-1.5 max-w-[60ch] text-[14px] leading-relaxed text-text-body">
-                  {{ about(r) }}@if (r.scoped) { {{ tr('Solo ve sus propiedades asignadas o propias.') }}}
-                </p>
-                @if (r.members) {
-                  <a routerLink="/colaboradores" [queryParams]="{ rol: r.key }" class="link-action mt-2 inline-block">{{ tr('{0} con este rol', r.members === 1 ? tr('Ver a la persona') : tr('Ver a las {0} personas', r.members)) }}</a>
-                }
-              }
-            </div>
+        <section class="min-w-0 self-start" [attr.aria-label]="r.name">
+          <app-lead-panel nested [style.--lead-min]="editing() ? '0px' : null" [photo]="photoOf(r)" [title]="editing() ? dName().trim() || r.name : r.name" [hint]="editing() ? reach() : about(r)">
+            @if (r.members && !editing()) {
+              <a leadIntro routerLink="/colaboradores" [queryParams]="{ rol: r.key }" class="who">
+                @for (p of faces(); track p.id) { <app-avatar [initials]="p.full_name" [name]="p.full_name" [size]="40" /> }
+                <span>{{ r.members === 1 ? tr('Ver a la persona con este rol') : tr('Ver a las {0} personas con este rol', r.members) }}</span>
+              </a>
+            }
             @if (canEdit() && !editing()) {
-              <div class="flex flex-wrap gap-2">
+              <div leadAction class="flex flex-wrap gap-2.5">
                 @if (r.is_system) {
-                  <app-button variant="tertiary" size="sm" (pressed)="openNew(r)"><app-icon name="copy" [size]="15" /> {{ tr('Duplicar y ajustar') }}</app-button>
+                  <button type="button" class="lead-action" (click)="openNew(r)"><app-icon name="copy" [size]="15" /> {{ tr('Duplicar y ajustar') }}</button>
                 } @else {
-                  <app-button variant="tertiary" size="sm" (pressed)="edit()">{{ tr('Editar rol') }}</app-button>
+                  <button type="button" class="lead-action" (click)="edit()"><app-icon name="pencil" [size]="15" /> {{ tr('Editar rol') }}</button>
                   @if (!r.members) {
-                    <app-button variant="ghost" size="sm" [loading]="store.busy() === 'delete-role'" (pressed)="deleteRole(r)">{{ tr('Borrar') }}</app-button>
+                    <button type="button" class="lead-action is-ghost" [disabled]="store.busy() === 'delete-role'" (click)="deleteRole(r)">{{ tr('Borrar') }}</button>
                   }
                 }
               </div>
             }
-          </header>
-
-          @if (editing()) {
-            <div class="mt-6">
-              @for (g of groups; track g.module) {
-                <fieldset class="group-row">
-                  <legend class="sr-only">{{ g.module }}</legend>
-                  <div class="mb-3 flex items-baseline justify-between gap-4 md:mb-0 md:block">
-                    <span class="text-[14px] font-bold text-primary" aria-hidden="true">{{ g.module }}</span>
-                    <button type="button" class="link-action md:mt-1 md:block" [attr.aria-label]="(allOn(g) ? tr('Quitar todo en ') : tr('Marcar todo en ')) + g.module" (click)="toggleGroup(g)">{{ allOn(g) ? tr('Quitar todo') : tr('Marcar todo') }}</button>
+          </app-lead-panel>
+          <div class="body surface-lead">
+            @if (editing()) {
+              <div class="basics">
+                <app-form-field [label]="tr('Nombre')" for="rp-name"><app-input inputId="rp-name" [maxlength]="128" [(value)]="dName" /></app-form-field>
+                <app-form-field [label]="tr('Qué propiedades ve')">
+                  <div class="scope" role="radiogroup" [attr.aria-label]="tr('Qué propiedades ve')">
+                    <app-pick-tile row radio group="rp-scope" ink="building" [label]="tr('Todas las de la empresa')" [checked]="!dScoped()" (picked)="dScoped.set(false)" />
+                    <app-pick-tile row radio group="rp-scope" ink="house" [label]="tr('Solo las suyas')" [hint]="tr('Asignadas o propias')" [checked]="dScoped()" (picked)="dScoped.set(true)" />
                   </div>
-                  <div class="grid grid-cols-1 content-start gap-x-6 gap-y-3 sm:grid-cols-2">
-                    @for (p of g.items; track p.key) {
-                      @let blocked = !grantable(p.key);
-                      <span class="flex items-center gap-1.5" [attr.title]="blocked ? tr('No puedes dar un permiso que tú no tienes.') : null">
-                        <app-checkbox [checked]="draft().has(p.key)" [disabled]="blocked" (checkedChange)="toggle(p.key, $event)">{{ p.label }}</app-checkbox>
-                        @if (blocked) { <app-icon name="lock" [size]="12" class="shrink-0 text-text-muted" /> }
-                      </span>
-                    }
-                  </div>
-                </fieldset>
-              }
-            </div>
-            <footer class="save">
-              <span class="mr-auto text-[13px] text-text-body" role="status">{{ !draft().size ? tr('Marca al menos un permiso.') : changes() ? tr('{0} sin guardar', plural(changes(), 'cambio', 'cambios')) : tr('Sin cambios') }}</span>
-              <app-button variant="ghost" size="sm" (pressed)="editing.set(false)">{{ tr('Cancelar') }}</app-button>
-              <app-button size="sm" [disabled]="!changes() || !draft().size || dName().trim().length < 2" [loading]="store.busy() === 'role'" (pressed)="saveRole(r)">{{ tr('Guardar') }}</app-button>
-            </footer>
-          } @else {
-            @let s = summary();
-            <dl class="mt-5">
-              @if (s.full && !detail()) {
-                <div class="group-row"><dt class="text-[14px] font-bold text-primary">{{ tr('Acceso completo') }}</dt><dd class="text-[14px] leading-relaxed text-text-body">{{ s.full }}</dd></div>
-              }
-              @for (row of s.can; track row.module) {
-                <div class="group-row"><dt class="text-[14px] font-bold text-primary">{{ row.module }}</dt><dd class="text-[14px] leading-relaxed text-text-body">{{ row.text }}</dd></div>
-              }
-              @if (s.cannot) {
-                <div class="group-row"><dt class="text-[14px] text-text-secondary">{{ tr('Sin acceso') }}</dt><dd class="text-[14px] leading-relaxed text-text-secondary">{{ s.cannot }}</dd></div>
-              }
-            </dl>
-            @if (s.full) {
-              <button type="button" class="link-action mt-3" (click)="detail.set(!detail())">{{ detail() ? tr('Ver resumen') : tr('Ver cada permiso') }}</button>
+                </app-form-field>
+              </div>
+              <app-role-board [editable]="true" [(permissions)]="draft" [(open)]="module" />
+              <footer class="save">
+                <span class="mr-auto text-[13px] text-text-body" role="status">{{ !draft().length ? tr('Marca al menos un permiso.') : changes() ? tr('{0} sin guardar', plural(changes(), 'cambio', 'cambios')) : tr('Sin cambios') }}</span>
+                <app-button variant="ghost" size="sm" (pressed)="editing.set(false)">{{ tr('Cancelar') }}</app-button>
+                <app-button size="sm" [disabled]="!changes() || !draft().length || dName().trim().length < 2" [loading]="store.busy() === 'role'" (pressed)="saveRole(r)">{{ tr('Guardar') }}</app-button>
+              </footer>
+            } @else {
+              <app-role-board [permissions]="r.permissions" [(open)]="module" />
             }
-          }
+          </div>
         </section>
       } @else {
         <app-empty-state kind="search" [title]="tr('Ese rol ya no existe')" [message]="tr('Elige otro de la lista.')" />
@@ -176,28 +182,43 @@ const ABOUT: Partial<Record<RoleKey, string>> = {
             <app-input inputId="nr-desc" [placeholder]="tr('Para qué sirve, en una línea')" [(value)]="nDesc" />
           </app-form-field>
           <app-form-field [label]="tr('Empezar con los permisos de')" [error]="newFields()['permissions'] ?? (newTried() && !nBase() ? tr('Elige un rol de partida.') : null)">
-            <app-select [options]="roleOptions()" [(value)]="nBase" [placeholder]="tr('Elige un rol')" [ariaLabel]="tr('Rol de partida')" />
+            <div class="bases" role="radiogroup" [attr.aria-label]="tr('Rol de partida')">
+              @for (r of allRoles(); track r.id) {
+                <app-pick-tile row radio group="nr-base" [ink]="inkOf(r)" [label]="r.name" [checked]="nBase() === r.key" (picked)="nBase.set(r.key)" />
+              }
+            </div>
           </app-form-field>
-          <app-checkbox [(checked)]="nScoped">{{ tr('Solo ve sus propiedades asignadas o propias') }}</app-checkbox>
+          <app-pick-tile row ink="house" [label]="tr('Solo ve sus propiedades')" [hint]="tr('Asignadas o propias')" [checked]="nScoped()" (picked)="nScoped.set($event)" />
           <p class="text-[12.5px] text-text-secondary">{{ tr('Solo se copian los permisos que tú también tienes.') }}</p>
         </app-form-sheet>
       }
     </app-drawer>
   `,
   styles: `
-    :host { display: block; max-width: 1440px; }
-    .role { display: flex; width: 100%; height: 40px; align-items: center; gap: 8px; padding: 0 12px; border-radius: 8px; font-size: 14px; text-align: left; color: var(--color-text-body);
+    :host { display: block; }
+    .role { display: flex; width: 100%; height: 44px; align-items: center; gap: 12px; padding: 0 12px; border-radius: 8px; font-size: 14px; text-align: left; color: var(--color-text-body);
       transition: background-color var(--dur-fast), color var(--dur-fast); }
     .role:hover { background: rgb(var(--primary-rgb) / 0.05); color: var(--color-primary); }
-    .role.is-on { background: var(--color-surface); box-shadow: var(--shadow-e1); font-weight: 700; color: var(--color-primary); }
+    .role.is-on { background: var(--color-primary); font-weight: 700; color: #fff; }
     .n { font-size: 13px; font-weight: 400; color: var(--color-text-secondary); }
-    .card { padding: 22px 18px; }
-    .group-row { display: grid; gap: 2px; padding: 13px 0; border-top: 1px solid var(--color-divider); }
-    @media (min-width: 768px) { .card { padding: 28px 32px 24px; } .group-row { grid-template-columns: 190px minmax(0, 1fr); gap: 20px; } }
-    fieldset.group-row { padding: 18px 0; }
-    .save { position: sticky; bottom: 0; display: flex; align-items: center; gap: 8px; margin: 0 -18px -22px; padding: 14px 18px; border-top: 1px solid var(--color-border-card);
+    .is-on .n { color: rgb(255 255 255 / 0.8); }
+    .who { display: inline-flex; flex-wrap: wrap; align-items: center; margin-top: 20px; font-size: 14px; font-weight: 700; }
+    .who app-avatar { border-radius: 50%; box-shadow: 0 0 0 2px var(--color-primary); }
+    .who app-avatar + app-avatar { margin-left: -8px; }
+    .who span { text-decoration: underline; text-underline-offset: 5px; }
+    .who app-avatar + span { margin-left: 14px; }
+    .body { margin-top: 12px; padding: 14px 12px; }
+    .basics { display: grid; gap: 20px; margin-bottom: 18px; padding: 8px 4px 22px; border-bottom: 1px solid rgb(var(--primary-rgb) / 0.14); }
+    .scope, .bases { display: grid; gap: 10px; }
+    .save { position: sticky; bottom: 0; z-index: 1; display: flex; align-items: center; gap: 8px; margin: 14px -12px -14px; padding: 14px 16px; border-top: 1px solid var(--color-border-card);
       border-radius: 0 0 var(--radius-hero) var(--radius-hero); background: var(--color-surface); }
-    @media (min-width: 768px) { .save { margin: 0 -32px -24px; padding: 14px 32px; } }
+    @media (min-width: 640px) {
+      .scope, .bases { grid-template-columns: 1fr 1fr; }
+      .body { padding: 18px 18px 22px; }
+      .basics { padding: 10px 14px 26px; }
+      .save { margin: 18px -18px -22px; padding: 14px 32px; }
+    }
+    @media (min-width: 1200px) { .basics { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 32px; } }
   `,
 })
 export class RolesPanelComponent {
@@ -210,7 +231,8 @@ export class RolesPanelComponent {
   /** Rol abierto (`?rol=`). */
   readonly rol = input<string | undefined>();
 
-  protected readonly groups = PERMISSION_GROUPS;
+  protected readonly inkOf = (r: RoleDef): InkIconName => ROLE_INK[r.key as RoleKey] ?? 'badge';
+  protected readonly photoOf = (r: RoleDef): Photo => ROLE_PHOTO[r.key as RoleKey] ?? PHOTOS.patioHouse;
   protected readonly plural = plural;
   protected readonly people = (n: number) => plural(n, 'persona', 'personas');
   protected readonly canEdit = computed(() => this.session.can('roles.manage'));
@@ -220,25 +242,31 @@ export class RolesPanelComponent {
     return this.store.roles().filter((r) => r.is_system).sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key));
   });
   protected readonly customRoles = computed(() => this.store.roles().filter((r) => !r.is_system));
-  protected readonly roleOptions = computed<SelectOption[]>(() => [...this.systemRoles(), ...this.customRoles()].map((r) => ({ value: r.key, label: r.name })));
+  protected readonly allRoles = computed(() => [...this.systemRoles(), ...this.customRoles()]);
+  protected readonly roleOptions = computed<SelectOption[]>(() => this.allRoles().map((r) => ({ value: r.key, label: r.name })));
   protected readonly roleKey = computed(() => this.rol() ?? 'admin');
   protected readonly role = computed(() => this.store.roles().find((r) => r.key === this.roleKey()) ?? null);
-  protected readonly summary = computed(() => roleSummary(this.role()?.permissions ?? [], this.detail()));
+  protected readonly faces = computed(() => this.store.people().filter((p) => p.role_key === this.roleKey()).slice(0, MAX_FACES));
 
-  /** Los módulos completos se nombran en una línea; con esto se abren uno a uno. */
-  protected readonly detail = signal(false);
+  /** Módulo abierto en el tablero. */
+  protected readonly module = signal<string | null>(null);
 
   // Edición de un rol propio
   protected readonly editing = signal(false);
-  protected readonly draft = signal<ReadonlySet<Permission>>(new Set());
+  protected readonly draft = signal<readonly Permission[]>([]);
   protected readonly dName = signal('');
   protected readonly dScoped = signal(false);
   protected readonly changes = computed(() => {
     const r = this.role();
     if (!r) return 0;
-    const now = this.draft();
-    const flipped = this.groups.flatMap((g) => g.items).filter((p) => now.has(p.key) !== r.permissions.includes(p.key)).length;
+    const now = new Set(this.draft());
+    const flipped = PERMISSION_GROUPS.flatMap((g) => g.items).filter((p) => now.has(p.key) !== r.permissions.includes(p.key)).length;
     return flipped + Number(this.dName().trim() !== r.name) + Number(this.dScoped() !== r.scoped);
+  });
+  /** Hasta dónde llega el rol tal como va quedando. */
+  protected readonly reach = computed(() => {
+    const all = roleAccess(this.draft());
+    return tr('Entra a {0} de {1} módulos con {2}.', all.filter((m) => m.level !== 'none').length, all.length, plural(this.draft().length, 'permiso', 'permisos'));
   });
 
   // Nuevo rol
@@ -254,11 +282,11 @@ export class RolesPanelComponent {
   private fresh: string | null = null;
 
   constructor() {
+    void this.store.loadPeople();
     effect(() => {
       const r = this.role();
       untracked(() => {
         this.editing.set(false);
-        this.detail.set(false);
         if (r && this.fresh === r.key) this.edit();
         this.fresh = r && this.fresh === r.key ? null : this.fresh;
       });
@@ -266,41 +294,38 @@ export class RolesPanelComponent {
   }
 
   protected about(r: RoleDef): string {
+    return r.scoped ? `${this.purpose(r)} ${tr('Solo ve sus propiedades asignadas o propias.')}` : this.purpose(r);
+  }
+  private purpose(r: RoleDef): string {
     if (r.is_system) return ABOUT[r.key as RoleKey] ?? tr('Rol del sistema: lo mantiene ARGOS.');
     return r.description ? r.description.replace(/([^.!?…])$/, '$1.') : tr('Rol creado por tu empresa.');
   }
 
-  protected pick(key: string): void {
+  protected async pick(key: string): Promise<void> {
+    if (key === this.roleKey()) return;
+    if (this.editing() && this.changes()) {
+      const leave = await this.confirm.ask({
+        title: tr('¿Salir sin guardar?'),
+        message: tr('Los cambios de {0} se pierden.', this.role()?.name ?? ''),
+        confirmLabel: tr('Salir sin guardar'),
+      });
+      if (!leave) return;
+    }
     void this.router.navigate([], { queryParams: { rol: key }, queryParamsHandling: 'merge', replaceUrl: true });
   }
 
   protected edit(): void {
     const r = this.role();
     if (!r) return;
-    this.draft.set(new Set(r.permissions));
+    this.draft.set(r.permissions);
     this.dName.set(r.name);
     this.dScoped.set(r.scoped);
     this.editing.set(true);
   }
 
-  /** Solo se dan permisos que uno tiene (los de alcance propio, *.own, sí). */
-  protected grantable(p: Permission): boolean {
+  /** Solo se copian permisos que uno tiene (los de alcance propio, *.own, sí). */
+  private grantable(p: Permission): boolean {
     return p.endsWith('.own') || this.session.can(p);
-  }
-  protected allOn(g: PermissionGroup): boolean {
-    return g.items.every((p) => this.draft().has(p.key) || !this.grantable(p.key));
-  }
-  protected toggle(p: Permission, on: boolean): void {
-    this.draft.update((s) => {
-      const n = new Set(s);
-      if (on) n.add(p);
-      else n.delete(p);
-      return n;
-    });
-  }
-  protected toggleGroup(g: PermissionGroup): void {
-    const on = !this.allOn(g);
-    for (const p of g.items) if (this.grantable(p.key)) this.toggle(p.key, on);
   }
 
   protected async saveRole(r: RoleDef): Promise<void> {
@@ -308,7 +333,7 @@ export class RolesPanelComponent {
     const ok = await this.store.updateRole(r, {
       ...(name !== r.name ? { name } : {}),
       ...(this.dScoped() !== r.scoped ? { scoped: this.dScoped() } : {}),
-      permissions: [...this.draft()],
+      permissions: this.draft(),
     });
     if (ok) this.editing.set(false);
   }
@@ -354,6 +379,6 @@ export class RolesPanelComponent {
     }
     this.newOpen.set(false);
     this.fresh = res.key;
-    this.pick(res.key);
+    void this.pick(res.key);
   }
 }

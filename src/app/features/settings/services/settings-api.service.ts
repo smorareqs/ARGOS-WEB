@@ -55,6 +55,13 @@ export interface RoleDef {
   readonly permissions: readonly Permission[];
 }
 
+/** Quién tiene cada rol (de `/tenants/{id}/members`; pide `users.read`). */
+export interface RolePerson {
+  readonly id: string;
+  readonly full_name: string;
+  readonly role_key: string;
+}
+
 export interface RoleDraft {
   readonly name: string;
   readonly description?: string | null;
@@ -70,6 +77,7 @@ export abstract class SettingsApi {
   abstract uploadLogo(kind: LogoKind, file: File, onProgress?: (pct: number) => void): Promise<CompanySettings>;
   abstract removeLogo(kind: LogoKind): Promise<CompanySettings>;
   abstract roles(): Promise<readonly RoleDef[]>;
+  abstract people(): Promise<readonly RolePerson[]>;
   abstract createRole(draft: RoleDraft): Promise<RoleDef>;
   abstract updateRole(id: string, changes: Partial<RoleDraft>): Promise<RoleDef>;
   abstract deleteRole(id: string): Promise<void>;
@@ -100,6 +108,9 @@ export class HttpSettingsApi extends SettingsApi {
   }
   async roles(): Promise<readonly RoleDef[]> {
     return (await this.http.get<Page<RoleDef>>(`${this.base}/roles`)).items;
+  }
+  async people(): Promise<readonly RolePerson[]> {
+    return (await this.http.get<Page<RolePerson>>(`${this.base}/members`)).items;
   }
   createRole(draft: RoleDraft): Promise<RoleDef> {
     return this.http.post<RoleDef>(`${this.base}/roles`, draft);
