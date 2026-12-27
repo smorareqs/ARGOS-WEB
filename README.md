@@ -111,7 +111,8 @@ navegador.
 
 | Ruta | Ficha (ux-ui.md) | Qué hace |
 | --- | --- | --- |
-| `/` | — | Sitio público: fotografía real, ilustraciones propias, captura del panel, multiempresa, seguridad, origen del nombre y "Solicitar demo" (`/#demo` abre el formulario) |
+| `/` | — | Sitio público: las cuatro horas entre una salida y la siguiente llegada con pantallas reales de la app, el panel por pestañas, lugares, precios, marca de cada empresa, seguridad, origen del nombre y preguntas; sus botones llevan a crear cuenta (`/#demo` abre la solicitud de demo) |
+| `/registro` | — | Crear cuenta: datos, código por correo y entrada a la empresa nueva con 15 días de prueba. `?plan=` elige el plan que se prueba |
 | `/login` | W-A1, W-A2, W-A3 | Login con "recordarme 30 días", 2FA (428 → código), elegir empresa, recuperar contraseña; fotos de propiedades a la derecha |
 | `/inicio` | W-B1 | Alertas de prioridad (reconocer y abrir lo que las causa), indicadores, cumplimiento, ranking, mapa de propiedades con su estado, actividad y próximos preventivos |
 | `/propiedades` | W-C1, W-C3, W-C4 | Tarjetas o tabla con filtros en la URL (incluye "Sin asignados", "Sin checklist", "Sin acceso"), resumen en panel lateral (`?ver=CODIGO`), alta con vista previa; pestañas Edificios y Checklists (`?seccion=`) con el editor de plantillas y su vista previa como en la app |

@@ -40,7 +40,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
               [invalid]="!!err('email')" [(value)]="email" (blurred)="touch('email')" />
           </app-form-field>
           <app-form-field [label]="tr('Teléfono')" for="dm-phone" [optional]="true">
-            <app-input inputId="dm-phone" type="tel" icon="phone" [compact]="true" autocomplete="tel" placeholder="+502 5555 0000" [(value)]="phone" />
+            <app-input inputId="dm-phone" type="tel" icon="phone" [compact]="true" autocomplete="tel" [placeholder]="tr('+502 5555 0000')" [(value)]="phone" />
           </app-form-field>
           <app-form-field [label]="tr('¿Cuántas propiedades administran?')">
             <app-segmented class="w-full" [options]="sizes" [(value)]="fleet" [ariaLabel]="tr('Número de propiedades')" />

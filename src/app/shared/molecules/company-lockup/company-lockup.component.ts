@@ -18,7 +18,7 @@ import { tr } from '../../../core/i18n/i18n';
         <img [src]="src" [alt]="name()" class="h-[34px] w-auto max-w-[150px] object-contain object-left sm:max-w-[190px]" (error)="wide.set(null)" />
       } @else {
         <app-tenant-mark [name]="name()" [logo]="mark()" [size]="32" />
-        <span class="max-w-[130px] truncate font-display text-[16px] font-semibold tracking-display text-primary sm:max-w-[190px]">{{ name() }}</span>
+        <span class="max-w-[150px] truncate font-display text-[16px] font-semibold tracking-display text-primary sm:max-w-[190px]">{{ name() }}</span>
       }
       <span class="by hidden flex-col gap-[3px] border-l border-border-field pl-3" [class.lg:flex]="!always()" [class.!flex]="always()">
         <span class="whitespace-nowrap text-[9.5px] font-medium leading-none text-text-secondary">{{ tr('Con tecnología de') }}</span>

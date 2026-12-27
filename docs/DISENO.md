@@ -16,7 +16,7 @@ sans para toda la web.
 | Botones casi rectos | Hostaway (5 px), Breezeway (12 px) | Botones de 8 px, tarjetas de 12 px y fotos de 14 px |
 | Titulares grandes, texto breve, una idea por sección | Apple, Airbnb | Un titular, un párrafo y la prueba visual en cada sección |
 | Una sola sans para todo | Apple (SF Pro), Airbnb (Cereal), Samsung (SamsungOne), Guesty (Figtree), Breezeway (Lexend Deca), Hostaway (Montserrat), Linear (Inter); medidas leyendo el estilo computado de cada página | Toda la web usa Plus Jakarta Sans en títulos y texto |
-| El fondo nunca es blanco plano | Guesty (crema y bandas de color), Breezeway (gris lavanda y curvas), Apple (bloques gris claro y negro) | Secciones crema, blancas y un bloque teal, con curvas de nivel como textura |
+| El fondo nunca es blanco plano | Guesty (crema y bandas de color), Breezeway (gris lavanda y curvas), Apple (bloques gris claro y negro) | Bloques de color a todo el ancho: foto, blanco, teal, el color de la empresa y terracota |
 
 Lo que se evitó por leerse "hecho con IA": degradados oscuros con brillo, vidrio sobre fondos
 oscuros, grillas tipo bento, estadísticas inventadas, etiquetas en píldora sobre cada título y
@@ -33,28 +33,21 @@ Sans, Figtree, Manrope e Instrument Sans. Se eligió **Plus Jakarta Sans** (600 
 en texto): geométrica y cálida como Airbnb Cereal y con buenos acentos. Desde el 21-11-2026 es
 la tipografía de toda la web (landing, acceso y panel) a través de `--font-display` y
 `--font-sans` en `argos-tokens.css`. El tracking de titulares es -0.024 em
-(`--display-tracking`) y la landing lo cierra a -0.034 em porque sus titulares son más grandes.
+(`--display-tracking`) y la landing lo cierra a -0.036 em (-0.04 en la portada) porque sus titulares son más grandes.
 EB Garamond queda solo en el wordmark del logo. La app (Flutter) sigue con EB Garamond +
 Verdana hasta que Persona B decida alinearla.
 
 ## Fondos y formas
 
-* **Color por sección:** crema `#f6f2ea` (hero, multiempresa, "Por qué ARGOS", pie), blanco
-  (operación, seguridad, cierre) y un bloque teal profundo para el panel.
-* **Curvas de nivel** (`landing/components/topo-lines`): el relieve de un volcán, generado
-  por código y determinista, con trazo de 1 px al 7–11 %. Es textura, no decoración: recuerda
-  el paisaje de Antigua y Atitlán.
-* **El arco:** la foto del hero tiene forma de arco de medio punto, como los de Antigua.
-* **Cabecera:** barra blanca con filete inferior que se separa del crema (como Airbnb y
-  Guesty), enlaces en teal oscuro a 14 px; al bajar se vuelve translúcida y gana sombra.
+* **Color por sección en la landing** (2026-12-26): foto en la portada y el cierre, blanco para leer, teal
+  para el panel y el pie, el color de la empresa elegida en multiempresa y terracota en "Por qué ARGOS". Las
+  curvas de nivel y el arco ya no se usan. Ver "Landing: las cuatro horas".
 
 ## Ilustraciones propias
 
-`shared/atoms/spot-icon`: 17 ilustraciones dibujadas para ARGOS. En la landing: sin señal,
-evidencia, multiempresa, alertas, cumplimiento, mapa, datos aislados, roles, cambio de
-empresa, funciones, dos pasos, retención, bitácora y sesiones. En las tarjetas de tarea y en
-el panel del acceso: limpieza (atomizador), mantenimiento (caja y llave) y llegadas (maleta y
-llave). Placa arena o menta, trazo teal de 2 px, rellenos de la paleta, sombra desplazada que
+`shared/atoms/spot-icon`: ilustraciones dibujadas para ARGOS. Se usan en alertas, formularios, vacíos,
+las tarjetas de tarea y el panel del acceso: limpieza (atomizador), mantenimiento (caja y llave) y llegadas
+(maleta y llave). La landing ya no las usa (2026-12-26): ahí se muestran pantallas y fotos. Placa arena o menta, trazo teal de 2 px, rellenos de la paleta, sombra desplazada que
 les da volumen y un detalle de acento en dorado que se mueve al pasar el cursor. Los íconos de
 línea (`app-icon`) quedan para controles y navegación.
 
@@ -80,8 +73,8 @@ Se compararon 12 estilos con los nombres del demo y fue el más sobrio. Ajustes 
 espacio de trabajo de Slack o Linear. Se usa en "Elige una empresa", en el selector de la
 barra superior y en la landing.
 
-* **Empresas de demostración:** Garrent, Costa Limpia y Lago Stays tienen logos inventados
-  para ARGOS en `public/images/empresas`. Mientras no exista la subida de logos a S3
+* **Empresas de demostración:** Garrent, Costa Limpia, Lago Stays y Bugambilia Stays (solo en la landing) tienen
+  logos inventados para ARGOS en `public/images/empresas`. Mientras no exista la subida de logos a S3
   (fase01.md §3.8) la API devuelve `logo_url: null`; fuera de producción
   (`demoTenantLogos` en los environments → token `DEMO_TENANT_LOGOS`) la web usa esos
   archivos para las empresas del seed.
@@ -150,16 +143,17 @@ cargar, sin saltos de layout).
 
 | Fuente | Fotos | Licencia |
 | --- | --- | --- |
-| Wikimedia Commons | Arco de Santa Catalina y calle del Arco (Not So Dusty), Lago de Atitlán (chensiyuan) | CC BY 2.0 y CC BY-SA 4.0: se acredita en la foto y en el pie |
-| Unsplash | Habitación frente al lago, casa de playa, dormitorio, limpieza, mantenimiento, recepción | Licencia Unsplash (uso libre, sin atribución obligatoria) |
+| Wikimedia Commons | Arco de Santa Catalina y calle del Arco (Not So Dusty), Antigua desde el Cerro de la Cruz (Simon Burchell), Lago de Atitlán (chensiyuan) | CC BY 2.0 y CC BY-SA 4.0: se acredita en la foto y en el pie |
+| Wikimedia Commons | Miami Beach (P. Hughes), La Jolla (Rhododendrites), Mont-Tremblant (Jpatokal), Banff (Adam Bishop), Quebec (Wilfredo Rodríguez) | CC BY 4.0, CC BY-SA 4.0 y CC0 |
+| Unsplash | Habitación frente al lago, casa de playa, dormitorio, limpieza, mantenimiento | Licencia Unsplash (uso libre, sin atribución obligatoria) |
 
 * Se sirven desde su origen (no están en el repo). Antes de producción hay que reemplazarlas
   por fotos propias de las propiedades de los clientes, servidas desde nuestro bucket.
 * Las fotos de Unsplash no muestran lugares reales de Guatemala: no se rotulan con ubicación.
   Solo las de Commons llevan lugar ("Antigua Guatemala").
-* La captura del panel (`public/images/producto/panel-inicio.webp`) es la pantalla real de
-  `/inicio` con datos de demo, tomada a 2x. Hay que volver a tomarla cuando cambie el panel, y también la
-  de la landing en inglés y en francés (`panel-inicio-en.webp`, `panel-inicio-fr.webp`).
+* Las pantallas de la landing (`public/images/producto`) son las reales, con un día de ejemplo: cinco de la app
+  (`app-*.webp`, en español) y seis del panel en los tres idiomas (`hoy.webp`, `hoy-en.webp`, `hoy-fr.webp`…). Hay
+  que volver a tomarlas cuando cambien.
 
 ## Ilustraciones de propiedades
 
@@ -758,10 +752,12 @@ casillas, agrupadas por área, solo para editarlo.
 
 El cliente pidió poder cambiar de idioma. El panel, la landing y el acceso están en español, inglés y francés.
 
-* **Un globo con el idioma actual abre la lista**, cada uno en su propia lengua y con una marca en el que se usa.
-  Con dos idiomas bastaba un botón que decía el otro; con tres hace falta elegir. No hay banderas: un idioma no
-  es un país. Está en la cabecera de la landing y en el acceso; en el menú de la persona salen los otros dos, y
-  en Mi perfil se escoge entre los tres.
+* **La bandera con el idioma actual abre la lista**, cada uno en su propia lengua y con una marca en el que se usa.
+  Con dos idiomas bastaba un botón que decía el otro; con tres hace falta elegir. Está en la cabecera de la landing
+  y en el acceso; en el menú de la persona salen los otros dos, y en Mi perfil se escoge entre los tres.
+* **Banderas** (2026-12-26, las pidió el usuario; antes había un globo). Son las de los tres países donde se vende:
+  español = Guatemala, inglés = Estados Unidos, francés = Canadá. Van siempre junto al nombre del idioma, nunca solas.
+  Se cambian en `LANGS` (`core/i18n/i18n.ts`) y se dibujan en `shared/atoms/flag`.
 * **Lo que manda es la cuenta.** El idioma elegido se guarda en ella y vale en cualquier navegador, en los
   avisos y en los correos. Antes de entrar se guarda en el navegador y pasa a la cuenta al iniciar sesión.
 * **Inglés sencillo y con las mismas reglas:** frases cortas, verbo en el botón. Escritura estadounidense,
@@ -773,6 +769,49 @@ El cliente pidió poder cambiar de idioma. El panel, la landing y el acceso est�
   empujar la ficha. El menú de la landing aparece desde 1280 px, porque en francés no cabía a 1024.
 * **El plano de Parqueos se desliza de lado en el teléfono** (2026-12-23): con seis plazas por fila no cabían la
   placa ni el estado en ningún idioma.
+
+## Landing: las cuatro horas (2026-12-26)
+
+El usuario trajo cuatro referencias (cabecera, portada, precios y testimonios), pidió precios muy por debajo de
+la competencia y fotos de varios países, porque se quiere vender en Estados Unidos y Canadá. Aprobó casi todo
+("me gusta todo menos esto") y después pidió más: "lúcete más, sé que puede quedar mucho mejor", todos los botones
+principales naranjas como "Nueva reserva" y banderas en los idiomas. Esta es la versión que salió de ahí.
+
+* **Cuenta una historia, no una lista de funciones** (`four-hours`). Entre la salida de las 11:00 y la llegada de
+  las 15:00 pasan cuatro horas; ahí está todo el producto. Son cinco pantallas reales de la app, cada una con su
+  hora, su persona y su lugar. En escritorio el teléfono se queda fijo y cambia; en móvil cada hora trae el suyo.
+* **La greca es el hilo** (`key-line.ts`). Una sola línea en ángulos rectos, como el símbolo: baja con la lectura,
+  da una vuelta en cada hora y termina dibujando la casa. Vuelve una vez, a todo el ancho, en "Por qué ARGOS"
+  (`greca`). Es la idea que se tiene que recordar; lo demás va callado. Reemplaza a las curvas de nivel, que eran
+  textura sin decir nada.
+* **Todo pasa el mismo sábado.** Las pantallas de la app, las del panel y los textos cuentan el 26 de diciembre en
+  Casa del Arco (ANT-02). Si se vuelve a tomar una captura, hay que revisar que las demás sigan cuadrando
+  (`data/day.ts`, `data/shots.ts`; cómo se toman: `.claude/skills/argos-redesign/scripts/landing/README.md`).
+* **Portada** (`landing-hero`): paisaje de borde a borde que rota entre Canadá, Guatemala y Estados Unidos, el
+  mensaje sobre el cielo y el producto encima: el calendario del panel y el teléfono, que cuelga hacia la sección
+  que sigue. Al cambiar la foto, un marco naranja con la bandera pasa a la casa de ese lugar en el calendario. La
+  primera portada, con bloque teal y curva, se rechazó: a 2504 px era una caja flotando.
+* **El panel se recorre** (`panel-tour`): cinco pantallas que se cambian con pestañas. En el teléfono la captura se
+  acerca en vez de encogerse.
+* **Lugares** (`places-strips`): siete franjas de borde a borde; la que se señala se abre. Ahí van los tres idiomas
+  con su bandera. No dice que haya clientes en esos países.
+* **Precios** (`pricing`, `data/plans.ts`): se elige cuántas propiedades se administran y el plan que alcanza pasa
+  al frente, con lo que sale cada una. Están publicados desde el 2026-12-26; la comparación está en [PRECIOS.md](PRECIOS.md).
+  No se anuncian las cerraduras, porque su proveedor es simulado, y la nómina dice "para Guatemala".
+* **Empresas** (`brand-preview`): al elegir una, el bloque entero y la ventana toman sus colores. La ventana está
+  hecha con las piezas del panel y la clase `.brand-scope`, no es una captura. Las tres empresas son inventadas:
+  Garrent es cliente de verdad y no puede salir con datos de mentira.
+* **Seguridad** (`logbook`): líneas como las de la Bitácora, con sus mismas frases (`auditPhrase`), y al lado qué
+  protege cada una. Reemplaza a las tarjetas de funciones.
+* **Preguntas** (`faq`): lo que alguien necesita saber antes de crear la cuenta, incluso lo que no conviene: la app
+  está solo en español y ARGOS no publica anuncios en Airbnb.
+* **Crece con la pantalla** (`landing.css`: `.land-wrap`, `.land-h2`, `.land-text`…). La pantalla del usuario mide
+  2504 px: el ancho llega a 1760 px y el texto sube con él.
+* **Un solo botón principal**, el naranja de `app-button`. Los enlaces que llevan a otra página usan `.cta`
+  (`styles.css`), que es idéntico.
+* **Crear cuenta en vez de solicitar demo**, con 15 días de prueba sin tarjeta. El registro (`/registro`) usa el
+  marco del acceso. El código por correo evita empresas creadas con correos ajenos. La demo quedó en el pie.
+* **Sin testimonios ni cifras de clientes**: todavía no hay y no se inventan.
 
 ## Pendiente de decidir
 

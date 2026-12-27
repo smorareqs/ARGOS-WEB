@@ -9,6 +9,7 @@ export const DEMO_LOGOS = {
   garrent: 'images/empresas/garrent.svg',
   costaLimpia: 'images/empresas/costa-limpia.svg',
   lagoStays: 'images/empresas/lago-stays.svg',
+  bugambilia: 'images/empresas/bugambilia.svg',
 } as const;
 
 const BY_NAME: readonly (readonly [string, string])[] = [

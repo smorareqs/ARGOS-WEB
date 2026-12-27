@@ -13,6 +13,10 @@ import { tr } from './core/i18n/i18n';
 const authLayout = () =>
   import('./layouts/auth-layout/auth-layout.component').then((m) => m.AuthLayoutComponent);
 
+/** Marco del panel. Se exporta para pedirlo mientras se restaura la sesión (app.config.ts). */
+export const panelLayout = () =>
+  import('./layouts/main-layout/main-layout.component').then((m) => m.MainLayoutComponent);
+
 /**
  * Fronteras de enrutamiento raíz (ARCHITECTURE.md §4).
  * Sólo despacha de alto nivel con `loadChildren` / lazy `loadComponent`.
@@ -21,7 +25,7 @@ const authLayout = () =>
  */
 export const routes: Routes = [
   {
-    // Sitio público: presenta la plataforma y lleva al login o a "Solicitar demo".
+    // Sitio público: presenta la plataforma y lleva al login o a crear una cuenta.
     path: '',
     pathMatch: 'full',
     loadChildren: () => import('./features/landing/landing.routes').then((m) => m.LANDING_ROUTES),
@@ -31,6 +35,18 @@ export const routes: Routes = [
     canActivate: [guestGuard],
     loadComponent: authLayout,
     children: [{ path: '', loadChildren: () => import('./features/auth/auth.routes').then((m) => m.AUTH_ROUTES) }],
+  },
+  {
+    path: 'registro',
+    canActivate: [guestGuard],
+    loadComponent: authLayout,
+    children: [
+      {
+        path: '',
+        title: tr('Crea tu cuenta · ARGOS'),
+        loadComponent: () => import('./features/auth/pages/register/register.component').then((m) => m.RegisterComponent),
+      },
+    ],
   },
   {
     // Enlaces de los correos: funcionan con o sin sesión abierta (W-A4, W-A5).
@@ -56,8 +72,7 @@ export const routes: Routes = [
   {
     path: '',
     canActivate: [authGuard],
-    loadComponent: () =>
-      import('./layouts/main-layout/main-layout.component').then((m) => m.MainLayoutComponent),
+    loadComponent: panelLayout,
     children: [
       {
         path: 'perfil',
