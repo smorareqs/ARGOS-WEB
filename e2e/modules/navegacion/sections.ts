@@ -69,5 +69,6 @@ export const PLATFORM = {
   Empresas: '/plataforma/empresas',
   Planes: '/plataforma/planes',
   Suscripciones: '/plataforma/suscripciones',
+  Sugerencias: '/plataforma/sugerencias',
   'Bitácora de plataforma': '/plataforma/bitacora',
 } as const;

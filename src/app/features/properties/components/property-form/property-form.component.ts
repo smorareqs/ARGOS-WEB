@@ -134,7 +134,7 @@ const CODE_RE = /^[A-Z0-9][A-Z0-9-]{1,31}$/;
 
         @if (!initial()) {
           <app-form-field [label]="tr('Acceso')" for="pf-access" [optional]="true" [hint]="tr('Llaves, códigos y wifi. Se guarda cifrado y cada consulta queda en la bitácora.')">
-            <textarea id="pf-access" rows="3" class="field-native font-mono !text-[12.5px]" [placeholder]="tr('Caja de llaves en recepción · código 4821')" [value]="access()" (input)="access.set($any($event.target).value)"></textarea>
+            <textarea id="pf-access" data-private rows="3" class="field-native font-mono !text-[12.5px]" [placeholder]="tr('Caja de llaves en recepción · código 4821')" [value]="access()" (input)="access.set($any($event.target).value)"></textarea>
           </app-form-field>
         }
 

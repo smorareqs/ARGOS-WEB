@@ -198,6 +198,14 @@ La consistencia visual y la reusabilidad se garantizan mediante la estricta impl
 
 ---
 
+### Lo privado y el registro de actividad
+
+`core/activity` recuerda, solo en memoria, lo último que pasó en el panel: pantallas, botones, peticiones y errores. Sale únicamente si la persona manda una sugerencia (`layouts/feedback`), junto con una captura de la pantalla.
+
+- Todo dato que dé acceso o identifique a alguien (código de acceso, clave, número de documento, enlace con token) lleva `data-private` en el elemento que lo muestra o en el campo donde se escribe. Así sale tapado en la captura y no queda en el registro. Las contraseñas (`type="password"`) se tapan solas.
+- El registro nunca guarda lo que se escribe en un campo ni el cuerpo de una petición. Si agregas un parámetro de búsqueda con otro nombre que `q`, súmalo a `clean()`.
+- Cada petición lleva su `X-Request-Id`, el mismo que queda en los registros de la API.
+
 ### Idiomas
 
 El panel está en español, inglés y francés (`src/app/core/i18n`). No se usa ninguna librería.

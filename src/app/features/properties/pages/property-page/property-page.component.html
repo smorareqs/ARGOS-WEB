@@ -124,7 +124,7 @@
               <section class="rounded-card border border-border-card bg-surface p-5 shadow-e1">
                 <h2 class="font-display text-[17px] font-semibold text-primary">{{ p.has_access_info ? tr('Cambiar el acceso') : tr('Agregar acceso') }}</h2>
                 <p class="mt-1 text-[12.5px] text-text-body">{{ tr('El texto nuevo reemplaza al anterior. Lo ven administración, supervisión y seguridad siempre; limpieza y mantenimiento, solo el día que tienen tarea aquí.') }}</p>
-                <textarea rows="4" class="field-native mt-3 font-mono !text-[12.5px]" [placeholder]="tr('Caja de llaves en recepción · código 4821\nWifi: Torre504 · clave verde-palma')" [value]="accessDraft()" (input)="accessDraft.set($any($event.target).value)" [attr.aria-label]="tr('Información de acceso')"></textarea>
+                <textarea data-private rows="4" class="field-native mt-3 font-mono !text-[12.5px]" [placeholder]="tr('Caja de llaves en recepción · código 4821\nWifi: Torre504 · clave verde-palma')" [value]="accessDraft()" (input)="accessDraft.set($any($event.target).value)" [attr.aria-label]="tr('Información de acceso')"></textarea>
                 <div class="mt-3 flex flex-wrap justify-end gap-2">
                   @if (p.has_access_info) {
                     <app-button variant="tertiary" (pressed)="clearAccess()">{{ tr('Borrar acceso') }}</app-button>

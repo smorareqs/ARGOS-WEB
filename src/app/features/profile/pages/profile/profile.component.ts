@@ -159,7 +159,7 @@ type Tab = 'datos' | 'seguridad' | 'sesiones';
               }
 
               @if (setup(); as s) {
-                <div class="reveal mt-5 grid gap-5 sm:grid-cols-[176px_minmax(0,1fr)]">
+                <div data-private class="reveal mt-5 grid gap-5 sm:grid-cols-[176px_minmax(0,1fr)]">
                   <div class="flex h-[176px] w-[176px] items-center justify-center rounded-tile border border-border-card bg-white p-2">
                     @if (qr(); as src) {
                       <img [src]="src" [alt]="tr('Código QR para tu app de autenticación')" width="160" height="160" />
@@ -399,7 +399,9 @@ export class ProfileComponent {
       this.setup.set(s);
       this.code.set('');
       this.codeError.set(null);
-      const QR = await import('qrcode');
+      // `qrcode` es CommonJS: compilado para producción, todo queda dentro de `default`.
+      const mod = await import('qrcode');
+      const QR = mod.default ?? mod;
       this.qr.set(await QR.toDataURL(s.otpauth_url, { margin: 1, width: 320, color: { dark: '#003841', light: '#ffffff' } }));
     } catch (err) {
       this.toast.error(toApiError(err).detail);

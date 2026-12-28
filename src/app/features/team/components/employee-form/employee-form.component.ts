@@ -49,10 +49,10 @@ import { tr } from '../../../../core/i18n/i18n';
             <app-select selectId="ef-doct" [compact]="true" [options]="docTypes" [(value)]="docType" />
           </app-form-field>
           <app-form-field [label]="tr('Número')" for="ef-docn" [error]="err('document_number')" [hint]="docType() === 'dpi' ? tr('13 dígitos') : null">
-            <app-input inputId="ef-docn" [compact]="true" [mono]="true" [placeholder]="docType() === 'dpi' ? '2547 89654 0101' : ''" [invalid]="!!err('document_number')" [(value)]="docNumber" />
+            <app-input data-private inputId="ef-docn" [compact]="true" [mono]="true" [placeholder]="docType() === 'dpi' ? '2547 89654 0101' : ''" [invalid]="!!err('document_number')" [(value)]="docNumber" />
           </app-form-field>
           <app-form-field [label]="tr('Afiliación IGSS')" for="ef-igss" [optional]="true">
-            <app-input inputId="ef-igss" [compact]="true" [mono]="true" [(value)]="igss" />
+            <app-input data-private inputId="ef-igss" [compact]="true" [mono]="true" [(value)]="igss" />
           </app-form-field>
           <app-form-field [label]="tr('NIT')" for="ef-nit" [optional]="true" [error]="err('nit')">
             <app-input inputId="ef-nit" [compact]="true" [mono]="true" [uppercase]="true" [placeholder]="tr('1234567-8 o CF')" [invalid]="!!err('nit')" [(value)]="nit" />
