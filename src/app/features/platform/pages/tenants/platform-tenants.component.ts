@@ -204,6 +204,13 @@ type Feats = Partial<Record<PlatformFeature, boolean>>;
               }
             </div>
           </fieldset>
+          <fieldset class="border-t border-divider pt-5">
+            <legend class="sr-only">{{ tr('Sugerencias') }}</legend>
+            <app-checkbox [checked]="eFeedback()" (checkedChange)="eFeedback.set($event)">
+              <span class="font-bold text-primary">{{ tr('Botón de sugerencias') }}</span>
+              <span class="block text-[11.5px] text-text-secondary">{{ tr('Flota en su panel. Lo que manden, con captura y registros, cae en Sugerencias.') }}</span>
+            </app-checkbox>
+          </fieldset>
         </app-form-sheet>
       }
     </app-drawer>
@@ -243,6 +250,7 @@ export class PlatformTenantsComponent {
   protected readonly fFeats = signal<Feats>({});
   protected readonly eName = signal('');
   protected readonly eFeats = signal<Feats>({});
+  protected readonly eFeedback = signal(false);
 
   protected readonly activeCount = computed(() => this.tenants().filter((t) => t.is_active).length);
   protected readonly peopleCount = computed(() => this.tenants().reduce((n, t) => n + t.active_members, 0));
@@ -291,6 +299,7 @@ export class PlatformTenantsComponent {
   protected openEdit(t: PlatformTenant): void {
     this.eName.set(t.name);
     this.eFeats.set({ ...t.features });
+    this.eFeedback.set(t.feedback_enabled);
     this.resetForm();
     this.editing.set(t);
   }
@@ -330,7 +339,7 @@ export class PlatformTenantsComponent {
     this.saving.set(true);
     this.resetForm(true);
     try {
-      const updated = await this.api.update(t.id, { name: this.eName().trim(), features: this.eFeats() });
+      const updated = await this.api.update(t.id, { name: this.eName().trim(), features: this.eFeats(), feedback_enabled: this.eFeedback() });
       this.replace(updated);
       this.editing.set(null);
       this.toast.success(tr('Guardamos los cambios de la empresa.'));

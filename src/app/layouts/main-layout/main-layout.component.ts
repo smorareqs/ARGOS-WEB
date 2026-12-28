@@ -25,6 +25,10 @@ import { GlobalSearchComponent } from './global-search.component';
 import { BillingBannerComponent } from '../../shared/molecules/billing-banner/billing-banner.component';
 import { tr } from '../../core/i18n/i18n';
 import { LanguageService } from '../../core/i18n/language.service';
+import { ActivityRecorder } from '../../core/activity/activity-recorder';
+import { recordPanel } from '../../core/activity/record-panel';
+import { FeedbackInbox } from '../../core/store/feedback-inbox.store';
+import { FeedbackButtonComponent } from '../feedback/feedback-button.component';
 
 /** closed · peek (abierto por pasar el cursor) · open (abierto con clic). */
 type NavMode = 'closed' | 'peek' | 'open';
@@ -46,7 +50,7 @@ const NO_USER: SessionUser = { id: '', nombre: '', email: '', iniciales: '', rol
 @Component({
   selector: 'app-main-layout',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterOutlet, SidebarComponent, TopbarComponent, GlobalSearchComponent, NotificationTrayComponent, BillingBannerComponent, AddCompanyComponent],
+  imports: [RouterOutlet, SidebarComponent, TopbarComponent, GlobalSearchComponent, NotificationTrayComponent, BillingBannerComponent, AddCompanyComponent, FeedbackButtonComponent],
   template: `
     <a href="#contenido" class="skip">{{ tr('Saltar al contenido') }}</a>
     <div class="min-h-dvh bg-background font-sans">
@@ -89,6 +93,9 @@ const NO_USER: SessionUser = { id: '', nombre: '', email: '', iniciales: '', rol
       />
       <app-notification-tray [(open)]="trayOpen" />
       @defer (when addingCompany()) { <app-add-company [(open)]="addingCompany" /> }
+      @if (feedback()) {
+        @defer (on idle) { <app-feedback-button [class.hidden]="navOpen()" /> }
+      }
       <main id="contenido" tabindex="-1" class="page w-full pb-20 outline-none">
         <app-billing-banner />
         @for (view of [outletView()]; track view.key) {
@@ -138,6 +145,7 @@ export class MainLayoutComponent {
       (p) => this.session.can(p),
       (f) => this.session.hasFeature(f),
       this.session.isPlatform(),
+      { '/plataforma/sugerencias': this.inbox.fresh() },
     );
   });
 
@@ -152,6 +160,9 @@ export class MainLayoutComponent {
   /** Quien administra una empresa puede tener varias, cada una con sus datos. */
   protected readonly canAddCompany = computed(() => !this.session.isPlatform() && this.session.can(['tenant.settings', 'tenant.billing']));
   protected readonly addingCompany = signal(false);
+  /** Botón de sugerencias: lo prende la plataforma en cada empresa. */
+  protected readonly feedback = computed(() => this.session.tenant()?.feedback_enabled ?? false);
+  private readonly inbox = inject(FeedbackInbox);
   protected readonly tenantName = computed(() => this.session.tenant()?.name ?? PLATFORM_NAME);
   /** Con logo propio, la barra lleva la marca de la empresa y firma ARGOS. */
   protected readonly brand = computed(() => {
@@ -174,6 +185,19 @@ export class MainLayoutComponent {
 
   constructor() {
     inject(DestroyRef).onDestroy(() => clearTimeout(this.hoverTimer));
+
+    // Lo último que pasó acompaña a una sugerencia; al cambiar de empresa empieza de cero.
+    recordPanel();
+    const activity = inject(ActivityRecorder);
+    let company = this.tenantId();
+    effect(() => {
+      const next = this.tenantId();
+      if (next !== company) activity.clear();
+      company = next;
+    });
+    effect(() => {
+      if (this.session.isPlatform()) untracked(() => void this.inbox.refresh());
+    });
 
     // El idioma de la cuenta manda sobre el del navegador.
     this.languages.sync();

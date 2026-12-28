@@ -37,10 +37,9 @@ export interface SegmentOption {
           type="button"
           role="radio"
           class="relative z-[1] flex items-center justify-center gap-1.5 rounded-sm font-bold transition-colors duration-150"
+          [class]="pad()"
           [class.h-8]="compact()"
           [class.h-9]="!compact()"
-          [class.px-3]="!iconOnly()"
-          [class.px-2.5]="iconOnly()"
           [class.text-[12px]]="true"
           [class.text-primary]="opt.value === value()"
           [class.text-text-secondary]="opt.value !== value()"
@@ -79,5 +78,7 @@ export class SegmentedComponent {
   protected readonly index = computed(() =>
     Math.max(0, this.options().findIndex((o) => o.value === this.value())),
   );
+  /** Con cuatro o más, en el teléfono cada palabra necesita todo su ancho. */
+  protected readonly pad = computed(() => (this.iconOnly() ? 'px-2.5' : this.options().length > 3 ? 'px-1 sm:px-3' : 'px-3'));
   protected readonly known = computed(() => this.options().some((o) => o.value === this.value()));
 }

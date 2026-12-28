@@ -73,6 +73,8 @@ export interface MeTenant {
   readonly billing_status?: 'trialing' | 'active' | 'past_due' | 'suspended' | 'cancelled';
   /** true: la empresa solo puede leer hasta ponerse al día (402 en escrituras). */
   readonly read_only?: boolean;
+  /** true: la empresa tiene el botón de sugerencias (lo prende la plataforma). */
+  readonly feedback_enabled?: boolean;
 }
 
 /** `tenant` y `role` son null en modo plataforma (administración de ARGOS). */

@@ -49,4 +49,11 @@ describe('buildNav (menú por permisos y banderas, ux-ui.md §4.2)', () => {
     expect(sections.every((s) => s.items.length > 0)).toBe(true);
     expect(sections.flatMap((s) => s.items.map((i) => i.label))).toEqual(['Inicio']);
   });
+
+  it('la consola avisa cuántas sugerencias faltan por ver; una empresa no las ve en su menú', () => {
+    const item = (badges: Record<string, number>) => buildNav(() => true, () => true, true, badges).flatMap((s) => s.items).find((i) => i.route === '/plataforma/sugerencias');
+    expect(item({ '/plataforma/sugerencias': 3 })?.badge).toBe(3);
+    expect(item({ '/plataforma/sugerencias': 0 })?.badge).toBeUndefined();
+    expect(labels('admin')).not.toContain('Sugerencias');
+  });
 });

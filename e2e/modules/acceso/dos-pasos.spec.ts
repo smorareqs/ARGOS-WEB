@@ -1,8 +1,8 @@
-import { Click, Enter, Ensure, Open, Reload, containsText, isVisible } from '@screenplay';
+import { Click, Enter, Ensure, Open, Reload, containsText, hasAttribute, isGone, isVisible } from '@screenplay';
 import { Button, ErrorMessage, Heading, PASSWORD, Toast, test } from '@support';
 import { TheSavedAccount } from './questions';
 import { ReadTheTotpSecret, SignIn, TurnOnTwoSteps, TypeAWrongCode, TypeTheCurrentCode, TypeTheUsedCode } from './tasks';
-import { ActivateButton, DeactivateButton, YourPasswordField } from './ui';
+import { ActivateButton, DeactivateButton, TotpQr, TotpSecret, YourPasswordField } from './ui';
 
 test.describe('Verificación en dos pasos', () => {
   test('la activa en su perfil, entra con el código y la puede desactivar', async ({ stage }) => {
@@ -39,6 +39,20 @@ test.describe('Verificación en dos pasos', () => {
     );
     const last = await stage.visitor('Persona');
     await last.attemptsTo(SignIn.as(member), Ensure.theUrl(/\/inicio$/));
+  });
+
+  test('al activarla muestra el QR para escanear y la clave para escribirla a mano', async ({ stage }) => {
+    const company = await stage.newCompany();
+    const person = await stage.signedIn(company.admin);
+    await person.attemptsTo(
+      Open.url('/perfil?tab=seguridad'),
+      Click.on(ActivateButton),
+      Ensure.that(TotpSecret, isVisible()),
+      Ensure.that(TotpQr, isVisible()),
+      Ensure.that(TotpQr, hasAttribute('src', /^data:image\/png;base64,/)),
+      // El QR es lo último que se prepara: si algo falló, el aviso ya habría salido.
+      Ensure.that(Toast, isGone()),
+    );
   });
 
   test('un código que ya se usó no abre otra sesión', async ({ stage }) => {

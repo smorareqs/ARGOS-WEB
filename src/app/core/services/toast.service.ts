@@ -1,4 +1,5 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
+import { ActivityRecorder } from '../activity/activity-recorder';
 
 export type ToastTone = 'neutral' | 'success' | 'danger';
 
@@ -16,6 +17,7 @@ export interface Toast {
  */
 @Injectable({ providedIn: 'root' })
 export class ToastService {
+  private readonly activity = inject(ActivityRecorder);
   private seq = 0;
   private readonly timers = new Map<number, ReturnType<typeof setTimeout>>();
   private readonly _toasts = signal<readonly Toast[]>([]);
@@ -42,6 +44,7 @@ export class ToastService {
   }
 
   error(message: string): number {
+    this.activity.add({ kind: 'notice', text: message });
     return this.show(message, { tone: 'danger', duration: 5200 });
   }
 

@@ -23,6 +23,11 @@ export const PLATFORM_ROUTES: Routes = [
     loadComponent: () => import('./pages/subscriptions/platform-subscriptions.component').then((m) => m.PlatformSubscriptionsComponent),
   },
   {
+    path: 'sugerencias',
+    data: { title: tr('Sugerencias') },
+    loadComponent: () => import('./pages/feedback/platform-feedback.component').then((m) => m.PlatformFeedbackComponent),
+  },
+  {
     path: 'bitacora',
     data: { title: tr('Bitácora de plataforma') },
     loadComponent: () => import('./pages/audit/platform-audit.component').then((m) => m.PlatformAuditComponent),

@@ -63,7 +63,7 @@ export interface ReservationPreset {
             @case ('buscar') {
               @if (picked(); as g) {
                 <div class="mt-3 flex items-center gap-3 rounded-field border border-border-card px-3.5 py-2.5">
-                  <div class="min-w-0 flex-1"><div class="truncate text-[13px] font-bold text-primary">{{ g.full_name }}</div><div class="truncate text-[11.5px] text-text-secondary">{{ g.document_number ?? g.email ?? '' }}</div></div>
+                  <div class="min-w-0 flex-1"><div class="truncate text-[13px] font-bold text-primary">{{ g.full_name }}</div><div data-private class="truncate text-[11.5px] text-text-secondary">{{ g.document_number ?? g.email ?? '' }}</div></div>
                   <button type="button" class="text-[12px] font-bold text-action" (click)="picked.set(null)">{{ tr('Cambiar') }}</button>
                 </div>
               } @else {
@@ -72,7 +72,7 @@ export interface ReservationPreset {
                   @for (g of results(); track g.id) {
                     <li><button type="button" class="pick flex w-full items-center gap-2.5 px-3 py-2 text-left text-[13px]" [disabled]="g.blacklisted" (click)="picked.set(g)">
                       <span class="min-w-0 flex-1 truncate font-bold text-primary">{{ g.full_name }}</span>
-                      <span class="truncate text-[11.5px] text-text-secondary">{{ g.document_number ?? g.email ?? '' }}</span>
+                      <span data-private class="truncate text-[11.5px] text-text-secondary">{{ g.document_number ?? g.email ?? '' }}</span>
                       @if (g.blacklisted) { <app-badge tone="danger" size="sm" icon="ban">{{ tr('Lista negra') }}</app-badge> }
                       @else if (g.stays) { <app-badge tone="validated" size="sm">{{ plural(g.stays, 'estancia', 'estancias') }}</app-badge> }
                     </button></li>

@@ -39,7 +39,7 @@ import { isOne, tr } from '../../../../core/i18n/i18n';
           </div>
         </ng-template>
         <ng-template appCell="doc" let-g>
-          @if (g.document_number) { <span class="font-mono text-[12px]">{{ g.document_number }}</span> } @else { <span class="text-text-muted">—</span> }
+          @if (g.document_number) { <span data-private class="font-mono text-[12px]">{{ g.document_number }}</span> } @else { <span class="text-text-muted">—</span> }
         </ng-template>
         <ng-template appCell="last" let-g>{{ g.last_stay ? (asDate(g.last_stay) | date: 'd MMM y') : '—' }}</ng-template>
         <ng-template appCell="flag" let-g>
@@ -121,7 +121,7 @@ export class GuestsPanelComponent {
             </div>
             <div class="grid grid-cols-[110px_1fr_70px] gap-3">
               <app-form-field [label]="tr('Documento')"><app-select [compact]="true" [options]="docTypes" [(value)]="fDocType" [ariaLabel]="tr('Tipo de documento')" /></app-form-field>
-              <app-form-field [label]="tr('Número')" for="gd-doc" [error]="fieldError('body.document_number')"><app-input inputId="gd-doc" [compact]="true" [maxlength]="32" [(value)]="fDoc" /></app-form-field>
+              <app-form-field [label]="tr('Número')" for="gd-doc" [error]="fieldError('body.document_number')"><app-input data-private inputId="gd-doc" [compact]="true" [maxlength]="32" [(value)]="fDoc" /></app-form-field>
               <app-form-field [label]="tr('País')" for="gd-nat"><app-input inputId="gd-nat" [compact]="true" [maxlength]="2" [(value)]="fNat" /></app-form-field>
             </div>
             <app-form-field [label]="tr('Notas')" for="gd-notes" [optional]="true">
@@ -139,7 +139,7 @@ export class GuestsPanelComponent {
           <dl class="mt-5 grid grid-cols-1 gap-2.5 rounded-card border border-border-card p-4 text-[13px]">
             <div class="flex justify-between gap-3"><dt class="text-text-secondary">{{ tr('Correo') }}</dt><dd class="truncate text-primary">{{ g.email ?? '—' }}</dd></div>
             <div class="flex justify-between gap-3"><dt class="text-text-secondary">{{ tr('Teléfono') }}</dt><dd class="tabular text-primary">{{ g.phone ?? '—' }}</dd></div>
-            <div class="flex justify-between gap-3"><dt class="text-text-secondary">{{ g.document_type === 'passport' ? tr('Pasaporte') : 'DPI' }}</dt><dd class="font-mono text-primary">{{ g.document_number ?? '—' }}</dd></div>
+            <div class="flex justify-between gap-3"><dt class="text-text-secondary">{{ g.document_type === 'passport' ? tr('Pasaporte') : 'DPI' }}</dt><dd data-private class="font-mono text-primary">{{ g.document_number ?? '—' }}</dd></div>
             <div class="flex justify-between gap-3"><dt class="text-text-secondary">{{ tr('Fotos del documento') }}</dt><dd class="text-primary">{{ g.documents.length ? tr('Guardadas') : tr('No hay') }}</dd></div>
           </dl>
           @if (g.notes) { <p class="mt-3 whitespace-pre-line text-[13px] text-text-body">{{ g.notes }}</p> }

@@ -97,7 +97,7 @@ export class ChannelFormComponent implements OnInit {
         </app-form-field>
       }
       <app-form-field [label]="tr('Enlace del calendario')" for="ff-url" [required]="true" [error]="fieldError('body.url')">
-        <app-input inputId="ff-url" type="text" [compact]="true" [maxlength]="2048" placeholder="https://www.airbnb.com/calendar/ical/…" [(value)]="fUrl" />
+        <app-input data-private inputId="ff-url" type="text" [compact]="true" [maxlength]="2048" placeholder="https://www.airbnb.com/calendar/ical/…" [(value)]="fUrl" />
       </app-form-field>
       <section class="border-t border-divider pt-4">
         <h3 class="text-[14px] font-bold text-primary">{{ where().title }}</h3>

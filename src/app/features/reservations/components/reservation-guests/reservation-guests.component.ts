@@ -58,7 +58,7 @@ import { tr } from '../../../../core/i18n/i18n';
               </div>
               <div class="grid grid-cols-[1fr_1.4fr_0.7fr] gap-3">
                 <app-form-field [label]="tr('Documento')"><app-select [compact]="true" [options]="docTypes" [(value)]="fDocType" [ariaLabel]="tr('Tipo de documento')" /></app-form-field>
-                <app-form-field [label]="tr('Número')" [for]="'rg-doc-' + g.id" [error]="fieldError('body.document_number')"><app-input [inputId]="'rg-doc-' + g.id" [compact]="true" [maxlength]="32" [placeholder]="fDocType() === 'dpi' ? tr('13 dígitos') : tr('Pasaporte')" [(value)]="fDoc" /></app-form-field>
+                <app-form-field [label]="tr('Número')" [for]="'rg-doc-' + g.id" [error]="fieldError('body.document_number')"><app-input data-private [inputId]="'rg-doc-' + g.id" [compact]="true" [maxlength]="32" [placeholder]="fDocType() === 'dpi' ? tr('13 dígitos') : tr('Pasaporte')" [(value)]="fDoc" /></app-form-field>
                 <app-form-field [label]="tr('País')" [for]="'rg-nat-' + g.id" [optional]="true"><app-input [inputId]="'rg-nat-' + g.id" [compact]="true" [maxlength]="2" placeholder="GT" [(value)]="fNat" /></app-form-field>
               </div>
               <div class="grid grid-cols-2 gap-3">
@@ -82,7 +82,7 @@ import { tr } from '../../../../core/i18n/i18n';
               @if (g.email) { <div class="flex gap-2"><dt class="text-text-secondary">{{ tr('Correo') }}</dt><dd class="truncate text-primary">{{ g.email }}</dd></div> }
               @if (g.phone) { <div class="flex gap-2"><dt class="text-text-secondary">{{ tr('Teléfono') }}</dt><dd class="tabular text-primary">{{ g.phone }}</dd></div> }
               @if (g.document_number) {
-                <div class="flex gap-2"><dt class="text-text-secondary">{{ g.document_type === 'dpi' ? 'DPI' : tr('Pasaporte') }}</dt><dd class="font-mono text-primary">{{ g.document_number }}</dd></div>
+                <div class="flex gap-2"><dt class="text-text-secondary">{{ g.document_type === 'dpi' ? 'DPI' : tr('Pasaporte') }}</dt><dd data-private class="font-mono text-primary">{{ g.document_number }}</dd></div>
               }
               @if (g.nationality) { <div class="flex gap-2"><dt class="text-text-secondary">{{ tr('País') }}</dt><dd class="text-primary">{{ g.nationality }}</dd></div> }
             </dl>
@@ -121,7 +121,7 @@ import { tr } from '../../../../core/i18n/i18n';
                 @for (x of results(); track x.id) {
                   <li><button type="button" class="pick flex w-full items-center gap-2.5 px-3 py-2 text-left text-[13px]" [disabled]="x.blacklisted" (click)="link(x)">
                     <span class="min-w-0 flex-1 truncate font-bold text-primary">{{ x.full_name }}</span>
-                    <span class="truncate text-[11.5px] text-text-secondary">{{ x.document_number ?? x.email ?? '' }}</span>
+                    <span data-private class="truncate text-[11.5px] text-text-secondary">{{ x.document_number ?? x.email ?? '' }}</span>
                     @if (x.blacklisted) { <app-badge tone="danger" size="sm">{{ tr('Lista negra') }}</app-badge> }
                   </button></li>
                 }
