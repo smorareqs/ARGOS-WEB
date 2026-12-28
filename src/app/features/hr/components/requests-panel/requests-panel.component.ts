@@ -35,7 +35,7 @@ export const REJECT_REASONS = [tr('Se cruza con la temporada alta'), tr('Ya hay 
         @for (r of shown(); track r.id; let i = $index) {
           @let out = store.othersOut(r);
           @let bal = store.balances()[r.employee.id];
-          <article class="req reveal group flex cursor-pointer flex-wrap gap-x-4 gap-y-3 rounded-card sm:flex-nowrap border border-border-card bg-surface p-4 shadow-e1 sm:p-5" [style.--i]="i" (click)="opened.emit(r.id)">
+          <article animate.leave="row-out" class="req reveal group flex cursor-pointer flex-wrap gap-x-4 gap-y-3 rounded-card sm:flex-nowrap border border-border-card bg-surface p-4 shadow-e1 sm:p-5" [style.--i]="i" (click)="opened.emit(r.id)">
             <div class="cal shrink-0" [class.is-swap]="r.type === 'shift_swap'" aria-hidden="true">
               <span class="m">{{ asDate(r.starts_on) | date: 'MMM' }}</span>
               <span class="d tabular">{{ asDate(r.starts_on) | date: 'd' }}</span>
@@ -70,7 +70,7 @@ export const REJECT_REASONS = [tr('Se cruza con la temporada alta'), tr('Ya hay 
               @if (r.can.approve) {
                 <div class="flex gap-2">
                   <app-button variant="ghost" size="sm" [disabled]="store.busy() === r.id" (pressed)="reject(r)">{{ tr('Rechazar') }}</app-button>
-                  <app-button variant="primary" size="sm" [loading]="store.busy() === r.id" (pressed)="approve(r)"><app-icon name="check" [size]="15" /> {{ tr('Aprobar') }}</app-button>
+                  <app-button variant="secondary" size="sm" [loading]="store.busy() === r.id" (pressed)="approve(r)"><app-icon name="check" [size]="15" /> {{ tr('Aprobar') }}</app-button>
                 </div>
               } @else {
                 <app-badge [tone]="status(r).tone">{{ status(r).label }}</app-badge>

@@ -33,7 +33,7 @@ const PRESETS: readonly Preset[] = [
   imports: [ButtonComponent, IconComponent, SelectComponent, FormFieldComponent, FormSheetComponent],
   template: `
     @let p = owner();
-    <app-form-sheet [eyebrow]="tr('Rotación de turnos')" [title]="p.full_name" [subtitle]="p.position + ' · ' + area()" spot="roles" [submitLabel]="tr('Guardar rotación')" [saving]="store.busy() === 'rotation'" [error]="error()" (submitted)="save()" (cancel)="closed.emit()">
+    <app-form-sheet [eyebrow]="tr('Rotación de turnos')" [title]="p.full_name" [subtitle]="p.position + ' · ' + area()" ink="people" [submitLabel]="tr('Guardar rotación')" [saving]="store.busy() === 'rotation'" [error]="error()" (submitted)="save()" (cancel)="closed.emit()">
       <p class="text-[13px] leading-relaxed text-text-body">{{ tr('Arma el ciclo una vez y se repite solo. Mientras tenga rotación, su horario semanal no cuenta.') }}</p>
 
       @if (presets().length) {

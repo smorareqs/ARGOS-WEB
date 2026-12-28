@@ -1,4 +1,4 @@
-import { Click, Ensure, Enter, Open, ReadTheMail, Reload, containsText, hasCount, isChecked, isGone, isVisible } from '@screenplay';
+import { Click, Ensure, Enter, Open, ReadTheMail, Reload, containsText, hasAttribute, hasCount, isChecked, isGone, isVisible } from '@screenplay';
 import { Button, Confirmation, ErrorMessage, Field, Heading, Option, Row, Toast, test } from '@support';
 import { aCompany, anEmail, memberByEmail } from './data';
 import { InvitationLinkStatus, LatestInvitationToken, MailsTo, PendingInvitationEmails, TheMember } from './questions';
@@ -24,7 +24,7 @@ test.describe('Colaboradores: lista e invitaciones', () => {
       Ensure.that(Row(cleaner.email), isVisible()),
       Ensure.that(Row(guard.email), hasCount(0)),
       Reload.thePage(),
-      Ensure.that(RoleTile('Colaborador de limpieza'), isChecked()),
+      Ensure.that(RoleTile('Colaborador de limpieza'), hasAttribute('aria-pressed', 'true')),
       Ensure.that(Row(guard.email), hasCount(0)),
       Click.on(RoleTile('Colaborador de limpieza')),
       Click.on(Option('Sin acceso')),

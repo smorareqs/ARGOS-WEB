@@ -312,8 +312,8 @@ export class MockReservationsApi extends ReservationsApi {
     s.feeds = s.feeds.map((f) => {
       if ((feedId && f.id !== feedId) || (!feedId && !f.is_active)) return f;
       const bad = f.url.includes('no-existe');
-      out.push({ feed_id: f.id, property_code: f.property_code, channel_name: f.channel_name, ok: !bad, error: bad ? 'El canal respondió 404.' : null, events: bad ? 0 : 2, created: 0, updated: 0, cancelled: 0, conflicts: [] });
-      return { ...f, last_synced_at: now, last_success_at: bad ? f.last_success_at : now, last_error: bad ? 'El canal respondió 404.' : null, events_count: bad ? f.events_count : 2 };
+      out.push({ feed_id: f.id, property_code: f.property_code, channel_name: f.channel_name, ok: !bad, error: bad ? 'Ese enlace ya no funciona. Cópialo otra vez en el canal y cámbialo aquí.' : null, events: bad ? 0 : 2, created: 0, updated: 0, cancelled: 0, conflicts: [] });
+      return { ...f, last_synced_at: now, last_success_at: bad ? f.last_success_at : now, last_error: bad ? 'Ese enlace ya no funciona. Cópialo otra vez en el canal y cámbialo aquí.' : null, events_count: bad ? f.events_count : 2 };
     });
     this.write(s);
     return out;
@@ -457,7 +457,7 @@ function seed(tenant: string): State {
   s.feeds = [
     { id: 'feed_1', property_id: props[1 % props.length].id, property_code: props[1 % props.length].code, property_name: props[1 % props.length].name, channel_id: 'ch_booking', channel_name: 'Booking.com', channel_kind: 'booking', url: 'https://admin.booking.com/hotel/hoteladmin/ical.html?t=demo', is_active: true, last_synced_at: new Date().toISOString(), last_success_at: new Date().toISOString(), last_error: null, events_count: 2 },
     { id: 'feed_2', property_id: props[4 % props.length].id, property_code: props[4 % props.length].code, property_name: props[4 % props.length].name, channel_id: 'ch_airbnb', channel_name: 'Airbnb', channel_kind: 'airbnb', url: 'https://www.airbnb.com/calendar/ical/demo.ics', is_active: true, last_synced_at: new Date().toISOString(), last_success_at: new Date().toISOString(), last_error: null, events_count: 1 },
-    { id: 'feed_3', property_id: props[2 % props.length].id, property_code: props[2 % props.length].code, property_name: props[2 % props.length].name, channel_id: 'ch_airbnb', channel_name: 'Airbnb', channel_kind: 'airbnb', url: 'https://www.airbnb.com/calendar/ical/no-existe.ics', is_active: true, last_synced_at: new Date().toISOString(), last_success_at: null, last_error: 'El canal respondió 404.', events_count: null },
+    { id: 'feed_3', property_id: props[2 % props.length].id, property_code: props[2 % props.length].code, property_name: props[2 % props.length].name, channel_id: 'ch_airbnb', channel_name: 'Airbnb', channel_kind: 'airbnb', url: 'https://www.airbnb.com/calendar/ical/no-existe.ics', is_active: true, last_synced_at: new Date().toISOString(), last_success_at: null, last_error: 'Ese enlace ya no funciona. Cópialo otra vez en el canal y cámbialo aquí.', events_count: null },
   ];
   return s;
 }

@@ -6,6 +6,7 @@ import { BadgeTone } from '../../../shared/atoms/badge/badge.component';
 import { Alert, alertLink } from '../../alerts/services/alerts-api.service';
 import { Plan } from '../../maintenance/models/maintenance.model';
 import { projectPins } from './map-projection';
+import type { SetupStep } from '../models/first-steps';
 import { ActivityItem, AlertKind, DashboardAlert, DashboardData, PinStatus, UpcomingMaintenance } from '../models/dashboard.model';
 import { LOCALE, tr } from '../../../core/i18n/i18n';
 
@@ -37,6 +38,7 @@ interface RawDashboard {
     readonly available: boolean; readonly arrivals: number; readonly departures: number; readonly in_house: number;
     readonly incomplete: number; readonly checkin_time: string;
   };
+  readonly setup: readonly SetupStep[];
 }
 
 const KIND: Record<Alert['type'], { kind: AlertKind; action: string }> = {
@@ -77,11 +79,12 @@ export class HttpDashboardApi extends DashboardApi {
         inHouse: res?.available ? res.in_house : undefined,
       },
       compliance: { done: t.done, inProgress: t.in_progress, late: t.late, pending: t.pending },
-      ranking: t.ranking.map((r) => ({ name: r.full_name, initials: '', score: r.done, progress: r.total ? Math.round((r.done / r.total) * 100) : 0 })),
+      ranking: t.ranking.map((r) => ({ name: r.full_name, initials: '', done: r.done, total: r.total })),
       pins: projectPins(raw.pins.map((p) => ({ ...p, status: pinStatus(p.status) }))),
       activity: raw.activity.map(toActivity),
       upcoming: raw.upcoming.map(toUpcoming),
       available: { tasks: t.available, reservations: !!res?.available },
+      setup: raw.setup,
     };
   }
 
@@ -138,5 +141,5 @@ function ago(iso: string): string {
   const min = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60_000));
   if (min < 60) return tr('hace {0} min', min);
   const h = Math.round(min / 60);
-  return h < 24 ? tr('hace {0} h', h) : tr('hace {0} d', Math.round(h / 24));
+  return h < 24 ? tr('hace {0} h', h) : Math.round(h / 24) === 1 ? tr('hace 1 día') : tr('hace {0} días', Math.round(h / 24));
 }

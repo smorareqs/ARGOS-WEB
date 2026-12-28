@@ -3,7 +3,6 @@ import { PlanStore } from '../../store/plan.store';
 import { AREA_LABEL, Area, Brush, DAY_STATUS, DayKind, LEAVE_LABEL, PlanDay, RosterDay, RosterPerson, SHIFT_COLORS, ShiftTemplate } from '../../models/plan.model';
 import { AvatarComponent } from '../../../../shared/atoms/avatar/avatar.component';
 import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
-import { EmptyStateComponent } from '../../../../shared/molecules/empty-state/empty-state.component';
 import { minutes } from '../../../../shared/utils/time';
 import { LANG, tr } from '../../../../core/i18n/i18n';
 
@@ -28,11 +27,13 @@ interface Tone {
 @Component({
   selector: 'app-week-board',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AvatarComponent, IconComponent, EmptyStateComponent],
+  imports: [AvatarComponent, IconComponent],
   template: `
     @if (store.shifts().length || canPaint()) {
-      <div class="legend -mx-1 mb-3 flex items-center gap-1.5 overflow-x-auto px-1 pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0" role="toolbar" [attr.aria-label]="tr('Nomenclatura del cuadro')">
-        <span class="mr-1 shrink-0 text-[10.5px] font-bold uppercase tracking-[1.2px] text-text-secondary">{{ tr('Nomenclatura') }}</span>
+      @if (canPaint()) {
+        <p class="mb-2 text-[14px] text-text-body"><b class="text-primary">{{ tr('Elige un turno') }}</b> {{ tr('y toca los días de cada persona para ponérselo.') }}</p>
+      }
+      <div class="legend -mx-1 mb-3 flex items-center gap-1.5 overflow-x-auto px-1 pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0" role="toolbar" [attr.aria-label]="tr('Turnos para poner en el cuadro')">
         @for (s of legend(); track s.id) {
           <span class="key-wrap inline-flex shrink-0 items-center">
             <button type="button" class="key" [class.is-on]="isBrush({ kind: 'shift', templateId: s.id })" [disabled]="!canPaint()"
@@ -62,17 +63,13 @@ interface Tone {
     @if (store.brush(); as b) {
       <div class="hint mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-field px-3 py-2 text-[12.5px] text-text-body" role="status">
         <app-icon name="brush" [size]="15" class="text-action" />
-        <span class="mr-auto">{{ tr('Pintando con') }} <b class="text-primary">{{ brushLabel(b) }}</b>{{ tr('. Toca o arrastra sobre los días; toca un día de la cabecera para todo el equipo.') }}</span>
+        <span class="mr-auto">{{ tr('Poniendo') }} <b class="text-primary">{{ brushLabel(b) }}</b>{{ tr('. Toca o arrastra sobre los días; si tocas el día de arriba, se lo pones a todo el equipo.') }}</span>
         <button type="button" class="font-bold text-action underline-offset-2 hover:underline" (click)="store.brush.set(null)">{{ tr('Listo') }}</button>
       </div>
     }
 
     @if (!store.roster()) {
       <div class="skeleton h-[440px] w-full !rounded-card"></div>
-    } @else if (!store.roster()!.people.length) {
-      <div class="rounded-card border border-border-card bg-surface">
-        <app-empty-state kind="team" [title]="tr('Nadie en el cuadro')" [message]="tr('Aquí aparecen los colaboradores con ficha laboral de tu área, con lo que hace cada día.')" />
-      </div>
     } @else {
       <div class="overflow-x-auto rounded-card border border-border-card bg-surface shadow-e1">
         <table class="board w-full border-collapse" [class.is-painting]="!!store.brush()">
@@ -129,7 +126,7 @@ interface Tone {
                         }
                         @if (d.note) { <span class="note">{{ d.note }}</span> }
                         @else if (d.absence?.start_time) { <span class="note">{{ tr('Permiso {0}–{1}', t(d.absence!.start_time!), t(d.absence!.end_time!)) }}</span> }
-                        @if (d.source === 'swap') { <span class="swap" aria-hidden="true"><app-icon name="swap" [size]="10" /></span> }
+                        @if (d.source === 'swap') { <span class="trade" aria-hidden="true"><app-icon name="swap" [size]="10" /></span> }
                       </button>
                     </td>
                   }
@@ -149,7 +146,7 @@ interface Tone {
       </div>
       <p class="mt-3 text-[12px] text-text-secondary">
         @if (canPaint()) {
-          {{ tr('Elige un valor de la nomenclatura y pinta los días, o toca un día para cambiarle el horario o dejarle una nota. Lo tenue sale de su rotación u horario semanal.') }}
+          {{ tr('Sin elegir turno, tocar un día lo abre para cambiarle el horario o dejarle una nota. Lo tenue sale de su rotación u horario semanal.') }}
         } @else {
           {{ tr('Las vacaciones y los permisos aprobados aparecen solos. Lo tenue sale de su rotación u horario semanal.') }}
         }
@@ -191,7 +188,7 @@ interface Tone {
     .cell .main { font-size: 12.5px; font-weight: 700; line-height: 1.15; white-space: nowrap; }
     .cell .code { position: absolute; top: 4px; left: 6px; font-size: 9px; font-weight: 800; letter-spacing: 0.4px; opacity: 0.62; }
     .cell .note { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10.5px; font-weight: 600; font-style: italic; opacity: 0.85; }
-    .cell .swap { position: absolute; top: -4px; right: -4px; display: inline-flex; padding: 2px; border-radius: 999px; background: var(--color-surface); color: var(--color-action); box-shadow: var(--shadow-e1); }
+    .cell .trade { position: absolute; top: -4px; right: -4px; display: inline-flex; padding: 2px; border-radius: 999px; background: var(--color-surface); color: var(--color-action); box-shadow: var(--shadow-e1); }
     .cell.is-base { background: color-mix(in srgb, var(--bg) 55%, var(--color-surface)); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--fg) 22%, transparent); }
     .cell.is-base .main { font-weight: 600; opacity: 0.8; }
     .cell.is-empty { background: var(--color-surface); color: var(--color-text-muted); box-shadow: inset 0 0 0 1.5px var(--color-divider); }

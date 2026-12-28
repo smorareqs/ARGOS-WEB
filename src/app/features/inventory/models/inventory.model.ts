@@ -7,6 +7,15 @@ export type MovementType = 'entry' | 'checkout' | 'return' | 'transfer' | 'adjus
 export type DiscrepancyStatus = 'open' | 'justified' | 'closed';
 export type RestockStatus = 'pending' | 'approved' | 'rejected' | 'fulfilled';
 
+const PLURAL: Readonly<Record<string, string>> = { unidad: 'unidades', galón: 'galones', par: 'pares' };
+const SINGULAR: Readonly<Record<string, string>> = Object.fromEntries(Object.entries(PLURAL).map(([a, b]) => [b, a]));
+
+/** "1 rollo", "40 rollos": la unidad la escribe la empresa, en singular o en plural. Las abreviaturas quedan igual. */
+export function unitOf(n: number, unit: string): string {
+  if (n === 1) return SINGULAR[unit] ?? unit.replace(/([aeiouáéíóú])s$/, '$1');
+  return PLURAL[unit] ?? unit.replace(/([aeiouáéíóú])$/, '$1s');
+}
+
 export interface Item {
   readonly id: string;
   readonly sku: string;
@@ -113,9 +122,29 @@ export const CATEGORY_LABEL: Record<ItemCategory, string> = {
 
 export const MOVEMENT_LABEL: Record<MovementType, string> = {
   entry: tr('Entrada##bodega'),
-  checkout: tr('Salida a custodia'),
+  checkout: tr('Entregado a alguien'),
   return: tr('Devolución'),
   transfer: tr('Traslado'),
   adjustment: tr('Ajuste'),
   consumption: tr('Consumo en tarea'),
 };
+
+/** Cuánto cambió la bodega: lo entregado y lo consumido sale; un traslado ni suma ni resta al total. */
+export function stockDelta(m: Movement): number {
+  return m.type === 'checkout' || m.type === 'consumption' ? -Math.abs(m.qty) : m.qty;
+}
+
+/** "Toalla de baño" → TOA-BAN; si ya existe, TOA-BAN2. */
+export function suggestSku(name: string, taken: readonly string[]): string {
+  const words = name
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toUpperCase()
+    .split(/[^A-Z0-9]+/)
+    .filter((w) => w.length > 2 || /\d/.test(w));
+  const base = words.slice(0, 2).map((w) => w.slice(0, 3)).join('-');
+  if (!base) return '';
+  let code = base;
+  for (let n = 2; taken.includes(code); n++) code = `${base}${n}`;
+  return code;
+}

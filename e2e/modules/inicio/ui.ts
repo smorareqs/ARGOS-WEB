@@ -5,6 +5,8 @@ export const Greeting = Target.the('saludo').by((s) => s.getByRole('heading', { 
 const region = (name: string | RegExp) =>
   Target.the(`sección «${name}»`).by((s) => s.getByRole('region', { name, exact: typeof name === 'string' }));
 
+/** Los primeros pasos de una empresa que empieza. */
+export const Guide = Target.the('guía de primeros pasos').by((s) => s.locator('app-first-steps'));
 export const Today = region('Hoy');
 export const Pending = region(/^Pendiente/);
 export const PendingTitle = Target.the('título de lo pendiente').by((s) => s.getByRole('heading', { name: /^Pendiente/ }));
@@ -13,7 +15,7 @@ export const Activity = region('Actividad');
 export const Upcoming = region('Próximos mantenimientos');
 
 export const Figure = (name: string | RegExp) => Link(name).inside(Today);
-export const AcknowledgeButton = (title: string) => Button(`Reconocer: ${title}`);
+export const AcknowledgeButton = (title: string) => Button(`Yo la atiendo: ${title}`);
 export const PlaceUnit = (property: string) => Button(new RegExp(`^${property}, `));
 export const ViewAsMap = Option('Mapa');
 export const ReportIncident = Button('Reportar incidencia');

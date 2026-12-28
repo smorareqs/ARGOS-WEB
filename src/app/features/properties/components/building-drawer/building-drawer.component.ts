@@ -31,7 +31,7 @@ import { tr } from '../../../../core/i18n/i18n';
           [eyebrow]="tr('Propiedades')"
           [title]="current() ? tr('Editar edificio') : tr('Nuevo edificio')"
           [subtitle]="tr('Agrupa las unidades que comparten dirección, parqueos o áreas comunes.')"
-          spot="map"
+          ink="building"
           [submitLabel]="current() ? tr('Guardar cambios') : tr('Crear edificio')"
           [saving]="saving()"
           [error]="generalError()"

@@ -28,7 +28,7 @@ import { LOCALE, tr } from '../../../../core/i18n/i18n';
           <div class="min-w-0 flex-1">
             <div class="text-[11px] uppercase tracking-[1.4px] text-secondary">{{ cat[a.category].label }}</div>
             <h2 class="mt-0.5 font-display text-[22px] font-semibold leading-tight text-primary">{{ a.name }}</h2>
-            <p class="mt-1 text-[12.5px] text-text-secondary"><span class="font-bold text-primary" [class.font-mono]="!!a.property_code">{{ where(a) }}</span>{{ a.property_name ? ' · ' + a.property_name : a.building_name && !a.property_id ? tr(' · edificio completo') : '' }}</p>
+            <p class="mt-1 text-[12.5px] text-text-secondary"><span class="font-bold text-primary">{{ where(a) }}</span>{{ a.property_name ? ' · ' + a.property_name : a.building_name && !a.property_id ? tr(' · edificio completo') : '' }}</p>
           </div>
         </div>
 

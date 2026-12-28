@@ -1,6 +1,10 @@
 import { Target } from '@screenplay';
+import { Button } from '@support';
 
-/** Ficha de arriba (Bajo mínimo, Discrepancias, Solicitudes, En custodia). */
+/** «Agregar artículo» en el arranque; «Nuevo artículo» cuando ya hay lista. */
+export const NewItem = Button(/^\s*(Nuevo|Agregar) artículo\s*$/);
+
+/** Ficha de arriba (Bajo mínimo, Diferencias, Solicitudes, En manos del equipo). */
 export const Tile = (label: string) =>
   Target.the(`ficha «${label}»`).by((s) => s.locator('app-stat-tile').filter({ hasText: label }));
 

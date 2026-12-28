@@ -34,7 +34,7 @@ test.describe('Reservas · una estancia completa', () => {
       Ensure.eventually(TheBooking(booking.id), (it) => it.toMatchObject({ status: 'checked_in' })),
       Reload.thePage(),
       Ensure.that(Button('Registrar check-out').inside(BookingDrawer), isVisible()),
-      Ensure.that(Button('Cancelar').inside(BookingDrawer), isGone()),
+      Ensure.that(Button('Cancelar reserva').inside(BookingDrawer), isGone()),
     );
   });
 

@@ -39,7 +39,7 @@ export class BadgeComponent {
     validated: 'bg-success-soft text-primary',
     warning: 'bg-warning-soft text-warning',
     danger: 'bg-danger-soft text-danger',
-    muted: 'bg-neutral-soft text-text-muted',
+    muted: 'bg-neutral-soft text-text-secondary',
   };
 
   protected readonly classes = computed(

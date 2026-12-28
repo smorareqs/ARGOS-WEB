@@ -25,6 +25,8 @@ import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
 import { InputComponent } from '../../../../shared/atoms/input/input.component';
 import { SelectComponent } from '../../../../shared/atoms/select/select.component';
 import { BadgeComponent } from '../../../../shared/atoms/badge/badge.component';
+import { PHOTOS } from '../../../../shared/media/photos';
+import { ModuleStartComponent, StartStep } from '../../../../shared/molecules/module-start/module-start.component';
 import { tr } from '../../../../core/i18n/i18n';
 
 type Tab = 'propiedades' | 'checklists';
@@ -64,6 +66,7 @@ type View = 'edificios' | 'fotos' | 'tabla';
     InputComponent,
     SelectComponent,
     BadgeComponent,
+    ModuleStartComponent,
   ],
   providers: [PropertiesStore],
   templateUrl: './properties-list.component.html',
@@ -80,6 +83,8 @@ export class PropertiesListComponent {
   readonly vista = input<string | undefined>();
   readonly ver = input<string | undefined>();
   readonly seccion = input<string | undefined>();
+  /** `?crear=1` abre el alta de la sección (lo usa la guía de Inicio). */
+  readonly crear = input<string | undefined>();
 
   protected readonly buildingDrawer = viewChild(BuildingDrawerComponent);
   protected readonly templatesPanel = viewChild(TemplatesPanelComponent);
@@ -90,8 +95,8 @@ export class PropertiesListComponent {
 
   protected readonly tab = computed<Tab>(() => (this.seccion() === 'checklists' ? 'checklists' : 'propiedades'));
   protected readonly tabOptions = computed<TabOption[]>(() => [
-    { value: 'propiedades', label: tr('Propiedades'), count: this.store.loading() ? null : this.store.items().length },
-    { value: 'checklists', label: tr('Checklists'), count: this.store.loading() ? null : this.store.templates().length },
+    { value: 'propiedades', ink: 'house', label: tr('Propiedades'), count: this.store.loading() ? null : this.store.items().length },
+    { value: 'checklists', ink: 'clipboard', label: tr('Checklists'), count: this.store.loading() ? null : this.store.templates().length },
   ]);
 
   protected readonly facts = computed<HeaderFact[]>(() => {
@@ -105,11 +110,14 @@ export class PropertiesListComponent {
     return facts;
   });
 
-  protected readonly emptyMessage = computed(() =>
-    this.store.canManage()
-      ? tr('Crea la primera para empezar a programar limpiezas y asignar a tu equipo.')
-      : tr('Todavía no tienes propiedades asignadas. Pídele a tu supervisor que te asigne.'),
-  );
+  /** Ni propiedades ni edificios: va el arranque en vez de la lista con filtros. */
+  protected readonly starting = computed(() => !this.store.loading() && !this.store.error() && !this.store.items().length && !this.store.buildings().length);
+  protected readonly startPhoto = PHOTOS.whiteVilla;
+  protected readonly startSteps: readonly StartStep[] = [
+    { ink: 'house', title: tr('Le pones código y nombre'), text: tr('Con eso basta. La foto, la dirección y el acceso los agregas cuando quieras.') },
+    { ink: 'people', title: tr('Eliges quién trabaja ahí'), text: tr('Esas personas ven la propiedad en su teléfono.') },
+    { ink: 'clipboard', title: tr('Le das su lista de limpieza'), text: tr('Qué revisar y de qué pedir foto cada vez.') },
+  ];
 
   protected readonly filters = computed<PropertyFilters>(() => ({
     q: this.q() ?? '',
@@ -139,7 +147,7 @@ export class PropertiesListComponent {
       ['active', tr('Activas'), STATUS_META.active.dot],
       ['unassigned', tr('Sin asignados'), 'var(--color-warning)'],
       ['no-checklist', tr('Sin checklist'), 'var(--color-warning)'],
-      ['no-access', tr('Sin acceso##propiedad')],
+      ['no-access', tr('Falta cómo entrar')],
       ['inactive', tr('Inactivas')],
     ];
     const counts = this.store.counts(this.filters(), all.map(([k]) => k));
@@ -180,6 +188,18 @@ export class PropertiesListComponent {
 
   constructor() {
     void this.store.load();
+
+    // `?crear=1`: abre el alta cuando la sección ya está en pantalla y limpia la URL.
+    effect(() => {
+      if (!this.crear() || this.store.loading() || !this.store.canManage()) return;
+      const panel = this.templatesPanel();
+      if (this.tab() === 'checklists' && !panel) return;
+      untracked(() => {
+        if (panel) panel.openCreate();
+        else this.openCreate();
+        this.setParam('crear', null);
+      });
+    });
 
     // La caja de búsqueda escribe en la URL con 300 ms de retardo (ux-ui.md §3.2).
     effect(() => {

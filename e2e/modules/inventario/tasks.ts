@@ -1,16 +1,17 @@
 import { Choose, Click, Enter, Open, Task } from '@screenplay';
-import { Button, Confirmation, Drawer, Field } from '@support';
+import { Button, Confirmation, Drawer, Field, Text } from '@support';
+import { NewItem } from './ui';
 
 export const GoToInventory = (tab?: string) => Task.where('entra a Inventario', Open.url(tab ? `/inventario?tab=${tab}` : '/inventario'));
 
 export const AddItem = (given: { sku: string; name: string; category: string; min: number }) =>
   Task.where(
     `da de alta «${given.name}»`,
-    Click.on(Button('Nuevo artículo')),
-    Enter.theValue(given.sku).into(Field('SKU').inside(Drawer('Nuevo artículo'))),
+    Click.on(NewItem),
+    Enter.theValue(given.sku).into(Field('Código').inside(Drawer('Nuevo artículo'))),
     Enter.theValue(given.name).into(Field('Nombre').inside(Drawer('Nuevo artículo'))),
-    Choose.option(given.category).from(Field('Categoría').inside(Drawer('Nuevo artículo'))),
-    Enter.theValue(given.min).into(Field('Mínimo').inside(Drawer('Nuevo artículo'))),
+    Click.on(Text(given.category).inside(Drawer('Nuevo artículo'))),
+    Enter.theValue(given.min).into(Field('Avísame si baja de').inside(Drawer('Nuevo artículo'))),
     Click.on(Button('Crear artículo')),
   );
 

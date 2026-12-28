@@ -98,10 +98,12 @@ Adapta esas reglas; no copies el diseño de nadie.
 * Usa los tokens y componentes de [sistema.md](references/sistema.md) antes de crear nada. Si
   algo nuevo se va a repetir, va a `src/app/shared/` como átomo o molécula, con un comentario
   que explique qué es y cuándo se usa.
-* Con ilustraciones nuevas, sigue el estilo de `app-spot-icon` (la guía está en sistema.md).
-  Pruébalas en un tablero a 40, 56 y 96 px antes de integrarlas.
-* Si un ícono representa algo (indicador, tipo, estado vacío), usa `app-dim-icon`; si falta el
-  objeto, dibújalo con `scripts/dim-icons` (ver sistema.md).
+* Con ilustraciones nuevas, dibuja a tinta (la guía está en sistema.md).
+  Pruébalas en un tablero a 32, 48 y 72 px antes de integrarlas.
+* Si un ícono representa algo (indicador, tipo, estado vacío), usa `app-ink-tool`; si falta el
+  objeto, dibújalo con `scripts/ink-icons` (ver sistema.md).
+* Ninguna pantalla se queda sin salida: un módulo sin empezar lleva `app-module-start` y una sección vacía,
+  `app-empty-state` con su botón. Mírala con una empresa recién creada, no solo con datos.
 * Personas van con `app-avatar` y empresas con `app-tenant-mark`; nunca con iniciales.
 * Las animaciones tienen que contar algo del producto e incluir siempre
   `prefers-reduced-motion`.

@@ -31,7 +31,7 @@ export interface ReservationPreset {
   imports: [FormSheetComponent, FormFieldComponent, SegmentedComponent, BadgeComponent, CheckboxComponent, InputComponent, SelectComponent],
   template: `
     <app-form-sheet [eyebrow]="tr('Reservas')" [title]="editing() ? tr('Editar {0}', editing()!.code) : tr('Nueva reserva')"
-      [subtitle]="editing() ? tr('Cambiar fechas avisa a seguridad y a limpieza.') : tr('Para ventas directas o reservas que no llegan por iCal.')" spot="arrivals"
+      [subtitle]="editing() ? tr('Cambiar fechas avisa a seguridad y a limpieza.') : tr('Para ventas directas o las que no entran solas.')" ink="suitcase"
       [submitLabel]="editing() ? tr('Guardar cambios') : tr('Crear reserva')" [saving]="store.busy() === 'create' || store.busy() === 'edit'" [error]="generalError()"
       (submitted)="submit()" (cancel)="cancel.emit()">
       @if (!editing()) {

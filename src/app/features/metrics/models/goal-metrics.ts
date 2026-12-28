@@ -14,7 +14,7 @@ export interface GoalMetricInfo {
 /** Lo que puede medir una meta, en palabras (fase05.md §2 · `goals.metric`). */
 export const GOAL_METRICS: Readonly<Record<GoalMetric, GoalMetricInfo>> = {
   cleanings_done: { label: tr('Limpiezas hechas'), hint: tr('Limpiezas por persona en el período.') },
-  on_time_rate: { label: tr('Limpiezas a tiempo'), hint: tr('Porcentaje de limpiezas dentro de la ventana.'), percent: true },
+  on_time_rate: { label: tr('Limpiezas a tiempo'), hint: tr('Porcentaje de limpiezas terminadas a su hora.'), percent: true },
   checklist_compliance: { label: tr('Checklist cumplido'), hint: tr('Porcentaje de puntos del checklist completados.'), percent: true },
   avg_minutes: { label: tr('Minutos por limpieza'), hint: tr('Minutos que toma cada limpieza, en promedio.'), lower: true },
   late_count: { label: tr('Retrasos'), hint: tr('Retrasos por persona en el período.'), lower: true },

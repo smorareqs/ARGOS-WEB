@@ -4,10 +4,12 @@
     <app-button *argosCan="'properties.manage'" variant="secondary" (pressed)="buildingDrawer()?.openCreate()" [ariaLabel]="tr('Nuevo edificio')">
       <app-icon name="building" [size]="17" /> <span class="sm:hidden">{{ tr('Edificio') }}</span><span class="hidden sm:inline">{{ tr('Nuevo edificio') }}</span>
     </app-button>
-    <app-button *argosCan="'properties.manage'" variant="primary" (pressed)="openCreate()">
-      <app-icon name="plus" [size]="17" /> {{ tr('Nueva propiedad') }}
-    </app-button>
-  } @else {
+    @if (store.items().length) {
+      <app-button *argosCan="'properties.manage'" variant="primary" (pressed)="openCreate()">
+        <app-icon name="plus" [size]="17" /> {{ tr('Nueva propiedad') }}
+      </app-button>
+    }
+  } @else if (!templatesPanel()?.empty()) {
     <app-button *argosCan="'properties.manage'" variant="primary" (pressed)="templatesPanel()?.openCreate()">
       <app-icon name="plus" [size]="17" /> {{ tr('Nueva plantilla') }}
     </app-button>
@@ -17,6 +19,16 @@
 
 @if (tab() === 'checklists') {
   <app-templates-panel class="block" (changed)="store.load()" />
+} @else if (starting()) {
+  <app-module-start
+    [title]="tr('Empieza por tu primera propiedad')"
+    [hint]="tr('Todo lo demás se apoya en ella: las limpiezas, las reservas, las fallas y quién trabaja ahí.')"
+    [photo]="startPhoto"
+    [steps]="startSteps"
+    [ask]="store.canManage() ? null : tr('Todavía no tienes propiedades asignadas. Pídele a tu supervisor que te asigne.')"
+  >
+    <app-button variant="primary" size="lg" (pressed)="openCreate()"><app-icon name="plus" [size]="18" /> {{ tr('Nueva propiedad') }}</app-button>
+  </app-module-start>
 } @else {
   <!-- Barra de filtros: fija bajo la topbar mientras se recorre la lista -->
   <div class="toolbar-glass reveal sticky top-16 z-20 -mx-2 rounded-card px-2 py-2.5" style="--i: 1">
@@ -82,7 +94,7 @@
       }
     } @else if (store.items().length === 0 && (view() !== 'edificios' || !store.buildings().length)) {
       <div class="rounded-card border border-border-card bg-surface shadow-e1">
-        <app-empty-state kind="properties" [title]="tr('Aún no hay propiedades')" [message]="emptyMessage()">
+        <app-empty-state kind="properties" [title]="tr('Aún no hay propiedades')" [message]="tr('Ya tienes el edificio. Agrega sus unidades para programar limpiezas y recibir reservas.')">
           <app-button *argosCan="'properties.manage'" variant="primary" (pressed)="openCreate()"><app-icon name="plus" [size]="16" /> {{ tr('Nueva propiedad') }}</app-button>
         </app-empty-state>
       </div>

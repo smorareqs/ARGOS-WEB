@@ -118,12 +118,12 @@ const VERBS: Record<string, string> = {
   'ticket.created': tr('Reportó la incidencia'),
   'ticket.updated': tr('Corrigió la incidencia'),
   'ticket.assigned': tr('Asignó la incidencia'),
-  'ticket.started': tr('Inició la incidencia'),
+  'ticket.started': tr('Empezó a atender'),
   'ticket.resolved': tr('Resolvió la incidencia'),
   'ticket.closed': tr('Cerró la incidencia'),
   'ticket.rejected': tr('Rechazó la incidencia'),
   'ticket.reopened': tr('Reabrió la incidencia'),
-  'alert.acknowledged': tr('Reconoció la alerta'),
+  'alert.acknowledged': tr('Se hizo cargo de la alerta'),
   'alert.resolved': tr('Resolvió la alerta'),
   'reservation.created': tr('Creó la reserva'),
   'reservation.updated': tr('Editó la reserva'),
@@ -191,9 +191,9 @@ const VERBS: Record<string, string> = {
   'inventory.warehouse_created': tr('Creó la bodega'),
   'inventory.warehouse_updated': tr('Editó la bodega'),
   'inventory.movement': tr('Registró un movimiento de inventario'),
-  'inventory.discrepancy_opened': tr('Abrió la discrepancia de'),
-  'inventory.discrepancy_justified': tr('Justificó una discrepancia'),
-  'inventory.discrepancy_closed': tr('Cerró una discrepancia'),
+  'inventory.discrepancy_opened': tr('Encontró una diferencia de'),
+  'inventory.discrepancy_justified': tr('Explicó una diferencia'),
+  'inventory.discrepancy_closed': tr('Cerró una diferencia'),
   'inventory.restock_requested': tr('Pidió insumos para'),
   'inventory.restock_approved': tr('Aprobó un pedido de insumos'),
   'inventory.restock_rejected': tr('Rechazó un pedido de insumos'),
@@ -242,6 +242,7 @@ export function auditPhrase(r: AuditRecord): string {
   const label = r.entity_label ?? savedLabel(r) ?? r.property_code;
   // "Diego registró una solicitud de Diego" → "Diego registró una solicitud".
   if (label && label === r.actor_name && / (de|of|for|from|pour)$/.test(verb)) return verb.replace(/ \S+$/, '');
+  if (label && label === r.actor_name && verb.endsWith(':')) return verb.slice(0, -1);
   if (!label) return verb.replace(/ (de|en|para|a|of|at|for|from|in|à|pour)$/, '');
   return verb.endsWith(' de') && elides(label) ? `${verb.slice(0, -1)}'${label}` : `${verb} ${label}`;
 }

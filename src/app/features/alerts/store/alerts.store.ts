@@ -49,7 +49,7 @@ export class AlertsStore {
   }
 
   async acknowledge(a: Alert): Promise<void> {
-    await this.step(a, () => this.api.acknowledge(a.id), tr('Alerta reconocida: el equipo ve que ya la estás atendiendo.'));
+    await this.step(a, () => this.api.acknowledge(a.id), tr('Listo: el equipo ve que tú la atiendes.'));
   }
 
   async resolve(a: Alert): Promise<void> {

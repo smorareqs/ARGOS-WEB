@@ -1,29 +1,29 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { ButtonComponent } from '../../atoms/button/button.component';
-import { SpotIconComponent, SpotIconName } from '../../atoms/spot-icon/spot-icon.component';
+import { InkToolComponent, InkToolName } from '../../atoms/ink-tool/ink-tool.component';
 import { tr } from '../../../core/i18n/i18n';
 
 /**
- * Molécula · formulario dentro de un drawer (ux-ui.md §3.3): cabecera con
- * ilustración, campos proyectados y pie fijo con Cancelar y la acción. Lo usan
+ * Molécula · formulario dentro de un drawer (ux-ui.md §3.3): cabecera con un
+ * dibujo a tinta, campos proyectados y pie fijo con Cancelar y la acción. Lo usan
  * las altas de todos los módulos (entrada de inventario, incidencia, reserva…).
  * Los campos van como `app-form-field`; el error general va en `error`.
  */
 @Component({
   selector: 'app-form-sheet',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ButtonComponent, SpotIconComponent],
+  imports: [ButtonComponent, InkToolComponent],
   template: `
     <form novalidate class="flex min-h-full flex-col" (submit)="onSubmit($event)">
       <div class="flex items-start gap-4 px-6 pb-2 pt-7 pr-14">
-        @if (spot()) {
-          <app-spot-icon [name]="spot()!" [size]="56" />
+        @if (ink(); as i) {
+          <app-ink-tool class="ink-in" [name]="i" [size]="54" />
         }
         <div>
-          <div class="text-[11px] uppercase tracking-[1.6px] text-secondary">{{ eyebrow() }}</div>
-          <h2 class="mt-1 font-display text-[28px] font-semibold leading-tight tracking-display text-primary">{{ title() }}</h2>
+          <div class="text-[13px] font-medium text-text-secondary">{{ eyebrow() }}</div>
+          <h2 class="mt-0.5 font-display text-[26px] font-semibold leading-tight tracking-display text-primary">{{ title() }}</h2>
           @if (subtitle()) {
-            <p class="mt-1 text-[13px] leading-relaxed text-text-body">{{ subtitle() }}</p>
+            <p class="mt-1 text-[13.5px] leading-relaxed text-text-body">{{ subtitle() }}</p>
           }
         </div>
       </div>
@@ -46,7 +46,7 @@ export class FormSheetComponent {
   readonly eyebrow = input.required<string>();
   readonly title = input.required<string>();
   readonly subtitle = input<string | null>(null);
-  readonly spot = input<SpotIconName | null>(null);
+  readonly ink = input<InkToolName | null>(null);
   readonly submitLabel = input<string>(tr('Guardar'));
   readonly saving = input<boolean>(false);
   readonly error = input<string | null>(null);

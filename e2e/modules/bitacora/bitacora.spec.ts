@@ -19,6 +19,22 @@ test.describe('Bitácora', () => {
     );
   });
 
+  test('lo que cambió se lee en palabras; lo técnico queda guardado aparte', async ({ stage }) => {
+    const company = await stage.newCompany();
+    const property = await aProperty(stage, company.admin);
+    await stage.apiOf(company.admin).patch(`/properties/${property.id}`, { max_guests: 6 });
+    const admin = await stage.signedIn(company.admin);
+    const edited = Entry('editó la propiedad');
+    await admin.attemptsTo(
+      Open.url('/bitacora'),
+      Click.on(EntryHeader.inside(edited)),
+      Ensure.that(edited, containsText('6')),
+      Ensure.that(Text(/"max_guests"/).inside(edited).first(), isGone()),
+      Click.on(Text('Datos técnicos').inside(edited)),
+      Ensure.that(Text(/"max_guests"/).inside(edited).first(), isVisible()),
+    );
+  });
+
   test('registra también las consultas de datos sensibles', async ({ stage }) => {
     const company = await stage.newCompany();
     const property = await aProperty(stage, company.admin);
@@ -92,8 +108,8 @@ test.describe('Bitácora', () => {
       Open.url('/bitacora'),
       Ensure.that(Button('User menu'), isVisible()),
       Click.on(EntryHeader.inside(Entry(property.code))),
-      Ensure.that(Entry(property.code), containsText('After')),
-      Ensure.that(Text('Sin datos previos (consulta o alta).'), isGone()),
+      Ensure.that(Entry(property.code), containsText('Technical details')),
+      Ensure.that(Text('Datos técnicos'), isGone()),
     );
   });
 

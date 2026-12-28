@@ -12,7 +12,7 @@ import { tr } from '../../../../core/i18n/i18n';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormSheetComponent, FormFieldComponent, InputComponent],
   template: `
-    <app-form-sheet [eyebrow]="tr('Proveedores')" [title]="vendor() ? tr('Editar proveedor') : tr('Nuevo proveedor')" [subtitle]="tr('Podrás asignarle incidencias y preventivos.')" spot="maintenance"
+    <app-form-sheet [eyebrow]="tr('Proveedores')" [title]="vendor() ? tr('Editar proveedor') : tr('Nuevo proveedor')" [subtitle]="tr('Podrás asignarle incidencias y preventivos.')" ink="wrench"
       [submitLabel]="vendor() ? tr('Guardar cambios') : tr('Dar de alta')" [saving]="store.busy() === 'vendor'" [error]="formError()" (submitted)="submit()" (cancel)="cancel.emit()">
       <app-form-field [label]="tr('Nombre')" for="vf-name" [required]="true" [error]="nameError()">
         <app-input inputId="vf-name" [compact]="true" [maxlength]="128" [placeholder]="tr('Ej.: Fríos del Sur')" [(value)]="fName" />

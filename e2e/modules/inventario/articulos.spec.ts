@@ -3,7 +3,7 @@ import { Button, Cast, Drawer, ErrorMessage, Field, Heading, Link, Option, Row, 
 import { aStockroom, anItem } from './data';
 import { TheStock } from './questions';
 import { AddItem, GoToInventory } from './tasks';
-import { ItemLine, SearchBox, Tile } from './ui';
+import { ItemLine, NewItem, SearchBox, Tile } from './ui';
 
 test.describe('Inventario · artículos', () => {
   test('la administradora ve los artículos sembrados y recorre las pestañas', async ({ stage }) => {
@@ -18,7 +18,7 @@ test.describe('Inventario · artículos', () => {
       Click.on(Tab('Movimientos')),
       Ensure.theUrl(/tab=movimientos/),
       Ensure.that(Row('Papel higiénico').first(), isVisible()),
-      Click.on(Tab('Custodias')),
+      Click.on(Tab('Quién tiene qué')),
       Ensure.theUrl(/tab=custodias/),
       Click.on(Tab('Reposición')),
       Ensure.theUrl(/tab=reposicion/),
@@ -55,7 +55,7 @@ test.describe('Inventario · artículos', () => {
       GoToInventory(),
       AddItem({ sku: taken.sku, name, category: 'Amenidades', min: 0 }),
       Ensure.that(Drawer('Nuevo artículo'), containsText('Ya hay un artículo con ese código')),
-      Enter.theValue(`OK-${Date.now().toString(36).slice(-6)}`).into(Field('SKU')),
+      Enter.theValue(`OK-${Date.now().toString(36).slice(-6)}`).into(Field('Código')),
       Click.on(Button('Crear artículo')),
       Ensure.that(ItemLine(name), isVisible()),
     );
@@ -66,8 +66,8 @@ test.describe('Inventario · artículos', () => {
     const admin = await stage.signedIn(room.company.admin);
     await admin.attemptsTo(
       GoToInventory(),
-      Click.on(Button('Nuevo artículo')),
-      Enter.theValue('A').into(Field('SKU')),
+      Click.on(NewItem),
+      Enter.theValue('A').into(Field('Código')),
       Click.on(Button('Crear artículo')),
       Ensure.that(Drawer('Nuevo artículo'), containsText('De 2 a 12 letras, números o guiones.')),
       Ensure.that(Drawer('Nuevo artículo'), containsText('Escribe el nombre.')),

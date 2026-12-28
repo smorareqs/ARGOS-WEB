@@ -1,7 +1,7 @@
 // Genera src/app/shared/atoms/ink-icon (componente + CSS global) y
 // src/app/shared/atoms/ink-tool (dibujos de acciones, aparte del arranque) a
 // partir de shapes.mjs y render.mjs. Uso: node emit.mjs
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { NAMES, TOOL_NAMES, renderIcon } from './render.mjs';
 import { ICONS } from './shapes.mjs';
@@ -116,6 +116,11 @@ const css = `/* Generado por scripts/ink-icons/emit.mjs (global: lo importa styl
 :is(.ink:hover, .group:hover .ink) .ink-ring { animation: ink-ring 620ms ease-in-out; }
 @keyframes ink-ring { 20% { transform: rotate(12deg); } 45% { transform: rotate(-10deg); } 70% { transform: rotate(5deg); } }
 :is(.ink:hover, .group:hover .ink) .ink-write { transform: translate(-1.4px, 1.2px) rotate(-6deg); }
+/* Entrada (.ink-in): la pluma dibuja el trazo de izquierda a derecha y la mancha llega corrida y se asienta. */
+.ink-in .ink-line { animation: ink-draw 520ms var(--ease-enter, ease-out) both; animation-delay: var(--ink-d, 0ms); }
+.ink-in .ink-color { animation: ink-stain 460ms var(--ease-enter, ease-out) both; animation-delay: calc(var(--ink-d, 0ms) + 220ms); }
+@keyframes ink-draw { from { clip-path: inset(-20% 100% -20% -20%); } to { clip-path: inset(-20%); } }
+@keyframes ink-stain { from { opacity: 0; transform: translate(-5px, -3px); } }
 @media (prefers-reduced-motion: reduce) {
   .ink * { transition: none !important; animation: none !important; transform: none !important; }
 }
@@ -130,9 +135,4 @@ const toolDir = web + 'src/app/shared/atoms/ink-tool/';
 mkdirSync(toolDir, { recursive: true });
 writeFileSync(toolDir + 'ink-tool.component.ts', tool);
 
-const styles = web + 'src/styles.css';
-const s = readFileSync(styles, 'utf8');
-if (!s.includes('ink-icon/ink-icon.css')) {
-  writeFileSync(styles, s.replace("@import './app/shared/atoms/dim-icon/dim-icon.css';", "@import './app/shared/atoms/dim-icon/dim-icon.css';\n@import './app/shared/atoms/ink-icon/ink-icon.css';"));
-}
 console.log('ok', NAMES.length, '+', TOOL_NAMES.length);

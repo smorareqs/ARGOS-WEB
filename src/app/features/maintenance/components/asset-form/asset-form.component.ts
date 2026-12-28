@@ -17,7 +17,7 @@ import { tr } from '../../../../core/i18n/i18n';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormSheetComponent, FormFieldComponent, SegmentedComponent, InputComponent, SelectComponent],
   template: `
-    <app-form-sheet [eyebrow]="tr('Mantenimiento')" [title]="asset() ? tr('Editar activo') : tr('Nuevo activo')" [subtitle]="tr('Con su proveedor y garantía; los preventivos se agregan en su ficha.')" spot="maintenance"
+    <app-form-sheet [eyebrow]="tr('Mantenimiento')" [title]="asset() ? tr('Editar activo') : tr('Nuevo activo')" [subtitle]="tr('Con su proveedor y garantía; los preventivos se agregan en su ficha.')" ink="wrench"
       [submitLabel]="asset() ? tr('Guardar cambios') : tr('Dar de alta')" [saving]="store.busy() === 'asset'" [error]="store.saveError()?.detail ?? null" (submitted)="submit()" (cancel)="cancel.emit()">
       <app-form-field [label]="tr('Es de')">
         <app-segmented [options]="ownerOptions" [(value)]="owner" [compact]="true" [ariaLabel]="tr('Dueño del activo')" />

@@ -8,6 +8,7 @@ import { projectPins } from './map-projection';
 
 const GARRENT: DashboardData = {
   available: { tasks: true, reservations: true },
+  setup: [],
   teamsInField: 9,
   totalAlerts: 5,
   alerts: [
@@ -36,11 +37,11 @@ const GARRENT: DashboardData = {
   stats: { cleaningsDone: 22, cleaningsTotal: 38, late: 3, incidentsOpen: 5, arrivals: 4, departures: 6 },
   compliance: { done: 22, inProgress: 9, late: 3, pending: 4 },
   ranking: [
-    { name: 'María Ramos', initials: 'MR', score: 48, progress: 96 },
-    { name: 'Jorge Peña', initials: 'JP', score: 41, progress: 82 },
-    { name: 'Sofía Méndez', initials: 'SM', score: 37, progress: 74 },
-    { name: 'Luis Torres', initials: 'LT', score: 31, progress: 62 },
-    { name: 'Diego Castillo', initials: 'DC', score: 26, progress: 52 },
+    { name: 'María Ramos', initials: 'MR', done: 5, total: 5 },
+    { name: 'Jorge Peña', initials: 'JP', done: 4, total: 5 },
+    { name: 'Sofía Méndez', initials: 'SM', done: 4, total: 6 },
+    { name: 'Luis Torres', initials: 'LT', done: 3, total: 5 },
+    { name: 'Diego Castillo', initials: 'DC', done: 2, total: 4 },
   ],
   pins: projectPins([
     { id: 'p1', code: 'TB-504', name: 'Torre Botánica 504', type: 'apartment', building: 'Torre Botánica', zone: 'Zona 10', lat: 14.5986, lng: -90.5094, status: 'cleaning' },
@@ -69,6 +70,7 @@ const GARRENT: DashboardData = {
 
 const COSTA: DashboardData = {
   available: { tasks: true, reservations: true },
+  setup: [],
   teamsInField: 3,
   totalAlerts: 1,
   alerts: [
@@ -83,9 +85,9 @@ const COSTA: DashboardData = {
   stats: { cleaningsDone: 7, cleaningsTotal: 11, late: 0, incidentsOpen: 1, arrivals: 2, departures: 3 },
   compliance: { done: 7, inProgress: 2, late: 0, pending: 2 },
   ranking: [
-    { name: 'Andrea Cifuentes', initials: 'AC', score: 22, progress: 88 },
-    { name: 'Pedro Ajú', initials: 'PA', score: 18, progress: 72 },
-    { name: 'Rosa Xol', initials: 'RX', score: 15, progress: 60 },
+    { name: 'Andrea Cifuentes', initials: 'AC', done: 3, total: 4 },
+    { name: 'Pedro Ajú', initials: 'PA', done: 2, total: 4 },
+    { name: 'Rosa Xol', initials: 'RX', done: 2, total: 3 },
   ],
   pins: projectPins([
     { id: 'c1', code: 'MB-3B', name: 'Marbella 3B', type: 'apartment', building: 'Condominio Marbella', zone: 'Puerto de San José', lat: 13.9254, lng: -90.8243, status: 'cleaning' },

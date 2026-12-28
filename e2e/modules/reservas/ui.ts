@@ -7,7 +7,7 @@ export const NewBookingDrawer = Panel('Nueva reserva');
 export const EditBookingDrawer = Target.the('formulario de edición').by((s) => s.getByRole('dialog', { name: /^(Editar reserva|Nueva reserva)$/ }));
 export const GuestDrawer = Panel('Huésped');
 export const ChannelDrawer = Panel('Canal');
-export const FeedDrawer = Panel('Calendario iCal');
+export const FeedDrawer = Panel('Calendario conectado');
 
 export const Combo = (name: string) => Target.the(`selector «${name}»`).by((s) => s.getByRole('combobox', { name, exact: true }));
 export const Choice = (name: string | RegExp) => Target.the(`opción «${name}»`).by((s) => s.getByRole('radio', { name, exact: typeof name === 'string' }));

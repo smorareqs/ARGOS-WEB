@@ -18,7 +18,7 @@ const COLORS = Object.keys(SHIFT_COLORS) as ShiftColor[];
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CheckboxComponent, FormFieldComponent, FormSheetComponent],
   template: `
-    <app-form-sheet [eyebrow]="tr('Turnos')" [title]="shift() ? shift()!.name : tr('Nuevo turno')" [subtitle]="subtitle()" spot="roles"
+    <app-form-sheet [eyebrow]="tr('Turnos')" [title]="shift() ? shift()!.name : tr('Nuevo turno')" [subtitle]="subtitle()" ink="people"
       [submitLabel]="shift() ? tr('Guardar cambios') : tr('Crear turno')" [saving]="store.busy() === 'shift'" [error]="generalError()" (submitted)="save()" (cancel)="closed.emit()">
       <div class="grid grid-cols-[1fr_96px] gap-3">
         <app-form-field [label]="tr('Nombre')" for="sf-name" [required]="true" [error]="fieldError('body.name')">

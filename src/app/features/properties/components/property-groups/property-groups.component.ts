@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
 import { initials } from '../../../../core/store/session.store';
 import { ArchCoverComponent } from '../../../../shared/molecules/arch-cover/arch-cover.component';
 import { UnitState, UnitTileComponent, unitLabel } from '../../../../shared/molecules/unit-tile/unit-tile.component';
-import { DimIconComponent } from '../../../../shared/atoms/dim-icon/dim-icon.component';
+import { InkToolComponent } from '../../../../shared/atoms/ink-tool/ink-tool.component';
 import { BadgeComponent } from '../../../../shared/atoms/badge/badge.component';
 import { ButtonComponent } from '../../../../shared/atoms/button/button.component';
 import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
@@ -38,7 +38,7 @@ const TODAY: [TodayStatus, string, string][] = [
   ['pending', tr('por limpiar'), tr('por limpiar')],
   ['occupied', tr('ocupada'), tr('ocupadas')],
 ];
-const GAP_LABEL: Record<string, string> = { [tr('Sin asignados')]: tr('sin asignar'), [tr('Sin checklist')]: tr('sin checklist'), [tr('Sin acceso##propiedad')]: tr('sin acceso') };
+const GAP_LABEL: Record<string, string> = { [tr('Sin asignados')]: tr('sin asignar'), [tr('Sin checklist')]: tr('sin checklist'), [tr('Falta cómo entrar')]: tr('sin cómo entrar') };
 /**
  * Vista "Por edificio" de Propiedades (2026-12-07). Cada edificio con sus
  * unidades en una grilla (1102, 207, Hab. 3…), como los complejos de Guesty,
@@ -50,7 +50,7 @@ const GAP_LABEL: Record<string, string> = { [tr('Sin asignados')]: tr('sin asign
 @Component({
   selector: 'app-property-groups',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ArchCoverComponent, UnitTileComponent, DimIconComponent, BadgeComponent, ButtonComponent, IconComponent],
+  imports: [ArchCoverComponent, UnitTileComponent, InkToolComponent, BadgeComponent, ButtonComponent, IconComponent],
   template: `
     @for (g of groups(); track g.key; let gi = $index) {
       <section class="group reveal" [style.--i]="gi" [attr.aria-labelledby]="'grupo-' + g.key">
@@ -59,7 +59,7 @@ const GAP_LABEL: Record<string, string> = { [tr('Sin asignados')]: tr('sin asign
             @if (g.building; as b) {
               <app-arch-cover class="block h-full" [seed]="b.name" kind="tower" [setting]="setting(b)" />
             } @else {
-              <app-dim-icon name="house" [size]="34" />
+              <app-ink-tool name="house" [size]="34" />
             }
           </div>
           <div class="min-w-0 flex-1">
@@ -67,6 +67,9 @@ const GAP_LABEL: Record<string, string> = { [tr('Sin asignados')]: tr('sin asign
               <h2 class="name" [id]="'grupo-' + g.key">{{ g.building?.name ?? tr('Casas y unidades sueltas') }}</h2>
               @if (g.building && !g.building.is_active) {
                 <app-badge tone="muted" icon="ban" size="sm">{{ tr('Inactivo') }}</app-badge>
+              }
+              @if (canManage() && g.building; as b) {
+                <app-button class="-my-1 shrink-0" variant="ghost" size="sm" [ariaLabel]="tr('Editar {0}', b.name)" (pressed)="editBuilding.emit(b)"><app-icon name="pencil" [size]="15" /> {{ tr('Editar') }}</app-button>
               }
             </div>
             <ul class="facts">
@@ -81,9 +84,6 @@ const GAP_LABEL: Record<string, string> = { [tr('Sin asignados')]: tr('sin asign
               }
             </ul>
           </div>
-          @if (canManage() && g.building; as b) {
-            <app-button variant="icon" size="sm" [ariaLabel]="tr('Editar {0}', b.name)" (pressed)="editBuilding.emit(b)"><app-icon name="pencil" [size]="16" /></app-button>
-          }
         </header>
 
         <div class="units mt-3.5">

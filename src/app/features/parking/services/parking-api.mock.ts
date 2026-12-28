@@ -5,7 +5,7 @@ import { MockTable, latency, uid } from '../../../core/mocks/mock-utils';
 import { opsProperties, pick, seeded } from '../../../core/mocks/demo-ops';
 import { ApiError } from '../../../core/http/api-error';
 import { dayKey } from '../../../shared/utils/time';
-import { AssignableStay, AssignmentDraft, ParkingApi, ParkingAssignment, ParkingSpace } from './parking-api.service';
+import { AssignableStay, AssignmentDraft, ParkingApi, ParkingAssignment, ParkingSpace, SpacePatch, SpacesDraft } from './parking-api.service';
 
 const NAMES = ['Valeria Gómez', 'Emily Carter', 'Lucas Fernández', 'Camila Rojas', 'Thomas Müller', 'Sophie Martin', 'Hannah Lee', 'Martina Silva', 'Daniel Morales', 'Roberto Ixcot'];
 
@@ -65,9 +65,21 @@ export class MockParkingApi extends ParkingApi {
     this.assignTable().update((rows) => rows.filter((a) => a.id !== id));
   }
 
-  async setBlocked(spaceId: string, blocked: boolean): Promise<void> {
+  async createSpaces(d: SpacesDraft): Promise<readonly ParkingSpace[]> {
+    await latency(400, 700);
+    const building = this.spaceTable().all()[0]?.building ?? 'Torre Botánica';
+    const added = d.codes.map((code): ParkingSpace => ({ id: uid('sp'), code, building, level: d.level, kind: d.kind, covered: d.covered, blocked: false }));
+    this.spaceTable().update((rows) => [...rows, ...added]);
+    return added;
+  }
+
+  async updateSpace(spaceId: string, { active, ...patch }: SpacePatch): Promise<ParkingSpace> {
     await latency(250, 450);
-    this.spaceTable().update((rows) => rows.map((s) => (s.id === spaceId ? { ...s, blocked } : s)));
+    const before = this.spaceTable().all().find((s) => s.id === spaceId);
+    if (!before) throw new ApiError(404, 'El espacio no existe.');
+    const next = { ...before, ...patch };
+    this.spaceTable().update((rows) => (active === false ? rows.filter((s) => s.id !== spaceId) : rows.map((s) => (s.id === spaceId ? next : s))));
+    return next;
   }
 }
 

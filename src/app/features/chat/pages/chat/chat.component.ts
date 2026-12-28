@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { ChatApi } from '../../services/chat-api.service';
 import { CHAT_FILES, ChatAttachment, ChatMessage, ChatPerson, Conversation, ConversationKind, DEFAULT_REPLIES, attachmentProblem, dayLabel } from '../../models/chat.model';
@@ -32,6 +32,7 @@ const STATUS: Record<string, string> = { pending: tr('Por confirmar'), confirmed
   selector: 'app-chat-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    NgTemplateOutlet,
     DatePipe,
     RouterLink,
     ChatMediaComponent,
@@ -74,7 +75,7 @@ const STATUS: Record<string, string> = { pending: tr('Por confirmar'), confirmed
                     <span class="truncate text-[13.5px] font-bold text-primary">{{ c.title }}</span>
                     <span class="shrink-0 text-[11px] text-text-secondary">{{ when(c.last_message_at) }}</span>
                   </div>
-                  @if (c.reservation; as r) { <div class="truncate text-[11.5px] text-secondary">{{ r.property_code }} · {{ r.code }}</div> }
+                  @if (c.reservation; as r) { <div class="truncate text-[11.5px] text-text-secondary">{{ r.property_code }} · {{ r.code }}</div> }
                   <div class="flex items-center gap-2">
                     <span class="min-w-0 flex-1 truncate text-[12.5px]" [class]="c.unread ? 'font-bold text-text-body' : 'text-text-secondary'">{{ preview(c) }}</span>
                     @if (c.unread) { <span class="unread tabular" role="img" [attr.aria-label]="c.unread + ' ' + (c.unread === 1 ? tr('mensaje sin leer') : tr('mensajes sin leer'))">{{ c.unread }}</span> }
@@ -83,7 +84,8 @@ const STATUS: Record<string, string> = { pending: tr('Por confirmar'), confirmed
               </button>
             </li>
           } @empty {
-            <li class="px-4 py-10 text-center text-[12.5px] text-text-secondary">{{ list() ? tr('No hay conversaciones aquí.') : tr('Cargando…') }}</li>
+            <li class="px-4 py-10 text-center text-[13px] text-text-secondary" [class.max-lg:hidden]="fresh()">{{ list() ? tr('No hay conversaciones aquí.') : tr('Cargando…') }}</li>
+            @if (fresh()) { <li class="lg:hidden"><ng-container *ngTemplateOutlet="first" /></li> }
           }
         </ul>
       </aside>
@@ -154,7 +156,13 @@ const STATUS: Record<string, string> = { pending: tr('Por confirmar'), confirmed
             </form>
           </footer>
         } @else {
-          <div class="flex flex-1 items-center justify-center p-6"><app-empty-state kind="soon" [title]="tr('Elige una conversación')" [message]="tr('Los mensajes de huéspedes llegan aquí en tiempo real; los no leídos van arriba.')" /></div>
+          <div class="flex flex-1 items-center justify-center p-6">
+            @if (fresh()) {
+              <ng-container *ngTemplateOutlet="first" />
+            } @else {
+              <app-empty-state ink="chat" [title]="tr('Elige una conversación')" [message]="tr('Los mensajes llegan al instante; los que no has leído van arriba.')" />
+            }
+          </div>
         }
       </section>
 
@@ -191,6 +199,16 @@ const STATUS: Record<string, string> = { pending: tr('Por confirmar'), confirmed
         }
       </aside>
     </div>
+
+ <ng-template #first>
+      @if (kind() === 'internal') {
+        <app-empty-state ink="chat" [title]="tr('Habla con tu equipo aquí')" [message]="tr('Con una persona o con un grupo, con fotos y videos. Cada quien lo recibe en su teléfono.')">
+          <app-button variant="primary" (pressed)="openNew()">{{ tr('Escribir a alguien') }}</app-button>
+        </app-empty-state>
+      } @else {
+        <app-empty-state ink="suitcase" [title]="tr('Todavía no te escribe ningún huésped')" [message]="tr('Cuando alguien con reserva te escriba, su conversación aparece aquí.')" />
+      }
+    </ng-template>
 
     <app-drawer [open]="editing()" (openChange)="editing.set($event)" [label]="tr('Respuestas rápidas')" [width]="460">
       @if (editing()) {
@@ -289,6 +307,8 @@ export class ChatComponent {
     const q = this.q().trim().toLowerCase();
     return (this.list() ?? []).filter((c) => !q || `${c.title} ${c.reservation?.code ?? ''} ${c.reservation?.property_code ?? ''}`.toLowerCase().includes(q));
   });
+  /** Ninguna conversación todavía (no es que la búsqueda no encuentre). */
+  protected readonly fresh = computed(() => this.list()?.length === 0 && !this.q().trim());
   protected readonly subtitle = computed(() => {
     const n = (this.list() ?? []).reduce((a, c) => a + c.unread, 0);
     return n ? `${n} ${n === 1 ? tr('mensaje sin leer') : tr('mensajes sin leer')}` : tr('Huéspedes y equipo, al día');

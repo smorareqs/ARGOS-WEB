@@ -1,9 +1,9 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { Router } from '@angular/router';
 import { TeamStore } from '../../store/team.store';
 import { Invitation, InviteDraft, Member } from '../../models/team.model';
 import { RoleKey } from '../../../../core/auth/permissions';
-import { initials } from '../../../../core/store/session.store';
+import { SessionStore, initials } from '../../../../core/store/session.store';
 import { CanDirective } from '../../../../core/auth/can.directive';
 import { RoleStripComponent } from '../../components/role-strip/role-strip.component';
 import { MemberDetailComponent } from '../../components/member-detail/member-detail.component';
@@ -12,6 +12,7 @@ import { PageHeaderComponent } from '../../../../shared/molecules/page-header/pa
 import { SegmentedComponent } from '../../../../shared/molecules/segmented/segmented.component';
 import { FilterChipsComponent } from '../../../../shared/molecules/filter-chips/filter-chips.component';
 import { EmptyStateComponent } from '../../../../shared/molecules/empty-state/empty-state.component';
+import { ModuleStartComponent, StartStep } from '../../../../shared/molecules/module-start/module-start.component';
 import { MenuComponent } from '../../../../shared/molecules/menu/menu.component';
 import { DrawerComponent } from '../../../../shared/organisms/drawer/drawer.component';
 import {
@@ -24,6 +25,7 @@ import { BadgeComponent } from '../../../../shared/atoms/badge/badge.component';
 import { ButtonComponent } from '../../../../shared/atoms/button/button.component';
 import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
 import { InputComponent } from '../../../../shared/atoms/input/input.component';
+import { PHOTOS } from '../../../../shared/media/photos';
 import { RelativeDatePipe } from '../../../../shared/pipes/relative-date.pipe';
 
 /**
@@ -56,6 +58,7 @@ import { tr } from '../../../../core/i18n/i18n';
     IconComponent,
     InputComponent,
     RelativeDatePipe,
+    ModuleStartComponent,
   ],
   providers: [TeamStore],
   templateUrl: './team.component.html',
@@ -72,11 +75,14 @@ export class TeamComponent {
   protected readonly tr = tr;
   protected readonly store = inject(TeamStore);
   private readonly router = inject(Router);
+  private readonly session = inject(SessionStore);
 
   readonly pestana = input<string | undefined>();
   readonly rol = input<string | undefined>();
   readonly estado = input<string | undefined>();
   readonly ver = input<string | undefined>();
+  /** `?invitar=1` abre la invitación (lo usa la guía de Inicio). */
+  readonly invitar = input<string | undefined>();
 
   protected readonly search = signal('');
   protected readonly inviting = signal(false);
@@ -113,8 +119,24 @@ export class TeamComponent {
   protected readonly rowKey = (m: Member) => m.id;
   protected readonly ini = initials;
 
+  /** Solo está quien abrió la cuenta: antes de la tabla va cómo se suma el resto. */
+  protected readonly alone = computed(() => !this.store.loading() && this.store.members().length <= 1 && !this.store.invitations().length);
+  protected readonly startPhoto = PHOTOS.cleaning;
+  protected readonly startSteps: readonly StartStep[] = [
+    { ink: 'letter', title: tr('Escribes su correo y su rol'), text: tr('Limpieza, mantenimiento, supervisión o el que necesites.') },
+    { ink: 'key', title: tr('Elige su contraseña'), text: tr('Le llega un enlace que dura 7 días. Tú nunca ves su contraseña.') },
+    { ink: 'badge', title: tr('Entra y ve lo suyo'), text: tr('Cada rol ve solo lo que le toca. Lo ajustas en Configuración.') },
+  ];
+
   constructor() {
     void this.store.load();
+    effect(() => {
+      if (!this.invitar() || this.store.loading()) return;
+      untracked(() => {
+        if (this.session.can('users.manage')) this.openInvite();
+        this.setParam('invitar', null);
+      });
+    });
   }
 
   protected setParam(key: string, value: string | null): void {
@@ -159,6 +181,11 @@ export class TeamComponent {
 
   protected daysLeft(inv: Invitation): number {
     return Math.max(0, Math.ceil((new Date(inv.expires_at).getTime() - Date.now()) / 86_400_000));
+  }
+
+  /** Los roles sin alcance por propiedad ven todas; a los demás hay que asignárselas. */
+  protected seesAll(m: Member): boolean {
+    return this.store.roles().find((r) => r.key === m.role_key)?.scoped === false;
   }
 
   protected propertyCodes(inv: Invitation): string {

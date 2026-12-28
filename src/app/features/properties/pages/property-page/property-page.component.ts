@@ -17,7 +17,7 @@ import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
 import { HeaderFact, PageHeaderComponent } from '../../../../shared/molecules/page-header/page-header.component';
 import { SelectComponent } from '../../../../shared/atoms/select/select.component';
 import { SpinnerComponent } from '../../../../shared/atoms/spinner/spinner.component';
-import { SpotIconComponent } from '../../../../shared/atoms/spot-icon/spot-icon.component';
+import { InkToolComponent } from '../../../../shared/atoms/ink-tool/ink-tool.component';
 import { RelativeDatePipe } from '../../../../shared/pipes/relative-date.pipe';
 import { PropertyPageStore } from '../../store/property-page.store';
 import { ChecklistItem, ChecklistTemplate, PropertyDraft, TYPE_LABEL, coordsText } from '../../models/property.model';
@@ -71,7 +71,7 @@ const FIELD_LABEL: Record<string, string> = {
     IconComponent,
     SelectComponent,
     SpinnerComponent,
-    SpotIconComponent,
+    InkToolComponent,
     RelativeDatePipe,
     PropertyCoverComponent,
     PropertyFormComponent,
@@ -138,12 +138,12 @@ export class PropertyPageComponent {
   protected readonly tabOptions = computed<TabOption[]>(() => {
     const p = this.store.property();
     return [
-      { value: 'datos', label: tr('Datos') },
-      ...(this.store.canSeeAccess() ? [{ value: 'acceso', label: tr('Acceso') }] : []),
-      { value: 'checklist', label: tr('Checklist') },
-      { value: 'asignados', label: tr('Asignados'), count: p?.assigned.length ?? null, attention: true },
-      { value: 'propietarios', label: tr('Propietarios'), count: p?.owners.length ?? null },
-      ...(this.store.canAudit() ? [{ value: 'historial', label: tr('Historial') }] : []),
+      { value: 'datos', ink: 'house' as const, label: tr('Datos') },
+      ...(this.store.canSeeAccess() ? [{ value: 'acceso', ink: 'key' as const, label: tr('Acceso') }] : []),
+      { value: 'checklist', ink: 'clipboard' as const, label: tr('Checklist') },
+      { value: 'asignados', ink: 'people' as const, label: tr('Asignados'), count: p?.assigned.length ?? null, attention: true },
+      { value: 'propietarios', ink: 'badge' as const, label: tr('Propietarios'), count: p?.owners.length ?? null },
+      ...(this.store.canAudit() ? [{ value: 'historial', ink: 'notebook' as const, label: tr('Historial') }] : []),
     ].map((t) => (t.value === 'asignados' ? { ...t, attention: (t.count ?? 0) === 0 } : t));
   });
 

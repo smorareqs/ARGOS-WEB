@@ -5,7 +5,7 @@ import { SegmentedComponent } from '../../../../shared/molecules/segmented/segme
 import { EmptyStateComponent } from '../../../../shared/molecules/empty-state/empty-state.component';
 import { BoardCardDirective, BoardComponent, BoardMove } from '../../../../shared/organisms/board/board.component';
 import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
-import { DimIconComponent } from '../../../../shared/atoms/dim-icon/dim-icon.component';
+import { InkToolComponent } from '../../../../shared/atoms/ink-tool/ink-tool.component';
 import { InputComponent } from '../../../../shared/atoms/input/input.component';
 import { SelectComponent } from '../../../../shared/atoms/select/select.component';
 import { BadgeComponent } from '../../../../shared/atoms/badge/badge.component';
@@ -25,7 +25,7 @@ const BOARD: readonly TicketStatus[] = ['open', 'assigned', 'in_progress', 'reso
 @Component({
   selector: 'app-tickets-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SegmentedComponent, EmptyStateComponent, BoardComponent, BoardCardDirective, IconComponent, DimIconComponent, InputComponent, SelectComponent, BadgeComponent, AvatarComponent],
+  imports: [SegmentedComponent, EmptyStateComponent, BoardComponent, BoardCardDirective, IconComponent, InkToolComponent, InputComponent, SelectComponent, BadgeComponent, AvatarComponent],
   template: `
     <div class="mb-4 flex flex-wrap items-center gap-3">
       <app-segmented [options]="viewOptions" [value]="view()" (valueChange)="viewChange.emit($event)" [iconOnly]="true" [ariaLabel]="tr('Vista')" />
@@ -43,7 +43,7 @@ const BOARD: readonly TicketStatus[] = ['open', 'assigned', 'in_progress', 'reso
       <div class="skeleton h-[420px] w-full !rounded-card"></div>
     } @else if (!store.tickets().length) {
       <div class="rounded-card border border-border-card bg-surface shadow-e1">
-        <app-empty-state kind="done" [title]="tr('Sin incidencias')" [message]="tr('Cuando alguien reporte una falla desde la app o desde aquí, aparece en este tablero.')" />
+        <app-empty-state kind="done" [title]="tr('Todo funciona')" [message]="tr('Cuando alguien reporte una falla desde la app o desde aquí, aparece en este tablero.')" />
       </div>
     } @else if (view() === 'tabla') {
       <div class="overflow-hidden rounded-card border border-border-card bg-surface shadow-e1">
@@ -52,20 +52,20 @@ const BOARD: readonly TicketStatus[] = ['open', 'assigned', 'in_progress', 'reso
           <span class="hidden w-[130px] md:block">{{ tr('Estado') }}</span>
           <span class="hidden w-[190px] lg:block">{{ tr('Responsable') }}</span>
           <span class="hidden w-[80px] text-right lg:block">{{ tr('Costo') }}</span>
-          <span class="w-[52px] text-right">{{ tr('Edad') }}</span>
+          <span class="hidden w-[104px] text-right sm:block">{{ tr('Desde cuándo') }}</span>
         </div>
         <ul>
           @for (t of listed(); track t.id; let i = $index) {
             <li class="reveal-soft" [style.--i]="i">
               <button type="button" class="trow" [class.is-active]="t.id === active()" [class.done]="t.status === 'closed' || t.status === 'rejected'" [style.--u]="u(t).dot" [style.--st]="s(t).color" (click)="opened.emit(t.id)">
-                <span class="tile" [style.background]="c(t).bg"><app-dim-icon [name]="c(t).dim" [size]="32" /></span>
+                <span class="tile"><app-ink-tool [name]="c(t).drawing" [size]="40" /></span>
                 <span class="min-w-0 flex-1">
                   <span class="flex items-center gap-2">
                     <span class="urg">{{ u(t).label }}</span>
                     <span class="font-mono text-[11px] text-text-secondary">#{{ t.number }}</span>
                   </span>
                   <span class="mt-0.5 line-clamp-2 text-[14px] font-bold leading-snug text-primary">{{ t.title }}</span>
-                  <span class="block truncate text-[11.5px] text-text-secondary"><span [class.font-mono]="!!t.property_code">{{ where(t) }}</span>@if (t.asset_name) { · {{ t.asset_name }} }</span>
+                  <span class="block truncate text-[11.5px] text-text-secondary"><span>{{ where(t) }}</span>@if (t.asset_name) { · {{ t.asset_name }} }</span>
                   <span class="mt-1 md:hidden"><span class="st"><span class="dot"></span>{{ s(t).label }}</span></span>
                 </span>
                 <span class="hidden w-[130px] md:block"><span class="st pill"><span class="dot"></span>{{ s(t).label }}</span></span>
@@ -79,7 +79,7 @@ const BOARD: readonly TicketStatus[] = ['open', 'assigned', 'in_progress', 'reso
                   }
                 </span>
                 <span class="tabular hidden w-[80px] text-right text-[13px] font-bold text-primary lg:block">{{ t.cost === null ? '—' : money(t.cost) }}</span>
-                <span class="tabular w-[52px] text-right text-[13px] font-bold text-text-body">{{ age(t) }}</span>
+                <span class="tabular hidden w-[104px] text-right text-[12.5px] text-text-body sm:block">{{ age(t) }}</span>
               </button>
             </li>
           } @empty {
@@ -96,12 +96,12 @@ const BOARD: readonly TicketStatus[] = ['open', 'assigned', 'in_progress', 'reso
               <span class="tabular text-[11.5px] text-text-secondary">#{{ t.number }} · {{ age(t) }}</span>
             </span>
             <span class="mt-2.5 flex items-start gap-2.5">
-              <span class="tile sm" [style.background]="c(t).bg"><app-dim-icon [name]="c(t).dim" [size]="26" [animate]="false" /></span>
+              <span class="tile sm"><app-ink-tool [name]="c(t).drawing" [size]="34" /></span>
               <span class="text-[13.5px] font-bold leading-snug text-primary">{{ t.title }}</span>
             </span>
             <span class="mt-1 flex items-center gap-1.5 truncate text-[12px] text-text-secondary">
               @if (t.asset_category) { <app-icon [name]="c(t).icon" [size]="13" /> }
-              <span class="shrink-0" [class.font-mono]="!!t.property_code">{{ where(t) }}</span>@if (t.asset_name) { <span class="truncate">· {{ t.asset_name }}</span> }
+              <span class="shrink-0">{{ where(t) }}</span>@if (t.asset_name) { <span class="truncate">· {{ t.asset_name }}</span> }
             </span>
             @if (t.plan_name) {
               <span class="plan mt-2 inline-flex items-center gap-1 rounded-xs px-1.5 py-0.5 text-[10.5px] font-bold"><app-icon name="calendar-check" [size]="12" /> {{ tr('Preventivo') }}</span>
@@ -138,9 +138,9 @@ const BOARD: readonly TicketStatus[] = ['open', 'assigned', 'in_progress', 'reso
     .trow.is-active { background: rgb(var(--secondary-rgb) / 0.07); }
     .trow::before { content: ''; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px; border-radius: 0 3px 3px 0; background: var(--u); }
     .trow.done { opacity: .62; }
-    .tile { display: grid; place-items: center; width: 44px; height: 44px; flex-shrink: 0; border-radius: 13px; box-shadow: inset 0 -2px 0 rgba(0,0,0,.05);
+    .tile { display: grid; place-items: center; width: 44px; height: 44px; flex-shrink: 0;
       transition: transform var(--spring-snappy-dur) var(--spring-snappy); }
-    .tile.sm { width: 34px; height: 34px; border-radius: 10px; }
+    .tile.sm { width: 34px; height: 34px; }
     :is(.trow, .icard):hover .tile { transform: translateY(-2px) rotate(-3deg); }
     .urg { display: inline-flex; height: 19px; align-items: center; padding: 0 7px; border-radius: 99px; font-size: 10.5px; font-weight: 700;
       color: var(--u); background: color-mix(in srgb, var(--u) 13%, transparent); }
@@ -246,6 +246,8 @@ export class TicketsPanelComponent {
   protected age(t: Ticket): string {
     const end = t.resolved_at ? Date.parse(t.resolved_at) : Date.now();
     const h = Math.max(0, Math.round((end - Date.parse(t.created_at)) / 3_600_000));
-    return h < 24 ? `${h} h` : tr('{0} d', Math.round(h / 24));
+    const d = Math.round(h / 24);
+    if (t.resolved_at) return h < 1 ? tr('tardó menos de 1 h') : h < 24 ? tr('tardó {0} h', h) : d === 1 ? tr('tardó 1 día') : tr('tardó {0} días', d);
+    return h < 1 ? tr('recién llegada') : h < 24 ? tr('hace {0} h', h) : d === 1 ? tr('hace 1 día') : tr('hace {0} días', d);
   }
 }

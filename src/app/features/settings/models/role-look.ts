@@ -28,7 +28,7 @@ const LOOKS: Partial<Record<RoleKey, RoleLook>> = {
 const lookOf = (r: RoleDef): RoleLook | undefined => LOOKS[r.key as RoleKey];
 
 /** Los roles propios llevan un gafete. */
-export const roleInk = (r: RoleDef): InkIconName => lookOf(r)?.ink ?? 'badge';
+export const roleInk = (r: { readonly key: string }): InkIconName => LOOKS[r.key as RoleKey]?.ink ?? 'badge';
 export const rolePhoto = (r: RoleDef): Photo => lookOf(r)?.photo ?? PHOTOS.patioHouse;
 
 /**

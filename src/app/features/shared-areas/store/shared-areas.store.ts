@@ -3,7 +3,7 @@ import { ToastService } from '../../../core/services/toast.service';
 import { SessionStore } from '../../../core/store/session.store';
 import { ApiError, toApiError } from '../../../core/http/api-error';
 import { dayKey } from '../../../shared/utils/time';
-import { AreaBooking, BookingDraft, InHouseGuest, SharedArea, SharedAreasApi } from '../services/shared-areas-api.service';
+import { AreaBooking, AreaDraft, BookingDraft, InHouseGuest, SharedArea, SharedAreasApi } from '../services/shared-areas-api.service';
 import { tr } from '../../../core/i18n/i18n';
 
 /** Tienda de Áreas comunes (W-I2). Vive con la pantalla. */
@@ -22,6 +22,8 @@ export class SharedAreasStore {
   private readonly _saveError = signal<ApiError | null>(null);
 
   readonly areas = this._areas.asReadonly();
+  /** Las que hoy se pueden reservar. */
+  readonly open = computed(() => this._areas().filter((a) => a.active));
   readonly bookings = this._bookings.asReadonly();
   readonly guests = this._guests.asReadonly();
   readonly loading = this._loading.asReadonly();
@@ -36,7 +38,7 @@ export class SharedAreasStore {
     this._loading.set(true);
     this._error.set(null);
     try {
-      const [areas, bookings, guests] = await Promise.all([this.api.areas(), this.api.bookings(dayKey(), dayKey(6)), this.api.guests()]);
+      const [areas, bookings, guests] = await Promise.all([this.api.areas(this.canManage()), this.api.bookings(dayKey(), dayKey(6)), this.api.guests()]);
       this._areas.set(areas);
       this._bookings.set(bookings);
       this._guests.set(guests);
@@ -80,13 +82,44 @@ export class SharedAreasStore {
     }
   }
 
-  async saveArea(a: SharedArea): Promise<boolean> {
+  async createArea(d: AreaDraft): Promise<boolean> {
     this._busy.set('area');
     this._saveError.set(null);
     try {
-      const saved = await this.api.saveArea(a);
+      const area = await this.api.createArea(d);
+      this._areas.update((l) => [...l, area]);
+      this.toast.success(tr('{0} ya se puede reservar.', area.name));
+      return true;
+    } catch (err) {
+      this._saveError.set(toApiError(err));
+      return false;
+    } finally {
+      this._busy.set(null);
+    }
+  }
+
+  /** Cerrar un área la quita de la app sin borrar nada; se reabre igual. */
+  async setOpen(a: SharedArea, active: boolean): Promise<void> {
+    this._busy.set(a.id);
+    try {
+      const saved = await this.api.saveArea({ ...a, active });
       this._areas.update((l) => l.map((x) => (x.id === saved.id ? saved : x)));
-      this.toast.success(tr('{0} actualizada.', saved.name));
+      if (active) this.toast.success(tr('{0} abierta otra vez.', a.name));
+      else this.toast.success(tr('{0} cerrada: ya no se puede reservar.', a.name), { label: tr('Deshacer'), run: () => void this.setOpen(saved, true) });
+    } catch (err) {
+      this.toast.error(toApiError(err).detail);
+    } finally {
+      this._busy.set(null);
+    }
+  }
+
+  async saveArea(a: SharedArea, d: AreaDraft): Promise<boolean> {
+    this._busy.set('area');
+    this._saveError.set(null);
+    try {
+      const saved = await this.api.saveArea({ ...a, ...d });
+      this._areas.update((l) => l.map((x) => (x.id === saved.id ? saved : x)));
+      this.toast.success(tr('Cambios guardados en {0}.', saved.name));
       return true;
     } catch (err) {
       this._saveError.set(toApiError(err));

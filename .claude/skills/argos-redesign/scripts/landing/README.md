@@ -16,14 +16,12 @@ contraseña de la semilla en `PW` (nunca la escribas en un archivo). Desde `WEB/
 export NODE_PATH=$PWD/node_modules MSYS_NO_PATHCONV=1
 S=.claude/skills/argos-redesign/scripts/landing
 SCALE=2 node --experimental-strip-types --no-warnings $S/panel.cjs <temp> es,en,fr \
-  inicio=hoy "itinerario?vista=hoy=limpiezas" itinerario=semana mantenimiento=mantenimiento "reservas?ver=<id>=reserva"
-# el calendario de la portada: solo cinco propiedades, una por lugar
-SOLO=ANT-02,BNF-03,MIA-4B,SAN-01,TRE-07 SCALE=2 node --experimental-strip-types --no-warnings $S/panel.cjs <temp> es,en,fr reservas=reservas
+  inicio=hoy "itinerario?vista=hoy=limpiezas" itinerario=semana mantenimiento=mantenimiento
+# el calendario de la portada: cinco propiedades, una por lugar, con sus reservas (lista `ST` del guion)
+CALENDARIO=1 SCALE=2 node --experimental-strip-types --no-warnings $S/panel.cjs <temp> es,en,fr reservas=reservas "reservas?ver=<id>=reserva"
 ```
 
-* `<id>`: cualquier reserva de Costa Limpia; la ficha se llena con los datos de Lucía Morales.
-* El calendario usa las propiedades y reservas de la base. Para que se vea lleno, crea antes en Costa Limpia ANT-02,
-  MIA-4B, SAN-01, TRE-07 y BNF-03, con reservas de los tres canales entre el 23 de diciembre y el 16 de enero.
+* `<id>`: cualquier reserva confirmada y directa de Costa Limpia; la ficha se llena con los datos de Lucía Morales.
 * WebP con calidad 80: 2400×1500 las cinco pantallas. El calendario se recorta a 2880×1262 y queda en 2400×1052;
   si cambia el alto de sus filas, ajusta `.mark` en `landing-hero.component.css`.
 * Nombres: `hoy.webp`, `hoy-en.webp`, `hoy-fr.webp`, y así las seis.

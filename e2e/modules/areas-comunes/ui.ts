@@ -1,7 +1,8 @@
 import { Target } from '@screenplay';
 
 export const BookDrawer = Target.the('panel «Reservar área»').by((s) => s.getByRole('dialog', { name: 'Reservar área', exact: true }));
-export const ConfigDrawer = Target.the('panel «Configurar área»').by((s) => s.getByRole('dialog', { name: 'Configurar área', exact: true }));
+export const EditDrawer = Target.the('panel «Editar área»').by((s) => s.getByRole('dialog', { name: 'Editar área', exact: true }));
+export const NewAreaDrawer = Target.the('panel «Nueva área común»').by((s) => s.getByRole('dialog', { name: 'Nueva área común', exact: true }));
 
 export const Combo = (name: string) => Target.the(`selector «${name}»`).by((s) => s.getByRole('combobox', { name, exact: true }));
 export const AreaCard = (name: string) => Target.the(`tarjeta «${name}»`).by((s) => s.getByRole('article').filter({ has: s.getByRole('heading', { name, exact: true }) }));

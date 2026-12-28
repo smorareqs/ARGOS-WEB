@@ -54,7 +54,7 @@ test.describe('Métricas', () => {
     const admin = await stage.signedIn(company.admin);
     await admin.attemptsTo(
       Open.url('/metricas'),
-      Ensure.that(Summary, containsText(/0\s*limpiezas/)),
+      Ensure.that(Main, containsText('Cómo va tu equipo, sin preguntar')),
       Click.on(Goals),
       Ensure.theUrl(/tab=metas/),
       Reload.thePage(),

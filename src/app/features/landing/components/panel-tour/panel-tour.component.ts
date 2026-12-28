@@ -83,7 +83,7 @@ export class PanelTourComponent {
       icon: 'house',
       label: tr('Hoy'),
       text: tr('Alertas, avance de limpiezas, incidencias abiertas y llegadas del día. Se actualiza solo mientras tu equipo trabaja.'),
-      alt: tr('Pantalla de inicio del panel de ARGOS: 4 de 8 limpiezas terminadas, incidencias, llegadas, pendientes y la actividad del equipo.'),
+      alt: tr('Pantalla de inicio del panel de ARGOS: 4 de 9 tareas terminadas, incidencias, llegadas, pendientes y la actividad del equipo.'),
     },
     {
       key: 'limpiezas',

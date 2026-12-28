@@ -1,5 +1,5 @@
-import { Click, Enter, Ensure, Open, Reload, containsText, hasCount, hasValue, isDisabled, isGone, isVisible } from '@screenplay';
-import { Button, Confirmation, ErrorMessage, Link, PASSWORD, Tab, Toast, test } from '@support';
+import { Click, Enter, Ensure, Open, Reload, containsText, hasCount, hasValue, isGone, isVisible } from '@screenplay';
+import { Button, Confirmation, ErrorMessage, Link, PASSWORD, Tab, Text, Toast, test } from '@support';
 import { TheSavedAccount } from './questions';
 import { SignIn } from './tasks';
 import {
@@ -15,7 +15,8 @@ test.describe('Mi perfil', () => {
     await person.attemptsTo(
       Open.url('/perfil'),
       Ensure.that(FullName, hasValue(member.name)),
-      Ensure.that(SaveChanges, isDisabled()),
+      Ensure.that(Text('Todo guardado'), isVisible()),
+      Ensure.that(SaveChanges, isGone()),
       Enter.theValue('').into(FullName),
       Ensure.that(ErrorMessage, containsText('Escribe tu nombre.')),
       Enter.theValue('Renata Cambiada').into(FullName),
@@ -78,7 +79,8 @@ test.describe('Mi perfil', () => {
     );
     // En el acto: sin recargar, lo siguiente que hace allá lo saca.
     await elsewhere.attemptsTo(
-      Click.on(Link('Ver todas').first()),
+      Click.on(Button('Abrir menú')),
+      Click.on(Link('Propiedades').first()),
       Ensure.theUrl(/\/login\?motivo=sesion/),
       Ensure.that(SignInButton, isVisible()),
     );
