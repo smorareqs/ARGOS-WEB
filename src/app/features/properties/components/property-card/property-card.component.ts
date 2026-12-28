@@ -6,7 +6,8 @@ import { initials } from '../../../../core/store/session.store';
 import { Property, TYPE_LABEL } from '../../models/property.model';
 import { gapsOf, statusOf } from '../../models/property-status';
 import { PropertyCoverComponent } from '../property-cover/property-cover.component';
-import { DimIconComponent } from '../../../../shared/atoms/dim-icon/dim-icon.component';
+import { InkToolComponent } from '../../../../shared/atoms/ink-tool/ink-tool.component';
+import { PLACE_INK } from '../../../../shared/media/place-ink';
 import { TiltDirective } from '../../../../shared/directives/tilt.directive';
 import { tr } from '../../../../core/i18n/i18n';
 
@@ -21,7 +22,7 @@ import { tr } from '../../../../core/i18n/i18n';
   changeDetection: ChangeDetectionStrategy.OnPush,
   hostDirectives: [{ directive: TiltDirective, inputs: ['appTilt'] }],
   host: { class: 'rounded-card' },
-  imports: [PropertyCoverComponent, DimIconComponent, AvatarStackComponent, BadgeComponent, IconComponent],
+  imports: [PropertyCoverComponent, InkToolComponent, AvatarStackComponent, BadgeComponent, IconComponent],
   template: `
     @let p = property();
     <button
@@ -53,7 +54,7 @@ import { tr } from '../../../../core/i18n/i18n';
       </div>
 
       <div class="relative px-1.5 pb-1 pt-3">
-        <span class="plate pop" [title]="typeLabel()"><app-dim-icon [name]="p.type" [size]="38" /></span>
+        <span class="plate pop" [title]="typeLabel()"><app-ink-tool [name]="placeInk[p.type]" [size]="38" /></span>
         <div class="flex items-center gap-2 text-[11px] text-text-secondary">
           <span class="font-mono font-bold tracking-wide text-teal-muted">{{ p.code }}</span>
           <span class="h-1 w-1 rounded-pill bg-disabled"></span>
@@ -94,6 +95,7 @@ import { tr } from '../../../../core/i18n/i18n';
 })
 export class PropertyCardComponent {
   protected readonly tr = tr;
+  protected readonly placeInk = PLACE_INK;
   readonly property = input.required<Property>();
   readonly highlight = input<boolean>(false);
   readonly open = output<Property>();

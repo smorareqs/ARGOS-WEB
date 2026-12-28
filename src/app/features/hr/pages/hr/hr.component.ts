@@ -33,7 +33,8 @@ import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
 import { SelectComponent } from '../../../../shared/atoms/select/select.component';
 import { BadgeComponent } from '../../../../shared/atoms/badge/badge.component';
 import { AvatarComponent } from '../../../../shared/atoms/avatar/avatar.component';
-import { SpotIconComponent } from '../../../../shared/atoms/spot-icon/spot-icon.component';
+import { InkToolComponent } from '../../../../shared/atoms/ink-tool/ink-tool.component';
+import { SessionStore } from '../../../../core/store/session.store';
 import { addDays, dayKey, gtq, toDayKey } from '../../../../shared/utils/time';
 import { plural } from '../../../../shared/utils/plural';
 import { DAY_LETTERS, LANG, LOCALE, tr } from '../../../../core/i18n/i18n';
@@ -52,7 +53,7 @@ import { DAY_LETTERS, LANG, LOCALE, tr } from '../../../../core/i18n/i18n';
   imports: [
     DatePipe, PayrollGridComponent, LinePanelComponent, DisciplineListComponent, ActionFormComponent, PayrollSettingsComponent,
     PeriodFormComponent, PageHeaderComponent, DemoDataNoteComponent, TabsComponent, EmptyStateComponent, FormSheetComponent,
-    FormFieldComponent, DrawerComponent, ButtonComponent, IconComponent, SelectComponent, BadgeComponent, AvatarComponent, SpotIconComponent,
+    FormFieldComponent, DrawerComponent, ButtonComponent, IconComponent, SelectComponent, BadgeComponent, AvatarComponent, InkToolComponent,
     RequestsPanelComponent, RequestDetailComponent, RosterPanelComponent, RotationEditorComponent, ShiftFormComponent, DayEditorComponent,
     EvaluationsPanelComponent, FormatsPanelComponent, EvaluationDrawersComponent,
   ],
@@ -61,13 +62,13 @@ import { DAY_LETTERS, LANG, LOCALE, tr } from '../../../../core/i18n/i18n';
     <app-page-header [title]="tr('RRHH')" [eyebrow]="tr('Equipo')" [subtitle]="subtitle()">
       @switch (tab()) {
         @case ('turnos') {
-          @if (plan.canSchedules()) { <app-button variant="primary" (pressed)="go({ turno: 'nuevo' })"><app-icon name="plus" [size]="17" /> {{ tr('Nuevo turno') }}</app-button> }
+          @if (plan.canSchedules() && (plan.area() || plan.roster()?.people?.length)) { <app-button variant="primary" (pressed)="go({ turno: 'nuevo' })"><app-icon name="plus" [size]="17" /> {{ tr('Nuevo turno') }}</app-button> }
         }
         @case ('asistencia') {
-          @if (store.canAttendance()) { <app-button variant="primary" (pressed)="openManual()"><app-icon name="clock" [size]="17" /> {{ tr('Marcaje manual') }}</app-button> }
+          @if (store.canAttendance() && store.attendance()?.employees?.length) { <app-button variant="primary" (pressed)="openManual()"><app-icon name="clock" [size]="17" /> {{ tr('Marcaje manual') }}</app-button> }
         }
         @case ('nomina') {
-          @if (store.canPayroll() && !periodo()) { <app-button variant="primary" (pressed)="go({ nuevo: '1' })"><app-icon name="plus" [size]="17" /> {{ tr('Nuevo período') }}</app-button> }
+          @if (store.canPayroll() && !periodo() && store.periods()?.length) { <app-button variant="primary" (pressed)="go({ nuevo: '1' })"><app-icon name="plus" [size]="17" /> {{ tr('Nuevo período') }}</app-button> }
         }
         @case ('disciplina') {
           @if (store.canDiscipline()) { <app-button variant="primary" (pressed)="go({ accion: '1' })"><app-icon name="plus" [size]="17" /> {{ tr('Nueva acción') }}</app-button> }
@@ -76,7 +77,7 @@ import { DAY_LETTERS, LANG, LOCALE, tr } from '../../../../core/i18n/i18n';
           @if (formatos()) {
             <app-button variant="primary" (pressed)="go({ formato: 'nuevo' })"><app-icon name="plus" [size]="17" /> {{ tr('Nuevo formato') }}</app-button>
           } @else {
-            @if (evals.canManage()) { <app-button variant="tertiary" (pressed)="go({ formatos: '1' })"><app-icon name="checklist" [size]="16" /> {{ tr('Formatos') }}</app-button> }
+            @if (evals.canManage() && (evals.templates()?.length || evals.list()?.length)) { <app-button variant="tertiary" (pressed)="go({ formatos: '1' })"><app-icon name="checklist" [size]="16" /> {{ tr('Formatos') }}</app-button> }
             @if (evals.templates()?.length) { <app-button variant="primary" (pressed)="go({ evaluar: '1' })"><app-icon name="plus" [size]="17" /> {{ tr('Evaluar') }}</app-button> }
           }
         }
@@ -97,7 +98,7 @@ import { DAY_LETTERS, LANG, LOCALE, tr } from '../../../../core/i18n/i18n';
       @if (plan.error(); as err) {
         <p class="mb-4 rounded-field border border-danger/30 bg-danger-soft px-4 py-3 text-[12.5px] text-danger">{{ err }} <button type="button" class="font-bold underline" (click)="reloadPlan()">{{ tr('Reintentar') }}</button></p>
       }
-      <div>
+      <div class="swap">
         @switch (tab()) {
           @case ('solicitudes') {
             <app-requests-panel (opened)="go({ solicitud: $event })" />
@@ -109,6 +110,12 @@ import { DAY_LETTERS, LANG, LOCALE, tr } from '../../../../core/i18n/i18n';
             <app-demo-data-note module="attendance" [label]="tr('La asistencia')" />
             @if (!store.attendance()) {
               <div class="skeleton h-[420px] w-full !rounded-card"></div>
+            } @else if (!store.attendance()!.employees.length) {
+              <div class="rounded-card border border-border-card bg-surface">
+                <app-empty-state ink="badge" [title]="tr('Primero, tu equipo')" [message]="tr('Quien tenga ficha laboral marca su entrada y su salida desde la app, y aquí ves sus horas.')">
+                  @if (canTeam) { <app-button variant="primary" (pressed)="toTeam()">{{ tr('Ir a Colaboradores') }}</app-button> }
+                </app-empty-state>
+              </div>
             } @else {
               <div class="mb-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-[12px] text-text-body">
                 <h2 class="mr-auto font-display text-[20px] font-semibold capitalize text-primary">{{ monthStart | date: 'MMMM y' }}</h2>
@@ -177,15 +184,17 @@ import { DAY_LETTERS, LANG, LOCALE, tr } from '../../../../core/i18n/i18n';
                       {{ tr('Líquido a pagar') }} <b class="tabular text-[15px] text-primary">{{ money2(p.totals.net) }}</b> {{ tr('· {0} · IGSS {1}', plural(p.entries.length, 'colaborador', 'colaboradores'), money2(p.totals.igss)) }}
                       @if (p.closed_at) { {{ tr('· cerrado por {0} el {1}', p.closed_by_name, (p.closed_at | date: 'd MMM')) }} }
                     } @else {
-                      {{ tr('Del {0} al {1}. Calcula para traer días, horas, limpiezas e incentivos.', (asDate(p.period_start) | date: 'd MMM'), (asDate(p.period_end) | date: 'd MMM')) }}
+                      {{ tr('Del {0} al {1}', (asDate(p.period_start) | date: 'd MMM'), (asDate(p.period_end) | date: 'd MMM')) }}
                     }
                   </span>
                   @if (store.canPayroll()) {
                     @switch (p.status) {
                       @case ('draft') {
                         <app-button variant="ghost" size="sm" [loading]="busy(p, 'delete')" (pressed)="remove(p)"><app-icon name="trash" [size]="15" /> {{ tr('Borrar') }}</app-button>
-                        <app-button [variant]="p.entries.length ? 'tertiary' : 'primary'" size="sm" [loading]="busy(p, 'compute')" (pressed)="store.run(p, 'compute')"><app-icon name="refresh" [size]="15" /> {{ p.computed_at ? tr('Recalcular') : tr('Calcular') }}</app-button>
-                        @if (p.entries.length) { <app-button variant="primary" size="sm" [loading]="busy(p, 'review')" (pressed)="store.run(p, 'review')">{{ tr('Pasar a revisión') }}</app-button> }
+                        @if (p.entries.length) {
+                          <app-button variant="tertiary" size="sm" [loading]="busy(p, 'compute')" (pressed)="store.run(p, 'compute')"><app-icon name="refresh" [size]="15" /> {{ tr('Recalcular') }}</app-button>
+                          <app-button variant="primary" size="sm" [loading]="busy(p, 'review')" (pressed)="store.run(p, 'review')">{{ tr('Pasar a revisión') }}</app-button>
+                        }
                       }
                       @case ('review') {
                         <app-button variant="ghost" size="sm" [loading]="busy(p, 'reopen')" (pressed)="reopen(p)">{{ tr('Volver a borrador') }}</app-button>
@@ -209,7 +218,12 @@ import { DAY_LETTERS, LANG, LOCALE, tr } from '../../../../core/i18n/i18n';
                     <p class="mt-3 text-[12px] text-text-secondary">{{ tr('En borrador solo se calcula. Pásalo a revisión para corregir celdas; después ciérralo para generar el Excel y las boletas.') }}</p>
                   }
                 } @else {
-                  <div class="rounded-card border border-border-card bg-surface"><app-empty-state kind="soon" [title]="tr('Período sin calcular')" [message]="tr('Calcula para traer días, horas, limpiezas e incentivos de cada colaborador.')" /></div>
+                  <div class="rounded-card border border-border-card bg-surface"><app-empty-state [ink]="p.computed_at ? 'people' : 'cash'" [title]="p.computed_at ? tr('Nadie tiene ficha laboral en estas fechas') : tr('Falta calcular este período')" [message]="p.computed_at ? tr('Abre a cada persona en Colaboradores y llena su puesto, sueldo y fecha de ingreso. Después vuelve y calcula.') : tr('Con un toque traemos los días, las horas, las limpiezas y los incentivos de cada persona. Puedes repetirlo las veces que quieras.')">
+                    @if (store.canPayroll() && p.status === 'draft') {
+                      @if (p.computed_at && canTeam) { <app-button variant="primary" (pressed)="toTeam()">{{ tr('Ir a Colaboradores') }}</app-button> }
+                      <app-button [variant]="p.computed_at ? 'tertiary' : 'primary'" [loading]="busy(p, 'compute')" (pressed)="store.run(p, 'compute')">{{ tr('Calcular') }}</app-button>
+                    }
+                  </app-empty-state></div>
                 }
               } @else if (store.detailError(); as err) {
                 <div class="rounded-card border border-border-card bg-surface"><app-empty-state kind="error" [title]="tr('No pudimos abrir el período')" [message]="err" /></div>
@@ -222,7 +236,7 @@ import { DAY_LETTERS, LANG, LOCALE, tr } from '../../../../core/i18n/i18n';
               <div class="space-y-3">
                 @for (p of store.periods(); track p.id; let i = $index) {
                   <button type="button" class="prow reveal flex w-full flex-wrap items-center gap-4 rounded-card border border-border-card bg-surface px-5 py-4 text-left shadow-e1" [style.--i]="i" (click)="go({ periodo: p.id })">
-                    <app-spot-icon name="payroll" [size]="44" />
+                    <app-ink-tool name="cash" [size]="46" />
                     <div class="min-w-0 flex-1 basis-[calc(100%-64px)] sm:basis-0">
                       <div class="font-display text-[17px] font-semibold text-primary">{{ p.name }}</div>
                       <div class="text-[12px] text-text-secondary">{{ asDate(p.period_start) | date: 'd MMM' }} – {{ asDate(p.period_end) | date: 'd MMM y' }} · {{ p.employees_count ? plural(p.employees_count, 'colaborador', 'colaboradores') : tr('sin calcular') }}{{ p.aguinaldo ? tr(' · aguinaldo') : '' }}{{ p.bonus14 ? tr(' · Bono 14') : '' }}</div>
@@ -235,7 +249,9 @@ import { DAY_LETTERS, LANG, LOCALE, tr } from '../../../../core/i18n/i18n';
                     <app-icon name="chevron-right" [size]="18" class="hidden text-text-muted sm:block" />
                   </button>
                 } @empty {
-                  <div class="rounded-card border border-border-card bg-surface"><app-empty-state kind="soon" [title]="tr('Sin períodos de nómina')" [message]="tr('Crea la primera quincena: se calcula con los horarios, las limpiezas y los incentivos del equipo.')" /></div>
+                  <div class="rounded-card border border-border-card bg-surface"><app-empty-state ink="cash" [title]="tr('Tu primera nómina')" [message]="tr('Eliges las fechas de la quincena y ARGOS la calcula con los horarios, las limpiezas y los incentivos del equipo. Tú la revisas antes de cerrarla.')">
+                    @if (store.canPayroll()) { <app-button variant="primary" (pressed)="go({ nuevo: '1' })"><app-icon name="plus" [size]="17" /> {{ tr('Nuevo período') }}</app-button> }
+                  </app-empty-state></div>
                 }
               </div>
             }
@@ -263,7 +279,7 @@ import { DAY_LETTERS, LANG, LOCALE, tr } from '../../../../core/i18n/i18n';
 
     <app-drawer [open]="!!punchView()" (openChange)="!$event && go({ marca: null })" [label]="tr('Marcajes')" [width]="460">
       @if (punchView(); as v) {
-        <app-form-sheet [eyebrow]="tr('Asistencia')" [title]="v.name" [subtitle]="(asDate(v.date) | date: 'EEEE d MMMM') + (v.day?.flag ? ' · ' + flagLabel(v.day!) : '')" spot="map" [submitLabel]="tr('Guardar corrección')" [saving]="store.busy() === 'fix'" [error]="store.saveError()?.detail ?? null" (submitted)="saveFix(v.employee, v.date, v.day?.record?.id)" (cancel)="go({ marca: null })">
+        <app-form-sheet [eyebrow]="tr('Asistencia')" [title]="v.name" [subtitle]="(asDate(v.date) | date: 'EEEE d MMMM') + (v.day?.flag ? ' · ' + flagLabel(v.day!) : '')" ink="building" [submitLabel]="tr('Guardar corrección')" [saving]="store.busy() === 'fix'" [error]="store.saveError()?.detail ?? null" (submitted)="saveFix(v.employee, v.date, v.day?.record?.id)" (cancel)="go({ marca: null })">
           @if (v.day?.punches?.length) {
             <ol class="space-y-2">
               @for (pu of v.day!.punches; track $index) {
@@ -292,7 +308,7 @@ import { DAY_LETTERS, LANG, LOCALE, tr } from '../../../../core/i18n/i18n';
 
     <app-drawer [open]="manual()" (openChange)="!$event && go({ manual: null })" [label]="tr('Marcaje manual')" [width]="460">
       @if (manual()) {
-        <app-form-sheet [eyebrow]="tr('Asistencia')" [title]="tr('Marcaje manual')" [subtitle]="tr('Para cuando la app no pudo marcar (sin señal o sin batería).')" spot="map" [submitLabel]="tr('Registrar')" [saving]="store.busy() === 'fix'" [error]="store.saveError()?.detail ?? null" (submitted)="saveFix(mEmp(), mDate())" (cancel)="go({ manual: null })">
+        <app-form-sheet [eyebrow]="tr('Asistencia')" [title]="tr('Marcaje manual')" [subtitle]="tr('Para cuando la app no pudo marcar (sin señal o sin batería).')" ink="building" [submitLabel]="tr('Registrar')" [saving]="store.busy() === 'fix'" [error]="store.saveError()?.detail ?? null" (submitted)="saveFix(mEmp(), mDate())" (cancel)="go({ manual: null })">
           <app-form-field [label]="tr('Colaborador')" [required]="true"><app-select [compact]="true" [options]="attendanceOptions()" [(value)]="mEmp" [ariaLabel]="tr('Colaborador')" /></app-form-field>
           <app-form-field [label]="tr('Día')" for="mm-date" [required]="true"><input id="mm-date" type="date" class="field-native" [max]="today" [value]="mDate()" (input)="mDate.set($any($event.target).value)" /></app-form-field>
           <div class="grid grid-cols-2 gap-3">
@@ -379,6 +395,7 @@ export class HrComponent {
 
   protected readonly today = dayKey();
   protected readonly plural = plural;
+  protected readonly canTeam = inject(SessionStore).can('users.manage');
   protected readonly money = (v: number) => gtq(v, 0);
   protected readonly money2 = (v: number) => gtq(v, 2);
   protected readonly monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
@@ -390,13 +407,13 @@ export class HrComponent {
   })();
 
   protected readonly tabs = computed(() => [
-    ...(this.plan.canDecide() ? [{ value: 'solicitudes', label: tr('Solicitudes'), count: this.plan.pending().length || null, attention: true }] : []),
-    ...(this.plan.canRoster() ? [{ value: 'turnos', label: tr('Turnos') }] : []),
-    ...(this.store.canAttendance() ? [{ value: 'asistencia', label: tr('Asistencia'), count: this.store.flags().length || null, attention: true }] : []),
-    ...(this.store.canSeePayroll() ? [{ value: 'nomina', label: tr('Nómina'), count: this.store.current() ? 1 : null, attention: true }] : []),
-    ...(this.store.canDiscipline() ? [{ value: 'disciplina', label: tr('Disciplina'), count: this.store.pendingAck() || null }] : []),
-    ...(this.evals.canEvaluate() ? [{ value: 'evaluaciones', label: tr('Evaluaciones') }] : []),
-    ...(this.store.canPayroll() ? [{ value: 'configuracion', label: tr('Configuración') }] : []),
+    ...(this.plan.canDecide() ? [{ value: 'solicitudes', ink: 'umbrella' as const, label: tr('Solicitudes'), count: this.plan.pending().length || null, attention: true }] : []),
+    ...(this.plan.canRoster() ? [{ value: 'turnos', ink: 'calendar' as const, label: tr('Turnos') }] : []),
+    ...(this.store.canAttendance() ? [{ value: 'asistencia', ink: 'clock' as const, label: tr('Asistencia'), count: this.store.flags().length || null, attention: true }] : []),
+    ...(this.store.canSeePayroll() ? [{ value: 'nomina', ink: 'cash' as const, label: tr('Nómina'), count: this.store.current() ? 1 : null, attention: true }] : []),
+    ...(this.store.canDiscipline() ? [{ value: 'disciplina', ink: 'scale' as const, label: tr('Disciplina'), count: this.store.pendingAck() || null }] : []),
+    ...(this.evals.canEvaluate() ? [{ value: 'evaluaciones', ink: 'star' as const, label: tr('Evaluaciones') }] : []),
+    ...(this.store.canPayroll() ? [{ value: 'configuracion', ink: 'gear' as const, label: tr('Configuración') }] : []),
   ]);
   protected readonly tab = computed(() => {
     const t = this.tabParam();
@@ -410,7 +427,7 @@ export class HrComponent {
     if (pending) parts.push(plural(pending, 'solicitud por decidir', 'solicitudes por decidir'));
     const p = this.store.current();
     if (p) parts.push(tr('Nómina de {0} {1}', LANG === 'en' ? p.name : p.name.toLowerCase(), p.status === 'review' ? tr('en revisión') : tr('abierta')));
-    if (this.store.pendingAck()) parts.push(plural(this.store.pendingAck(), 'acción esperando acuse', 'acciones esperando acuse'));
+    if (this.store.pendingAck()) parts.push(plural(this.store.pendingAck(), 'falta esperando acuse de recibido', 'faltas esperando acuse de recibido'));
     const noOut = this.store.flags().filter((f) => f.flag === 'no_out').length;
     if (this.store.canAttendance() && noOut) parts.push(tr('{0} este mes', plural(noOut, 'día sin salida', 'días sin salida')));
     return parts.join(' · ') || (this.store.canSeePayroll() ? tr('Solicitudes, turnos, asistencia, nómina, disciplina y evaluaciones del equipo.') : tr('Solicitudes, turnos y evaluaciones de tu equipo.'));
@@ -523,6 +540,10 @@ export class HrComponent {
 
   protected showEvaluation(v: EvaluationView | null): void {
     this.go({ evaluar: null, con: null, evaluacion: v?.kind === 'detail' ? v.id : null, corregir: v?.kind === 'edit' ? v.id : null });
+  }
+
+  protected toTeam(): void {
+    void this.router.navigate(['/colaboradores']);
   }
 
   protected asDate(k: string): Date {

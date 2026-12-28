@@ -8,6 +8,7 @@ import { PageHeaderComponent } from '../../../../shared/molecules/page-header/pa
 import { DemoDataNoteComponent } from '../../../../shared/molecules/demo-data-note/demo-data-note.component';
 import { TabsComponent } from '../../../../shared/molecules/tabs/tabs.component';
 import { SegmentedComponent } from '../../../../shared/molecules/segmented/segmented.component';
+import { StatStripComponent } from '../../../../shared/molecules/stat-strip/stat-strip.component';
 import { StatTileComponent } from '../../../../shared/molecules/stat-tile/stat-tile.component';
 import { EmptyStateComponent } from '../../../../shared/molecules/empty-state/empty-state.component';
 import { BarChartComponent, ChartDatum } from '../../../../shared/molecules/bar-chart/bar-chart.component';
@@ -21,6 +22,9 @@ import { CheckboxComponent } from '../../../../shared/atoms/checkbox/checkbox.co
 import { downloadCsv } from '../../../../shared/utils/csv';
 import { dayKey, gtq } from '../../../../shared/utils/time';
 import { tr } from '../../../../core/i18n/i18n';
+import { SessionStore } from '../../../../core/store/session.store';
+import { PHOTOS } from '../../../../shared/media/photos';
+import { ModuleStartComponent, StartStep } from '../../../../shared/molecules/module-start/module-start.component';
 
 /**
  * Screen · Métricas (W-K1 tablero por período, W-K2 metas e incentivos).
@@ -35,6 +39,7 @@ import { tr } from '../../../../core/i18n/i18n';
     DemoDataNoteComponent,
     TabsComponent,
     SegmentedComponent,
+    StatStripComponent,
     StatTileComponent,
     EmptyStateComponent,
     BarChartComponent,
@@ -48,12 +53,13 @@ import { tr } from '../../../../core/i18n/i18n';
     DrawerComponent,
     GoalListComponent,
     GoalFormComponent,
+    ModuleStartComponent,
   ],
   providers: [MetricsStore],
   template: `
     @let t = store.totals();
-    <app-page-header [title]="tr('Métricas')" [eyebrow]="tr('Equipo')" [subtitle]="store.loading() ? tr('Calculando…') : tr('{0} limpiezas · {1} % a tiempo en {2}', t.cleanings, t.onTime, rangeLabel())">
-      @if (tab() === 'tablero') {
+    <app-page-header [title]="tr('Métricas')" [eyebrow]="tr('Equipo')" [subtitle]="store.loading() ? tr('Calculando…') : empty() ? null : tr('{0} limpiezas · {1} % a tiempo en {2}', t.cleanings, t.onTime, rangeLabel())">
+      @if (tab() === 'tablero' && !starting()) {
         <app-segmented [options]="ranges" [value]="range()" (valueChange)="go({ periodo: $event === '30d' ? null : $event })" [ariaLabel]="tr('Período')" />
         @if (store.canExport()) {
           <app-button variant="tertiary" (pressed)="exportCsv()"><app-icon name="arrow-up-right" [size]="16" /> {{ tr('Exportar') }}</app-button>
@@ -74,13 +80,23 @@ import { tr } from '../../../../core/i18n/i18n';
         @if (store.loading()) {
           <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">@for (i of [0, 1, 2, 3]; track i) { <div class="skeleton h-[130px] !rounded-card"></div> }</div>
           <div class="skeleton mt-5 h-[300px] !rounded-card"></div>
+        } @else if (tab() === 'tablero' && starting()) {
+          <app-module-start
+            [title]="tr('Cómo va tu equipo, sin preguntar')"
+            [hint]="tr('Cuántas limpiezas hacen, cuánto tardan y cuántas salen a tiempo. Los números salen con las primeras tareas terminadas.')"
+            [photo]="startPhoto"
+            [steps]="startSteps"
+            [ask]="canTasks ? null : tr('Los números aparecen cuando el equipo termine sus primeras limpiezas.')"
+          >
+            <app-button variant="primary" size="lg" (pressed)="addTask()"><app-icon name="plus" [size]="18" /> {{ tr('Programar una limpieza') }}</app-button>
+          </app-module-start>
         } @else if (tab() === 'tablero') {
-          <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
-            <app-stat-tile class="reveal" style="--i: 1" [label]="tr('Limpiezas')" [value]="t.cleanings" icon="broom" tone="primary" [note]="tr('Finalizadas y validadas')" />
-            <app-stat-tile class="reveal" style="--i: 2" [label]="tr('A tiempo')" [value]="t.onTime" icon="clock" tone="success" [note]="tr('% dentro de la ventana')" />
-            <app-stat-tile class="reveal" style="--i: 3" [label]="tr('Duración media')" [value]="t.avg" icon="itinerary" tone="gold" [note]="tr('Minutos por limpieza')" />
-            <app-stat-tile class="reveal" style="--i: 4" [label]="tr('Retrasos')" [value]="t.late" icon="alert-triangle" tone="warning" [note]="tr('Terminaron fuera de ventana')" />
-          </div>
+          <app-stat-strip class="grid-cols-2 lg:grid-cols-4">
+            <app-stat-tile class="reveal" style="--i: 1" [label]="tr('Limpiezas')" [value]="t.cleanings" ink="broom" tone="primary" [note]="tr('Finalizadas y validadas')" />
+            <app-stat-tile class="reveal" style="--i: 2" [label]="tr('A tiempo')" [value]="t.onTime" unit="%" ink="clock" [note]="tr('Terminadas a su hora')" />
+            <app-stat-tile class="reveal" style="--i: 3" [label]="tr('Duración media')" [value]="t.avg" unit="min" ink="calendar" [note]="tr('Por limpieza')" />
+            <app-stat-tile class="reveal" style="--i: 4" [label]="tr('Retrasos')" [value]="t.late" ink="cone" tone="warning" [note]="tr('Terminaron después de su hora')" />
+          </app-stat-strip>
           <div class="mt-5 grid grid-cols-1 gap-5 xl:grid-cols-[1.4fr_1fr]">
             <section class="rounded-card border border-border-card bg-surface p-5 shadow-e1">
               <h2 class="text-[13px] font-bold text-primary">{{ tr('Limpiezas por día') }}</h2>
@@ -111,6 +127,7 @@ import { tr } from '../../../../core/i18n/i18n';
             <ng-template appCell="avg" let-p><span class="tabular">{{ tr('{0} min', p.avg_minutes) }}</span></ng-template>
             <ng-template appCell="late" let-p><span class="tabular" [class.text-warning]="p.late > 2" [class.font-bold]="p.late > 2">{{ p.late }}</span></ng-template>
           </app-data-table>
+          @if (idle().length) { <p class="mt-3 text-[13px] text-text-secondary">{{ tr('Sin limpiezas en estas fechas: {0}.', idle().join(', ')) }}</p> }
         } @else {
           <div class="grid grid-cols-1 gap-6" [class.xl:grid-cols-2]="store.canApprove()">
             <section>
@@ -187,9 +204,19 @@ export class MetricsComponent {
   protected readonly range = computed<MetricsRange>(() => (this.periodo() === '7d' || this.periodo() === 'month' ? this.periodo() as MetricsRange : '30d'));
   protected readonly rangeLabel = computed(() => ({ '7d': tr('los últimos 7 días'), '30d': tr('los últimos 30 días'), month: tr('este mes') })[this.range()]);
   protected readonly tabs = computed(() => [
-    { value: 'tablero', label: tr('Tablero##métricas') },
-    { value: 'metas', label: this.store.canApprove() ? tr('Metas e incentivos') : tr('Metas'), count: this.pending().length || null, attention: true },
+    { value: 'tablero', ink: 'chart' as const, label: tr('Tablero##métricas') },
+    { value: 'metas', ink: 'flag' as const, label: this.store.canApprove() ? tr('Metas e incentivos') : tr('Metas'), count: this.pending().length || null, attention: true },
   ]);
+  protected readonly empty = computed(() => !this.store.totals().cleanings && !(this.store.board()?.people.length));
+  /** Sin nada en 30 días: va el arranque en vez de gráficas vacías. */
+  protected readonly starting = computed(() => !this.store.loading() && !this.store.error() && this.empty() && this.range() === '30d');
+  protected readonly canTasks = inject(SessionStore).can('tasks.manage');
+  protected readonly startPhoto = PHOTOS.cleaning;
+  protected readonly startSteps: readonly StartStep[] = [
+    { ink: 'phone', title: tr('Empieza y termina en la app'), text: tr('Así se sabe cuánto tardó, sin apuntar nada.') },
+    { ink: 'clock', title: tr('Se compara con su hora'), text: tr('Ves quién sale a tiempo y qué propiedad tarda más.') },
+    { ink: 'star', title: tr('Premias a quien cumple'), text: tr('Pones una meta y apruebas el incentivo con un toque.') },
+  ];
   protected readonly perDay = computed<ChartDatum[]>(() => {
     const today = dayKey();
     const days = this.store.board()?.per_day ?? [];
@@ -197,9 +224,11 @@ export class MetricsComponent {
   });
   protected readonly byProperty = computed<ChartDatum[]>(() => {
     const list = [...(this.store.board()?.properties ?? [])].sort((a, b) => b.avg_minutes - a.avg_minutes);
-    return list.map((p, i) => ({ label: p.code, value: p.avg_minutes, highlight: i === 0 }));
+    return list.map((p, i) => ({ label: p.name || p.code, value: p.avg_minutes, highlight: i === 0 }));
   });
-  protected readonly ranking = computed(() => [...(this.store.board()?.people ?? [])].sort((a, b) => b.cleanings * b.on_time - a.cleanings * a.on_time));
+  /** Sin limpiezas no hay puntualidad que comparar: esas personas van en una línea aparte. */
+  protected readonly idle = computed(() => (this.store.board()?.people ?? []).filter((p) => !p.cleanings).map((p) => p.name));
+  protected readonly ranking = computed(() => (this.store.board()?.people ?? []).filter((p) => p.cleanings > 0).sort((a, b) => b.cleanings * b.on_time - a.cleanings * a.on_time));
   protected readonly cols: TableColumn<PersonMetrics>[] = [
     { key: 'name', label: tr('Colaborador'), sortable: true, value: (p) => p.name },
     { key: 'cleanings', label: tr('Limpiezas'), sortable: true, align: 'right', value: (p) => p.cleanings },
@@ -230,6 +259,10 @@ export class MetricsComponent {
     effect(() => {
       if (this.meta() && this.store.canApprove()) untracked(() => void this.store.loadAudience());
     });
+  }
+
+  protected addTask(): void {
+    void this.router.navigate(['/itinerario'], { queryParams: { nueva: '1' } });
   }
 
   protected go(params: Record<string, string | null>): void {

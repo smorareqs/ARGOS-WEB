@@ -12,6 +12,7 @@ import { HeaderFact, PageHeaderComponent } from '../../../../shared/molecules/pa
 import { SegmentedComponent } from '../../../../shared/molecules/segmented/segmented.component';
 import { DemoDataNoteComponent } from '../../../../shared/molecules/demo-data-note/demo-data-note.component';
 import { TodaySummaryComponent } from '../../components/today-summary/today-summary.component';
+import { FirstStepsComponent } from '../../components/first-steps/first-steps.component';
 import { AttentionListComponent } from '../../components/attention-list/attention-list.component';
 import { PlacePostcardsComponent } from '../../components/place-postcards/place-postcards.component';
 import { TeamRankingComponent } from '../../components/team-ranking/team-ranking.component';
@@ -44,6 +45,7 @@ const PLACE_VIEW_KEY = 'argos.inicio.vista';
     IconComponent,
     ButtonComponent,
     EmptyStateComponent,
+    FirstStepsComponent,
     TodaySummaryComponent,
     AttentionListComponent,
     PlacePostcardsComponent,
@@ -56,6 +58,7 @@ const PLACE_VIEW_KEY = 'argos.inicio.vista';
   providers: [DashboardStore],
   templateUrl: './inicio.component.html',
   styles: `
+    .guide:not(:empty) { display: block; margin-bottom: 36px; }
     .layout { display: grid; gap: 40px; }
     @media (min-width: 1100px) { .layout { grid-template-columns: minmax(0, 1fr) 320px; gap: 48px; align-items: start; } }
     @media (min-width: 1440px) { .layout { grid-template-columns: minmax(0, 1fr) 360px; } }
@@ -118,6 +121,12 @@ export class InicioComponent {
       activity: this.session.can('audit.read'),
     };
   });
+  /** Todavía no hay propiedades: en vez de ceros va la guía (o a quién pedírselo). */
+  protected readonly starting = computed(() => {
+    const d = this.store.data();
+    return !!d && !d.pins.length && !d.stats.cleaningsTotal && !d.totalAlerts;
+  });
+  protected readonly tenant = this.session.tenant;
   protected readonly hasSummary = computed(() => this.show().tasks || this.show().arrivals || this.show().incidents);
   protected readonly hasRail = computed(() => this.show().activity || this.show().incidents || this.show().tasks);
 

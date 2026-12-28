@@ -36,6 +36,6 @@ export function gapsOf(p: Property): string[] {
   if (!p.is_active) return gaps;
   if (!p.assigned.length) gaps.push(tr('Sin asignados'));
   if (!p.checklist_template_id) gaps.push(tr('Sin checklist'));
-  if (!p.has_access_info) gaps.push(tr('Sin acceso##propiedad'));
+  if (!p.has_access_info) gaps.push(tr('Falta cómo entrar'));
   return gaps;
 }

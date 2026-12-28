@@ -28,14 +28,10 @@ import { tr } from '../../../../core/i18n/i18n';
     } @else if (!store.list() || !store.templates()) {
       <div class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_260px]"><div class="skeleton h-[380px] !rounded-card"></div><div class="skeleton h-[260px] !rounded-card"></div></div>
     } @else if (!store.templates()!.length && !store.list()!.length) {
-      <div class="max-w-[560px] rounded-card border border-border-card bg-surface px-7 py-8">
-        <h2 class="font-display text-[22px] font-semibold leading-tight text-primary">{{ tr('Empieza por un formato') }}</h2>
-        @if (store.canManage()) {
-          <p class="mt-2 text-[13.5px] leading-relaxed text-text-body">{{ tr('ARGOS trae plantillas de limpieza, lavandería, actitud y desempeño semanal. Copia una y ajústala, o arma la tuya.') }}</p>
-          <app-button class="mt-5 block" variant="primary" (pressed)="formats.emit()">{{ tr('Ver las plantillas') }}</app-button>
-        } @else {
-          <p class="mt-2 text-[13.5px] leading-relaxed text-text-body">{{ tr('La administración de tu empresa todavía no ha creado formatos de evaluación.') }}</p>
-        }
+      <div class="rounded-card border border-border-card bg-surface">
+        <app-empty-state ink="star" [title]="store.canManage() ? tr('Empieza por un formato') : tr('Todavía no hay formatos')" [message]="store.canManage() ? tr('ARGOS trae plantillas de limpieza, lavandería, actitud y desempeño semanal. Copia una y ajústala, o arma la tuya.') : tr('Pídele a la administración de tu empresa que cree el primero. Después evalúas desde aquí.')">
+          @if (store.canManage()) { <app-button variant="primary" (pressed)="formats.emit()">{{ tr('Ver las plantillas') }}</app-button> }
+        </app-empty-state>
       </div>
     } @else {
       <div class="grid items-start gap-x-8 gap-y-8 lg:grid-cols-[minmax(0,1fr)_260px]">

@@ -41,7 +41,7 @@
         [attr.aria-label]="p.name + ' · ' + meta[p.status].label"
         (click)="openCluster(c)"
       >
-        <app-dim-icon [name]="dim[p.type]" [size]="22" [animate]="false" />
+        <app-ink-tool [name]="placeInk[p.type]" [size]="22" />
         <span class="font-mono">{{ p.code }}</span>
         <span class="dot" [class.pulse]="p.status === 'incident'" [style.background]="meta[p.status].color"></span>
       </button>
@@ -56,7 +56,7 @@
         [attr.aria-label]="tr('{0}, {1} unidades', c.building, c.members.length)"
         (click)="openCluster(c)"
       >
-        <app-dim-icon name="building" [size]="22" [animate]="false" />
+        <app-ink-tool name="building" [size]="22" />
         <span class="max-w-[120px] truncate">{{ c.building }}</span>
         <span class="count">{{ c.members.length }}</span>
       </button>

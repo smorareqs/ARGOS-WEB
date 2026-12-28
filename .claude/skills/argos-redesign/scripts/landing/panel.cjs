@@ -44,6 +44,24 @@ const TK = [
   [40, 'BNF-03', L('Chimenea de gas', 'Gas fireplace', 'Cheminée à gaz'), L('La chimenea no enciende', 'The fireplace will not light', 'La cheminée ne s’allume pas'), 'medium', 'resolved', 3, null, 'Rocky Mountain Gas', '07:35', 'hvac'],
 ];
 const V = id();
+// Calendario de la portada: propiedad, huésped, entra, noches, canal (d directo, a Airbnb, b Booking).
+const ST = [
+  ['ANT-02', 'Lucía Morales', '2026-12-26', 3, 'd'], ['ANT-02', 'Pierre Gagnon', '2026-12-31', 4, 'a'], ['ANT-02', 'Ana Castellanos', '2027-01-07', 4, 'b'],
+  ['BNF-03', 'Ethan Walker', '2026-12-26', 5, 'b'], ['BNF-03', 'Hannah Clarke', '2027-01-02', 6, 'a'], ['BNF-03', 'Liam Foster', '2027-01-11', 4, 'd'],
+  ['MIA-4B', 'Emma Collins', '2026-12-26', 4, 'a'], ['MIA-4B', 'Noah Bennett', '2027-01-01', 5, 'b'], ['MIA-4B', 'Olivia Hart', '2027-01-08', 6, 'a'],
+  ['SAN-01', 'Daniel Reyes', '2026-12-27', 5, 'b'], ['SAN-01', 'Grace Miller', '2027-01-03', 4, 'a'], ['SAN-01', 'Lucas Ward', '2027-01-10', 5, 'd'],
+  ['TRE-07', 'Chloé Tremblay', '2026-12-28', 6, 'a'], ['TRE-07', 'Samuel Roy', '2027-01-05', 4, 'd'], ['TRE-07', 'Mia Thompson', '2027-01-12', 4, 'a'],
+];
+const CH = { d: ['Directo', 'direct'], a: ['Airbnb', 'airbnb'], b: ['Booking.com', 'booking'] };
+const addDays = (d, k) => new Date(Date.parse(`${d}T12:00:00Z`) + k * 864e5).toISOString().slice(0, 10);
+const stays = (channels) => ST.map(([code, guest, from, nights, k], i) => {
+  const c = channels.find((x) => x.kind === CH[k][1]) ?? { id: k, name: CH[k][0], kind: CH[k][1] };
+  return { id: id(), code: `ARG-${4200 + i}`, property_id: pid[code], property_code: code, property_name: P[code], channel_id: c.id, channel_name: c.name, channel_kind: c.kind, requires_deposit: k === 'd', has_checkin: k === 'd', source: k === 'd' ? 'manual' : 'ical',
+    external_ref: null, external_summary: null, primary_guest_id: id(), guest_name: guest, guest_email: null, guests_count: 2, guests_pending: 0, status: 'confirmed', incomplete: false, check_in_date: from, check_out_date: addDays(from, nights), check_in_time: '15:00', check_out_time: '11:00', nights,
+    checked_in_at: null, checked_out_at: null, adults: 2, children: 0, total_amount: null, currency: 'USD', deposit_amount: null, deposit_status: 'not_required', notes: null, cancelled_at: null, cancel_reason: null, created_at: NOW };
+});
+/** Lo de hoy por persona: el mismo reparto que muestra el itinerario. */
+const mine = (p) => tasks.filter((t) => t.date === DAY && t.assignee_id === p.id);
 const tickets = (lang) => TK.map(([number, code, asset, title, urgency, status, rep, who, vendor, h, cat]) => ({ id: id(), number, property_id: pid[code], property_code: code, property_name: P[code], building_id: null, building_name: null, asset_id: asset ? id() : null, asset_name: asset?.[lang] ?? null, asset_category: asset ? cat : null, plan_id: null, plan_name: null,
   title: title[lang], description: '', urgency, status, reported_by_user_id: PEOPLE[rep].id, reporter_name: PEOPLE[rep].name, assigned_to: who == null ? null : PEOPLE[who].id, assignee_name: who == null ? null : PEOPLE[who].name, vendor_id: vendor ? V : null, vendor_name: vendor, task_id: null, scheduled_for: null, resolution: null, cost: null, photos_count: 1, resolved_at: status === 'resolved' ? at(DAY, '11:30') : null, closed_at: null, created_at: at(DAY, h), updated_at: at(DAY, h) }));
 const act = (action, entity, label, code, who, h) => ({ id: id(), actor_id: who == null ? null : PEOPLE[who].id, actor_name: who == null ? null : PEOPLE[who].name, actor_email: null, actor_role: null, action, entity, entity_id: id(), entity_label: label, property_id: code ? pid[code] : null, property_code: code, property_name: code ? P[code] : null, before: null, after: null, ip: null, user_agent: 'x', created_at: at(DAY, h) });
@@ -58,7 +76,7 @@ const dashboard = (lang, d) => {
     upcoming: [plan('ANT-05', x('Calentador de agua', 'Water heater', 'Chauffe-eau'), x('Revisión mensual', 'Monthly check', 'Contrôle mensuel'), '2026-12-28', 'upcoming'), plan('MIA-4B', x('Aire acondicionado', 'Air conditioner', 'Climatisation'), x('Limpieza de filtros', 'Filter cleaning', 'Nettoyage des filtres'), '2026-12-30', 'upcoming'), plan('TRE-07', x('Calefacción', 'Heating', 'Chauffage'), x('Prueba de arranque', 'Start-up test', 'Essai de démarrage'), '2027-01-04', 'ok')],
     pins: [pin('ANT-02', 'cleaning'), pin('ANT-05', 'ready'), pin('ANT-07', 'occupied'), pin('ANT-09', 'cleaning'), pin('MIA-4B', 'ready'), pin('SAN-01', 'occupied'), pin('TRE-07', 'occupied'), pin('BNF-03', 'ready'), pin('MB-3B', 'occupied', 'Condominio Marbella'), pin('MB-5A', 'ready', 'Condominio Marbella'), pin('MB-7C', 'occupied', 'Condominio Marbella')].map((p) => p.building ? { ...p, name: p.code.replace('MB-', '') } : p),
     activity: [act('ticket.started', 'maintenance_ticket', x('El aire no enfría', 'The air conditioner is not cooling', 'La climatisation ne refroidit pas'), 'ANT-02', 4, '12:22'), act('ticket.assigned', 'maintenance_ticket', x('El aire no enfría', 'The air conditioner is not cooling', 'La climatisation ne refroidit pas'), 'ANT-02', 5, '12:11'), act('ticket.created', 'maintenance_ticket', x('El aire no enfría', 'The air conditioner is not cooling', 'La climatisation ne refroidit pas'), 'ANT-02', 0, '12:08'), act('task.started', 'task', P['ANT-09'], 'ANT-09', 1, '12:04'), act('task.completed', 'task', P['BNF-03'], 'BNF-03', 3, '11:18'), act('task.completed', 'task', P['MIA-4B'], 'MIA-4B', 2, '11:16')],
-    tasks: { available: true, done: 4, total: 8, in_progress: 2, late: 0, pending: 2, in_field: 4, ranking: PEOPLE.slice(0, 4).map((p, i) => ({ user_id: p.id, full_name: p.name, done: [6, 5, 5, 4][i], total: 7, score: null })) },
+    tasks: { available: true, done: 4, total: 9, in_progress: 3, late: 0, pending: 2, in_field: 3, ranking: PEOPLE.slice(0, 4).map((p) => ({ user_id: p.id, full_name: p.name, done: mine(p).filter((t) => t.status === 'done').length, total: mine(p).length, score: null })) },
     reservations: { available: true, arrivals: 4, departures: 4, in_house: 5, incomplete: 0, checkin_time: '15:00' } };
 };
 (async () => {
@@ -79,14 +97,16 @@ const dashboard = (lang, d) => {
     await json(/\/api\/v1\/maintenance\/assignables/, () => PEOPLE.slice(4, 5).map((x) => ({ id: x.id, name: x.name, role: role[x.k] })));
     await json(/\/api\/v1\/reservations\/[0-9a-f-]{36}$/, async (r) => {
       const d = await (await r.fetch()).json(); const g = d.guests[0]; const doc = { document_type: 'passport', document_number: 'X4829103', nationality: 'MX', registered: true, missing: [], phone: '+52 55 1234 5678' };
-      return { ...d, code: 'ARG-4M8T2W', guest_name: 'Lucía Morales', guest_email: 'lucia.morales@example.com', guests_count: 1, guests_pending: 0, adults: 2, total_amount: null, deposit_amount: 200, deposit_status: 'received',
+      return { ...d, code: 'ARG-4M8T2W', property_id: pid['ANT-02'], property_code: 'ANT-02', property_name: P['ANT-02'], check_in_date: DAY, check_out_date: '2026-12-29', nights: 3, guest_name: 'Lucía Morales', guest_email: 'lucia.morales@example.com', guests_count: 1, guests_pending: 0, adults: 2, total_amount: null, deposit_amount: 200, deposit_status: 'received',
         guests: [{ ...g, ...doc, full_name: 'Lucía Morales', email: 'lucia.morales@example.com' }],
         deposit: { ...d.deposit, amount: 200, status: 'received', received: 200, balance: 200 } };
     });
-    if (process.env.SOLO) {
-      const solo = process.env.SOLO.split(',');
-      await json(/\/api\/v1\/properties\?limit/, async (r) => { const d = await (await r.fetch()).json(); return { ...d, items: d.items.filter((x) => solo.includes(x.code)) }; });
-      await json(/\/api\/v1\/reservations\?from/, async (r) => { const d = await (await r.fetch()).json(); return { ...d, items: d.items.filter((x) => solo.includes(x.property_code)) }; });
+    if (process.env.CALENDARIO) {
+      const codes = [...new Set(ST.map(([code]) => code))]; let channels = [];
+      await json(/\/api\/v1\/channels$/, async (r) => { const d = await (await r.fetch()).json(); channels = d.items; return { ...d, items: d.items.filter((x) => Object.values(CH).some(([, kind]) => kind === x.kind)) }; });
+      await json(/\/api\/v1\/properties\?limit/, async (r) => { const d = await (await r.fetch()).json(); return { ...d, items: codes.map((code) => ({ ...d.items[0], id: pid[code], code, name: P[code], building_id: null, building_name: null })) }; });
+      await json(/\/api\/v1\/reservations\/today/, () => ({ available: true, arrivals: 4, departures: 4, in_house: 5, incomplete: 0, checkin_time: '15:00' }));
+      await json(/\/api\/v1\/reservations\?/, () => ({ items: stays(channels), next_cursor: null }));
     }
     await p.goto(base + '/login', { waitUntil: 'load' });
     await p.fill('#login-email', 'carlos.ruiz@argos.gt'); await p.fill('#login-password', process.env.PW); await p.click('form button[type=submit]');

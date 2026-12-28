@@ -1,6 +1,5 @@
 import { BadgeTone } from '../../../shared/atoms/badge/badge.component';
-import { SpotIconName } from '../../../shared/atoms/spot-icon/spot-icon.component';
-import { DimIconName } from '../../../shared/atoms/dim-icon/dim-icon.component';
+import { InkToolName } from '../../../shared/atoms/ink-tool/ink-tool.component';
 import { tr } from '../../../core/i18n/i18n';
 
 /** Contrato de tareas (fase02.md §4 · `GET /tasks`, lo sirve el módulo de Persona B). */
@@ -60,6 +59,8 @@ export interface Task {
   /** Ventana `HH:MM`. */
   readonly start: string;
   readonly end: string;
+  /** La marca la API en la hora de la empresa; de ahí salen también las alertas y el conteo de Inicio. */
+  readonly late?: boolean;
   readonly checklist: readonly ChecklistSection[];
   readonly photos: number;
   readonly started_at: string | null;
@@ -128,12 +129,12 @@ export interface TaskMove {
  * Cada tipo con su ícono con volumen y su color (fondo suave + tinta), para
  * que en el calendario se distinga de un vistazo qué es cada bloque.
  */
-export const TYPE_META: Record<TaskType, { label: string; short: string; spot: SpotIconName; dim: DimIconName; bg: string; ink: string }> = {
-  checkout_cleaning: { label: tr('Limpieza de salida'), short: tr('Salida##estancia'), spot: 'cleaning', dim: 'cleaning', bg: '#fbe3d4', ink: '#a2481d' },
-  deep_cleaning: { label: tr('Limpieza profunda'), short: tr('Profunda'), spot: 'cleaning', dim: 'house', bg: '#dcece4', ink: '#2f6a52' },
-  touch_up: { label: tr('Repaso antes de llegada'), short: tr('Repaso'), spot: 'arrivals', dim: 'room', bg: '#fcefd0', ink: '#8a5a1a' },
-  inspection: { label: tr('Inspección'), short: tr('Inspección'), spot: 'evidence', dim: 'search', bg: '#dbeaf0', ink: '#2c6378' },
-  maintenance: { label: tr('Mantenimiento'), short: tr('Manten.'), spot: 'maintenance', dim: 'incident', bg: '#f6dcd8', ink: '#892f26' },
+export const TYPE_META: Record<TaskType, { label: string; short: string; drawing: InkToolName; bg: string; ink: string }> = {
+  checkout_cleaning: { label: tr('Limpieza de salida'), short: tr('Salida##estancia'), drawing: 'bucket', bg: '#fbe3d4', ink: '#a2481d' },
+  deep_cleaning: { label: tr('Limpieza profunda'), short: tr('Profunda'), drawing: 'house', bg: '#dcece4', ink: '#2f6a52' },
+  touch_up: { label: tr('Repaso antes de llegada'), short: tr('Repaso'), drawing: 'bed', bg: '#fcefd0', ink: '#8a5a1a' },
+  inspection: { label: tr('Inspección'), short: tr('Inspección'), drawing: 'search', bg: '#dbeaf0', ink: '#2c6378' },
+  maintenance: { label: tr('Mantenimiento'), short: tr('Manten.'), drawing: 'wrench', bg: '#f6dcd8', ink: '#892f26' },
 };
 
 export const STATUS_META: Record<TaskStatus, { label: string; tone: BadgeTone; color: string }> = {
@@ -145,10 +146,11 @@ export const STATUS_META: Record<TaskStatus, { label: string; tone: BadgeTone; c
   cancelled: { label: tr('Cancelada'), tone: 'muted', color: 'var(--color-text-muted)' },
 };
 
-/** Retrasada: la ventana ya terminó y la tarea no se ha finalizado. */
+/** Retrasada: pasó su hora de inicio sin empezar, o su hora de fin sin terminar (fase02.md §3). */
 export function isLate(t: Task, now = new Date()): boolean {
   if (t.status !== 'pending' && t.status !== 'in_progress' && t.status !== 'returned') return false;
-  const [h, m] = t.end.split(':').map(Number);
+  if (t.late !== undefined) return t.late;
+  const [h, m] = (t.status === 'pending' ? t.start : t.end).split(':').map(Number);
   const [y, mo, d] = t.date.split('-').map(Number);
   return new Date(y, mo - 1, d, h, m).getTime() < now.getTime();
 }

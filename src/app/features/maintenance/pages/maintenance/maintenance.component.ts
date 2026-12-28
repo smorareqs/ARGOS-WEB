@@ -24,6 +24,9 @@ import { ButtonComponent } from '../../../../shared/atoms/button/button.componen
 import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
 import { SpinnerComponent } from '../../../../shared/atoms/spinner/spinner.component';
 import { plural } from '../../../../shared/utils/plural';
+import { PHOTOS } from '../../../../shared/media/photos';
+import { SessionStore } from '../../../../core/store/session.store';
+import { ModuleStartComponent, StartStep } from '../../../../shared/molecules/module-start/module-start.component';
 import { tr } from '../../../../core/i18n/i18n';
 
 type Tab = 'incidencias' | 'cronograma' | 'activos' | 'preventivos' | 'proveedores' | 'indicadores';
@@ -43,17 +46,17 @@ type Form = { kind: 'asset'; asset: Asset | null } | { kind: 'plan'; plan: Plan 
     TicketsPanelComponent, TicketDetailComponent, TicketFormComponent, AssetsPanelComponent, AssetDetailComponent, AssetFormComponent,
     PlansPanelComponent, PlanFormComponent, VendorsPanelComponent, VendorDetailComponent, VendorFormComponent, MetricsPanelComponent,
     SchedulePanelComponent, ScheduleFormComponent,
-    PageHeaderComponent, DemoDataNoteComponent, TabsComponent, EmptyStateComponent, DrawerComponent, ButtonComponent, IconComponent, SpinnerComponent,
+    PageHeaderComponent, DemoDataNoteComponent, TabsComponent, EmptyStateComponent, DrawerComponent, ButtonComponent, IconComponent, SpinnerComponent, ModuleStartComponent,
   ],
   providers: [MaintenanceStore],
   template: `
     <app-page-header [title]="tr('Mantenimiento')" [eyebrow]="tr('Operación')" [subtitle]="store.loading() ? tr('Cargando mantenimiento…') : subtitle()">
-      @switch (tab()) {
-        @case ('activos') { @if (store.canManage()) { <app-button variant="primary" (pressed)="form.set({ kind: 'asset', asset: null })"><app-icon name="plus" [size]="17" /> {{ tr('Nuevo activo') }}</app-button> } }
-        @case ('preventivos') { @if (store.canManage()) { <app-button variant="primary" (pressed)="form.set({ kind: 'plan', plan: null, assetId: null })"><app-icon name="plus" [size]="17" /> {{ tr('Nuevo preventivo') }}</app-button> } }
-        @case ('proveedores') { @if (store.canManage()) { <app-button variant="primary" (pressed)="form.set({ kind: 'vendor', vendor: null })"><app-icon name="plus" [size]="17" /> {{ tr('Nuevo proveedor') }}</app-button> } }
+      @if (!start()) { @switch (tab()) {
+        @case ('activos') { @if (store.canManage() && store.assets().length) { <app-button variant="primary" (pressed)="form.set({ kind: 'asset', asset: null })"><app-icon name="plus" [size]="17" /> {{ tr('Nuevo activo') }}</app-button> } }
+        @case ('preventivos') { @if (store.canManage() && store.plans().length) { <app-button variant="primary" (pressed)="form.set({ kind: 'plan', plan: null, assetId: null })"><app-icon name="plus" [size]="17" /> {{ tr('Nuevo preventivo') }}</app-button> } }
+        @case ('proveedores') { @if (store.canManage() && store.vendors().length) { <app-button variant="primary" (pressed)="form.set({ kind: 'vendor', vendor: null })"><app-icon name="plus" [size]="17" /> {{ tr('Nuevo proveedor') }}</app-button> } }
         @default { @if (store.canReport()) { <app-button variant="primary" (pressed)="set({ nueva: '1' })"><app-icon name="plus" [size]="17" /> {{ tr('Reportar incidencia') }}</app-button> } }
-      }
+      } }
       <app-tabs headerTabs [options]="tabs()" [value]="tab()" (valueChange)="set({ tab: $event === 'incidencias' ? null : $event })" [ariaLabel]="tr('Secciones de mantenimiento')" />
     </app-page-header>
     <app-demo-data-note module="maintenance" [label]="tr('Mantenimiento')" />
@@ -64,13 +67,27 @@ type Form = { kind: 'asset'; asset: Asset | null } | { kind: 'plan'; plan: Plan 
           <app-button variant="secondary" (pressed)="store.load()"><app-icon name="refresh" [size]="16" /> {{ tr('Reintentar') }}</app-button>
         </app-empty-state>
       </div>
+    } @else if (start(); as st) {
+      <app-module-start
+        [title]="tr('Lo que falla, resuelto antes de que lo note el huésped')"
+        [hint]="st === 'property' ? tr('Aquí se reporta cada falla y se le da seguimiento. Antes hace falta una propiedad.') : tr('Reporta la primera falla: queda con foto, responsable y fecha, y nadie la olvida.')"
+        [photo]="startPhoto"
+        [steps]="startSteps"
+        [ask]="startAsk()"
+      >
+        @if (st === 'property') {
+          <app-button variant="primary" size="lg" (pressed)="addProperty()"><app-icon name="plus" [size]="18" /> {{ tr('Agregar propiedad') }}</app-button>
+        } @else {
+          <app-button variant="primary" size="lg" (pressed)="set({ nueva: '1' })"><app-icon name="plus" [size]="18" /> {{ tr('Reportar incidencia') }}</app-button>
+        }
+      </app-module-start>
     } @else {
-      <div>
+      <div class="swap">
         @switch (tab()) {
           @case ('cronograma') { <app-schedule-panel (opened)="set({ ver: $event })" (planOpened)="openPlanId($event)" (program)="set({ programar: $event.id, dia: $event.date })" /> }
-          @case ('activos') { <app-assets-panel [active]="activo() ?? null" (opened)="set({ activo: $event })" /> }
-          @case ('preventivos') { <app-plans-panel (opened)="openPlan($event)" /> }
-          @case ('proveedores') { <app-vendors-panel (opened)="set({ proveedor: $event })" /> }
+          @case ('activos') { <app-assets-panel [active]="activo() ?? null" (opened)="set({ activo: $event })" (create)="form.set({ kind: 'asset', asset: null })" /> }
+          @case ('preventivos') { <app-plans-panel (opened)="openPlan($event)" (create)="form.set({ kind: 'plan', plan: null, assetId: null })" (createAsset)="form.set({ kind: 'asset', asset: null })" /> }
+          @case ('proveedores') { <app-vendors-panel (opened)="set({ proveedor: $event })" (create)="form.set({ kind: 'vendor', vendor: null })" /> }
           @case ('indicadores') { <app-metrics-panel /> }
           @default { <app-tickets-panel [view]="vista() === 'tabla' ? 'tabla' : 'tablero'" [active]="ver() ?? null" (viewChange)="set({ vista: $event === 'tabla' ? 'tabla' : null })" (opened)="set({ ver: $event })" /> }
         }
@@ -166,14 +183,33 @@ export class MaintenanceComponent {
     const failing = this.store.assets().filter((a) => a.is_active && a.status !== 'operational').length;
     const unassigned = this.store.open().filter((t) => !t.assigned_to && !t.vendor_id).length;
     return [
-      { value: 'incidencias', label: tr('Incidencias'), count: this.store.open().length, attention: unassigned > 0 },
-      { value: 'cronograma', label: tr('Cronograma'), count: this.store.schedule()?.unscheduled.length || null, attention: true },
-      { value: 'activos', label: tr('Activos'), count: failing || null, attention: failing > 0 },
-      { value: 'preventivos', label: tr('Preventivos'), count: this.store.overduePlans().length || null, attention: this.store.overduePlans().length > 0 },
-      { value: 'proveedores', label: tr('Proveedores') },
-      { value: 'indicadores', label: tr('Indicadores') },
+      { value: 'incidencias', ink: 'wrench' as const, label: tr('Incidencias'), count: this.store.open().length, attention: unassigned > 0 },
+      { value: 'cronograma', ink: 'calendar' as const, label: tr('Cronograma'), count: this.store.schedule()?.unscheduled.length || null, attention: true },
+      { value: 'activos', ink: 'elevator' as const, label: tr('Activos'), count: failing || null, attention: failing > 0 },
+      { value: 'preventivos', ink: 'clock' as const, label: tr('Preventivos'), count: this.store.overduePlans().length || null, attention: this.store.overduePlans().length > 0 },
+      { value: 'proveedores', ink: 'phone' as const, label: tr('Proveedores') },
+      { value: 'indicadores', ink: 'chart' as const, label: tr('Indicadores') },
     ];
   });
+
+  /** Nada que mostrar todavía: falta la propiedad, o solo el primer reporte. */
+  protected readonly start = computed<'property' | 'ticket' | null>(() => {
+    const s = this.store;
+    if (s.loading() || s.error() || s.tickets().length || s.assets().length || s.plans().length) return null;
+    if (!s.properties().length && !s.buildings().length) return 'property';
+    return this.tab() === 'incidencias' ? 'ticket' : null;
+  });
+  protected readonly startAsk = computed(() => {
+    if (this.start() === 'property') return this.canProperties ? null : tr('Todavía no hay propiedades. Pídele a quien administra la empresa que agregue la primera.');
+    return this.store.canReport() ? null : tr('Cuando alguien del equipo reporte una falla, la verás aquí.');
+  });
+  private readonly canProperties = inject(SessionStore).can('properties.manage');
+  protected readonly startPhoto = PHOTOS.maintenance;
+  protected readonly startSteps: readonly StartStep[] = [
+    { ink: 'megaphone', title: tr('Alguien reporta la falla'), text: tr('Desde aquí o desde la app, con foto y lugar.') },
+    { ink: 'wrench', title: tr('Eliges quién la arregla'), text: tr('Alguien de tu equipo o un proveedor. Le llega el aviso.') },
+    { ink: 'done', title: tr('Queda el historial'), text: tr('Qué se hizo, cuánto costó y cada cuánto falla.') },
+  ];
 
   protected readonly subtitle = computed(() => {
     const open = this.store.open();
@@ -192,6 +228,10 @@ export class MaintenanceComponent {
 
   protected set(q: Record<string, string | null>): void {
     void this.router.navigate([], { queryParams: q, queryParamsHandling: 'merge', replaceUrl: true });
+  }
+
+  protected addProperty(): void {
+    void this.router.navigate(['/propiedades'], { queryParams: { crear: 1 } });
   }
 
   protected openPlan(p: Plan): void {

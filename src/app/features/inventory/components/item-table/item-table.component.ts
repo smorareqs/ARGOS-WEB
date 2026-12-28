@@ -1,16 +1,16 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import { CATEGORY_LABEL, Item, ItemCategory } from '../../models/inventory.model';
-import { DimIconComponent, DimIconName } from '../../../../shared/atoms/dim-icon/dim-icon.component';
+import { CATEGORY_LABEL, Item, ItemCategory, unitOf } from '../../models/inventory.model';
+import { InkToolComponent, InkToolName } from '../../../../shared/atoms/ink-tool/ink-tool.component';
 import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
 import { tr } from '../../../../core/i18n/i18n';
 
 /** Color y objeto de cada categoría (también los usan los filtros de la página). */
-export const CATEGORY_META: Record<ItemCategory, { dim: DimIconName; bg: string; ink: string; dot: string }> = {
-  linens: { dim: 'linens', bg: '#e2edef', ink: '#2c5c64', dot: '#3a6168' },
-  amenities: { dim: 'amenities', bg: '#fbecd9', ink: '#93561a', dot: '#c5873c' },
-  cleaning: { dim: 'cleaning', bg: '#e0eee5', ink: '#2e6748', dot: '#5a8a6b' },
-  kitchen: { dim: 'kitchen', bg: '#f8e2d6', ink: '#93421f', dot: '#b5582a' },
-  keys: { dim: 'key', bg: '#f4ead0', ink: '#74560f', dot: '#9a6722' },
+export const CATEGORY_META: Record<ItemCategory, { drawing: InkToolName; dot: string }> = {
+  linens: { drawing: 'towels', dot: '#3a6168' },
+  amenities: { drawing: 'bottle', dot: '#c5873c' },
+  cleaning: { drawing: 'bucket', dot: '#5a8a6b' },
+  kitchen: { drawing: 'cup', dot: '#b5582a' },
+  keys: { drawing: 'key', dot: '#9a6722' },
 };
 
 type Level = 'out' | 'low' | 'ok' | 'free';
@@ -32,7 +32,7 @@ const LEVEL: Record<Level, { label: string; rank: number }> = {
 @Component({
   selector: 'app-item-table',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DimIconComponent, IconComponent],
+  imports: [InkToolComponent, IconComponent],
   template: `
     <div class="box overflow-hidden rounded-card border border-border-card bg-surface shadow-e1">
       <div class="head flex items-center gap-4 border-b border-divider px-5 py-2.5 text-[10.5px] uppercase tracking-[1px] text-text-secondary">
@@ -53,16 +53,16 @@ const LEVEL: Record<Level, { label: string; rank: number }> = {
           @for (r of rows(); track r.item.id; let i = $index) {
             <li class="reveal-soft" [style.--i]="i">
               <button type="button" class="row group" [class]="'lv-' + r.level" [disabled]="!clickable()" (click)="picked.emit(r.item)">
-                <span class="tile" [style.background]="r.meta.bg"><app-dim-icon [name]="r.meta.dim" [size]="34" /></span>
+                <span class="tile"><app-ink-tool [name]="r.meta.drawing" [size]="42" /></span>
                 <span class="min-w-0 flex-1">
                   <span class="line-clamp-2 text-[14px] font-bold leading-snug text-primary">{{ r.item.name }}</span>
                   <span class="mt-0.5 flex items-center gap-2 text-[11.5px] text-text-secondary">
                     <span class="whitespace-nowrap font-mono">{{ r.item.sku }}</span>
-                    <span class="state md:hidden"><span class="dot"></span>{{ r.short }}</span>
-                    <span class="hidden md:inline lg:hidden"><span class="cat" [style.background]="r.meta.bg" [style.color]="r.meta.ink">{{ r.cat }}</span></span>
+                    <span class="md:hidden"><span class="state"><span class="dot"></span>{{ r.short }}</span></span>
+                    <span class="hidden md:inline lg:hidden">{{ r.cat }}</span>
                   </span>
                 </span>
-                <span class="hidden w-[150px] lg:block"><span class="cat" [style.background]="r.meta.bg" [style.color]="r.meta.ink">{{ r.cat }}</span></span>
+                <span class="hidden w-[150px] text-[13.5px] text-text-body lg:block">{{ r.cat }}</span>
                 <span class="hidden w-[260px] md:block">
                   <span class="gauge"><span class="fill" [style.width.%]="r.fill"></span>
                     @if (r.item.min > 0) { <span class="tick" [style.left.%]="r.tick"></span> }
@@ -74,7 +74,7 @@ const LEVEL: Record<Level, { label: string; rank: number }> = {
                 </span>
                 <span class="w-[92px] text-right">
                   <span class="qty tabular block">{{ r.item.total }}</span>
-                  <span class="block text-[11px] text-text-secondary">{{ r.item.unit }}</span>
+                  <span class="block text-[11px] text-text-secondary">{{ unitOf(r.item.total, r.item.unit) }}</span>
                 </span>
                 <app-icon name="chevron-right" [size]="16" class="chev hidden text-text-muted sm:block" />
               </button>
@@ -92,10 +92,8 @@ const LEVEL: Record<Level, { label: string; rank: number }> = {
     .row:not(:disabled):hover { background: var(--color-surface-soft); }
     .row::before { content: ''; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px; border-radius: 0 3px 3px 0; background: var(--lv); opacity: 0; }
     .lv-out, .lv-low { &::before { opacity: 1; } }
-    .tile { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 13px; flex-shrink: 0;
-      box-shadow: inset 0 -2px 0 rgba(0,0,0,.05); transition: transform var(--spring-snappy-dur) var(--spring-snappy); }
+    .tile { display: grid; place-items: center; width: 46px; height: 46px; flex-shrink: 0; transition: transform var(--spring-snappy-dur) var(--spring-snappy); }
     .row:hover .tile { transform: translateY(-2px) rotate(-3deg); }
-    .cat { display: inline-flex; height: 22px; align-items: center; padding: 0 9px; border-radius: var(--radius-pill); font-size: 11.5px; font-weight: 700; white-space: nowrap; }
     .gauge { position: relative; display: block; height: 8px; border-radius: 99px; background: var(--color-track); }
     .fill { display: block; height: 100%; border-radius: inherit; background: var(--lv); transform-origin: left; animation: grow 700ms var(--ease-enter) both; }
     .tick { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; border-radius: 2px; background: var(--color-primary); opacity: .55; }
@@ -116,6 +114,7 @@ const LEVEL: Record<Level, { label: string; rank: number }> = {
 })
 export class ItemTableComponent {
   protected readonly tr = tr;
+  protected readonly unitOf = unitOf;
   readonly items = input.required<readonly Item[]>();
   readonly loading = input(false);
   readonly clickable = input(true);

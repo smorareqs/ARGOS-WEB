@@ -26,3 +26,7 @@ export const TheRequest = {
   status: (id: string) =>
     Question.about('el estado de la solicitud', async (actor) => (await overview(actor)).requests.find((r) => r.id === id)?.status),
 };
+
+export const TheWarehouses = Question.about('las bodegas según la API', async (actor) =>
+  (await CallTheApi.as(actor).get<{ warehouses: { name: string }[] }>('/inventory/overview')).warehouses.map((w) => w.name).sort(),
+);

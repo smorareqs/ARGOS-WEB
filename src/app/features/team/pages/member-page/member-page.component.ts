@@ -129,12 +129,12 @@ export class MemberPageComponent {
   });
 
   protected readonly tabOptions = computed<TabOption[]>(() => [
-    { value: 'perfil', label: tr('Perfil') },
-    ...(this.canLabor() ? [{ value: 'laboral', label: tr('Laboral') }, { value: 'horario', label: tr('Horario') }] : []),
-    ...(this.canSeeProps() ? [{ value: 'propiedades', label: tr('Propiedades'), count: this.member()?.properties_count ?? null }] : []),
-    ...(this.employee() && this.canPayrollTab() ? [{ value: 'nomina', label: tr('Nómina') }] : []),
-    ...(this.employee() && this.canDisciplineTab() ? [{ value: 'disciplina', label: tr('Disciplina') }] : []),
-    ...(this.employee() && this.canEvaluationsTab() ? [{ value: 'evaluaciones', label: tr('Evaluaciones') }] : []),
+    { value: 'perfil', ink: 'people' as const, label: tr('Perfil') },
+    ...(this.canLabor() ? [{ value: 'laboral', ink: 'badge' as const, label: tr('Laboral') }, { value: 'horario', ink: 'calendar' as const, label: tr('Horario') }] : []),
+    ...(this.canSeeProps() ? [{ value: 'propiedades', ink: 'house' as const, label: tr('Propiedades'), count: this.member()?.properties_count ?? null }] : []),
+    ...(this.employee() && this.canPayrollTab() ? [{ value: 'nomina', ink: 'cash' as const, label: tr('Nómina') }] : []),
+    ...(this.employee() && this.canDisciplineTab() ? [{ value: 'disciplina', ink: 'scale' as const, label: tr('Disciplina') }] : []),
+    ...(this.employee() && this.canEvaluationsTab() ? [{ value: 'evaluaciones', ink: 'star' as const, label: tr('Evaluaciones') }] : []),
   ]);
 
   protected readonly pay = computed(() => {

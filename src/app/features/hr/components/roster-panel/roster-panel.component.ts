@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, output } from '@angular/core';
 import { DatePipe } from '@angular/common';
+import { Router } from '@angular/router';
 import { PlanStore } from '../../store/plan.store';
 import { AREA_LABEL, Area, DAY_STATUS, LEAVE_LABEL, RosterDay, RosterPerson, SHIFT_COLORS, Shift, shiftTag } from '../../models/plan.model';
 import { RosterView } from '../../store/plan.store';
@@ -10,6 +11,7 @@ import { ButtonComponent } from '../../../../shared/atoms/button/button.componen
 import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
 import { SelectComponent } from '../../../../shared/atoms/select/select.component';
 import { EmptyStateComponent } from '../../../../shared/molecules/empty-state/empty-state.component';
+import { SessionStore } from '../../../../core/store/session.store';
 import { DAY_LETTERS, tr } from '../../../../core/i18n/i18n';
 
 const MONTHS = [tr('enero'), tr('febrero'), tr('marzo'), tr('abril'), tr('mayo'), tr('junio'), tr('julio'), tr('agosto'), tr('septiembre'), tr('octubre'), tr('noviembre'), tr('diciembre')];
@@ -26,6 +28,13 @@ const MONTHS = [tr('enero'), tr('febrero'), tr('marzo'), tr('abril'), tr('mayo')
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DatePipe, AvatarComponent, ButtonComponent, IconComponent, SelectComponent, EmptyStateComponent, SegmentedComponent, WeekBoardComponent],
   template: `
+    @if (store.roster() && !store.roster()!.people.length && !store.area()) {
+      <div class="rounded-card border border-border-card bg-surface">
+        <app-empty-state ink="badge" [title]="tr('Primero, tu equipo')" [message]="tr('Aquí armas el horario de cada quien. Aparecen las personas que tienen ficha laboral: créala en Colaboradores.')">
+          @if (canTeam) { <app-button variant="primary" (pressed)="toTeam()">{{ tr('Ir a Colaboradores') }}</app-button> }
+        </app-empty-state>
+      </div>
+    } @else {
     <div class="mb-3 flex flex-wrap items-center gap-2">
       <div class="flex items-center gap-1">
         <app-button variant="ghost" size="sm" [ariaLabel]="week() ? tr('Semana anterior') : tr('Semanas anteriores')" (pressed)="store.step(-1)"><app-icon name="chevron-left" [size]="16" /></app-button>
@@ -110,7 +119,7 @@ const MONTHS = [tr('enero'), tr('febrero'), tr('marzo'), tr('abril'), tr('mayo')
                       } @else if (d.shift) {
                         <span class="pill tabular" [class.is-part]="!!d.absence" [style.background]="bg(d.shift.color)" [style.color]="fg(d.shift.color)" [attr.title]="title(d.shift, d)">
                           {{ tag(d.shift) }}
-                          @if (d.source === 'swap') { <app-icon name="swap" [size]="10" class="swap" /> }
+                          @if (d.source === 'swap') { <app-icon name="swap" [size]="10" class="trade" /> }
                         </span>
                       } @else if (d.source === 'plan' && d.kind !== 'shift') {
                         <span class="pill" [style.background]="status(d.kind).bg" [style.color]="status(d.kind).fg" [attr.title]="status(d.kind).label + (d.note ? ' · ' + d.note : '')">{{ status(d.kind).short }}</span>
@@ -130,6 +139,7 @@ const MONTHS = [tr('enero'), tr('febrero'), tr('marzo'), tr('abril'), tr('mayo')
       </p>
     }
     }
+    }
   `,
   styles: `
     .roster th.is-today, .roster td.is-today { background: color-mix(in srgb, var(--color-secondary) 9%, transparent); }
@@ -138,7 +148,7 @@ const MONTHS = [tr('enero'), tr('febrero'), tr('marzo'), tr('abril'), tr('mayo')
     .pill { position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: 36px; height: 26px; padding: 0 6px; border-radius: 8px; font-size: 11.5px; font-weight: 700; }
     .pill.is-part { box-shadow: inset 0 0 0 2px var(--color-action); }
     .pill.off { color: var(--color-text-body); background: repeating-linear-gradient(135deg, var(--color-neutral-soft) 0 5px, var(--color-border-field) 5px 7px); }
-    .pill .swap { position: absolute; top: -5px; right: -5px; padding: 1px; border-radius: 999px; background: var(--color-surface); color: var(--color-action); box-shadow: var(--shadow-e1); }
+    .pill .trade { position: absolute; top: -5px; right: -5px; padding: 1px; border-radius: 999px; background: var(--color-surface); color: var(--color-action); box-shadow: var(--shadow-e1); }
     .rest { color: var(--color-text-muted); font-size: 14px; }
     .who:not(:disabled):hover .text-primary { color: var(--color-action); }
     .who:disabled { cursor: default; }
@@ -150,6 +160,8 @@ const MONTHS = [tr('enero'), tr('febrero'), tr('marzo'), tr('abril'), tr('mayo')
 export class RosterPanelComponent {
   protected readonly tr = tr;
   protected readonly store = inject(PlanStore);
+  private readonly router = inject(Router);
+  protected readonly canTeam = inject(SessionStore).can('users.manage');
   readonly person = output<string>();
   /** Id del turno de la leyenda que se quiere editar. */
   readonly shift = output<string>();
@@ -187,6 +199,10 @@ export class RosterPanelComponent {
     for (const p of this.store.roster()?.people ?? []) out.set(p.area, [...(out.get(p.area) ?? []), p]);
     return [...out].map(([area, people]) => ({ area, people }));
   });
+
+  protected toTeam(): void {
+    void this.router.navigate(['/colaboradores']);
+  }
 
   protected asDate(k: string): Date {
     return new Date(`${k}T12:00:00`);

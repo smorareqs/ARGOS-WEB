@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import { AvatarComponent } from '../../../../shared/atoms/avatar/avatar.component';
 import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
-import { DimIconComponent } from '../../../../shared/atoms/dim-icon/dim-icon.component';
+import { InkToolComponent } from '../../../../shared/atoms/ink-tool/ink-tool.component';
 import { STATUS_META, TYPE_META, Task, TaskType, isLate, progress } from '../../models/task.model';
 import { isOne, tr } from '../../../../core/i18n/i18n';
 
@@ -41,13 +41,13 @@ type Badge = 'late' | 'validated' | 'done' | 'progress' | 'returned' | 'none';
 @Component({
   selector: 'app-week-board',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AvatarComponent, IconComponent, DimIconComponent],
+  imports: [AvatarComponent, IconComponent, InkToolComponent],
   template: `
     <!-- Leyenda: cada tipo con su ícono y su color -->
     <div class="mb-3 flex flex-wrap items-center gap-2">
       @for (k of legendTypes(); track k) {
         <span class="legend" [style.--bg]="types[k].bg" [style.--ink]="types[k].ink">
-          <app-dim-icon [name]="types[k].dim" [size]="22" [animate]="false" />{{ types[k].short }}
+          <app-ink-tool [name]="types[k].drawing" [size]="22" />{{ types[k].short }}
         </span>
       }
       <span class="legend late-chip"><span class="h-2 w-2 rounded-pill bg-danger"></span>{{ tr('Retrasada') }}</span>
@@ -81,7 +81,7 @@ type Badge = 'late' | 'validated' | 'done' | 'progress' | 'returned' | 'none';
             } @else if (r.kind === 'unassigned') {
               <span class="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-pill border-2 border-dashed border-warning text-warning"><app-icon name="user-plus" [size]="17" /></span>
             } @else {
-              <app-dim-icon name="house" [size]="36" [animate]="false" />
+              <app-ink-tool name="house" [size]="36" />
             }
             <div class="min-w-0">
               <div class="truncate text-[13.5px] font-bold text-primary">{{ r.title }}</div>
@@ -120,7 +120,7 @@ type Badge = 'late' | 'validated' | 'done' | 'progress' | 'returned' | 'none';
                   (click)="open.emit(t)"
                 >
                   <span class="flex items-center gap-1.5">
-                    <app-dim-icon [name]="types[t.type].dim" [size]="26" class="-my-1 -ml-0.5" />
+                    <app-ink-tool [name]="types[t.type].drawing" [size]="26" class="-my-1 -ml-0.5" />
                     <span class="tabular text-[11.5px] font-bold" [style.color]="types[t.type].ink">{{ t.start }}</span>
                     @if (t.priority === 'high') {
                       <span class="h-1.5 w-1.5 rounded-pill bg-danger" [title]="tr('Prioridad alta')"></span>
@@ -137,7 +137,7 @@ type Badge = 'late' | 'validated' | 'done' | 'progress' | 'returned' | 'none';
                       </span>
                     }
                   </span>
-                  <span class="mt-1 block truncate text-[12.5px] font-extrabold text-primary">{{ by() === 'person' ? t.property_code : (t.assignee_name ?? tr('Sin asignar')) }}</span>
+                  <span class="mt-1 block truncate text-[12.5px] font-extrabold text-primary">{{ by() === 'person' ? t.property_name : (t.assignee_name ?? tr('Sin asignar')) }}</span>
                   <span class="block truncate text-[11px] font-semibold" [style.color]="types[t.type].ink">{{ types[t.type].short }}</span>
                   @if (t.status === 'in_progress') {
                     <span class="bar"><span [style.width.%]="pct(t)"></span></span>

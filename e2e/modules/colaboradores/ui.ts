@@ -4,13 +4,14 @@ import { Drawer } from '@support';
 export const InvitePanel = Drawer('Invitar a alguien');
 export const MemberPanel = Drawer('Detalle de colaborador');
 
-export const InviteButton = Target.the('botón «Invitar»').by((s) => s.locator('app-page-header').getByRole('button', { name: 'Invitar', exact: true }));
+/** Arriba cuando ya hay equipo; en el centro de la pantalla cuando es la primera persona. */
+export const InviteButton = Target.the('botón «Invitar»').by((s) => s.getByRole('main').getByRole('button', { name: /^\s*Invitar( a alguien)?\s*$/ }).first());
 export const SearchBox = Target.the('buscador de colaboradores').by((s) => s.getByRole('searchbox', { name: 'Buscar colaboradores' }));
 
 /** Casilla de la franja de roles. */
 export const RoleTile = (role: string) =>
   Target.the(`rol «${role}» en la franja`).by((s) =>
-    s.getByRole('radiogroup', { name: 'Filtrar por rol' }).getByRole('radio', { name: new RegExp(`^\\s*\\d+\\s*${role}\\s*$`) }),
+    s.getByRole('group', { name: 'Filtrar por rol' }).getByRole('button', { name: new RegExp(`^\\s*\\d+\\s*${role}\\s*$`) }),
   );
 
 /** Tarjeta de rol en un selector (su nombre incluye la descripción). */

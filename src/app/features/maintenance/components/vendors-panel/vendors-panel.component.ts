@@ -3,7 +3,7 @@ import { MaintenanceStore } from '../../store/maintenance.store';
 import { ASSET_STATUS, AssetCategory, CATEGORY_META, TICKET_STATUS, Vendor, placeOf } from '../../models/maintenance.model';
 import { ButtonComponent } from '../../../../shared/atoms/button/button.component';
 import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
-import { DimIconComponent } from '../../../../shared/atoms/dim-icon/dim-icon.component';
+import { InkToolComponent } from '../../../../shared/atoms/ink-tool/ink-tool.component';
 import { BadgeComponent } from '../../../../shared/atoms/badge/badge.component';
 import { EmptyStateComponent } from '../../../../shared/molecules/empty-state/empty-state.component';
 import { gtq } from '../../../../shared/utils/time';
@@ -17,18 +17,20 @@ import { tr } from '../../../../core/i18n/i18n';
 @Component({
   selector: 'app-vendors-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IconComponent, DimIconComponent, BadgeComponent, EmptyStateComponent],
+  imports: [IconComponent, InkToolComponent, BadgeComponent, EmptyStateComponent, ButtonComponent],
   template: `
     @if (!store.loading() && !store.vendors().length) {
       <div class="rounded-card border border-border-card bg-surface shadow-e1">
-        <app-empty-state kind="team" [title]="tr('Sin proveedores')" [message]="tr('Agrega a quienes atienden elevadores, A/C, plomería o piscinas para asignarles incidencias y preventivos.')" />
+        <app-empty-state ink="phone" [title]="tr('Ten a mano a quien llamas')" [message]="tr('El del elevador, el del A/C, el plomero. Después les asignas incidencias y ves cuánto tardan y cuánto cobran.')">
+          @if (store.canManage()) { <app-button variant="primary" (pressed)="create.emit()"><app-icon name="plus" [size]="17" /> {{ tr('Nuevo proveedor') }}</app-button> }
+        </app-empty-state>
       </div>
     } @else {
       <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         @for (v of store.vendors(); track v.id; let n = $index) {
           <button type="button" class="vcard group reveal rounded-card border border-border-card bg-surface p-5 text-left shadow-e1" [class.is-off]="!v.is_active" [style.--i]="n" (click)="opened.emit(v.id)">
             <div class="flex items-start gap-4">
-              <span class="tile h-[60px] w-[60px] rounded-[16px]" [style.background]="kind(v).bg"><app-dim-icon [name]="kind(v).dim" [size]="44" /></span>
+              <span class="tile h-[60px] w-[60px]"><app-ink-tool [name]="kind(v).drawing" [size]="52" /></span>
               <div class="min-w-0 flex-1">
                 <div class="flex items-center justify-between gap-2">
                   <span class="truncate text-[11px] uppercase tracking-[1.2px] text-secondary">{{ v.service_type ?? tr('Servicio general') }}</span>
@@ -57,7 +59,7 @@ import { tr } from '../../../../core/i18n/i18n';
     .vcard { transition: box-shadow var(--dur-base), transform var(--spring-standard-dur) var(--spring-standard); }
     .vcard:hover { box-shadow: var(--shadow-e2); transform: translateY(-2px); }
     .vcard.is-off { opacity: 0.7; }
-    .tile { display: grid; place-items: center; flex-shrink: 0; box-shadow: inset 0 -2px 0 rgba(0,0,0,.05);
+    .tile { display: grid; place-items: center; flex-shrink: 0;
       transition: transform var(--spring-snappy-dur) var(--spring-snappy); }
     .vcard:hover .tile { transform: translateY(-3px) rotate(-4deg); }
     @media (prefers-reduced-motion: reduce) { .vcard { transition: none; } }
@@ -67,8 +69,9 @@ export class VendorsPanelComponent {
   protected readonly tr = tr;
   protected readonly store = inject(MaintenanceStore);
   readonly opened = output<string>();
+  readonly create = output<void>();
   protected readonly money = (v: number) => gtq(v, 0);
-  protected readonly hours = (h: number) => (h >= 48 ? tr('{0} d', Math.round(h / 24)) : `${Math.round(h)} h`);
+  protected readonly hours = (h: number) => (h >= 48 ? tr('{0} días', Math.round(h / 24)) : `${Math.round(h)} h`);
 
   /** Categoría más frecuente entre sus activos; si no tiene, la que sugiere su especialidad. */
   private readonly kinds = computed(() => {
@@ -108,7 +111,7 @@ function guess(service: string | null): AssetCategory {
 @Component({
   selector: 'app-vendor-detail',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ButtonComponent, IconComponent, DimIconComponent, BadgeComponent],
+  imports: [ButtonComponent, IconComponent, InkToolComponent, BadgeComponent],
   template: `
     @let v = vendor();
     <div class="flex min-h-full flex-col">
@@ -127,8 +130,8 @@ function guess(service: string | null): AssetCategory {
           @for (a of assets(); track a.id) {
             <li>
               <button type="button" class="row flex w-full items-center gap-3 px-3.5 py-2.5 text-left" (click)="openAsset.emit(a.id)">
-                <span class="grid h-8 w-8 shrink-0 place-items-center rounded-[10px]" [style.background]="cat[a.category].bg"><app-dim-icon [name]="cat[a.category].dim" [size]="24" [animate]="false" /></span>
-                <span class="min-w-0 flex-1 truncate text-[13px] font-bold text-primary">{{ a.name }} <span class="text-[11.5px] font-normal text-text-secondary" [class.font-mono]="!!a.property_code">{{ where(a) }}</span></span>
+                <span class="grid h-8 w-8 shrink-0 place-items-center"><app-ink-tool [name]="cat[a.category].drawing" [size]="24" /></span>
+                <span class="min-w-0 flex-1 truncate text-[13px] font-bold text-primary">{{ a.name }} <span class="text-[11.5px] font-normal text-text-secondary">{{ where(a) }}</span></span>
                 <app-badge [tone]="st[a.status].tone" size="sm">{{ st[a.status].label }}</app-badge>
               </button>
             </li>

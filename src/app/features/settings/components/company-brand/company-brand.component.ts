@@ -46,7 +46,7 @@ const COLORS: readonly { readonly key: BrandColor; readonly label: string; reado
               <app-ink-icon name="broom" [size]="48" />
               <div class="min-w-0 flex-1">
                 <div class="font-display text-[34px] font-bold leading-none text-primary">8 <span class="text-[15px] font-semibold text-text-secondary">{{ tr('de 12') }}</span></div>
-                <div class="mt-1.5 text-[13px] text-text-body">{{ tr('limpiezas terminadas') }}</div>
+                <div class="mt-1.5 text-[13px] text-text-body">{{ tr('tareas terminadas') }}</div>
               </div>
               <app-badge tone="success">{{ tr('A tiempo') }}</app-badge>
             </div>

@@ -24,6 +24,10 @@ import { BadgeComponent } from '../../../../shared/atoms/badge/badge.component';
 import { addDays, dayKey, gtq, toDayKey } from '../../../../shared/utils/time';
 import { plural } from '../../../../shared/utils/plural';
 import { tr } from '../../../../core/i18n/i18n';
+import { SessionStore } from '../../../../core/store/session.store';
+import { PHOTOS } from '../../../../shared/media/photos';
+import { NudgeComponent } from '../../../../shared/molecules/nudge/nudge.component';
+import { ModuleStartComponent, StartStep } from '../../../../shared/molecules/module-start/module-start.component';
 
 const WD = [tr('dom'), tr('lun'), tr('mar'), tr('mié'), tr('jue'), tr('vie'), tr('sáb')];
 const MONTHS = [tr('ene'), tr('feb'), tr('mar##mes'), tr('abr'), tr('may'), tr('jun'), tr('jul'), tr('ago'), tr('sep'), tr('oct'), tr('nov'), tr('dic')];
@@ -41,16 +45,16 @@ const MONTHS = [tr('ene'), tr('feb'), tr('mar##mes'), tr('abr'), tr('may'), tr('
     DatePipe, OccupancyCalendarComponent, ReservationDetailComponent, ReservationFormComponent, GuestsPanelComponent, GuestDetailComponent,
     ChannelsPanelComponent, ChannelFormComponent, FeedFormComponent, PageHeaderComponent, DemoDataNoteComponent, TabsComponent,
     FilterChipsComponent, EmptyStateComponent, DataTableComponent, CellDefDirective, DrawerComponent, ButtonComponent, IconComponent,
-    InputComponent, BadgeComponent,
+    InputComponent, BadgeComponent, ModuleStartComponent, NudgeComponent,
   ],
   providers: [ReservationsStore],
   template: `
     <app-page-header [title]="tr('Reservas')" [eyebrow]="tr('Operación')" [subtitle]="store.loading() ? tr('Cargando ocupación…') : subtitle()">
-      @if (store.canManage()) {
-        <app-button variant="tertiary" [loading]="store.busy() === 'sync'" (pressed)="store.sync()"><app-icon name="refresh" [size]="16" /> {{ tr('Sincronizar iCal') }}</app-button>
+      @if (store.canManage() && !starting()) {
+        @if (connected()) { <app-button variant="tertiary" [loading]="store.busy() === 'sync'" (pressed)="store.sync()"><app-icon name="refresh" [size]="16" /> {{ tr('Traer reservas ahora') }}</app-button> }
         <app-button variant="primary" (pressed)="openCreate(null)"><app-icon name="plus" [size]="17" /> {{ tr('Nueva reserva') }}</app-button>
       }
-      <app-tabs headerTabs [options]="tabs()" [value]="tab()" (valueChange)="go({ tab: $event === 'calendario' ? null : $event, estado: null })" [ariaLabel]="tr('Secciones de reservas')" />
+      <app-tabs headerTabs [class.hidden]="starting()" [options]="tabs()" [value]="tab()" (valueChange)="go({ tab: $event === 'calendario' ? null : $event, estado: null })" [ariaLabel]="tr('Secciones de reservas')" />
     </app-page-header>
     <app-demo-data-note module="reservations" [label]="tr('Reservas')" />
 
@@ -60,15 +64,25 @@ const MONTHS = [tr('ene'), tr('feb'), tr('mar##mes'), tr('abr'), tr('may'), tr('
           <app-button variant="secondary" (pressed)="store.load()"><app-icon name="refresh" [size]="16" /> {{ tr('Reintentar') }}</app-button>
         </app-empty-state>
       </div>
+    } @else if (starting()) {
+      <app-module-start
+        [title]="tr('Todas tus reservas en un calendario')"
+        [hint]="tr('Las de Airbnb y Booking entran solas y las directas las anotas aquí. Antes hace falta una propiedad.')"
+        [photo]="startPhoto"
+        [steps]="startSteps"
+        [ask]="canProperties ? null : tr('Todavía no hay propiedades. Pídele a quien administra la empresa que agregue la primera.')"
+      >
+        <app-button variant="primary" size="lg" (pressed)="addProperty()"><app-icon name="plus" [size]="18" /> {{ tr('Agregar propiedad') }}</app-button>
+      </app-module-start>
     } @else {
       @if ((store.today()?.incomplete ?? 0) > 0 && tab() !== 'lista') {
         <button type="button" class="reveal mb-5 flex w-full items-center gap-3 rounded-card border border-warning/30 bg-warning-soft px-4 py-3 text-left text-[13px] text-warning" (click)="go({ tab: 'lista', estado: 'incomplete' })">
           <app-icon name="alert-triangle" [size]="17" />
-          <span><b>{{ tr('{0} sin datos del huésped.', plural(store.today()!.incomplete, tr('reserva importada'), tr('reservas importadas'))) }}</b> {{ tr('Complétalas para confirmarlas y mandar las instrucciones.') }}</span>
+          <span><b>{{ tr('{0} sin datos del huésped.', plural(store.today()!.incomplete, tr('reserva importada'), tr('reservas importadas'))) }}</b> {{ store.today()!.incomplete === 1 ? tr('Complétala para confirmarla y mandar las instrucciones.') : tr('Complétalas para confirmarlas y mandar las instrucciones.') }}</span>
           <app-icon name="arrow-right" [size]="16" class="ml-auto" />
         </button>
       }
-      <div>
+      <div class="swap">
         @switch (tab()) {
           @case ('calendario') {
             <div class="mb-4 flex flex-wrap items-center gap-3">
@@ -87,11 +101,16 @@ const MONTHS = [tr('ene'), tr('feb'), tr('mar##mes'), tr('abr'), tr('may'), tr('
             </div>
             @if (store.loading()) {
               <div class="skeleton h-[480px] w-full !rounded-card"></div>
-            } @else if (!store.properties().length) {
-              <div class="rounded-card border border-border-card bg-surface shadow-e1"><app-empty-state kind="properties" [title]="tr('Sin propiedades activas')" [message]="tr('Da de alta propiedades para ver su ocupación.')" /></div>
             } @else {
+              @if (!store.reservations().length && store.canManage()) {
+                <app-nudge class="mb-4" ink="suitcase" [title]="tr('No hay reservas en estas fechas')" [text]="tr('Conecta el calendario de Airbnb o Booking y entran solas, o anota una a mano.')">
+                  <app-button variant="primary" (pressed)="go({ tab: 'canales', calendario: 'nuevo' })">{{ tr('Conectar un calendario') }}</app-button>
+                  <app-button variant="tertiary" (pressed)="openCreate(null)">{{ tr('Anotar una') }}</app-button>
+                </app-nudge>
+              }
               <app-occupancy-calendar [days]="days()" [rows]="store.properties()" [reservations]="store.reservations()" (open)="go({ ver: $event.id })" (create)="openCreate($event)" />
-              <p class="mt-3 text-[12px] text-text-secondary">{{ tr('Pasa el cursor por una estancia para ver huésped y depósito.{0}', store.canManage() ? tr(' Arrastra sobre días libres de una propiedad para crear una reserva directa.') : '') }}</p>
+              <p class="mt-3 hidden text-[12px] text-text-secondary md:block">{{ tr('Pasa el cursor por una estancia para ver huésped y depósito.{0}', store.canManage() ? tr(' Arrastra sobre días libres de una propiedad para crear una reserva directa.') : '') }}</p>
+              <p class="mt-3 text-[12px] text-text-secondary md:hidden">{{ tr('Toca una estancia para ver sus datos. Desliza hacia los lados para ver más días.') }}</p>
             }
           }
           @case ('lista') {
@@ -109,8 +128,8 @@ const MONTHS = [tr('ene'), tr('feb'), tr('mar##mes'), tr('abr'), tr('may'), tr('
                   </div>
                 </div>
               </ng-template>
-              <ng-template appCell="property" let-r><span class="font-mono text-[12px] font-bold text-primary">{{ r.property_code }}</span></ng-template>
-              <ng-template appCell="dates" let-r><span class="tabular whitespace-nowrap">{{ asDate(r.check_in_date) | date: 'd MMM' }} → {{ asDate(r.check_out_date) | date: 'd MMM' }}</span> <span class="text-text-secondary">{{ tr('· {0} n', r.nights) }}</span></ng-template>
+              <ng-template appCell="property" let-r><span class="block truncate font-bold text-primary">{{ r.property_name }}</span><span class="font-mono text-[11px] text-text-secondary">{{ r.property_code }}</span></ng-template>
+              <ng-template appCell="dates" let-r><span class="tabular whitespace-nowrap">{{ asDate(r.check_in_date) | date: 'd MMM' }} → {{ asDate(r.check_out_date) | date: 'd MMM' }}</span> <span class="text-text-secondary">· {{ r.nights === 1 ? tr('1 noche') : tr('{0} noches', r.nights) }}</span></ng-template>
               <ng-template appCell="status" let-r>
                 @if (r.incomplete) {
                   <app-badge tone="warning" size="sm" icon="alert-triangle">{{ tr('Completar') }}</app-badge>
@@ -167,7 +186,7 @@ const MONTHS = [tr('ene'), tr('feb'), tr('mar##mes'), tr('abr'), tr('may'), tr('
       }
     </app-drawer>
 
-    <app-drawer [open]="!!calendario()" (openChange)="!$event && go({ calendario: null })" [label]="tr('Calendario iCal')" [width]="480">
+    <app-drawer [open]="!!calendario()" (openChange)="!$event && go({ calendario: null })" [label]="tr('Calendario conectado')" [width]="480">
       @if (calendario()) {
         <app-feed-form [feed]="feedToEdit()" (saved)="go({ calendario: null })" (cancel)="go({ calendario: null })" />
       }
@@ -211,11 +230,22 @@ export class ReservationsComponent {
     return tr('Hoy: {0} · {1} · {2} en curso', plural(t.arrivals, 'llegada', 'llegadas'), plural(t.departures, 'salida', 'salidas'), plural(t.in_house, 'estancia', 'estancias'));
   });
   protected readonly tabs = computed(() => [
-    { value: 'calendario', label: tr('Calendario') },
-    { value: 'lista', label: tr('Reservas'), count: this.store.today()?.incomplete || null, attention: true },
-    ...(this.store.canGuests() ? [{ value: 'huespedes', label: tr('Huéspedes') }] : []),
-    ...(this.store.canManage() ? [{ value: 'canales', label: tr('Canales e iCal'), count: this.store.badFeeds() || null, attention: true }] : []),
+    { value: 'calendario', ink: 'calendar' as const, label: tr('Calendario') },
+    { value: 'lista', ink: 'suitcase' as const, label: tr('Reservas'), count: this.store.today()?.incomplete || null, attention: true },
+    ...(this.store.canGuests() ? [{ value: 'huespedes', ink: 'people' as const, label: tr('Huéspedes') }] : []),
+    ...(this.store.canManage() ? [{ value: 'canales', ink: 'plug' as const, label: tr('Canales'), count: this.store.badFeeds() || null, attention: true }] : []),
   ]);
+
+  /** Sin propiedades no hay dónde poner una reserva: va el arranque. */
+  protected readonly connected = computed(() => this.store.channels().some((c) => c.feeds_count > 0));
+  protected readonly starting = computed(() => !this.store.loading() && !this.store.error() && !this.store.properties().length);
+  protected readonly canProperties = inject(SessionStore).can('properties.manage');
+  protected readonly startPhoto = PHOTOS.beachPool;
+  protected readonly startSteps: readonly StartStep[] = [
+    { ink: 'house', title: tr('Agregas tu propiedad'), text: tr('Con un código y un nombre basta para empezar.') },
+    { ink: 'plug', title: tr('Conectas sus calendarios'), text: tr('Pegas el enlace de Airbnb o Booking y las fechas entran solas.') },
+    { ink: 'broom', title: tr('La limpieza se programa sola'), text: tr('Cada salida crea su tarea para el equipo.') },
+  ];
 
   /** Días visibles: 24 como mínimo y más si la pantalla es ancha (46 px por día + 180 de la columna de propiedad). */
   private readonly span = Math.max(24, Math.floor((window.innerWidth - 66 - 180) / 46));
@@ -278,7 +308,7 @@ export class ReservationsComponent {
     if (!r) return [];
     const out: { key: string; label: string; variant: 'primary' | 'secondary' | 'tertiary' | 'ghost' }[] = [];
     const arrived = r.check_in_date <= this.today;
-    if (this.store.canManage() && (r.status === 'pending' || r.status === 'confirmed')) out.push({ key: 'cancel', label: tr('Cancelar'), variant: 'ghost' });
+    if (this.store.canManage() && (r.status === 'pending' || r.status === 'confirmed')) out.push({ key: 'cancel', label: tr('Cancelar reserva'), variant: 'ghost' });
     if (this.store.canManage() && r.status === 'confirmed' && arrived) out.push({ key: 'no-show', label: tr('No llegó'), variant: 'ghost' });
     if (this.store.canManage() && (r.status === 'confirmed' || r.status === 'checked_in') && r.guest_email) out.push({ key: 'resend', label: tr('Reenviar correo'), variant: 'tertiary' });
     if (this.store.canManage() && r.status === 'pending') out.push({ key: 'confirm', label: tr('Confirmar'), variant: 'primary' });
@@ -315,6 +345,10 @@ export class ReservationsComponent {
   protected go(params: Record<string, string | null>): void {
     const modal = ['ver', 'nueva', 'editar', 'huesped', 'canal', 'calendario'].some((k) => k in params);
     void this.router.navigate([], { queryParams: params, queryParamsHandling: 'merge', replaceUrl: !modal });
+  }
+
+  protected addProperty(): void {
+    void this.router.navigate(['/propiedades'], { queryParams: { crear: '1' } });
   }
 
   protected shift(n: number): void {
@@ -370,7 +404,7 @@ export class ReservationsComponent {
   private async stop(action: 'cancel' | 'no-show'): Promise<void> {
     const r = this.store.detail()!;
     const reason = await this.confirm.askReason(action === 'cancel'
-      ? { title: tr('Cancelar {0}', r.code), message: tr('{0} · {1}. Se libera el calendario{2}.', guestLabel(r), r.property_code, r.status === 'confirmed' && r.guest_email ? tr(' y se avisa al huésped') : ''), confirmLabel: tr('Cancelar reserva'), tone: 'danger', reasons: [tr('Lo pidió el huésped'), tr('Pago no recibido'), tr('Duplicada')] }
+      ? { title: r.guest_name ? tr('Cancelar la reserva de {0}', r.guest_name) : tr('Cancelar esta reserva'), message: tr('{0} · {1}. Se libera el calendario{2}.', r.property_name, r.code, r.status === 'confirmed' && r.guest_email ? tr(' y se avisa al huésped') : ''), confirmLabel: tr('Cancelar reserva'), tone: 'danger', reasons: [tr('Lo pidió el huésped'), tr('Pago no recibido'), tr('Duplicada')] }
       : { title: tr('{0} no llegó', guestLabel(r)), message: tr('Se libera el calendario desde hoy. Si dejó depósito, devuélvelo desde la ficha.'), confirmLabel: tr('Marcar no llegó'), tone: 'danger', reasons: [tr('No llegó ni avisó'), tr('Avisó que no vendrá')] });
     if (reason) await this.store.stop(r, action, reason);
   }

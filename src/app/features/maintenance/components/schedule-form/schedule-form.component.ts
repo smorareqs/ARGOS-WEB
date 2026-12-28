@@ -19,7 +19,7 @@ import { tr } from '../../../../core/i18n/i18n';
   imports: [ButtonComponent, IconComponent, SelectComponent, FormFieldComponent, FormSheetComponent],
   template: `
     @let t = ticket();
-    <app-form-sheet [eyebrow]="tr('Cronograma')" [title]="'#' + t.number + ' · ' + t.title" [subtitle]="subtitle()" spot="maintenance"
+    <app-form-sheet [eyebrow]="tr('Cronograma')" [title]="'#' + t.number + ' · ' + t.title" [subtitle]="subtitle()" ink="wrench"
       [submitLabel]="t.scheduled_for ? tr('Guardar') : tr('Programar')" [saving]="store.busy() === t.id" [error]="error()" (submitted)="save()" (cancel)="closed.emit()">
       <app-form-field [label]="tr('Día')" for="sc-date" [required]="true" [error]="fieldError('body.date')">
         <input id="sc-date" type="date" class="field-native" [min]="today" [value]="date()" (input)="date.set($any($event.target).value)" />

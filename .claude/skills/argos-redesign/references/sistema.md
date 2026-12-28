@@ -58,7 +58,6 @@ pantalla la respete:
 | `app-button` | `variant` (primary = terracota, secondary = teal lavado, tertiary, ghost, danger, pill, link, icon), `size`, `loading`, `full` | Toda acción; una sola `primary` por vista |
 | `app-icon` | `name` (~100 íconos de línea; nuevos en fase 2: pencil, grip, camera, checklist, chevron-up; en fase 3: droplet, wrench, bolt, wind, plug, brush, sofa, file, upload; en fase 4: arrow-down, arrow-up, wallet), `size` | Controles, navegación, metadatos |
 | `app-spot-icon` | `name`, `size`, `tint` | Ilustración que representa un concepto o tipo de tarea. Hay 21: offline, evidence, companies, alerts, compliance, map, isolated, roles, switch, features, two-step, retention, logbook, sessions, cleaning, maintenance, arrivals, inventory, parking, pool, payroll |
-| `app-dim-icon` (incluye objetos de inventario: `linens`, `amenities`, `kitchen`, `key`) | `name`, `size`, `animate` | Ícono con volumen (ref. Airbnb 2025) cuando un ícono representa algo: indicadores (`app-stat-tile` lo usa solo vía `DIM_FROM_LINE`), tipos de propiedad, alertas, estados vacíos, pines. Hay 19: house, apartment, room, building, other, cleaning, clock, incident, arrivals, warning, balance, box, team, chart, calendar, done, lock, blocked, search. `animate=false` en listas largas y pines |
 | `app-ink-icon` | `name`, `size` (32) | Dibujo a tinta con mancha de color corrida y gesto al pasar el cursor (con `.group`). Se usa en el menú y en Inicio (cifras del día, filas de Pendiente, vacíos) y en Configuración. Hay 27: sun, house, clipboard, box, wrench, suitcase, umbrella, car, chat, people, badge, chart, bell, notebook, gear, building, clock, broom, ticket, card, key, globe, shield, receipt, bucket, palette, plug; el color de cada uno está en `INK_COLORS`. Se genera, no se edita (ver abajo) |
 | `app-ink-tool` | `name`, `size` (32) | Los mismos dibujos más 12 de acciones concretas (lápiz, sello, puerta, cono, billetes…). Va aparte para no pesar en el arranque: solo en pantallas perezosas. |
 | `app-avatar` | `initials`, `name`, `size`, `photo`, `ring` | Personas (foto o Notionists; iniciales solo si falla) |
@@ -91,6 +90,22 @@ con miniaturas y quitar; reporte y solución de incidencias).
 **Elegir opciones** (Roles, 2026-12-27): `app-pick-tile` (`label`, `ink`, `hint`, `checked`, `disabled`, `(picked)`; `radio`
 con `group` si es una sola, `row` para acostarla). Es una casilla (con forma de interruptor) o un radio de verdad con su dibujo; úsala en vez de una
 lista de casillas o un desplegable cuando cada opción representa algo.
+
+**Que cualquiera pueda solo** (todo el panel, 2026-12-27). Antes de dejar una pantalla vacía o un número en cero:
+
+| Pieza | Cuándo |
+| --- | --- |
+| `app-module-start` (`title`, `hint`, `photo`, `steps` = tres con `ink`, `ask`) | El módulo entero está sin empezar. El contenido es el botón; con `ask` dice a quién pedírselo y no hay botón |
+| `app-empty-state` (`ink`, `title`, `message`) | Una sección vacía. Título con lo que hay que hacer, una frase y un botón; esconde el mismo botón de la cabecera |
+| `app-first-steps` (en `dashboard`) | La guía de Inicio. Un paso nuevo se agrega en `setup` de la API y en `STEP_LOOK` |
+| `app-ink-filter` (`options` con `ink` y `count`, `[(value)]`) | Filtrar por clase con cifras. Pásale solo las clases que tienen algo |
+| `app-stat-strip` con `app-stat-tile` (`ink`) | Cifras de arriba, sueltas y con un filete entre ellas |
+| `app-done-mark` (`draw`) | Algo quedó hecho o guardado |
+| `app-nudge` | Una ayuda corta sobre lo que falta, con su acción |
+| `app-place-select` (en `properties`) | "¿Dónde está?": edificios y propiedades sueltas; si no hay, lleva a crear una |
+
+Animaciones de `styles.css`: `.ink-in`, `.swap > *`, `.grow-x` y `animate.leave="row-out"`. Qué cuenta cada una está en
+`docs/DISENO.md`, "Todo el panel, sin ayuda de nadie". No llames `.cta` ni `.swap` a clases locales: son globales.
 
 **Bloque que manda, con foto** (Configuración, 2026-12-27): `app-lead-panel` (`title`, `hint`, `photo` de `PHOTOS`,
 `nested` si va dentro de una sección con el mismo nombre; ranuras `[leadIntro]` y `[leadAction]`). Lleva la foto bajo un velo del
@@ -151,20 +166,6 @@ Tailwind (`.inline`, `.grid`, `.ring`): heredan sus estilos. Si el panel necesit
 laJolla, tremblant, banff, quebec, lakeRoom, beachPool, brightRoom, cleaning, maintenance; créditos en `PHOTO_CREDITS`),
 `demo-brands.ts` (logos de las empresas de demo), `generated-art.ts` (DiceBear).
 
-## Cómo dibujar un ícono con volumen (`app-dim-icon`)
-
-No se edita el componente a mano: se agrega el objeto en
-`scripts/dim-icons/dim-icons.mjs` y se corre `node scripts/dim-icons/emit.mjs` (genera el
-componente, su CSS y los degradados `#dg-*` de index.html). Lienzo 48×48:
-
-* Sombra de contacto con `shadow(rx)`, caras con los degradados (`f('sand')`, `f('teal-dk')`…; el
-  oscuro es la cara en sombra), `prism()` para cajas y barras isométricas y `shine()` para el
-  brillo del borde iluminado.
-* Un detalle dorado en `.di-accent`; las piezas que se mueven llevan su clase (`di-win`,
-  `di-hop`, `di-swing` con su `transform-origin`, etc., ver `css.mjs`).
-* Revísalo con `node scripts/dim-icons/board.mjs <html>` y `shot.mjs` a 96, 56, 40 y 24 px:
-  debe leerse a 24.
-
 ## Cómo dibujar un ícono a tinta (`app-ink-icon`)
 
 Los del menú van en `ICONS` y los de una acción, que salen en `app-ink-tool`, en `TOOLS`.
@@ -179,9 +180,7 @@ Tampoco se edita el componente. Se dibuja en `scripts/ink-icons/`:
 4. Corre `node emit.mjs`, que escribe el componente y `ink-icon.css`, global e importado desde
    `styles.css`.
 
-El color va en `INK_COLORS`. Se usa en la navegación, en Inicio y en Configuración. En el resto de pantallas
-siguen `app-dim-icon` y `app-spot-icon`, aunque el usuario llamó "AI slop" a los dim-icons de
-Inicio (ronda 9). Antes de ponerlos en una pantalla nueva, prefiere la tinta.
+El color va en `INK_COLORS`. Es el estilo de todo el panel. `app-spot-icon` queda solo en el acceso.
 
 Las elipses con `close: true` empiezan en un ángulo al azar. Para cúpulas u orejas parciales,
 usa `curve`.

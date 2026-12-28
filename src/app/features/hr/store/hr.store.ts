@@ -111,7 +111,8 @@ export class HrStore {
   }
 
   async run(p: PayrollPeriod, action: PeriodAction): Promise<boolean> {
-    const ok = await this.save(`${p.id}:${action}`, async () => this.detail.set(await this.payrollApi.run(p.id, action)), DONE[action], false);
+    // Calcular sin nadie en planilla no es un logro: la pantalla dice qué falta.
+    const ok = await this.save(`${p.id}:${action}`, async () => this.detail.set(await this.payrollApi.run(p.id, action)), () => (this.detail()?.entries.length ? DONE[action] : null), false);
     if (ok) await this.refreshPeriods();
     return ok;
   }
@@ -178,12 +179,13 @@ export class HrStore {
     }
   }
 
-  private async save(key: string, fn: () => Promise<unknown>, ok: string, fieldErrors: boolean): Promise<boolean> {
+  private async save(key: string, fn: () => Promise<unknown>, ok: string | (() => string | null), fieldErrors: boolean): Promise<boolean> {
     this.busy.set(key);
     this.saveError.set(null);
     try {
       await fn();
-      this.toast.success(ok);
+      const said = typeof ok === 'string' ? ok : ok();
+      if (said) this.toast.success(said);
       return true;
     } catch (err) {
       const e = toApiError(err);

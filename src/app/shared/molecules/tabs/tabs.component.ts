@@ -1,11 +1,11 @@
-import { ChangeDetectionStrategy, Component, ElementRef, inject, input, model } from '@angular/core';
-import { InkIconComponent, InkIconName } from '../../atoms/ink-icon/ink-icon.component';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRender, afterRenderEffect, inject, input, model, signal, untracked } from '@angular/core';
+import { InkToolComponent, InkToolName } from '../../atoms/ink-tool/ink-tool.component';
 
 export interface TabOption {
   readonly value: string;
   readonly label: string;
   /** Dibujo a tinta delante del nombre; en una fila, lo llevan todas o ninguna. */
-  readonly ink?: InkIconName;
+  readonly ink?: InkToolName;
   /** Contador opcional (pendientes, abiertas…). */
   readonly count?: number | null;
   /** Resalta el contador cuando pide atención. */
@@ -29,7 +29,7 @@ export interface TabOption {
 @Component({
   selector: 'app-tabs',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [InkIconComponent],
+  imports: [InkToolComponent],
   template: `
     <div class="scroller flex gap-1 overflow-x-auto" role="tablist" [attr.aria-label]="ariaLabel()" (keydown)="key($event)">
       @for (t of options(); track t.value) {
@@ -44,18 +44,19 @@ export interface TabOption {
           [attr.data-value]="t.value"
           (click)="value.set(t.value)"
         >
-          @if (t.ink) { <app-ink-icon [name]="t.ink" [size]="26" /> }
+          @if (t.ink) { <app-ink-tool [name]="t.ink" [size]="26" /> }
           {{ t.label }}
           @if (t.count !== undefined && t.count !== null) {
             <span class="count tabular" [class.is-attn]="t.attention && t.count > 0">{{ t.count }}</span>
           }
         </button>
       }
+      @if (bar(); as b) { <i class="bar" [style.width.px]="b.w" [style.transform]="'translateX(' + b.x + 'px)'" aria-hidden="true"></i> }
     </div>
   `,
   styles: `
     :host { display: block; }
-    .scroller { margin: 0 -4px; padding: 0 4px; border-bottom: 1px solid var(--color-border-card); scrollbar-width: none; }
+    .scroller { position: relative; margin: 0 -4px; padding: 0 4px; border-bottom: 1px solid var(--color-border-card); scrollbar-width: none; }
     .scroller::-webkit-scrollbar { display: none; }
     :host-context(app-page-header) { margin-top: 10px; }
     :host-context(app-page-header) .scroller { margin-left: -12px; border-bottom: 0; }
@@ -63,14 +64,13 @@ export interface TabOption {
     .tab { color: var(--color-text-secondary); transition: color var(--dur-fast); }
     .tab:hover { color: var(--color-primary); }
     .tab:focus-visible { outline: 2px solid var(--color-primary); outline-offset: -6px; border-radius: 8px; }
-    .tab::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: 0; height: 2px; border-radius: 2px; background: var(--color-primary); transform: scaleX(0); transition: transform var(--spring-snappy-dur) var(--spring-snappy); }
+    .bar { position: absolute; left: 0; bottom: 0; height: 2px; border-radius: 2px; background: var(--color-primary); transition: transform var(--spring-standard-dur) var(--spring-standard), width var(--spring-standard-dur) var(--spring-standard); }
     .tab.is-on { color: var(--color-primary); font-weight: 700; }
-    .tab.is-on::after { transform: scaleX(1); }
     .has-ink { height: 50px; gap: 9px; font-size: 14.5px; }
     .count { font-size: 12px; font-weight: 600; color: var(--color-text-muted); }
     .tab.is-on .count { color: var(--color-text-secondary); }
     .count.is-attn, .tab.is-on .count.is-attn { color: var(--color-attention); font-weight: 700; }
-    @media (prefers-reduced-motion: reduce) { .tab::after { transition: none; } }
+    @media (prefers-reduced-motion: reduce) { .bar { transition: none; } }
   `,
 })
 export class TabsComponent {
@@ -79,6 +79,36 @@ export class TabsComponent {
   readonly ariaLabel = input<string | null>(null);
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  /** Sitio del subrayado: viaja de una pestaña a otra en vez de apagarse y encenderse. */
+  protected readonly bar = signal<{ readonly x: number; readonly w: number } | null>(null);
+
+  constructor() {
+    afterRenderEffect(() => {
+      this.options();
+      this.place(this.value());
+    });
+    // Los anchos cambian al cargar la tipografía o al girar el teléfono.
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => {
+      const ro = new ResizeObserver(() => this.place(this.value()));
+      for (const b of this.host.nativeElement.querySelectorAll('.tab')) ro.observe(b);
+      destroyRef.onDestroy(() => ro.disconnect());
+    });
+  }
+
+  private place(value: string): void {
+    const tab = this.host.nativeElement.querySelector<HTMLElement>(`[data-value="${CSS.escape(value)}"]`);
+    const x = (tab?.offsetLeft ?? 0) + 10;
+    const w = (tab?.offsetWidth ?? 0) - 20;
+    const now = untracked(this.bar);
+    if (now?.x === x && now.w === w) return;
+    this.bar.set(tab ? { x, w } : null);
+    // En celular la fila se desplaza: la activa siempre queda a la vista.
+    const box = tab?.parentElement;
+    if (tab && box && (tab.offsetLeft < box.scrollLeft || tab.offsetLeft + tab.offsetWidth > box.scrollLeft + box.clientWidth)) {
+      box.scrollTo({ left: tab.offsetLeft - 24, behavior: now ? 'smooth' : 'auto' });
+    }
+  }
 
   protected key(e: KeyboardEvent): void {
     const list = this.options();

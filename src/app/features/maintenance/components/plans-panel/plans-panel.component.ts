@@ -4,7 +4,7 @@ import { MaintenanceStore } from '../../store/maintenance.store';
 import { CATEGORY_META, DUE_META, Plan, frequencyLabel, placeOf } from '../../models/maintenance.model';
 import { ButtonComponent } from '../../../../shared/atoms/button/button.component';
 import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
-import { DimIconComponent } from '../../../../shared/atoms/dim-icon/dim-icon.component';
+import { InkToolComponent } from '../../../../shared/atoms/ink-tool/ink-tool.component';
 import { BadgeComponent } from '../../../../shared/atoms/badge/badge.component';
 import { EmptyStateComponent } from '../../../../shared/molecules/empty-state/empty-state.component';
 import { addDays, dayKey, toDayKey } from '../../../../shared/utils/time';
@@ -20,11 +20,19 @@ const WEEKDAYS = [tr('lun'), tr('mar'), tr('mié'), tr('jue'), tr('vie'), tr('s�
 @Component({
   selector: 'app-plans-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe, ButtonComponent, IconComponent, DimIconComponent, BadgeComponent, EmptyStateComponent],
+  imports: [DatePipe, ButtonComponent, IconComponent, InkToolComponent, BadgeComponent, EmptyStateComponent],
   template: `
     @if (!store.loading() && !store.plans().length) {
       <div class="rounded-card border border-border-card bg-surface shadow-e1">
-        <app-empty-state kind="done" [title]="tr('Sin preventivos')" [message]="tr('Crea un plan desde la ficha de un activo: cada cuánto se revisa, quién lo hace y con cuánta anticipación avisar.')" />
+        @if (store.assets().length) {
+          <app-empty-state ink="clock" [title]="tr('Que las revisiones se acuerden solas')" [message]="tr('Dices cada cuánto se revisa algo y quién lo hace. Cuando toca, ARGOS crea la incidencia y avisa.')">
+            @if (store.canManage()) { <app-button variant="primary" (pressed)="create.emit()"><app-icon name="plus" [size]="17" /> {{ tr('Nuevo preventivo') }}</app-button> }
+          </app-empty-state>
+        } @else {
+          <app-empty-state ink="elevator" [title]="tr('Primero, lo que se va a revisar')" [message]="tr('Un preventivo es la revisión de un activo: el elevador cada mes, el A/C cada seis. Registra el primero y vuelve aquí.')">
+            @if (store.canManage()) { <app-button variant="primary" (pressed)="createAsset.emit()"><app-icon name="plus" [size]="17" /> {{ tr('Nuevo activo') }}</app-button> }
+          </app-empty-state>
+        }
       </div>
     } @else {
       <div class="grid grid-cols-1 gap-5 xl:grid-cols-[1fr_380px]">
@@ -46,7 +54,7 @@ const WEEKDAYS = [tr('lun'), tr('mar'), tr('mié'), tr('jue'), tr('vie'), tr('s�
                 <div class="tabular text-[11.5px]" [class]="c.key === today ? 'font-bold text-secondary' : 'text-text-secondary'">{{ c.day }}</div>
                 @for (p of c.plans.slice(0, 2); track p.id) {
                   <button type="button" class="chip mt-1 flex w-full items-center gap-1 rounded-[5px] py-0.5 pl-0.5 pr-1.5 text-left text-[10.5px] font-bold" [class]="chipClass(p)" [title]="p.name + ' · ' + p.asset_name + ' · ' + where(p)" (click)="opened.emit(p)">
-                    <app-dim-icon class="hidden sm:inline-block" [name]="cat[p.asset_category].dim" [size]="18" [animate]="false" /><span class="truncate">{{ p.asset_name }}</span>
+                    <app-ink-tool class="hidden sm:inline-block" [name]="cat[p.asset_category].drawing" [size]="18" /><span class="truncate">{{ p.asset_name }}</span>
                   </button>
                 }
                 @if (c.plans.length > 2) { <div class="mt-0.5 text-[10px] font-bold text-text-secondary">{{ tr('+{0} más', c.plans.length - 2) }}</div> }
@@ -61,7 +69,7 @@ const WEEKDAYS = [tr('lun'), tr('mar'), tr('mié'), tr('jue'), tr('vie'), tr('s�
             @for (p of upcoming(); track p.id) {
               <li>
                 <button type="button" class="row flex w-full items-start gap-3.5 px-5 py-3.5 text-left" (click)="opened.emit(p)">
-                  <span class="tile h-11 w-11 rounded-[13px]" [style.background]="cat[p.asset_category].bg"><app-dim-icon [name]="cat[p.asset_category].dim" [size]="32" /></span>
+                  <span class="tile h-11 w-11"><app-ink-tool [name]="cat[p.asset_category].drawing" [size]="40" /></span>
                   <span class="min-w-0 flex-1">
                     <span class="flex items-center justify-between gap-2">
                       <span class="truncate text-[13px] font-bold text-primary">{{ p.name }}</span>
@@ -88,7 +96,7 @@ const WEEKDAYS = [tr('lun'), tr('mar'), tr('mié'), tr('jue'), tr('vie'), tr('s�
     .mcell.is-today { box-shadow: inset 0 0 0 1.5px var(--color-secondary); }
     .chip { transition: filter var(--dur-fast); }
     .chip:hover { filter: brightness(0.96); }
-    .tile { display: grid; place-items: center; flex-shrink: 0; box-shadow: inset 0 -2px 0 rgba(0,0,0,.05);
+    .tile { display: grid; place-items: center; flex-shrink: 0;
       transition: transform var(--spring-snappy-dur) var(--spring-snappy); }
     .row:hover .tile { transform: translateY(-2px) rotate(-3deg); }
     .row { transition: background var(--dur-fast); }
@@ -99,6 +107,8 @@ export class PlansPanelComponent {
   protected readonly tr = tr;
   protected readonly store = inject(MaintenanceStore);
   readonly opened = output<Plan>();
+  readonly create = output<void>();
+  readonly createAsset = output<void>();
 
   protected readonly shift = signal(0);
   protected readonly today = dayKey();

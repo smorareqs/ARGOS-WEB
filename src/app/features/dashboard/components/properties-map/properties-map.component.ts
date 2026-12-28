@@ -4,7 +4,8 @@ import {
 } from '@angular/core';
 import { MapPin, PinStatus } from '../../models/dashboard.model';
 import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
-import { DimIconComponent } from '../../../../shared/atoms/dim-icon/dim-icon.component';
+import { InkToolComponent } from '../../../../shared/atoms/ink-tool/ink-tool.component';
+import { PLACE_INK } from '../../../../shared/media/place-ink';
 import { AREAS, KM_PER_UNIT, WORLD } from './region-geo';
 import { MapView, RegionMapComponent } from './region-map.component';
 import { MapCardComponent } from './map-card.component';
@@ -17,7 +18,6 @@ export const PIN_META: Record<PinStatus, { label: string; color: string }> = {
   ready: { label: tr('Lista'), color: 'var(--color-success)' },
 };
 const ORDER = Object.keys(PIN_META) as PinStatus[];
-const DIM = { house: 'house', apartment: 'apartment', room: 'room', other: 'other' } as const;
 
 interface Cam {
   readonly cx: number;
@@ -54,18 +54,18 @@ const reduced = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-
 @Component({
   selector: 'app-properties-map',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RegionMapComponent, MapCardComponent, IconComponent, DimIconComponent],
+  imports: [RegionMapComponent, MapCardComponent, IconComponent, InkToolComponent],
   templateUrl: './properties-map.component.html',
   styleUrl: './properties-map.component.css',
 })
 export class PropertiesMapComponent {
   protected readonly tr = tr;
+  protected readonly placeInk = PLACE_INK;
   readonly pins = input.required<readonly MapPin[]>();
   readonly pinClick = output<MapPin>();
 
   protected readonly meta = PIN_META;
   protected readonly order = ORDER;
-  protected readonly dim = DIM;
 
   private readonly frame = viewChild.required<ElementRef<HTMLElement>>('frame');
   private readonly size = signal({ w: 0, h: 0 });

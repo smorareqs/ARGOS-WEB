@@ -2,31 +2,85 @@ import { Click, Ensure, Open, Reload, containsText, hasAttribute, isGone, isVisi
 import { Button, Cast, Link, Text, Toast, test } from '@support';
 import { aBrokenAsset, aProperty, anIncidentAndAPlan } from './data';
 import {
-  AcknowledgeButton, Activity, AnyDialog, Figure, Greeting, MapArea, NewTask, Pending, PendingTitle, PlaceUnit, Places,
+  AcknowledgeButton, Activity, AnyDialog, Figure, Greeting, Guide, MapArea, NewTask, Pending, PendingTitle, PlaceUnit,
   ReportIncident, Today, Upcoming, ViewAsMap,
 } from './ui';
 
 test.describe('Inicio', () => {
-  test('una empresa nueva ve su panel en cero, sin datos inventados', async ({ stage }) => {
+  test('una empresa nueva ve por dónde empezar, y cada paso abre lo que lo resuelve', async ({ stage }) => {
     const company = await stage.newCompany();
     const admin = await stage.signedIn(company.admin);
     await admin.attemptsTo(
       Open.url('/inicio'),
       Ensure.that(Greeting, containsText('Admin')),
-      Ensure.that(Today, containsText('0 de 0')),
+      Ensure.that(Guide, containsText('0 de 5 pasos listos')),
+      // Ni ceros ni botones de lo que todavía no se puede hacer.
+      Ensure.that(Today, isGone()),
+      Ensure.that(NewTask, isGone()),
+      Click.on(Link('Agregar propiedad')),
+      Ensure.theUrl(/\/propiedades\?crear=1/),
+      Ensure.that(AnyDialog, isVisible()),
+      Open.url('/inicio'),
+      Click.on(Link('Invitar a alguien')),
+      Ensure.theUrl(/\/colaboradores\?invitar=1/),
+      Ensure.that(AnyDialog, isVisible()),
+      Open.url('/inicio'),
+      Click.on(Link('Crear la lista')),
+      Ensure.that(AnyDialog, isVisible()),
+      Open.url('/inicio'),
+      Click.on(Link('Agregar una reserva')),
+      Ensure.theUrl(/\/reservas/),
+    );
+  });
+
+  test('la guía avanza con lo que se hace, se puede guardar para después y al terminar se despide', async ({ stage }) => {
+    const company = await stage.newCompany({ reservations: false });
+    const property = await aProperty(stage, company.admin);
+    const admin = await stage.signedIn(company.admin);
+    await admin.attemptsTo(
+      Open.url('/inicio'),
+      Ensure.that(Guide, containsText('1 de 4 pasos listos')),
+      Ensure.that(Guide, containsText('Invita a tu equipo')),
+      Click.on(Button('Ahora no')),
+      Ensure.that(Guide, containsText('Siguiente paso: Invita a tu equipo')),
+      Reload.thePage(),
+      Ensure.that(Guide, containsText('Siguiente paso: Invita a tu equipo')),
+      Click.on(Button(/Seguir con la guía/)),
+      Ensure.that(Guide, containsText('1 de 4 pasos listos')),
+      Ensure.that(PlaceUnit(property.name), isVisible()),
+    );
+  });
+
+  test('con su primera propiedad ve el día en cero, sin datos inventados', async ({ stage }) => {
+    const company = await stage.newCompany();
+    await aProperty(stage, company.admin);
+    const admin = await stage.signedIn(company.admin);
+    await admin.attemptsTo(
+      Open.url('/inicio'),
+      Ensure.that(Today, containsText('Hoy no hay tareas')),
       Ensure.that(Figure('0 incidencias'), isVisible()),
       Ensure.that(Figure('0 llegadas'), isVisible()),
       Ensure.that(Pending, containsText('Todo al día. No hay nada pendiente.')),
-      Ensure.that(Places, containsText('Todavía no hay propiedades activas.')),
       Ensure.that(Upcoming, containsText('Nada programado en los próximos 30 días.')),
       Ensure.that(Text('limpiezas de muestra'), isGone()),
     );
   });
 
+  test('a quien no puede crear nada se le dice a quién pedírselo', async ({ stage }) => {
+    const company = await stage.newCompany();
+    const cleaner = await stage.signedIn(await stage.newMember(company, 'cleaner', 'Limpieza'));
+    await cleaner.attemptsTo(
+      Open.url('/inicio'),
+      Ensure.that(Text('Aquí vas a ver tu día'), isVisible()),
+      Ensure.that(Link('Agregar propiedad'), isGone()),
+    );
+  });
+
   test('sin el módulo de reservas no muestra llegadas que no existen', async ({ stage }) => {
     const company = await stage.newCompany({ reservations: false });
+    await aProperty(stage, company.admin);
     const admin = await stage.signedIn(company.admin);
-    await admin.attemptsTo(Open.url('/inicio'), Ensure.that(Today, containsText('0 de 0')), Ensure.that(Figure(/llegada/), isGone()));
+    await admin.attemptsTo(Open.url('/inicio'), Ensure.that(Today, containsText('Hoy no hay tareas')), Ensure.that(Figure(/llegada/), isGone()));
   });
 
   test('resume lo de sus propiedades y cada bloque lleva a donde se atiende', async ({ stage }) => {
@@ -52,7 +106,7 @@ test.describe('Inicio', () => {
     );
   });
 
-  test('reconocer una alerta la marca como atendida y no la vuelve a pedir', async ({ stage }) => {
+  test('decir «yo la atiendo» marca la alerta y no la vuelve a pedir', async ({ stage }) => {
     const company = await stage.newCompany();
     const property = await aProperty(stage, company.admin);
     const asset = await aBrokenAsset(stage, company.admin, property);
@@ -61,10 +115,10 @@ test.describe('Inicio', () => {
       Open.url('/inicio'),
       Ensure.that(PendingTitle, containsText('1')),
       Click.on(AcknowledgeButton(asset.alert)),
-      Ensure.that(Toast, containsText('Alerta reconocida')),
+      Ensure.that(Toast, containsText('el equipo ve que tú la atiendes')),
       Ensure.that(AcknowledgeButton(asset.alert), isGone()),
       Reload.thePage(),
-      // Sigue abierta hasta resolverse, pero ya está reconocida: no se reconoce dos veces.
+      // Sigue abierta hasta resolverse, pero alguien ya la tiene: no se vuelve a pedir.
       Ensure.that(PendingTitle, containsText('1')),
       Ensure.that(Pending, containsText(asset.name)),
       Ensure.that(AcknowledgeButton(asset.alert), isGone()),
@@ -73,6 +127,7 @@ test.describe('Inicio', () => {
 
   test('desde el encabezado se reporta una incidencia o se crea una tarea', async ({ stage }) => {
     const company = await stage.newCompany();
+    await aProperty(stage, company.admin);
     const admin = await stage.signedIn(company.admin);
     await admin.attemptsTo(
       Open.url('/inicio'),

@@ -492,4 +492,222 @@ export const TOOLS = {
       { t: 'ellipse', cx: 20, cy: 22.4, rx: 3.2, fill: 'c2', w: 1.6 },
     ],
   },
+  // Buscar: lupa.
+  search: {
+    c: PALETTE.sky,
+    c2: PALETTE.kraft,
+    parts: [
+      { t: 'ellipse', cx: 17, cy: 16.5, rx: 10.5, fill: 'c', move: 'pop' },
+      { t: 'curve', pts: [[10.8, 15.6], [12.6, 11.6], [16.4, 10]], w: 1.6 },
+      { t: 'poly', close: true, fill: 'c2', w: 2, pts: [[24.2, 26.2], [26.8, 23.6], [35, 31.8], [32.4, 34.4]] },
+    ],
+  },
+  // Todo en orden: hoja con palomita.
+  done: {
+    c: PALETTE.sage,
+    parts: [
+      { t: 'curve', close: true, fill: 'c', pts: [[20, 5], [30, 8.6], [35, 18.6], [31.6, 29.4], [21.4, 34.8], [10.4, 31.4], [5.2, 21.4], [8.8, 9.8]] },
+      { t: 'poly', pts: [[12, 20.4], [18, 26.6], [28.4, 13.4]], w: 3.4, move: 'tick' },
+    ],
+  },
+  // Habitación: cama.
+  bed: {
+    c: PALETTE.aqua,
+    c2: PALETTE.sand,
+    parts: [
+      { t: 'curve', close: true, fill: 'c2', w: 2, pts: [[6.5, 22], [6.5, 9.5], [20, 7.4], [33.5, 9.5], [33.5, 22]] },
+      { t: 'rect', r: [10, 14.4, 9, 6], fill: 'w', w: 1.6, move: 'hop' },
+      { t: 'rect', r: [21, 14.4, 9, 6], fill: 'w', w: 1.6, move: 'hop' },
+      { t: 'poly', close: true, fill: 'c', pts: [[5, 21], [35, 21], [36, 31], [4, 31]] },
+      { t: 'line', pts: [[6.5, 31.4], [6.5, 35.4]], w: 2.2 },
+      { t: 'line', pts: [[33.5, 31.4], [33.5, 35.4]], w: 2.2 },
+    ],
+  },
+  // Blancos: toallas dobladas.
+  towels: {
+    c: PALETTE.sky,
+    c2: PALETTE.coral,
+    parts: [
+      { t: 'curve', close: true, fill: 'c2', pts: [[8.6, 8.4], [30, 8], [32.6, 11.4], [30, 14.8], [8.6, 15], [6.6, 11.6]], move: 'hop' },
+      { t: 'curve', close: true, fill: 'w', pts: [[8, 15.8], [31, 15.6], [33.6, 19.4], [31, 23.2], [8, 23.2], [5.6, 19.4]] },
+      { t: 'curve', close: true, fill: 'c', pts: [[7.4, 24], [32, 23.8], [34.8, 28.4], [32, 33], [7.4, 33], [4.8, 28.4]] },
+      { t: 'line', pts: [[12, 11.6], [27, 11.4]], w: 1.4 },
+      { t: 'line', pts: [[11.4, 19.6], [28, 19.4]], w: 1.4 },
+      { t: 'line', pts: [[11, 28.6], [28.6, 28.4]], w: 1.4 },
+    ],
+  },
+  // Amenidades: botella con dosificador.
+  bottle: {
+    c: PALETTE.mint,
+    c2: PALETTE.gold,
+    parts: [
+      { t: 'poly', w: 2.2, pts: [[12.6, 8.6], [12.6, 5.6], [21.4, 5.6], [21.4, 12]], move: 'nod' },
+      { t: 'rect', r: [16.6, 9.6, 8.6, 4], fill: 'c2', w: 1.7 },
+      { t: 'curve', close: true, fill: 'c', pts: [[13.6, 14.4], [28.4, 14.4], [30.4, 19], [30, 34], [12, 34], [11.6, 19]] },
+      { t: 'rect', r: [15, 20.4, 12, 8], fill: 'w', w: 1.6 },
+      { t: 'line', pts: [[17.6, 24.4], [24.6, 24.4]], w: 1.4 },
+    ],
+  },
+  // Cocina: taza caliente.
+  cup: {
+    c: PALETTE.terracotta,
+    c2: PALETTE.sand,
+    parts: [
+      { t: 'curve', w: 1.8, pts: [[14.6, 12], [13.2, 9.4], [15.6, 7], [14.4, 4.6]], move: 'hop' },
+      { t: 'curve', w: 1.8, pts: [[21.6, 12], [20.2, 9.4], [22.6, 7], [21.4, 4.6]], move: 'hop' },
+      { t: 'curve', pts: [[29.4, 18], [35, 18.4], [35, 25.4], [28.6, 26]], w: 2.2 },
+      { t: 'curve', close: true, fill: 'c', pts: [[6.6, 15.4], [30, 15.4], [29, 26], [24, 30.4], [12.6, 30.4], [7.6, 26]] },
+      { t: 'poly', close: true, fill: 'c2', w: 1.9, pts: [[4.6, 31.6], [32, 31.6], [29.4, 35], [7.2, 35]] },
+    ],
+  },
+  // Agua: gota.
+  drop: {
+    c: PALETTE.sky,
+    parts: [
+      { t: 'curve', close: true, fill: 'c', pts: [[20, 4.6], [25.6, 12.4], [31, 21], [29.4, 30.4], [20, 35.2], [10.6, 30.4], [9, 21], [14.4, 12.4]], move: 'hop' },
+      { t: 'curve', pts: [[14, 23.4], [15.4, 28], [19.4, 30.4]], w: 1.8 },
+    ],
+  },
+  // Electricidad: rayo.
+  bolt: {
+    c: PALETTE.gold,
+    parts: [
+      { t: 'poly', close: true, fill: 'c', pts: [[22.6, 4.4], [8.6, 22.6], [18, 22.6], [15.6, 35.8], [31.4, 16.4], [21.4, 16.4]], move: 'nod' },
+    ],
+  },
+  // Elevador: puertas y flechas.
+  elevator: {
+    c: PALETTE.stone,
+    c2: PALETTE.gold,
+    parts: [
+      { t: 'rect', r: [6, 5, 28, 30], fill: 'c' },
+      { t: 'rect', r: [10, 12, 9.6, 23], fill: 'w', w: 1.8 },
+      { t: 'rect', r: [20.4, 12, 9.6, 23], fill: 'w', w: 1.8 },
+      { t: 'poly', close: true, fill: 'c2', w: 1.3, pts: [[14.6, 9.6], [17, 6.8], [19.2, 9.6]], move: 'hop' },
+      { t: 'poly', close: true, fill: 'c2', w: 1.3, pts: [[21.2, 7], [25.6, 7], [23.4, 9.8]] },
+    ],
+  },
+  // Cámara de seguridad, de lado en su soporte.
+  cctv: {
+    c: PALETTE.sky,
+    c2: PALETTE.stone,
+    parts: [
+      { t: 'line', pts: [[6, 6], [6, 27]], w: 2.6 },
+      { t: 'poly', pts: [[6.4, 22.6], [17.4, 22.6], [19.4, 17.6]], w: 2.2 },
+      { t: 'poly', close: true, fill: 'c', pts: [[11.6, 8.6], [31.4, 14], [28.8, 23], [9.4, 17.4]], move: 'nod' },
+      { t: 'poly', close: true, fill: 'c2', w: 2, pts: [[31.4, 13.6], [35.6, 14.8], [32.8, 24.4], [28.6, 23.2]], move: 'nod' },
+      { t: 'line', pts: [[14.4, 13], [21.6, 15]], w: 1.5 },
+      { t: 'line', pts: [[22, 34], [35, 34]], w: 1.8 },
+    ],
+  },
+  // Pintura: rodillo.
+  roller: {
+    c: PALETTE.coral,
+    c2: PALETTE.gold,
+    parts: [
+      { t: 'rect', r: [6, 5.6, 23, 9.4], fill: 'c', move: 'tape' },
+      { t: 'poly', pts: [[29.4, 10], [34.4, 10], [34.4, 19], [19, 21], [19, 24.4]], w: 2.1 },
+      { t: 'rect', r: [16.2, 24.4, 5.8, 11], fill: 'c2', w: 2 },
+      { t: 'line', pts: [[10, 9.6], [22, 9.4]], w: 1.4 },
+    ],
+  },
+  // Electrodoméstico: refrigeradora.
+  fridge: {
+    c: PALETTE.stone,
+    c2: PALETTE.aqua,
+    parts: [
+      { t: 'rect', r: [10, 4.6, 20, 11.4], fill: 'c2' },
+      { t: 'rect', r: [10, 16, 20, 18.4], fill: 'c' },
+      { t: 'line', pts: [[14.4, 8.4], [14.4, 12.4]], w: 2.2 },
+      { t: 'line', pts: [[14.4, 19.8], [14.4, 26]], w: 2.2 },
+      { t: 'line', pts: [[13.4, 34.4], [13.4, 36.6]], w: 2 },
+      { t: 'line', pts: [[26.6, 34.4], [26.6, 36.6]], w: 2 },
+    ],
+  },
+  // Plomería: grifo con su gota.
+  tap: {
+    c: PALETTE.stone,
+    c2: PALETTE.sky,
+    parts: [
+      { t: 'line', pts: [[10.4, 6.6], [23.6, 6.6]], w: 2.6, move: 'tape' },
+      { t: 'line', pts: [[17, 7], [17, 13]], w: 2.4 },
+      { t: 'curve', close: true, fill: 'c', pts: [[5, 13.6], [22.6, 13.4], [31, 17], [32, 24.4], [25.6, 24.4], [24, 20.6], [5, 20.8]] },
+      { t: 'curve', close: true, fill: 'c2', w: 1.7, pts: [[28.8, 27.4], [31.6, 31.6], [28.8, 34.8], [26, 31.6]], move: 'hop' },
+    ],
+  },
+  // Aire acondicionado: unidad con aire frío.
+  ac: {
+    c: PALETTE.aqua,
+    c2: PALETTE.stone,
+    parts: [
+      { t: 'rect', r: [4.6, 7, 30.8, 13], fill: 'c' },
+      { t: 'line', pts: [[8.6, 16], [31.4, 16]], w: 1.7 },
+      { t: 'line', pts: [[27, 11.2], [31, 11.2]], w: 1.8 },
+      { t: 'curve', w: 1.9, pts: [[11.4, 23.6], [9.6, 27], [12.4, 30], [10.6, 33.6]], move: 'hop' },
+      { t: 'curve', w: 1.9, pts: [[20.4, 23.6], [18.6, 27], [21.4, 30], [19.6, 33.6]], move: 'hop' },
+      { t: 'curve', w: 1.9, pts: [[29.4, 23.6], [27.6, 27], [30.4, 30], [28.6, 33.6]], move: 'hop' },
+    ],
+  },
+  // Mobiliario: silla.
+  chair: {
+    c: PALETTE.apricot,
+    c2: PALETTE.kraft,
+    parts: [
+      { t: 'curve', close: true, fill: 'c', pts: [[11, 19.4], [10.4, 8], [14, 5], [26, 5], [29.6, 8], [29, 19.4]] },
+      { t: 'poly', close: true, fill: 'c2', pts: [[8, 20], [32, 20], [33, 25.4], [7, 25.4]] },
+      { t: 'line', pts: [[10.6, 25.8], [8.8, 35.4]], w: 2.3 },
+      { t: 'line', pts: [[29.4, 25.8], [31.2, 35.4]], w: 2.3 },
+      { t: 'line', pts: [[20, 8.6], [20, 16]], w: 1.4 },
+    ],
+  },
+  // Parqueo: rótulo con la P.
+  parking: {
+    c: PALETTE.sky,
+    parts: [
+      { t: 'curve', close: true, fill: 'c', pts: [[8.4, 5.6], [31.6, 5.6], [34, 8], [34, 25], [31.6, 27.4], [8.4, 27.4], [6, 25], [6, 8]] },
+      { t: 'line', pts: [[16, 23], [16, 10.4]], w: 3 },
+      { t: 'curve', w: 2.9, pts: [[16, 10.4], [22.4, 10.4], [25, 13.8], [22.4, 17.4], [16, 17.4]] },
+      { t: 'line', pts: [[20, 27.8], [20, 36]], w: 2.6 },
+      { t: 'line', pts: [[13, 36], [27, 36]], w: 2 },
+    ],
+  },
+  // Piscina: escalera y agua.
+  pool: {
+    c: PALETTE.sky,
+    c2: PALETTE.gold,
+    parts: [
+      { t: 'curve', close: true, fill: 'c', ink: false, pts: [[4, 22], [12, 20], [20, 22], [28, 20], [36, 22], [36, 35], [4, 35]] },
+      { t: 'curve', pts: [[14, 27], [14, 10], [17, 5.6], [21, 8]], w: 2.2 },
+      { t: 'curve', pts: [[25.6, 27], [25.6, 10], [28.6, 5.6], [32.6, 8]], w: 2.2 },
+      { t: 'line', pts: [[14.2, 14], [25.4, 14]], w: 2 },
+      { t: 'line', pts: [[14.2, 19.4], [25.4, 19.4]], w: 2 },
+      { t: 'curve', w: 2, pts: [[4, 27], [8, 24.6], [12, 27], [16, 29.4], [20, 27], [24, 24.6], [28, 27], [32, 29.4], [36, 27]], move: 'tape' },
+      { t: 'curve', w: 1.9, pts: [[7, 33.6], [11, 31.4], [15, 33.6], [19, 35.6], [23, 33.6], [27, 31.4], [31, 33.6]], move: 'tape' },
+    ],
+  },
+  // Bodega: estante con cajas.
+  shelf: {
+    c: PALETTE.kraft,
+    c2: PALETTE.aqua,
+    parts: [
+      { t: 'line', pts: [[6, 5], [6, 36]], w: 2.4 },
+      { t: 'line', pts: [[34, 5], [34, 36]], w: 2.4 },
+      { t: 'rect', r: [9.6, 8.4, 8.6, 8.6], fill: 'c', w: 1.8, move: 'hop' },
+      { t: 'rect', r: [21, 10.6, 9, 6.4], fill: 'c2', w: 1.8 },
+      { t: 'line', pts: [[6, 17.8], [34, 17.8]], w: 2.2 },
+      { t: 'rect', r: [9.6, 24.4, 9, 6.4], fill: 'c2', w: 1.8 },
+      { t: 'rect', r: [21.4, 22, 8.6, 8.8], fill: 'c', w: 1.8, move: 'hop' },
+      { t: 'line', pts: [[6, 31.6], [34, 31.6]], w: 2.2 },
+    ],
+  },
+  // Primeros pasos y metas: bandera en su asta.
+  flag: {
+    c: PALETTE.terracotta,
+    c2: PALETTE.gold,
+    parts: [
+      { t: 'line', pts: [[10, 4.6], [10, 35.6]], w: 2.6 },
+      { t: 'curve', close: true, fill: 'c', pts: [[10.4, 7], [18, 5.4], [25, 8], [33.4, 6.4], [30.6, 13.4], [33, 20.6], [25, 22.4], [18, 19.8], [10.4, 21.4]], move: 'sway' },
+      { t: 'line', pts: [[5, 35.6], [18, 35.6]], w: 2.2 },
+    ],
+  },
 };

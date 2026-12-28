@@ -9,7 +9,7 @@ import { DrawerComponent } from '../../../../shared/organisms/drawer/drawer.comp
 import { BadgeComponent } from '../../../../shared/atoms/badge/badge.component';
 import { ButtonComponent } from '../../../../shared/atoms/button/button.component';
 import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
-import { SpotIconComponent } from '../../../../shared/atoms/spot-icon/spot-icon.component';
+import { InkToolComponent } from '../../../../shared/atoms/ink-tool/ink-tool.component';
 import { PropertiesApi } from '../../services/properties-api.service';
 import { ChecklistTemplate, TemplateDraft } from '../../models/property.model';
 import { ChecklistEditorComponent } from '../checklist-editor/checklist-editor.component';
@@ -24,7 +24,7 @@ import { isOne, tr } from '../../../../core/i18n/i18n';
 @Component({
   selector: 'app-templates-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CanDirective, EmptyStateComponent, DrawerComponent, BadgeComponent, ButtonComponent, IconComponent, SpotIconComponent, ChecklistEditorComponent],
+  imports: [CanDirective, EmptyStateComponent, DrawerComponent, BadgeComponent, ButtonComponent, IconComponent, InkToolComponent, ChecklistEditorComponent],
   template: `
     @if (loading()) {
       <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -40,16 +40,16 @@ import { isOne, tr } from '../../../../core/i18n/i18n';
       </div>
     } @else if (!templates().length) {
       <div class="rounded-card border border-border-card bg-surface shadow-e1">
-        <app-empty-state kind="done" [title]="tr('Aún no hay plantillas')" [message]="tr('Una plantilla dice qué revisar en cada limpieza y qué fotos pedir.')">
+        <app-empty-state ink="clipboard" [title]="tr('Arma tu primera lista de limpieza')" [message]="tr('Dice qué revisar en cada cuarto y de qué pedir foto. La persona la va marcando en su teléfono.')">
           <app-button *argosCan="'properties.manage'" variant="primary" (pressed)="openCreate()"><app-icon name="plus" [size]="16" /> {{ tr('Nueva plantilla') }}</app-button>
         </app-empty-state>
       </div>
     } @else {
       <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
         @for (t of templates(); track t.id; let i = $index) {
-          <article class="card reveal flex flex-col rounded-card border border-border-card bg-surface shadow-e1" [style.--i]="i">
+          <article animate.leave="row-out" class="card reveal flex flex-col rounded-card border border-border-card bg-surface shadow-e1" [style.--i]="i">
             <button type="button" class="flex flex-1 items-start gap-4 p-5 text-left" (click)="openEdit(t)" [disabled]="!canManage()">
-              <app-spot-icon name="cleaning" [size]="52" />
+              <app-ink-tool name="clipboard" [size]="52" />
               <div class="min-w-0 flex-1">
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="font-display text-[19px] font-semibold leading-tight text-primary">{{ t.name }}</span>
@@ -67,13 +67,14 @@ import { isOne, tr } from '../../../../core/i18n/i18n';
                 </div>
               </div>
             </button>
-            <div class="flex items-center gap-4 border-t border-divider px-5 py-3 text-[12px] text-text-secondary">
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-divider px-5 py-3 text-[12px] text-text-secondary">
               <span><b class="tabular text-primary">{{ t.items.length }}</b> {{ tr('puntos') }}</span>
               <span class="flex items-center gap-1"><app-icon name="camera" [size]="13" /> <b class="tabular text-primary">{{ photos(t) }}</b> {{ tr('con foto') }}</span>
               <span><b class="tabular text-primary">{{ t.properties_count }}</b> {{ isOne(t.properties_count) ? tr('propiedad') : tr('propiedades') }}</span>
-              <span class="ml-auto flex gap-1" *argosCan="'properties.manage'">
-                <app-button variant="icon" size="sm" [ariaLabel]="tr('Duplicar {0}', t.name)" (pressed)="duplicate(t)"><app-icon name="copy" [size]="15" /></app-button>
-                <app-button variant="icon" size="sm" [ariaLabel]="tr('Borrar {0}', t.name)" (pressed)="remove(t)"><app-icon name="trash" [size]="15" /></app-button>
+              <span class="-mx-2 flex sm:ml-auto sm:-mr-2" *argosCan="'properties.manage'">
+                <app-button variant="ghost" size="sm" [ariaLabel]="tr('Editar {0}', t.name)" (pressed)="openEdit(t)"><app-icon name="pencil" [size]="15" /> {{ tr('Editar') }}</app-button>
+                <app-button variant="ghost" size="sm" [ariaLabel]="tr('Duplicar {0}', t.name)" (pressed)="duplicate(t)"><app-icon name="copy" [size]="15" /> {{ tr('Duplicar') }}</app-button>
+                <app-button variant="ghost" size="sm" [ariaLabel]="tr('Borrar {0}', t.name)" (pressed)="remove(t)"><app-icon name="trash" [size]="15" /> {{ tr('Borrar') }}</app-button>
               </span>
             </div>
           </article>
@@ -108,6 +109,8 @@ export class TemplatesPanelComponent {
   protected readonly templates = signal<readonly ChecklistTemplate[]>([]);
   protected readonly loading = signal(true);
   protected readonly error = signal<string | null>(null);
+  /** Sin plantillas, el botón de crear está en el centro: la página no lo repite arriba. */
+  readonly empty = computed(() => !this.loading() && !this.error() && !this.templates().length);
   protected readonly editing = signal(false);
   protected readonly current = signal<ChecklistTemplate | null>(null);
   protected readonly saving = signal(false);

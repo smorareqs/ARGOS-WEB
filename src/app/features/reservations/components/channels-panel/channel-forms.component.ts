@@ -14,7 +14,7 @@ import { tr } from '../../../../core/i18n/i18n';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormSheetComponent, FormFieldComponent, CheckboxComponent, InputComponent, SelectComponent],
   template: `
-    <app-form-sheet [eyebrow]="tr('Reservas')" [title]="channel() ? tr('Editar canal') : tr('Nuevo canal')" [subtitle]="tr('Las reglas valen para las reservas nuevas; las existentes conservan su depósito.')" spot="arrivals"
+    <app-form-sheet [eyebrow]="tr('Reservas')" [title]="channel() ? tr('Editar canal') : tr('Nuevo canal')" [subtitle]="tr('Las reglas valen para las reservas nuevas; las existentes conservan su depósito.')" ink="suitcase"
       [submitLabel]="channel() ? tr('Guardar cambios') : tr('Crear canal')" [saving]="store.busy() === 'channel'" [error]="generalError()" (submitted)="submit()" (cancel)="cancel.emit()">
       <app-form-field [label]="tr('Nombre')" for="cf-name" [required]="true" [error]="tried() && fName().trim().length < 2 ? tr('Escribe el nombre.') : fieldError('body.name')">
         <app-input inputId="cf-name" [compact]="true" [maxlength]="64" [placeholder]="tr('Ej.: Agencia Maya Tours')" [(value)]="fName" />
@@ -80,13 +80,13 @@ export class ChannelFormComponent implements OnInit {
   }
 }
 
-/** Alta o edición de la URL iCal de una propiedad (W-H6). */
+/** Alta o edición del calendario (iCal) de una propiedad (W-H6), con dónde copiar el enlace en cada canal. */
 @Component({
   selector: 'app-feed-form',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormSheetComponent, FormFieldComponent, InputComponent, SelectComponent],
   template: `
-    <app-form-sheet [eyebrow]="tr('Reservas')" [title]="feed() ? tr('Editar calendario') : tr('Agregar calendario iCal')" [subtitle]="tr('ARGOS lo lee cada 30 minutos y trae las reservas por completar.')" spot="arrivals"
+    <app-form-sheet [eyebrow]="tr('Reservas')" [title]="feed() ? tr('Editar calendario') : tr('Agregar calendario')" [subtitle]="tr('Pegas un enlace una sola vez y las reservas entran solas, cada 30 minutos.')" ink="suitcase"
       [submitLabel]="feed() ? tr('Guardar') : tr('Agregar')" [saving]="store.busy() === 'feed'" [error]="generalError()" (submitted)="submit()" (cancel)="cancel.emit()">
       @if (!feed()) {
         <app-form-field [label]="tr('Propiedad')" [required]="true" [error]="tried() && !fProp() ? tr('Elige una propiedad.') : null">
@@ -96,14 +96,17 @@ export class ChannelFormComponent implements OnInit {
           <app-select [compact]="true" [options]="channelOptions()" [(value)]="fChannel" [ariaLabel]="tr('Canal')" />
         </app-form-field>
       }
-      <app-form-field [label]="tr('URL de exportación')" for="ff-url" [required]="true" [error]="fieldError('body.url')">
+      <app-form-field [label]="tr('Enlace del calendario')" for="ff-url" [required]="true" [error]="fieldError('body.url')">
         <app-input inputId="ff-url" type="text" [compact]="true" [maxlength]="2048" placeholder="https://www.airbnb.com/calendar/ical/…" [(value)]="fUrl" />
       </app-form-field>
-      <div class="rounded-field bg-surface-soft px-3.5 py-3 text-[12px] leading-relaxed text-text-body">
-        <b class="text-primary">{{ tr('Dónde está la URL') }}</b><br />
-        {{ tr('Airbnb: Calendario › Disponibilidad › Conectar calendarios › Exportar.') }}<br />
-        {{ tr('Booking.com: Tarifas y disponibilidad › Sincronizar calendarios › Exportar.') }}
-      </div>
+      <section class="border-t border-divider pt-4">
+        <h3 class="text-[14px] font-bold text-primary">{{ where().title }}</h3>
+        <ol class="mt-1 text-[13.5px] leading-normal text-text-body">
+          @for (s of where().steps; track s; let i = $index) {
+            <li class="reveal-soft flex gap-3 py-2" [style.--i]="i"><b class="tabular w-4 shrink-0 text-action">{{ i + 1 }}</b><span>{{ s }}</span></li>
+          }
+        </ol>
+      </section>
     </app-form-sheet>
   `,
 })
@@ -120,6 +123,18 @@ export class FeedFormComponent implements OnInit {
   protected readonly tried = signal(false);
   protected readonly propOptions = computed(() => this.store.properties().map((p) => ({ value: p.id, label: `${p.code} · ${p.name}` })));
   protected readonly channelOptions = computed(() => this.store.activeChannels().filter((c) => c.kind !== 'direct').map((c) => ({ value: c.id, label: c.name })));
+  /** Los pasos del canal elegido: cada uno esconde el enlace en otro lado. */
+  protected readonly where = computed(() => {
+    const name = this.feed()?.channel_name ?? this.channelOptions().find((c) => c.value === this.fChannel())?.label ?? '';
+    const last = tr('Copia el enlace que termina en .ics y pégalo aquí arriba.');
+    if (/airbnb/i.test(name)) {
+      return { title: tr('Dónde está en Airbnb'), steps: [tr('Abre Calendario y elige el anuncio de esta propiedad.'), tr('Entra a Disponibilidad y toca Conectar con otro sitio web.'), last] };
+    }
+    if (/booking/i.test(name)) {
+      return { title: tr('Dónde está en Booking.com'), steps: [tr('En la extranet abre Tarifas y disponibilidad.'), tr('Toca Sincronizar calendarios y luego Exportar calendario.'), last] };
+    }
+    return { title: tr('Dónde encontrarlo'), steps: [tr('En el sitio donde anuncias la propiedad, busca Exportar o Sincronizar calendario.'), last] };
+  });
   protected readonly generalError = computed(() => {
     const e = this.store.saveError();
     return e?.rest('channel_id', 'url') ?? null;

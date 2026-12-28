@@ -123,7 +123,8 @@ export type IconName = keyof typeof ICONS;
       [innerHTML]="svg()"
     ></svg>
   `,
-  styles: `:host { display: inline-flex; line-height: 0; flex-shrink: 0; }`,
+  // Sin display cuando lleva `hidden`: el estilo del componente le ganaría a la clase.
+  styles: `:host { line-height: 0; flex-shrink: 0; } :host:not(.hidden) { display: inline-flex; }`,
 })
 export class IconComponent {
   private readonly sanitizer = inject(DomSanitizer);

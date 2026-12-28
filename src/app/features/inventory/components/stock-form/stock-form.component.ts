@@ -19,7 +19,7 @@ type Kind = StockChange['kind'];
       [eyebrow]="tr('Existencias')"
       [title]="titles[kind()]"
       [subtitle]="subtitles[kind()]"
-      spot="inventory"
+      ink="box"
       [submitLabel]="titles[kind()]"
       [saving]="saving()"
       [error]="generalError()"
@@ -40,8 +40,8 @@ type Kind = StockChange['kind'];
           </app-form-field>
         }
       </div>
-      <app-form-field [label]="tr('Cantidad')" for="sf-qty" [required]="true" [hint]="kind() === 'adjustment' ? tr('Usa un número negativo si falta mercadería.') : null" [error]="qtyError()">
-        <input id="sf-qty" type="number" inputmode="numeric" class="field-native tabular" [attr.aria-invalid]="!!qtyError()" [value]="qty()" (input)="qty.set($any($event.target).value)" />
+      <app-form-field [label]="kind() === 'adjustment' ? tr('¿Cuántos contaste?') : tr('Cantidad')" for="sf-qty" [required]="true" [hint]="change()" [error]="qtyError()">
+        <input id="sf-qty" type="number" min="0" inputmode="numeric" class="field-native tabular" [attr.aria-invalid]="!!qtyError()" [value]="qty()" (input)="qty.set($any($event.target).value)" />
       </app-form-field>
       <app-form-field [label]="kind() === 'adjustment' ? tr('Motivo') : tr('Nota')" for="sf-note" [required]="kind() === 'adjustment'" [optional]="kind() !== 'adjustment'" [error]="tried() && kind() === 'adjustment' && !note().trim() ? tr('El ajuste necesita un motivo.') : null">
         <textarea id="sf-note" rows="2" class="field-native" [placeholder]="kind() === 'entry' ? tr('Proveedor o número de factura') : tr('Ej.: conteo físico del viernes')" [value]="note()" (input)="note.set($any($event.target).value)"></textarea>
@@ -86,11 +86,18 @@ export class StockFormComponent {
   protected readonly have = computed(() => (this.item() && this.from() ? this.stockOf()(this.item(), this.from()) : 0));
   private readonly sent = signal<string | null>(null);
   private readonly movement = computed(() => [this.kind(), this.item(), this.from(), this.qty()].join('|'));
+  /** En un ajuste se escribe lo que hay de verdad; la diferencia la saca la pantalla. */
+  private readonly delta = computed(() => (this.kind() === 'adjustment' ? Number(this.qty()) - this.have() : Number(this.qty())));
   private readonly qtyInvalid = computed(() => {
     const n = Number(this.qty());
-    if (!this.qty() || !Number.isInteger(n) || n === 0) return tr('Escribe una cantidad entera distinta de cero.');
-    if (this.kind() !== 'adjustment' && n < 0) return tr('Debe ser positiva.');
-    return null;
+    if (!String(this.qty()).trim() || !Number.isInteger(n) || n < 0) return tr('Escribe un número entero.');
+    if (this.kind() === 'adjustment') return this.delta() ? null : tr('Es lo mismo que ya está registrado.');
+    return n ? null : tr('Escribe cuántos son.');
+  });
+  protected readonly change = computed(() => {
+    if (this.kind() !== 'adjustment' || !this.item() || this.qtyInvalid()) return null;
+    const d = this.delta();
+    return d > 0 ? tr('Se suman {0} a lo registrado.', d) : tr('Se restan {0} de lo registrado.', -d);
   });
   protected readonly qtyError = computed(() => {
     const invalid = this.tried() ? this.qtyInvalid() : null;
@@ -126,7 +133,7 @@ export class StockFormComponent {
       item_id: this.item(),
       warehouse_id: this.from(),
       to_warehouse_id: this.kind() === 'transfer' ? this.to() : undefined,
-      qty: Number(this.qty()),
+      qty: this.delta(),
       note: this.note().trim() || null,
     });
   }

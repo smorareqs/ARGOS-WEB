@@ -12,7 +12,8 @@ export interface ChartDatum {
  * Molécula · gráfico de barras de una sola serie (guía dataviz): barras
  * delgadas en teal con el extremo de datos redondeado a 4 px y ancladas a la
  * base, rejilla tenue, valor solo en la barra resaltada y tooltip al pasar el
- * cursor o con foco. `horizontal` para categorías con nombres largos. Incluye
+ * cursor o con foco. Con muchas barras y poco ancho (un mes en el teléfono) se
+ * rotula una de cada cinco. `horizontal` para categorías con nombres largos. Incluye
  * una tabla oculta para lectores de pantalla.
  */
 @Component({
@@ -36,13 +37,13 @@ export interface ChartDatum {
         <div class="relative" [style.height.px]="height()" role="img" [attr.aria-label]="ariaLabel()">
           <div class="absolute inset-0 flex flex-col justify-between pb-6" aria-hidden="true">
             @for (g of grid(); track g) {
-              <div class="flex items-center gap-2">
+              <div class="flex h-0 items-center gap-2">
                 <span class="tabular w-8 shrink-0 text-right text-[10.5px] text-text-muted">{{ g }}</span>
                 <span class="h-px flex-1 bg-divider"></span>
               </div>
             }
           </div>
-          <div class="absolute inset-y-0 left-10 right-0 flex items-end gap-[6px] pb-6">
+          <div class="cols absolute inset-y-0 left-10 right-0 flex items-end pb-6" [class.many]="data().length > 14">
             @for (d of data(); track d.label; let i = $index) {
               <button
                 type="button"
@@ -54,7 +55,7 @@ export interface ChartDatum {
                 (blur)="hover.set(null)"
               >
                 <span class="vbar mx-auto block w-full max-w-[34px] rounded-t-[4px]" [class.is-hi]="d.highlight" [class.is-dim]="hover() !== null && hover() !== i" [style.height.%]="pct(d.value)" [style.--i]="i"></span>
-                <span class="absolute -bottom-6 left-1/2 w-max -translate-x-1/2 text-[10.5px]" [class]="d.highlight ? 'font-bold text-primary' : 'text-text-secondary'">{{ d.label }}</span>
+                <span class="lbl absolute -bottom-6 left-1/2 w-max -translate-x-1/2 text-[10.5px]" [class.is-tick]="(data().length - 1 - i) % 5 === 0" [class]="d.highlight ? 'font-bold text-primary' : 'text-text-secondary'">{{ d.label }}</span>
                 @if (hover() === i || (hover() === null && d.highlight && showHighlightValue())) {
                   <span class="tip tabular absolute left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-xs bg-primary px-2 py-1 text-[11px] font-bold text-white shadow-e2" [style.bottom]="'calc(' + pct(d.value) + '% + 8px)'">{{ format()(d.value) }}</span>
                 }
@@ -74,7 +75,9 @@ export interface ChartDatum {
     </figure>
   `,
   styles: `
-    :host { display: block; }
+    :host { display: block; container-type: inline-size; }
+    .cols { gap: 6px; }
+    @container (max-width: 560px) { .many { gap: 2px; } .many .lbl:not(.is-tick) { display: none; } }
     .vbar, .hbar { background: var(--color-teal-muted); transition: opacity var(--dur-fast), background-color var(--dur-fast); }
     .vbar.is-hi, .hbar.is-hi { background: var(--color-secondary); }
     .is-dim { opacity: 0.45; }

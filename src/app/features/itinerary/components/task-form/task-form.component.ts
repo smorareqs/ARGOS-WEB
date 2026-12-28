@@ -4,7 +4,7 @@ import { FormFieldComponent } from '../../../../shared/molecules/form-field/form
 import { SegmentedComponent } from '../../../../shared/molecules/segmented/segmented.component';
 import { SelectComponent, SelectOption } from '../../../../shared/atoms/select/select.component';
 import { ButtonComponent } from '../../../../shared/atoms/button/button.component';
-import { SpotIconComponent } from '../../../../shared/atoms/spot-icon/spot-icon.component';
+import { InkToolComponent } from '../../../../shared/atoms/ink-tool/ink-tool.component';
 import { dayKey } from '../../../../shared/utils/time';
 import { Task, TaskDraft, TaskType, TYPE_META } from '../../models/task.model';
 import { Assignable, PropertyOption } from '../../services/itinerary-api.service';
@@ -17,13 +17,13 @@ import { tr } from '../../../../core/i18n/i18n';
 @Component({
   selector: 'app-task-form',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormFieldComponent, SegmentedComponent, SelectComponent, ButtonComponent, SpotIconComponent],
+  imports: [FormFieldComponent, SegmentedComponent, SelectComponent, ButtonComponent, InkToolComponent],
   template: `
     <form novalidate class="flex min-h-full flex-col" (submit)="submit($event)">
       <div class="flex items-start gap-4 px-6 pb-2 pt-7">
-        <app-spot-icon [name]="types[type()].spot" [size]="56" />
+        <app-ink-tool [name]="types[type()].drawing" [size]="56" />
         <div>
-          <div class="text-[11px] uppercase tracking-[1.6px] text-secondary">{{ tr('Itinerario') }}</div>
+          <div class="text-[13px] font-medium text-text-secondary">{{ tr('Itinerario') }}</div>
           <h2 class="mt-1 font-display text-[28px] font-semibold leading-tight tracking-display text-primary">{{ tr('Nueva tarea') }}</h2>
           <p class="mt-1 text-[13px] text-text-body">{{ tr('La persona asignada la recibe en la app al guardar.') }}</p>
         </div>

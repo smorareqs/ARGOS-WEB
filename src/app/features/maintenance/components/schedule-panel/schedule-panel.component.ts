@@ -3,7 +3,7 @@ import { MaintenanceStore, ScheduleMode } from '../../store/maintenance.store';
 import { CATEGORY_META, ScheduleItem, Ticket, URGENCY_META, frequencyLabel, placeOf } from '../../models/maintenance.model';
 import { AvatarComponent } from '../../../../shared/atoms/avatar/avatar.component';
 import { ButtonComponent } from '../../../../shared/atoms/button/button.component';
-import { DimIconComponent } from '../../../../shared/atoms/dim-icon/dim-icon.component';
+import { InkToolComponent } from '../../../../shared/atoms/ink-tool/ink-tool.component';
 import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
 import { EmptyStateComponent } from '../../../../shared/molecules/empty-state/empty-state.component';
 import { SegmentedComponent } from '../../../../shared/molecules/segmented/segmented.component';
@@ -28,7 +28,7 @@ const WD = [tr('dom'), tr('lun'), tr('mar'), tr('mié'), tr('jue'), tr('vie'), t
 @Component({
   selector: 'app-schedule-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AvatarComponent, ButtonComponent, DimIconComponent, IconComponent, EmptyStateComponent, SegmentedComponent, RelativeDatePipe],
+  imports: [AvatarComponent, ButtonComponent, InkToolComponent, IconComponent, EmptyStateComponent, SegmentedComponent, RelativeDatePipe],
   template: `
     @let s = store.schedule();
     <div class="mb-4 flex flex-wrap items-center gap-2">
@@ -57,9 +57,9 @@ const WD = [tr('dom'), tr('lun'), tr('mar'), tr('mié'), tr('jue'), tr('vie'), t
                 <div class="space-y-1.5">
                   @for (it of byDay().get(d.key) ?? []; track it.kind + it.id + it.date) {
                     <button type="button" class="item" [class.is-plan]="it.kind === 'plan'" [class.is-late]="it.overdue" [class.is-done]="done(it)"
-                      [attr.draggable]="draggable(it)" (dragstart)="drag($event, it)" (dragend)="over.set(null)" (click)="open(it)">
+                      [attr.draggable]="draggable(it)" (dragstart)="drag($event, it)" (dragend)="over.set(null); moving.set(false)" (click)="open(it)">
                       <span class="flex items-center gap-1.5">
-                        @if (it.asset) { <app-dim-icon [name]="cat(it).dim" [size]="18" [animate]="false" /> }
+                        @if (it.asset) { <app-ink-tool [name]="cat(it).drawing" [size]="18" /> }
                         @if (it.kind === 'ticket') {
                           <span class="dot" [style.background]="urgency(it)"></span><span class="tabular text-[10.5px] font-bold text-text-secondary">#{{ it.ticket_number }}</span>
                         } @else {
@@ -79,7 +79,7 @@ const WD = [tr('dom'), tr('lun'), tr('mar'), tr('mié'), tr('jue'), tr('vie'), t
                       </span>
                     </button>
                   } @empty {
-                    <div class="empty">@if (store.canAssign() && d.key >= s.today) { <span class="md:hidden">{{ tr('Libre') }}</span><span class="hidden md:inline">{{ tr('Suelta aquí') }}</span> } @else { {{ tr('Libre') }} }</div>
+                    <div class="empty" [class.is-ready]="moving() && d.key >= s.today">{{ moving() && d.key >= s.today ? tr('Suelta aquí') : tr('Libre') }}</div>
                   }
                 </div>
               </div>
@@ -97,7 +97,7 @@ const WD = [tr('dom'), tr('lun'), tr('mar'), tr('mié'), tr('jue'), tr('vie'), t
                 <button type="button" class="tabular mb-0.5 block text-left text-[11.5px]" [class]="d.key === s.today ? 'font-bold text-action' : 'text-text-secondary'" (click)="week(d.key)" [attr.aria-label]="tr('Ver la semana del {0}', d.day)">{{ d.day }}</button>
                 @for (it of list.slice(0, 3); track it.kind + it.id + it.date) {
                   <button type="button" class="chip" [class.is-plan]="it.kind === 'plan'" [class.is-late]="it.overdue" [class.is-done]="done(it)" [title]="it.title + ' · ' + where(it)"
-                    [attr.draggable]="draggable(it)" (dragstart)="drag($event, it)" (dragend)="over.set(null)" (click)="open(it)">
+                    [attr.draggable]="draggable(it)" (dragstart)="drag($event, it)" (dragend)="over.set(null); moving.set(false)" (click)="open(it)">
                     @if (it.kind === 'ticket') { <span class="dot" [style.background]="urgency(it)"></span> }
                     <span class="hidden truncate sm:inline">{{ it.kind === 'ticket' ? '#' + it.ticket_number + ' ' : '' }}{{ it.asset?.name ?? it.title }}</span>
                   </button>
@@ -107,12 +107,14 @@ const WD = [tr('dom'), tr('lun'), tr('mar'), tr('mié'), tr('jue'), tr('vie'), t
             }
           </div>
         }
-        <div class="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[11.5px] text-text-secondary">
+        @if (s?.items?.length) {
+        <div class="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[12px] text-text-secondary">
           <span class="flex items-center gap-1.5"><span class="key"></span>{{ tr('Incidencia con día') }}</span>
           <span class="flex items-center gap-1.5"><span class="key is-plan"></span>{{ tr('Preventivo (se repite)') }}</span>
           <span class="flex items-center gap-1.5"><span class="key is-late"></span>{{ tr('Vencido') }}</span>
-          @if (store.canAssign()) { <span class="hidden md:inline">{{ tr('Arrastra una incidencia a otro día para moverla.') }}</span> }
+          @if (canDrop()) { <span class="hidden md:inline">{{ tr('Arrastra una incidencia a otro día para moverla.') }}</span> }
         </div>
+        }
       </section>
 
       <aside class="tray self-start rounded-card border border-border-card bg-surface shadow-e1" (dragover)="allow($event, 'tray')" (dragleave)="over.set(null)" (drop)="drop($event, null)" [class.is-over]="over() === 'tray'">
@@ -125,7 +127,7 @@ const WD = [tr('dom'), tr('lun'), tr('mar'), tr('mié'), tr('jue'), tr('vie'), t
         } @else {
           <ul class="max-h-[640px] divide-y divide-divider overflow-y-auto">
             @for (t of s.unscheduled; track t.id) {
-              <li class="tcard" [attr.draggable]="store.canAssign()" (dragstart)="dragTicket($event, t.id)" (dragend)="over.set(null)">
+              <li class="tcard" [attr.draggable]="store.canAssign()" (dragstart)="dragTicket($event, t.id)" (dragend)="over.set(null); moving.set(false)">
                 <button type="button" class="block w-full text-left" (click)="opened.emit(t.id)">
                   <span class="flex items-center gap-1.5 text-[11px]">
                     <span class="dot" [style.background]="urgencyOf(t)"></span>
@@ -166,7 +168,8 @@ const WD = [tr('dom'), tr('lun'), tr('mar'), tr('mié'), tr('jue'), tr('vie'), t
     .item .meta { font-size: 10.5px; color: var(--color-text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .item .who { display: flex; min-width: 0; align-items: center; gap: 4px; font-size: 10.5px; color: var(--color-text-body); }
     .dot { width: 7px; height: 7px; flex-shrink: 0; border-radius: 99px; }
-    .empty { padding: 6px 4px; text-align: center; font-size: 10.5px; color: var(--color-text-muted); border: 1px dashed var(--color-border-card); border-radius: 9px; }
+    .empty { padding: 6px 4px; text-align: center; font-size: 11px; color: var(--color-text-secondary); border: 1px dashed transparent; border-radius: 9px; transition: background-color var(--dur-fast), border-color var(--dur-fast); }
+    .empty.is-ready { border-color: var(--color-teal-muted); background: var(--color-teal-washed); color: var(--color-primary); font-weight: 700; }
     .mcell { min-height: 92px; padding: 5px; border-radius: 8px; background: var(--color-surface); border: 1px solid var(--color-border-card); }
     .mcell.is-out { background: transparent; border-color: transparent; }
     .mcell.is-today { box-shadow: inset 0 0 0 1.5px var(--color-action); }
@@ -210,6 +213,13 @@ export class SchedulePanelComponent {
     const m = new Map<string, ScheduleItem[]>();
     for (const it of this.store.schedule()?.items ?? []) m.set(it.date, [...(m.get(it.date) ?? []), it]);
     return m;
+  });
+  /** Mientras se arrastra, los días libres dicen dónde soltar. */
+  protected readonly moving = signal(false);
+  /** La ayuda de arrastrar solo sale si hay algo que se pueda mover. */
+  protected readonly canDrop = computed(() => {
+    const s = this.store.schedule();
+    return !!s && this.store.canAssign() && (s.unscheduled.length > 0 || s.items.some((it) => this.draggable(it)));
   });
   protected readonly title = computed(() => {
     const { from, to } = this.store.scheduleRange();
@@ -266,6 +276,8 @@ export class SchedulePanelComponent {
   protected dragTicket(e: DragEvent, id: string): void {
     if (!this.store.canAssign()) return;
     e.dataTransfer?.setData('text/argos-ticket', id);
+    // En el siguiente turno: si el DOM cambia al empezar, Chrome cancela el arrastre.
+    setTimeout(() => this.moving.set(true));
     if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
   }
   protected allow(e: DragEvent, key: string): void {

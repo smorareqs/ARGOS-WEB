@@ -4,10 +4,11 @@ import { MaintenanceStore } from '../../store/maintenance.store';
 import { ASSET_STATUS, Asset, AssetStatus, CATEGORIES, CATEGORY_META, placeOf } from '../../models/maintenance.model';
 import { FilterChipsComponent } from '../../../../shared/molecules/filter-chips/filter-chips.component';
 import { EmptyStateComponent } from '../../../../shared/molecules/empty-state/empty-state.component';
-import { DimIconComponent } from '../../../../shared/atoms/dim-icon/dim-icon.component';
+import { InkToolComponent } from '../../../../shared/atoms/ink-tool/ink-tool.component';
 import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
 import { InputComponent } from '../../../../shared/atoms/input/input.component';
 import { SelectComponent } from '../../../../shared/atoms/select/select.component';
+import { ButtonComponent } from '../../../../shared/atoms/button/button.component';
 import { dayKey, gtq } from '../../../../shared/utils/time';
 import { tr } from '../../../../core/i18n/i18n';
 
@@ -20,17 +21,21 @@ import { tr } from '../../../../core/i18n/i18n';
 @Component({
   selector: 'app-assets-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe, FilterChipsComponent, EmptyStateComponent, DimIconComponent, IconComponent, InputComponent, SelectComponent],
+  imports: [DatePipe, FilterChipsComponent, EmptyStateComponent, InkToolComponent, IconComponent, InputComponent, SelectComponent, ButtonComponent],
   template: `
+    @if (store.loading() || store.assets().length) {
     <app-filter-chips [options]="statusChips()" [(value)]="status" [ariaLabel]="tr('Estado del activo')" />
     <div class="mb-4 mt-3 flex flex-wrap items-center gap-3">
       <app-select class="w-full sm:w-[200px]" [compact]="true" [options]="categoryOptions" [(value)]="category" [ariaLabel]="tr('Categoría')" />
       <app-select class="w-full sm:w-[230px]" [compact]="true" [options]="placeOptions()" [(value)]="place" [ariaLabel]="tr('Lugar')" />
       <app-input class="min-w-0 flex-1 sm:max-w-[280px]" type="search" icon="search" [compact]="true" [placeholder]="tr('Nombre, marca, modelo o serie')" [ariaLabel]="tr('Buscar activos')" [(value)]="search" />
     </div>
+    }
     @if (!store.loading() && !store.assets().length) {
       <div class="rounded-card border border-border-card bg-surface shadow-e1">
-        <app-empty-state kind="properties" [title]="tr('Aún no hay activos')" [message]="tr('Registra elevadores, calentadores, A/C y bombas para llevar su mantenimiento, garantías y costos.')" />
+        <app-empty-state ink="elevator" [title]="tr('Registra lo que hay que cuidar')" [message]="tr('Un activo es algo que se descompone: un elevador, un calentador, el A/C, una bomba. Aquí llevas su garantía, sus revisiones y lo que cuesta.')">
+          @if (store.canManage()) { <app-button variant="primary" (pressed)="create.emit()"><app-icon name="plus" [size]="17" /> {{ tr('Nuevo activo') }}</app-button> }
+        </app-empty-state>
       </div>
     } @else {
       <div class="overflow-hidden rounded-card border border-border-card bg-surface shadow-e1">
@@ -50,17 +55,17 @@ import { tr } from '../../../../core/i18n/i18n';
           @for (a of rows(); track a.id; let i = $index) {
             <li class="reveal-soft" [style.--i]="i">
               <button type="button" class="row" [class.is-active]="a.id === active()" [class.bad]="a.status !== 'operational'" [style.--st]="s(a).color" (click)="opened.emit(a.id)">
-                <span class="tile" [style.background]="c(a).bg"><app-dim-icon [name]="c(a).dim" [size]="34" /></span>
+                <span class="tile"><app-ink-tool [name]="c(a).drawing" [size]="42" /></span>
                 <span class="min-w-0 flex-1">
                   <span class="line-clamp-2 text-[14px] font-bold leading-snug text-primary">{{ a.name }}</span>
                   <span class="mt-0.5 block truncate text-[11.5px] text-text-secondary">{{ c(a).label }}@if (a.brand) { · {{ a.brand }} }@if (a.location) { · {{ a.location }} }</span>
                   <span class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 md:hidden">
                     <span class="state"><span class="dot"></span>{{ s(a).label }}</span>
-                    <span class="text-[11.5px] text-text-secondary" [class.font-mono]="!!a.property_code">{{ where(a) }}</span>
+                    <span class="text-[11.5px] text-text-secondary">{{ where(a) }}</span>
                   </span>
                 </span>
                 <span class="hidden w-[170px] min-w-0 lg:block">
-                  <span class="block truncate text-[12.5px] font-bold text-primary" [class.font-mono]="!!a.property_code">{{ where(a) }}</span>
+                  <span class="block truncate text-[12.5px] font-bold text-primary">{{ where(a) }}</span>
                   <span class="block truncate text-[11px] text-text-secondary">{{ a.property_id ? a.property_name : tr('Edificio completo') }}</span>
                 </span>
                 <span class="hidden w-[160px] md:block">
@@ -101,7 +106,7 @@ import { tr } from '../../../../core/i18n/i18n';
     .row:hover { background: var(--color-surface-soft); }
     .row.is-active { background: rgb(var(--secondary-rgb) / 0.07); }
     .row.bad::before { content: ''; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px; border-radius: 0 3px 3px 0; background: var(--st); }
-    .tile { display: grid; place-items: center; width: 46px; height: 46px; flex-shrink: 0; border-radius: 13px; box-shadow: inset 0 -2px 0 rgba(0,0,0,.05);
+    .tile { display: grid; place-items: center; width: 46px; height: 46px; flex-shrink: 0;
       transition: transform var(--spring-snappy-dur) var(--spring-snappy); }
     .row:hover .tile { transform: translateY(-2px) rotate(-3deg); }
     .dot { width: 7px; height: 7px; flex-shrink: 0; border-radius: 99px; background: var(--st); }
@@ -125,6 +130,7 @@ export class AssetsPanelComponent {
 
   readonly active = input<string | null>(null);
   readonly opened = output<string>();
+  readonly create = output<void>();
 
   protected readonly status = signal('all');
   protected readonly category = signal('all');
@@ -179,8 +185,8 @@ export class AssetsPanelComponent {
   /** "en 12 d", "hoy", "vencido hace 3 d". */
   protected due(d: string): { label: string; tone: 'ok' | 'soon' | 'late' } {
     const days = Math.round((Date.parse(`${d}T12:00:00`) - Date.parse(`${this.today}T12:00:00`)) / 86_400_000);
-    if (days < 0) return { label: tr('Vencido hace {0} d', -days), tone: 'late' };
+    if (days < 0) return { label: days === -1 ? tr('Venció ayer') : tr('Venció hace {0} días', -days), tone: 'late' };
     if (days === 0) return { label: tr('Toca hoy'), tone: 'soon' };
-    return { label: tr('En {0} d', days), tone: days <= 7 ? 'soon' : 'ok' };
+    return { label: days === 0 ? tr('Toca hoy') : days === 1 ? tr('Toca mañana') : tr('En {0} días', days), tone: days <= 7 ? 'soon' : 'ok' };
   }
 }
