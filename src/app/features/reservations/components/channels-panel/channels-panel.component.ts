@@ -61,7 +61,7 @@ import { tr } from '../../../../core/i18n/i18n';
       <app-data-table [columns]="cols" [rows]="store.feeds() ?? []" [rowKey]="key" [loading]="!store.feeds()">
         <ng-template appCell="property" let-f><span class="font-mono text-[12px] font-bold text-primary">{{ f.property_code }}</span><div class="truncate text-[11.5px] text-text-secondary">{{ f.property_name }}</div></ng-template>
         <ng-template appCell="channel" let-f><span class="flex items-center gap-2"><span class="h-2.5 w-2.5 rounded-pill" [style.background]="feedColor(f)"></span>{{ f.channel_name }}</span></ng-template>
-        <ng-template appCell="url" let-f><span class="block max-w-[240px] truncate font-mono text-[11.5px] text-text-secondary" [title]="f.url">{{ f.url }}</span></ng-template>
+        <ng-template appCell="url" let-f><span data-private class="block max-w-[240px] truncate font-mono text-[11.5px] text-text-secondary" [title]="f.url">{{ f.url }}</span></ng-template>
         <ng-template appCell="state" let-f>
           @if (!f.is_active) {
             <span class="text-text-muted">{{ tr('En pausa') }}</span>

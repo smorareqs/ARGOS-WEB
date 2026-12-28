@@ -183,6 +183,7 @@ export class PlatformAuditComponent {
       const changes: string[] = [];
       if (before['name'] !== after['name']) changes.push(tr('nombre: {0}', after['name']));
       if (JSON.stringify(before['features']) !== JSON.stringify(after['features'])) changes.push(tr('módulos'));
+      if (after['feedback_enabled'] !== undefined && before['feedback_enabled'] !== after['feedback_enabled']) changes.push(after['feedback_enabled'] ? tr('botón de sugerencias prendido') : tr('botón de sugerencias apagado'));
       if (before['is_active'] !== after['is_active']) changes.push(after['is_active'] ? tr('activada') : tr('suspendida'));
       return changes.length ? changes.join(' · ') : tr('Sin cambios visibles');
     }

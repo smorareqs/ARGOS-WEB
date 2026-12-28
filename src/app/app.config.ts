@@ -1,5 +1,6 @@
 import {
   ApplicationConfig,
+  ErrorHandler,
   LOCALE_ID,
   inject,
   provideAppInitializer,
@@ -22,6 +23,8 @@ import { PanelPreload } from './core/routing/panel-preload';
 import { TokenStorage } from './core/auth/token-storage';
 import { API_BASE_URL, DEMO_TENANT_LOGOS, MOCK_MODULES } from './core/tokens/api.tokens';
 import { authInterceptor } from './core/interceptors/auth.interceptor';
+import { activityInterceptor } from './core/activity/activity.interceptor';
+import { RecordingErrorHandler } from './core/activity/recording-error-handler';
 import { AuthApi, HttpAuthApi } from './core/auth/auth-api.service';
 import { MockAuthApi } from './core/mocks/mock-auth-api';
 import { AuditApi, HttpAuditApi } from './core/http/audit-api';
@@ -53,7 +56,8 @@ export const appConfig: ApplicationConfig = {
       withViewTransitions({ skipInitialTransition: true }),
       withInMemoryScrolling({ scrollPositionRestoration: 'top', anchorScrolling: 'enabled' }),
     ),
-    provideHttpClient(withInterceptors([authInterceptor])),
+    provideHttpClient(withInterceptors([authInterceptor, activityInterceptor])),
+    { provide: ErrorHandler, useClass: RecordingErrorHandler },
     { provide: LOCALE_ID, useValue: LANG === 'es' ? 'es-GT' : LANG },
     { provide: API_BASE_URL, useValue: environment.apiBaseUrl },
     { provide: MOCK_MODULES, useValue: environment.mocks },

@@ -347,6 +347,19 @@ export const ICONS = {
       { t: 'curve', pts: [[20, 25], [20, 30], [24, 34], [32, 33.5]], w: 2.2 },
     ],
   },
+  // Sugerencias · buzón con el papel entrando por la ranura.
+  mailbox: {
+    c: PALETTE.coral,
+    c2: PALETTE.gold,
+    parts: [
+      { t: 'poly', close: true, fill: 'w', w: 1.9, move: 'nod', pts: [[12.4, 18.6], [13.6, 5], [28.4, 6.2], [27.4, 18.6]] },
+      { t: 'line', pts: [[17, 10.2], [24.6, 10.8]], w: 1.5, move: 'nod' },
+      { t: 'line', pts: [[16.7, 14.2], [22, 14.6]], w: 1.5, move: 'nod' },
+      { t: 'poly', close: true, fill: 'c', pts: [[7.5, 23], [32.5, 23], [32.5, 34.5], [7.5, 34.5]] },
+      { t: 'poly', close: true, fill: 'c2', w: 2.1, pts: [[5, 18.4], [35, 18.4], [35, 23], [5, 23]] },
+      { t: 'line', pts: [[16, 28.8], [24, 28.8]], w: 1.8 },
+    ],
+  },
 };
 
 /**

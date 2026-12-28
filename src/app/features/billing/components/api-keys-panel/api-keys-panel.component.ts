@@ -37,7 +37,7 @@ import { tr } from '../../../../core/i18n/i18n';
         @if (created(); as k) {
           <div class="fresh" role="status">
             <p class="text-[14px] font-bold text-primary">{{ tr('Copia ahora la clave de «{0}»: no se vuelve a mostrar.', k.name) }}</p>
-            <code class="key">{{ k.key }}</code>
+            <code data-private class="key">{{ k.key }}</code>
             <div class="flex items-center gap-2">
               <app-button size="sm" (pressed)="copy(k.key, tr('Clave copiada.'))"><app-icon name="copy" [size]="15" /> {{ tr('Copiar clave') }}</app-button>
               <app-button size="sm" variant="ghost" (pressed)="created.set(null)">{{ tr('Ya la guardé') }}</app-button>

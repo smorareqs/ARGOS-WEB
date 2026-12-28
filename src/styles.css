@@ -507,3 +507,11 @@
 app-billing-banner:has(> div) ~ * app-page-header {
   margin-top: 0;
 }
+
+/* En el teléfono los paneles ocupan todo el ancho y su «Guardar» va abajo: el botón
+   de sugerencias sube para no quedar encima. */
+@media (max-width: 639px) {
+  body:has(.drawer-root) app-feedback-button .launch {
+    bottom: calc(92px + env(safe-area-inset-bottom));
+  }
+}

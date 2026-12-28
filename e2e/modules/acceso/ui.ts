@@ -40,6 +40,10 @@ export const TotpSecret = Target.the('clave de la verificación en dos pasos').b
   s.getByRole('button').filter({ hasText: /^\s*[A-Z2-7]{4}( [A-Z2-7]{1,4}){3,}\s*$/ }),
 );
 
+export const TotpQr = Target.the('código QR de la verificación en dos pasos').by((s) =>
+  s.getByRole('img', { name: 'Código QR para tu app de autenticación', exact: true }),
+);
+
 export const CodeDigit = (n: number) =>
   Target.the(`casilla ${n} del código`).by((s) => s.getByRole('textbox', { name: `Dígito ${n}`, exact: true }));
 

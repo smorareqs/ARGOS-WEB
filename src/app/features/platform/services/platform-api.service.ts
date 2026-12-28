@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { ApiClient } from '../../../core/http/http-api';
 import { Page } from '../../../core/http/page';
 import { tr } from '../../../core/i18n/i18n';
+import { Feedback, FeedbackDetail, FeedbackPage, FeedbackStatus } from '../models/feedback';
 
 /**
  * Contrato de la administración de ARGOS (fase01.md §3.7: `/platform/*`,
@@ -29,6 +30,8 @@ export interface PlatformTenant {
   readonly currency: string;
   readonly logo_url: string | null;
   readonly features: Readonly<Record<PlatformFeature, boolean>>;
+  /** Botón de sugerencias en su panel; no depende del plan. */
+  readonly feedback_enabled: boolean;
   readonly members: number;
   readonly active_members: number;
   readonly last_activity: string | null;
@@ -48,6 +51,7 @@ export interface TenantChanges {
   readonly name?: string;
   readonly is_active?: boolean;
   readonly features?: Partial<Record<PlatformFeature, boolean>>;
+  readonly feedback_enabled?: boolean;
 }
 
 export interface PlatformAuditEntry {
@@ -86,5 +90,17 @@ export class PlatformApi {
     if (filter.tenant_id) params['tenant_id'] = filter.tenant_id;
     if (filter.action) params['action'] = filter.action;
     return this.http.get<Page<PlatformAuditEntry>>('/platform/audit', params);
+  }
+
+  feedback(filter: { status: string; tenant_id: string; cursor: string }): Promise<FeedbackPage> {
+    return this.http.get<FeedbackPage>('/platform/feedback', Object.fromEntries(Object.entries(filter).filter(([, v]) => v)));
+  }
+
+  feedbackDetail(id: string): Promise<FeedbackDetail> {
+    return this.http.get<FeedbackDetail>(`/platform/feedback/${id}`);
+  }
+
+  setFeedbackStatus(id: string, status: FeedbackStatus): Promise<Feedback> {
+    return this.http.patch<Feedback>(`/platform/feedback/${id}`, { status });
   }
 }

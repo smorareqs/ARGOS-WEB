@@ -459,7 +459,7 @@ Lo pidió el cliente tras la demo del 4 de diciembre, y Persona A estuvo de acue
 
 * **Sin barra de secciones.** Se quitó `app-nav-bar` (la fila de íconos bajo la topbar). La
   navegación vive solo en el panel flotante (`app-sidebar`), y el contenido gana esa altura.
-* **Íconos a tinta** (`app-ink-icon`, 18 dibujos: sol para Inicio, casa, portapapeles, caja, llave
+* **Íconos a tinta** (`app-ink-icon`, empezó con 18 dibujos: sol para Inicio, casa, portapapeles, caja, llave
   inglesa, maleta, sombrilla, carro, globo de chat, personas, gafete, gráfica, campana, libreta,
   engrane, edificio, boleto y tarjeta). Cada uno es un trazo de pluma de grosor variable
   con una mancha de color corrida debajo, como una impresión riso. La sección activa lleva además un
@@ -935,6 +935,20 @@ principales naranjas como "Nueva reserva" y banderas en los idiomas. Esta es la 
 * **Crear cuenta en vez de solicitar demo**, con 15 días de prueba sin tarjeta. El registro (`/registro`) usa el
   marco del acceso. El código por correo evita empresas creadas con correos ajenos. La demo quedó en el pie.
 * **Sin testimonios ni cifras de clientes**: todavía no hay y no se inventan.
+
+## Botón de sugerencias (2026-12-27)
+
+El primer cliente prueba ARGOS mientras trabaja. Si reportar cuesta, no reporta; si el reporte llega sin contexto, no se puede
+arreglar. Por eso la persona solo escribe un título y qué pasó.
+
+* **Abajo a la izquierda.** A la derecha están el "Guardar" de los paneles y los avisos. En el teléfono es solo el dibujo, y sube
+  cuando hay un panel o un aviso abierto.
+* **Encima de todo**, también de paneles y diálogos: lo que falla suele pasar ahí. Abrirlo no cierra lo que la persona estaba
+  haciendo, y cerrarlo no borra lo escrito.
+* **La captura se ve antes de mandarla** y se puede quitar. Abajo dice qué más se manda.
+* **Se copia al apoyar el dedo, no al soltarlo**: con el clic se cierran los menús y ya no saldrían.
+* **Bandeja de dos columnas** en la consola; en el teléfono, la lista o la sugerencia. Lo que falló va en rojo con la causa
+  que dio el servidor debajo, para no tener que buscarla en los registros.
 
 ## Pendiente de decidir
 

@@ -70,6 +70,7 @@ const PLATFORM_NAV: readonly SidebarSection[] = [
       { label: tr('Empresas'), icon: 'apartments', ink: 'building', route: '/plataforma/empresas' },
       { label: tr('Planes'), icon: 'badge', ink: 'ticket', route: '/plataforma/planes' },
       { label: tr('Suscripciones'), icon: 'settings', ink: 'card', route: '/plataforma/suscripciones' },
+      { label: tr('Sugerencias'), icon: 'mail', ink: 'mailbox', route: '/plataforma/sugerencias' },
       { label: tr('Bitácora de plataforma'), icon: 'logbook', ink: 'notebook', route: '/plataforma/bitacora' },
     ],
   },
@@ -79,8 +80,10 @@ export function buildNav(
   can: (p: Permission) => boolean,
   hasFeature: (f: FeatureFlag) => boolean,
   platform = false,
+  /** Lo que falta ver en una sección de la consola, por ruta. */
+  badges: Readonly<Record<string, number>> = {},
 ): SidebarSection[] {
-  if (platform) return PLATFORM_NAV.map((s) => ({ ...s, items: [...s.items] }));
+  if (platform) return PLATFORM_NAV.map((s) => ({ ...s, items: s.items.map((i) => ({ ...i, badge: badges[i.route] || undefined })) }));
   return NAV.map((g) => ({
     label: g.label,
     items: g.items

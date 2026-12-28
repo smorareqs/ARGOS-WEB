@@ -21,7 +21,7 @@ import { tr } from '../../../../core/i18n/i18n';
         <div class="flex items-center gap-2 text-[11px] uppercase tracking-[1px] text-text-secondary">
           <app-icon name="key" [size]="14" /> {{ tr('Información de acceso') }}
         </div>
-        <pre class="reveal-soft mt-3 whitespace-pre-wrap rounded-sm bg-background p-3.5 font-mono text-[12.5px] leading-relaxed text-primary">{{ a.text }}</pre>
+        <pre data-private class="reveal-soft mt-3 whitespace-pre-wrap rounded-sm bg-background p-3.5 font-mono text-[12.5px] leading-relaxed text-primary">{{ a.text }}</pre>
         <p class="mt-3 flex items-center gap-1.5 text-[11.5px] text-text-secondary">
           <app-icon name="logbook" [size]="13" /> {{ tr('Consultada {0} · quedó registrado en la bitácora.', (a.viewed_at | relativeDate)) }}
         </p>
