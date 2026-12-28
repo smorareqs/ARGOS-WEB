@@ -20,7 +20,7 @@ const PRESETS: readonly [number, string][] = [[7, tr('Semanal')], [30, tr('Mensu
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormSheetComponent, FormFieldComponent, InputComponent, SelectComponent, CheckboxComponent],
   template: `
-    <app-form-sheet [eyebrow]="tr('Preventivos')" [title]="plan() ? tr('Editar preventivo') : tr('Nuevo preventivo')" [subtitle]="tr('Su incidencia se crea sola cuando entra en la anticipación.')" spot="maintenance"
+    <app-form-sheet [eyebrow]="tr('Preventivos')" [title]="plan() ? tr('Editar preventivo') : tr('Nuevo preventivo')" [subtitle]="tr('Su incidencia se crea sola cuando entra en la anticipación.')" ink="wrench"
       [submitLabel]="plan() ? tr('Guardar cambios') : tr('Crear preventivo')" [saving]="store.busy() === 'plan'" [error]="store.saveError()?.detail ?? null" (submitted)="submit()" (cancel)="cancel.emit()">
       @if (!plan()) {
         <app-form-field [label]="tr('Activo')" [required]="true" [error]="tried() && !fAsset() ? tr('Elige el activo.') : null">

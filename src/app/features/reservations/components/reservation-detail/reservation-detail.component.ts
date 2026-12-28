@@ -57,7 +57,7 @@ const FIELD_LABEL: Record<string, string> = {
       @if (r.cancel_reason) { <p class="mt-3 text-[12.5px] text-text-secondary">{{ tr('Motivo: {0}', r.cancel_reason) }}</p> }
     </header>
     <div class="px-6"><app-tabs class="mt-2" [options]="tabs()" [(value)]="tab" [ariaLabel]="tr('Secciones de la reserva')" /></div>
-    <div class="px-6 py-5">
+    <div class="swap px-6 py-5">
       @switch (tab()) {
         @case ('deposito') { <app-deposit-panel [reservation]="r" /> }
         @case ('inspecciones') { <app-inspections-panel [reservation]="r" /> }

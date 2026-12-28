@@ -1,6 +1,8 @@
 import { nightsBetween, overlaps } from './reservations/models/reservation.model';
 import { PayrollLine, PayrollPeriod, baseFor, nextRange, settle } from './hr/models/hr.model';
 import { Task, isLate, progress } from './itinerary/models/task.model';
+import { suggestSku, unitOf } from './inventory/models/inventory.model';
+import { auditChanges } from './audit/models/audit-changes';
 import { plural } from '../shared/utils/plural';
 import { Plan, overLimits, priceLabel, priceOf, yearlySaving } from './billing/models/billing.model';
 import { changedFields, durationLabel, fillMessage, stayLine } from './settings/models/company';
@@ -44,12 +46,17 @@ describe('reglas de dominio', () => {
     expect(nextRange('monthly', undefined, '2026-11-22')).toEqual({ start: '2026-11-01', end: '2026-11-30' });
   });
 
-  it('una tarea pendiente cuya ventana ya terminó está retrasada; una validada no', () => {
+  it('una tarea va tarde si pasó su hora de inicio sin empezar o su hora de fin sin terminar; una validada no', () => {
     const base = { date: '2026-11-21', start: '09:00', end: '11:00', checklist: [{ name: 'Cocina', total: 8, done: 4 }] } as unknown as Task;
     const noon = new Date(2026, 10, 21, 12, 0);
     expect(isLate({ ...base, status: 'pending' }, noon)).toBe(true);
     expect(isLate({ ...base, status: 'validated' }, noon)).toBe(false);
-    expect(isLate({ ...base, status: 'pending' }, new Date(2026, 10, 21, 10, 0))).toBe(false);
+    const ten = new Date(2026, 10, 21, 10, 0);
+    expect(isLate({ ...base, status: 'pending' }, ten)).toBe(true);
+    expect(isLate({ ...base, status: 'pending' }, new Date(2026, 10, 21, 8, 0))).toBe(false);
+    expect(isLate({ ...base, status: 'in_progress' }, ten)).toBe(false);
+    expect(isLate({ ...base, status: 'in_progress' }, noon)).toBe(true);
+    expect(isLate({ ...base, status: 'pending', late: false }, noon)).toBe(false);
     expect(progress(base)).toBe(50);
   });
 
@@ -165,5 +172,27 @@ describe('reglas de dominio', () => {
   it('el número y la palabra concuerdan', () => {
     expect(plural(1, 'crítica', 'críticas')).toBe('1 crítica');
     expect(plural(0, 'crítica', 'críticas')).toBe('0 críticas');
+  });
+
+  it('la unidad del inventario concuerda con la cantidad, esté escrita en singular o en plural', () => {
+    expect([unitOf(6, 'unidad'), unitOf(1, 'unidades'), unitOf(40, 'rollo'), unitOf(1, 'bolsas')]).toEqual(['unidades', 'unidad', 'rollos', 'bolsa']);
+    expect([unitOf(2, 'galón'), unitOf(3, 'ml'), unitOf(5, 'unidades')]).toEqual(['galones', 'ml', 'unidades']);
+  });
+
+  it('el código de un artículo sale de su nombre y no repite uno que ya existe', () => {
+    expect(suggestSku('Jabón líquido', [])).toBe('JAB-LIQ');
+    expect(suggestSku('Jabón líquido', ['JAB-LIQ', 'JAB-LIQ2'])).toBe('JAB-LIQ3');
+    expect(suggestSku('  ', [])).toBe('');
+  });
+
+  it('la bitácora cuenta solo lo que cambió, en palabras y sin datos internos', () => {
+    const before = { name: 'Casa 1', bedrooms: 2, is_active: true, notes: null, building_id: 'abc' };
+    expect(auditChanges({ before, after: { ...before, name: 'Casa del lago', is_active: false, building_id: 'xyz' } })).toEqual([
+      { label: 'Nombre', before: 'Casa 1', after: 'Casa del lago' },
+      { label: 'Activo', before: 'Sí', after: 'No' },
+    ]);
+    // En un alta: lo que quedó, sin los campos vacíos.
+    expect(auditChanges({ before: null, after: before }).map((c) => c.label)).toEqual(['Nombre', 'Activo', 'Habitaciones']);
+    expect(auditChanges({ before: null, after: null })).toEqual([]);
   });
 });

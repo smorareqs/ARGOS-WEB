@@ -16,6 +16,7 @@ tomadas: no se vuelven a proponer alternativas salvo que lo pida.
 | 11 (26-12-2026) | La portada de la landing con bloque teal, curva y tarjeta ("esta sección no me gusta nada"); en su pantalla de 2504 px se veía como una caja flotando. "Solicitar demo" como botón principal. | "Me gusta todo menos esto": cabecera flotante, fotos de Estados Unidos, Canadá y Guatemala, tarjeta central invertida en precios y tarjetas por persona. Portada nueva: titular al centro, un botón y la captura de Reservas sobre foto de borde a borde. "Crear cuenta" con 15 días de prueba. |
 | 12 (26-12-2026) | Nada en concreto: "lúcete más en la landing, sé que puede quedar mucho mejor". | Todos los botones principales en el naranja de "Nueva reserva". Banderas en los idiomas. Landing rehecha como una historia (las cuatro horas entre una salida y la siguiente llegada), con pantallas reales de la app y la greca del símbolo como línea de tiempo. Falta su veredicto. |
 | 13 (27-12-2026) | Configuración: "muy monótono y blanco y aburrido". Luego, la vuelta en bento con pasteles y dibujos grandes: "me gusta, pero no está profesional". | Quiere "algo como la landing, así de profesional, pero no tan blanco ni sin vida". Rehecha con foto real bajo velo del color de la empresa, títulos grandes, filetes y un bloque oscuro que cierra. **"Sí me gusta el rediseño"**; solo pidió íconos en las pestañas, que eran puro texto. Después, Roles y permisos: "súper triste, son solo casillas, no hay elementos visuales". Rehecho como tablero dibujado. **"El rediseño me gustó"**, pero preguntó "¿dónde se editan las cosas?": pidió que la opere cualquiera, según sus permisos, sin depender del equipo de ARGOS. Sin modo de edición desde ese día; falta su veredicto de esa vuelta. |
+| 14 (27-12-2026) | Roles y permisos publicado: "¿dónde se editan las cosas?". | "El rediseño me gustó, pero debe ser anti bobos: cualquier persona debe poder operarla sin depender de nosotros". Pidió lo mismo en **toda la web**, con las mejoras visuales ya vistas y más animación "para que se mire premium". Hecho en `docs/DISENO.md`, "Todo el panel, sin ayuda de nadie". Falta su veredicto. |
 | 8 (04-12-2026, demo con el cliente) | La barra de secciones con íconos bajo la topbar (ronda 6): "no quiero los íconos arriba, para eso es el sidebar". El cliente y Persona A coincidieron. | Íconos del menú dibujados a tinta (`app-ink-icon`), con trazo de pluma y mancha de color corrida. La activa lleva un trazo de marcador. Hecho el 2026-12-06; falta verlo con el cliente. |
 
 Las rondas 5 a 7 (íconos con volumen, mapa 3D, listas visuales) quedaron como propuestas sin veredicto
@@ -28,8 +29,8 @@ explícito; están en `docs/DISENO.md`.
    Empresas → `app-tenant-mark` (logo o marca generada).
 3. **Íconos de línea solo en controles** (botones, campos, metadatos pequeños como reloj o
    ubicación). El menú usa `app-ink-icon`. Donde un ícono "representa" algo en una tarjeta destacada
-   (tipo de tarea, concepto, estado grande) va una ilustración propia (`app-spot-icon`) o una
-   foto. Si falta la ilustración, se dibuja una nueva en el mismo estilo.
+   (tipo de tarea, concepto, estado grande) va un dibujo a tinta (`app-ink-tool`) o una
+   foto. Si falta el dibujo, se hace uno nuevo en el mismo estilo.
 4. **Contraste suficiente en la estructura**: barras, cabeceras y bordes deben separarse del
    fondo. Crema sobre crema o gris claro sobre blanco "no se mira". Cabeceras blancas con filete
    `0 1px 0 rgba(0,56,65,.1)`; enlaces de navegación en teal oscuro a 14 px.
@@ -57,6 +58,11 @@ explícito; están en `docs/DISENO.md`.
 15. **El panel también puede llevar foto y color**, con el lenguaje de la landing (ronda 13): un bloque con foto por
     pantalla (`app-lead-panel`), un solo color profundo y filetes. No se le da vida con un color pastel por tarjeta
     ni con dibujos gigantes: se lee infantil.
+16. **Cualquiera la opera solo** (ronda 14): controles a la vista, sin modo de edición; formularios llenos con lo más
+    usado; deshacer en vez de advertir; decir por qué algo no se puede y qué hacer. "Escríbenos" no es salida para algo
+    que la empresa puede decidir.
+17. **Una pantalla vacía enseña a empezar**: qué se gana, un solo botón y qué pasa después. Nunca una fila de ceros.
+18. **Se habla como la gente**: nombres antes que códigos, y nada de custodia, discrepancia, iCal, SKU, bloque o reconocer.
 
 ## Lo que se lee "hecho con IA" (evitar)
 

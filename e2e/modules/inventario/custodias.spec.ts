@@ -6,7 +6,7 @@ import { GoToInventory, PickReason } from './tasks';
 import { Card, CustodyLine, PersonCard, Tile } from './ui';
 
 test.describe('Inventario · custodias, diferencias y reposición', () => {
-  test('recibe la devolución de lo que alguien tiene en custodia', async ({ stage }) => {
+  test('recibe la devolución de lo que alguien tiene en sus manos', async ({ stage }) => {
     const room = await aStockroom(stage);
     const item = await anItem(stage, room, { name: unique('Llave'), category: 'keys', stock: 4 });
     const cleaner = await stage.newMember(room.company, 'cleaner', 'Custodia');
@@ -14,7 +14,7 @@ test.describe('Inventario · custodias, diferencias y reposición', () => {
     const admin = await stage.signedIn(room.company.admin);
     await admin.attemptsTo(
       GoToInventory('custodias'),
-      Ensure.that(Tile('En custodia'), containsText('3')),
+      Ensure.that(Tile('En manos del equipo'), containsText('3')),
       Click.on(PersonCard(cleaner.name)),
       Ensure.theUrl(/persona=/),
       Ensure.that(CustodyLine(item.name), containsText('3')),
@@ -24,7 +24,7 @@ test.describe('Inventario · custodias, diferencias y reposición', () => {
       Ensure.eventually(TheStock.of(item), (it) => it.toBe(4)),
       Ensure.eventually(TheStock.inCustody(item), (it) => it.toBe(0)),
       Reload.thePage(),
-      Ensure.that(Text('Nadie tiene artículos en custodia'), isVisible()),
+      Ensure.that(Text('Todo está en bodega'), isVisible()),
     );
   });
 
@@ -47,7 +47,7 @@ test.describe('Inventario · custodias, diferencias y reposición', () => {
     const boss = await stage.signedIn(room.company.admin);
     await boss.attemptsTo(
       GoToInventory('discrepancias'),
-      Ensure.that(Tile('Discrepancias'), containsText('1')),
+      Ensure.that(Tile('Diferencias'), containsText('1')),
       Ensure.that(Card(item.name), containsText('Devolvió 3 de 5')),
       Ensure.that(Card(item.name), containsText('Abierta')),
       Click.on(Button('Justificar').inside(Card(item.name))),

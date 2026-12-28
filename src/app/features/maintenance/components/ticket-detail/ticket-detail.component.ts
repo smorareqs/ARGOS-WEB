@@ -41,7 +41,7 @@ const FIELD: Record<string, string> = { title: tr('el título'), description: tr
         </div>
         <h2 class="mt-3 font-display text-[22px] font-semibold leading-tight text-primary">{{ t.title }}</h2>
         <p class="mt-1.5 flex flex-wrap items-center gap-x-2 text-[12.5px] text-text-secondary">
-          <span class="font-bold text-primary" [class.font-mono]="!!t.property_code">{{ where(t) }}</span>
+          <span class="font-bold text-primary">{{ where(t) }}</span>@if (t.property_code) { <span class="font-mono text-[11.5px] text-text-secondary">{{ t.property_code }}</span> }
           @if (t.property_name) { <span>{{ t.property_name }}</span> }
           @if (t.asset_name) { <span class="inline-flex items-center gap-1">· <app-icon [name]="cat[t.asset_category ?? 'other'].icon" [size]="13" /> {{ t.asset_name }}</span> }
         </p>

@@ -57,6 +57,19 @@ test.describe('RRHH · nómina', () => {
     );
   });
 
+  test('si nadie tiene ficha laboral, dice qué falta y lleva a Colaboradores', async ({ stage }) => {
+    const office = await anOffice(stage, []);
+    const period = await aPeriod(stage, office);
+    const admin = await stage.signedIn(office.company.admin);
+    await admin.attemptsTo(
+      GoToHr('nomina', `&periodo=${period.id}`),
+      Click.on(Button('Calcular')),
+      Ensure.that(Text('Nadie tiene ficha laboral en estas fechas'), isVisible()),
+      Click.on(Button('Ir a Colaboradores')),
+      Ensure.theUrl(/\/colaboradores/),
+    );
+  });
+
   test('calcula, pasa a revisión, corrige una celda y guarda una nota en la línea', async ({ stage }) => {
     const office = await anOffice(stage, ['Lucía', 'Brenda']);
     const [lucia] = office.people;

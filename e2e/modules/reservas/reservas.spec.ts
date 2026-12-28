@@ -71,7 +71,7 @@ test.describe('Reservas', () => {
       Ensure.eventually(TheBooking(booking.id), (it) => it.toMatchObject({ check_out_date: dayFromToday(15) })),
       Visit.booking(booking.id),
       Ensure.that(BookingDrawer, containsText('5 noches')),
-      Click.on(Button('Cancelar').inside(BookingDrawer)),
+      Click.on(Button('Cancelar reserva').inside(BookingDrawer)),
       Click.on(Button('Lo pidió el huésped').inside(Confirmation)),
       Click.on(Button('Cancelar reserva').inside(Confirmation)),
       Ensure.eventually(TheBooking(booking.id), (it) => it.toMatchObject({ status: 'cancelled' })),
@@ -158,11 +158,10 @@ test.describe('Reservas', () => {
       Ensure.that(Button('Nueva reserva'), isVisible()),
       Click.on(Tab('Huéspedes')),
       Ensure.that(SearchBox('Buscar huéspedes'), isVisible()),
-      Click.on(Tab('Canales e iCal')),
-      Ensure.that(Button('Agregar calendario'), isVisible()),
+      Click.on(Tab('Canales')),
+      Ensure.that(Button('Agregar calendario').first(), isVisible()),
       Click.on(Tab('Calendario')),
       Ensure.that(Button('Semana siguiente'), isVisible()),
-      Click.on(Button('Sincronizar iCal')),
       Ensure.that(Text('No pudimos cargar las reservas'), isGone()),
     );
   });

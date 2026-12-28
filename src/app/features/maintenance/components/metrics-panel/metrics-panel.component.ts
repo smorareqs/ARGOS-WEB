@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { MaintenanceStore } from '../../store/maintenance.store';
 import { CATEGORY_META } from '../../models/maintenance.model';
+import { StatStripComponent } from '../../../../shared/molecules/stat-strip/stat-strip.component';
 import { StatTileComponent } from '../../../../shared/molecules/stat-tile/stat-tile.component';
 import { BarChartComponent, ChartDatum } from '../../../../shared/molecules/bar-chart/bar-chart.component';
 import { LineChartComponent } from '../../../../shared/molecules/line-chart/line-chart.component';
@@ -19,15 +20,15 @@ const MONTHS = [tr('ene'), tr('feb'), tr('mar##mes'), tr('abr'), tr('may'), tr('
 @Component({
   selector: 'app-metrics-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [StatTileComponent, BarChartComponent, LineChartComponent],
+  imports: [StatStripComponent, StatTileComponent, BarChartComponent, LineChartComponent],
   template: `
     @if (store.metrics(); as m) {
-      <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <app-stat-tile [label]="tr('Abiertas')" [value]="m.open" icon="maintenance" tone="danger" [note]="plural(m.urgent, 'urgente', 'urgentes') + ' · ' + plural(m.unassigned, tr('sin responsable'), tr('sin responsable'))" />
-        <app-stat-tile [label]="tr('Resuelven en')" [value]="avg()" icon="clock" tone="gold" [note]="tr('Horas promedio, últimos 90 días')" />
-        <app-stat-tile [label]="tr('Gasto del mes (Q)')" [value]="m.cost_month" icon="metrics" tone="primary" [note]="tr('Q {0} en el año', money(m.cost_year))" />
-        <app-stat-tile [label]="tr('Preventivos vencidos')" [value]="m.overdue_plans" icon="alert-triangle" tone="warning" [note]="plural(m.due_plans, tr('toca pronto'), tr('tocan pronto'))" />
-      </div>
+      <app-stat-strip class="grid-cols-2 lg:grid-cols-4">
+        <app-stat-tile [label]="tr('Abiertas')" [value]="m.open" ink="wrench" tone="danger" [note]="plural(m.urgent, 'urgente', 'urgentes') + ' · ' + plural(m.unassigned, tr('sin responsable'), tr('sin responsable'))" />
+        <app-stat-tile [label]="tr('Resuelven en')" [value]="avg()" unit="h" ink="clock" [note]="tr('Promedio de los últimos 90 días')" />
+        <app-stat-tile [label]="tr('Gasto del mes (Q)')" [value]="m.cost_month" ink="cash" tone="primary" [note]="tr('Q {0} en el año', money(m.cost_year))" />
+        <app-stat-tile [label]="tr('Preventivos vencidos')" [value]="m.overdue_plans" ink="cone" tone="warning" [note]="plural(m.due_plans, tr('toca pronto'), tr('tocan pronto'))" />
+      </app-stat-strip>
       <div class="mt-5 grid grid-cols-1 gap-5 xl:grid-cols-2">
         <section class="rounded-card border border-border-card bg-surface p-5 shadow-e1">
           <h2 class="text-[13px] font-bold text-primary">{{ tr('Abiertas por lugar') }}</h2>
@@ -81,7 +82,7 @@ export class MetricsPanelComponent {
 
   protected readonly byPlace = computed<ChartDatum[]>(() => {
     const list = this.store.metrics()?.open_by_place ?? [];
-    return list.map((p, i) => ({ label: p.code ?? p.name, value: p.open, highlight: i === 0 }));
+    return list.map((p, i) => ({ label: p.name || p.code || '', value: p.open, highlight: i === 0 }));
   });
 
   protected readonly resolution = computed<ChartDatum[]>(() =>

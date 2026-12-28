@@ -105,7 +105,7 @@ import { tr } from '../../../../core/i18n/i18n';
         </li>
       } @empty {
         <li class="rounded-card border border-dashed border-border-card px-4 py-6 text-center text-[13px] text-text-secondary">
-          {{ tr('Llegó por iCal sin datos del huésped. Agrégalo para confirmar la reserva.') }}
+          {{ tr('El canal la mandó sin datos del huésped. Agrégalo para confirmar la reserva.') }}
         </li>
       }
     </ul>

@@ -1,5 +1,6 @@
 import { IconName } from '../../../shared/atoms/icon/icon.component';
 import { BadgeTone } from '../../../shared/atoms/badge/badge.component';
+import type { SetupStep } from './first-steps';
 
 /** Contrato de `GET /api/v1/dashboard` (W-B1, agregado del backend). */
 
@@ -41,8 +42,9 @@ export interface Compliance {
 export interface RankingRow {
   readonly name: string;
   readonly initials: string;
-  readonly score: number;
-  readonly progress: number;
+  /** Limpiezas de hoy: terminadas y asignadas. */
+  readonly done: number;
+  readonly total: number;
 }
 
 export type PinStatus = 'ready' | 'cleaning' | 'occupied' | 'incident';
@@ -99,4 +101,6 @@ export interface DashboardData {
   readonly pins: readonly MapPin[];
   readonly activity: readonly ActivityItem[];
   readonly upcoming: readonly UpcomingMaintenance[];
+  /** Primeros pasos de la empresa que esta persona puede hacer; vacío cuando ya no falta ninguno. */
+  readonly setup: readonly SetupStep[];
 }

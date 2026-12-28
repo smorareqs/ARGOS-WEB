@@ -1,85 +1,57 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { IconComponent, IconName } from '../../atoms/icon/icon.component';
 import { CountUpComponent } from '../../atoms/count-up/count-up.component';
-import { DIM_FROM_LINE, DimIconComponent } from '../../atoms/dim-icon/dim-icon.component';
-import { TiltDirective } from '../../directives/tilt.directive';
+import { InkToolComponent, InkToolName } from '../../atoms/ink-tool/ink-tool.component';
 
 export type StatTone = 'primary' | 'gold' | 'warning' | 'danger' | 'success';
 
 /**
- * Molécula · indicador (stat-tile, ux-ui.md §2.6). Número protagonista en
- * grande que cuenta al aparecer, total opcional, barra de progreso y nota.
- * El concepto se dibuja con su ícono con volumen (app-dim-icon) si existe.
+ * Molécula · cifra con su dibujo a tinta (stat-tile, ux-ui.md §2.6). El número
+ * cuenta al aparecer; en cero se apaga, para que resalte lo que sí pide algo.
+ * Va dentro de `app-stat-strip`.
  */
 @Component({
   selector: 'app-stat-tile',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IconComponent, CountUpComponent, DimIconComponent],
+  imports: [CountUpComponent, InkToolComponent],
   template: `
-    <div class="flex items-start justify-between gap-3">
-      <span class="text-[10.5px] uppercase tracking-[1px] text-text-secondary" [class.pr-16]="dim()">{{ label() }}</span>
-      @if (dim(); as d) {
-        <!-- Sale de la tarjeta: sobresale por arriba y se adelanta al inclinarla -->
-        <app-dim-icon class="pop pointer-events-none absolute -top-8 right-0" [name]="d" [size]="78" />
-      } @else {
-        <span class="flex h-8 w-8 items-center justify-center rounded-sm" [class]="iconWrap()">
-          <app-icon [name]="icon()" [size]="16" />
-        </span>
-      }
-    </div>
-    <div class="mt-1 flex items-baseline gap-1">
-      <span class="font-display text-[38px] font-semibold leading-none tracking-display text-primary">
-        <app-count-up [value]="value()" />
-      </span>
-      @if (total() !== null) {
-        <span class="font-display text-[18px] text-disabled">/{{ total() }}</span>
-      }
-    </div>
-    @if (total() !== null) {
-      <div class="mt-3 h-[5px] overflow-hidden rounded-pill bg-track">
-        <div class="bar h-full rounded-pill" [class]="barClass()" [style.--w]="percent() + '%'"></div>
+    <app-ink-tool class="ink-in" [name]="ink()" [size]="46" />
+    <div class="min-w-0">
+      <div class="num" [class.is-zero]="!value()" [class.is-hot]="value() && (tone() === 'warning' || tone() === 'danger')">
+        <app-count-up [value]="value()" />@if (unit()) {<small>{{ unit() }}</small>}
+        @if (total() !== null) {<small>/{{ total() }}</small>}
       </div>
-    }
-    @if (note()) {
-      <p class="mt-2.5 text-[12px] leading-snug text-text-body">{{ note() }}</p>
-    }
+      <div class="lab">{{ label() }}</div>
+      @if (note()) { <p class="note">{{ note() }}</p> }
+      @if (total() !== null) {
+        <div class="mt-2 h-[5px] overflow-hidden rounded-pill bg-track"><div class="bar h-full rounded-pill bg-primary" [style.width.%]="percent()"></div></div>
+      }
+    </div>
   `,
-  hostDirectives: [TiltDirective],
-  host: {
-    class: 'group mt-7 block rounded-card border border-border-card bg-surface p-[18px] shadow-e1',
-  },
+  host: { class: 'group' },
   styles: `
-    .bar { width: var(--w); animation: grow 900ms var(--ease-enter) both 150ms; transform-origin: left; }
-    @keyframes grow { from { transform: scaleX(0); } }
+    :host { display: flex; align-items: flex-start; gap: 12px; padding: 16px; background: var(--color-surface); }
+    @media (min-width: 640px) { :host { gap: 16px; padding: 20px 22px; } }
+    .num { font-family: var(--font-display); font-size: 30px; font-weight: 700; line-height: 1; letter-spacing: -0.8px; color: var(--color-primary); }
+    .num small { margin-left: 3px; font-size: 15px; font-weight: 600; letter-spacing: 0; color: var(--color-text-secondary); }
+    .num.is-zero { color: var(--color-text-muted); }
+    .num.is-hot { color: var(--color-attention); }
+    .lab { margin-top: 5px; font-size: 13.5px; font-weight: 600; line-height: 1.3; color: var(--color-primary); }
+    .note { margin-top: 2px; font-size: 12px; line-height: 1.4; color: var(--color-text-secondary); }
+    .bar { animation: argos-grow 700ms var(--ease-enter) both 150ms; transform-origin: left; }
   `,
 })
 export class StatTileComponent {
   readonly label = input.required<string>();
   readonly value = input.required<number>();
+  readonly ink = input.required<InkToolName>();
+  /** Va pegada al número: `%`, `min`, `h`. */
+  readonly unit = input<string | null>(null);
   readonly total = input<number | null>(null);
-  readonly icon = input<IconName>('metrics');
   readonly tone = input<StatTone>('primary');
   readonly note = input<string | null>(null);
-
-  protected readonly dim = computed(() => DIM_FROM_LINE[this.icon()] ?? null);
 
   protected readonly percent = computed(() => {
     const t = this.total();
     return t ? Math.round((this.value() / t) * 100) : 0;
   });
-
-  protected readonly iconWrap = computed(
-    () =>
-      ({
-        primary: 'bg-info-soft text-primary',
-        gold: 'bg-warning-soft text-secondary',
-        warning: 'bg-warning-soft text-warning',
-        danger: 'bg-danger-soft text-danger',
-        success: 'bg-success-soft text-success',
-      })[this.tone()],
-  );
-
-  protected readonly barClass = computed(() =>
-    this.tone() === 'gold' ? 'bg-secondary' : this.tone() === 'success' ? 'bg-success' : 'bg-primary',
-  );
 }

@@ -5,7 +5,7 @@ import { MockTable, latency, uid } from '../../../core/mocks/mock-utils';
 import { opsProperties, pick, seeded } from '../../../core/mocks/demo-ops';
 import { ApiError } from '../../../core/http/api-error';
 import { dayKey, hhmm, minutes } from '../../../shared/utils/time';
-import { AreaBooking, BookingDraft, InHouseGuest, SharedArea, SharedAreasApi } from './shared-areas-api.service';
+import { AreaDraft, AreaBooking, BookingDraft, InHouseGuest, SharedArea, SharedAreasApi } from './shared-areas-api.service';
 
 const NAMES = ['Valeria Gómez', 'Emily Carter', 'Lucas Fernández', 'Camila Rojas', 'Thomas Müller', 'Sophie Martin', 'Hannah Lee', 'Martina Silva', 'Daniel Morales'];
 
@@ -26,9 +26,15 @@ export class MockSharedAreasApi extends SharedAreasApi {
     return new MockTable<AreaBooking>(`area_bookings_${t}_${dayKey()}`, () => seedBookings(t, this.areaTable().all()));
   }
 
-  async areas(): Promise<readonly SharedArea[]> {
+  async areas(all: boolean): Promise<readonly SharedArea[]> {
     await latency(350, 650);
-    return this.areaTable().all();
+    return this.areaTable().all().filter((a) => all || a.active);
+  }
+  async createArea(d: AreaDraft): Promise<SharedArea> {
+    await latency(400, 700);
+    const area: SharedArea = { ...d, id: uid('ar'), building: 'Torre Botánica', active: true };
+    this.areaTable().update((rows) => [...rows, area]);
+    return area;
   }
   async bookings(from: string, to: string): Promise<readonly AreaBooking[]> {
     await latency(300, 600);

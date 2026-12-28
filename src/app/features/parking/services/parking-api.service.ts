@@ -15,6 +15,26 @@ export interface ParkingSpace {
   readonly blocked: boolean;
 }
 
+/** Varios espacios iguales del mismo lugar (uno de los dos): entran todos o ninguno. */
+export interface SpacesDraft {
+  readonly building_id?: string;
+  readonly property_id?: string;
+  readonly codes: readonly string[];
+  readonly level: string;
+  readonly kind: SpaceKind;
+  readonly covered: boolean;
+}
+
+export interface SpacePatch {
+  readonly code?: string;
+  readonly level?: string;
+  readonly kind?: SpaceKind;
+  readonly covered?: boolean;
+  readonly blocked?: boolean;
+  /** `false` lo quita del plano; con un vehículo asignado la API no deja. */
+  readonly active?: boolean;
+}
+
 export interface ParkingAssignment {
   readonly id: string;
   readonly space_id: string;
@@ -49,7 +69,8 @@ export abstract class ParkingApi {
   abstract stays(): Promise<readonly AssignableStay[]>;
   abstract assign(draft: AssignmentDraft): Promise<ParkingAssignment>;
   abstract release(id: string): Promise<void>;
-  abstract setBlocked(spaceId: string, blocked: boolean): Promise<void>;
+  abstract createSpaces(draft: SpacesDraft): Promise<readonly ParkingSpace[]>;
+  abstract updateSpace(spaceId: string, patch: SpacePatch): Promise<ParkingSpace>;
 }
 
 @Injectable()
@@ -71,7 +92,10 @@ export class HttpParkingApi extends ParkingApi {
   release(id: string): Promise<void> {
     return this.http.delete<void>(`/parking/assignments/${id}`);
   }
-  setBlocked(spaceId: string, blocked: boolean): Promise<void> {
-    return this.http.patch<void>(`/parking/spaces/${spaceId}`, { blocked });
+  createSpaces(draft: SpacesDraft): Promise<readonly ParkingSpace[]> {
+    return this.http.post<readonly ParkingSpace[]>('/parking/spaces/batch', draft);
+  }
+  updateSpace(spaceId: string, patch: SpacePatch): Promise<ParkingSpace> {
+    return this.http.patch<ParkingSpace>(`/parking/spaces/${spaceId}`, patch);
   }
 }

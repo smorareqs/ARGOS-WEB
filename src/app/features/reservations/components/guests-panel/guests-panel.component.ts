@@ -23,10 +23,12 @@ import { isOne, tr } from '../../../../core/i18n/i18n';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DatePipe, DataTableComponent, CellDefDirective, AvatarComponent, BadgeComponent, InputComponent, EmptyStateComponent],
   template: `
+    @if (!store.guests() || store.guests()!.length || query()) {
     <app-input class="mb-4 block min-w-0 lg:w-[360px]" type="search" icon="search" [compact]="true" [placeholder]="tr('Nombre, correo o documento')" [ariaLabel]="tr('Buscar huéspedes')" [value]="query()" (valueChange)="search($event)" />
+    }
     @if (store.guests() && !store.guests()!.length && !query()) {
       <div class="rounded-card border border-border-card bg-surface shadow-e1">
-        <app-empty-state kind="team" [title]="tr('Aún no hay huéspedes')" [message]="tr('Se agregan solos al crear reservas o al registrarlos en el check-in.')" />
+        <app-empty-state ink="suitcase" [title]="tr('Aquí quedan tus huéspedes')" [message]="tr('No hay que agregarlos: aparecen solos con cada reserva, con las veces que han venido.')" />
       </div>
     } @else {
       <app-data-table [columns]="cols" [rows]="store.guests() ?? []" [rowKey]="key" [loading]="!store.guests()" [activeKey]="active()" (rowClick)="opened.emit($event.id)">

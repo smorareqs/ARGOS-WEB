@@ -18,6 +18,7 @@ import { EmptyStateComponent } from '../../../../shared/molecules/empty-state/em
 import { FormFieldComponent } from '../../../../shared/molecules/form-field/form-field.component';
 import { PageHeaderComponent } from '../../../../shared/molecules/page-header/page-header.component';
 import { SegmentedComponent } from '../../../../shared/molecules/segmented/segmented.component';
+import { StatStripComponent } from '../../../../shared/molecules/stat-strip/stat-strip.component';
 import { StatTileComponent } from '../../../../shared/molecules/stat-tile/stat-tile.component';
 import { DrawerComponent } from '../../../../shared/organisms/drawer/drawer.component';
 import { tr } from '../../../../core/i18n/i18n';
@@ -33,6 +34,7 @@ import { tr } from '../../../../core/i18n/i18n';
   imports: [
     DatePipe,
     PageHeaderComponent,
+    StatStripComponent,
     StatTileComponent,
     SegmentedComponent,
     BadgeComponent,
@@ -51,12 +53,12 @@ import { tr } from '../../../../core/i18n/i18n';
     @if (error(); as err) {
       <div class="rounded-card border border-border-card bg-surface"><app-empty-state kind="error" [title]="tr('No pudimos cargar las suscripciones')" [message]="err" /></div>
     } @else if (all(); as list) {
-      <div class="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <app-stat-tile [label]="tr('Al día')" [value]="count('active')" icon="check-circle" tone="primary" />
-        <app-stat-tile [label]="tr('En prueba')" [value]="count('trialing')" icon="clock" tone="primary" />
-        <app-stat-tile [label]="tr('Pago vencido')" [value]="count('past_due')" icon="alert-triangle" tone="warning" />
-        <app-stat-tile [label]="tr('Suspendidas')" [value]="count('suspended')" icon="lock" tone="danger" />
-      </div>
+      <app-stat-strip class="mb-5 grid-cols-2 lg:grid-cols-4">
+        <app-stat-tile [label]="tr('Al día')" [value]="count('active')" ink="done" tone="primary" />
+        <app-stat-tile [label]="tr('En prueba')" [value]="count('trialing')" ink="clock" tone="primary" />
+        <app-stat-tile [label]="tr('Pago vencido')" [value]="count('past_due')" ink="cone" tone="warning" />
+        <app-stat-tile [label]="tr('Suspendidas')" [value]="count('suspended')" ink="key" tone="danger" />
+      </app-stat-strip>
       <div class="mb-4 overflow-x-auto"><app-segmented [options]="filters" [(value)]="filter" [ariaLabel]="tr('Filtrar por estado')" /></div>
       @if (shown().length) {
         <div class="overflow-x-auto rounded-card border border-border-card bg-surface shadow-e1">

@@ -14,6 +14,7 @@ import { EmptyStateComponent } from '../../../../shared/molecules/empty-state/em
 import { FormFieldComponent } from '../../../../shared/molecules/form-field/form-field.component';
 import { FormSheetComponent } from '../../../../shared/molecules/form-sheet/form-sheet.component';
 import { PageHeaderComponent } from '../../../../shared/molecules/page-header/page-header.component';
+import { StatStripComponent } from '../../../../shared/molecules/stat-strip/stat-strip.component';
 import { StatTileComponent } from '../../../../shared/molecules/stat-tile/stat-tile.component';
 import { DrawerComponent } from '../../../../shared/organisms/drawer/drawer.component';
 import { plural } from '../../../../shared/utils/plural';
@@ -48,6 +49,7 @@ type Feats = Partial<Record<PlatformFeature, boolean>>;
   imports: [
     RouterLink,
     PageHeaderComponent,
+    StatStripComponent,
     StatTileComponent,
     ButtonComponent,
     CheckboxComponent,
@@ -71,11 +73,11 @@ type Feats = Partial<Record<PlatformFeature, boolean>>;
       <app-button (pressed)="openCreate()"><app-icon name="plus" [size]="17" /> {{ tr('Nueva empresa') }}</app-button>
     </app-page-header>
 
-    <div class="mb-6 mt-6 grid gap-3 sm:grid-cols-3">
-      <app-stat-tile [label]="tr('Empresas activas')" [value]="activeCount()" [total]="tenants().length" icon="apartments" />
-      <app-stat-tile [label]="tr('Personas con acceso')" [value]="peopleCount()" icon="employees" tone="success" />
-      <app-stat-tile [label]="tr('Suspendidas##empresas')" [value]="tenants().length - activeCount()" icon="ban" [tone]="tenants().length - activeCount() ? 'warning' : 'primary'" />
-    </div>
+    <app-stat-strip class="mb-6 mt-6 sm:grid-cols-3">
+      <app-stat-tile [label]="tr('Empresas activas')" [value]="activeCount()" [total]="tenants().length" ink="building" />
+      <app-stat-tile [label]="tr('Personas con acceso')" [value]="peopleCount()" ink="people" tone="success" />
+      <app-stat-tile [label]="tr('Suspendidas##empresas')" [value]="tenants().length - activeCount()" ink="cone" [tone]="tenants().length - activeCount() ? 'warning' : 'primary'" />
+    </app-stat-strip>
 
     <div class="mb-4 max-w-[360px]">
       <app-input type="search" icon="search" [placeholder]="tr('Buscar por nombre o identificador')" [ariaLabel]="tr('Buscar empresa')" [value]="query()" (valueChange)="query.set($event)" />
@@ -134,7 +136,7 @@ type Feats = Partial<Record<PlatformFeature, boolean>>;
           [eyebrow]="tr('Nueva empresa')"
           [title]="tr('Dar de alta una empresa')"
           [subtitle]="tr('Creamos su espacio de datos, los siete roles y le enviamos el acceso a quien la administrará.')"
-          spot="companies"
+          ink="building"
           [submitLabel]="tr('Crear empresa')"
           [saving]="saving()"
           [error]="formError()"
@@ -181,7 +183,7 @@ type Feats = Partial<Record<PlatformFeature, boolean>>;
           [eyebrow]="tr('Empresa')"
           [title]="t.name"
           [subtitle]="tr('Los módulos se reflejan en el menú de todos sus usuarios al volver a entrar.')"
-          spot="features"
+          ink="gear"
           [submitLabel]="tr('Guardar cambios')"
           [saving]="saving()"
           [error]="formError()"

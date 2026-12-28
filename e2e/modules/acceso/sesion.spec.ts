@@ -52,7 +52,8 @@ test.describe('La sesión', () => {
     await person.attemptsTo(Open.url('/inicio'), Ensure.that(UserMenu, isVisible()));
     await suspendByApi(stage, company, member);
     await person.attemptsTo(
-      Click.on(Link('Ver todas').first()),
+      Click.on(Button('Abrir menú')),
+      Click.on(Link('Propiedades').first()),
       Ensure.theUrl(/\/login\?motivo=sesion/),
       Ensure.that(Text('Tu sesión venció por seguridad. Inicia sesión de nuevo para continuar.'), isVisible()),
     );

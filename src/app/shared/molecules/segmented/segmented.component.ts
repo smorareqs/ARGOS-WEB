@@ -55,7 +55,9 @@ export interface SegmentOption {
           @if (opt.flag) {
             <app-flag [code]="opt.flag" [width]="18" />
           }
-          @if (!iconOnly()) {
+          @if (iconOnly()) {
+            <span class="hidden xl:inline">{{ opt.label }}</span>
+          } @else {
             <span>{{ opt.label }}</span>
           }
         </button>

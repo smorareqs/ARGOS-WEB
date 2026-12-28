@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
 import { InkIconComponent, InkIconName } from '../../../../shared/atoms/ink-icon/ink-icon.component';
 import { AlertKind, DashboardAlert } from '../../models/dashboard.model';
 import { tr } from '../../../../core/i18n/i18n';
@@ -14,27 +13,25 @@ const KIND_ICON: Record<AlertKind, InkIconName> = {
 /**
  * Lo pendiente en Inicio (segunda vuelta, 2026-12-07). Cada alerta es una
  * fila suave con su dibujo a tinta, el aviso en dos líneas como máximo y su
- * acción; reconocer es un ícono con texto de ayuda. La cabecera de la
+ * acción; "Yo la atiendo" le dice al equipo que alguien ya va. La cabecera de la
  * sección (título y "Ver todas") la pone la página. Una alerta reconocida
- * sigue en la lista hasta resolverse, sin el botón de reconocer.
+ * sigue en la lista hasta resolverse, ya sin ese botón.
  */
 @Component({
   selector: 'app-attention-list',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IconComponent, InkIconComponent],
+  imports: [InkIconComponent],
   template: `
     <ul class="flex flex-col gap-2">
-      @for (a of alerts(); track a.id) {
-        <li class="row group" animate.leave="row-out">
+      @for (a of alerts(); track a.id; let i = $index) {
+        <li class="row group reveal" [style.--i]="2 + i" animate.leave="row-out">
           <app-ink-icon class="shrink-0" [name]="icon(a.kind)" [size]="34" />
           @let t = split(a.title);
           <p class="title" [title]="a.title">@if (t.lead) {<b>{{ t.lead }}</b>}{{ t.rest }}</p>
           <div class="acts">
             <button type="button" class="act" (click)="act.emit(a)">{{ a.action }}</button>
             @if (canManage() && !a.acknowledged) {
-              <button type="button" class="ack" [title]="tr('Reconocer')" [attr.aria-label]="tr('Reconocer: {0}', a.title)" (click)="ack.emit(a)">
-                <app-icon name="check" [size]="16" />
-              </button>
+              <button type="button" class="ack" [attr.aria-label]="tr('Yo la atiendo: {0}', a.title)" (click)="ack.emit(a)">{{ tr('Yo la atiendo') }}</button>
             }
           </div>
         </li>
@@ -57,13 +54,9 @@ const KIND_ICON: Record<AlertKind, InkIconName> = {
     .act { height: 32px; padding: 0 14px; border-radius: var(--radius-field); background: var(--color-teal-washed); color: var(--color-primary);
       font-size: 12.5px; font-weight: 700; transition: background var(--dur-fast), color var(--dur-fast); }
     .act:hover { background: var(--color-primary); color: #fff; }
-    .ack { display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--radius-field); color: var(--color-text-secondary);
-      transition: background var(--dur-fast), color var(--dur-fast); }
-    .ack:hover { background: var(--color-success-soft); color: var(--color-success); }
+    .ack { height: 32px; padding: 0 10px; border-radius: var(--radius-field); font-size: 12.5px; font-weight: 600; color: var(--color-text-body); transition: background var(--dur-fast); }
+    .ack:hover { background: var(--color-surface-soft); }
     .act:focus-visible, .ack:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
-    .row-out { animation: row-out 220ms var(--ease-exit) both; }
-    @keyframes row-out { to { opacity: 0; transform: scale(.97); } }
-    @media (prefers-reduced-motion: reduce) { .row-out { animation: none; } }
   `,
 })
 export class AttentionListComponent {

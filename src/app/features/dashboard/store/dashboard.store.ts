@@ -55,7 +55,7 @@ export class DashboardStore {
     this._data.set({ ...before, alerts: before.alerts.map((a) => (a.id === alert.id ? { ...a, acknowledged: true } : a)) });
     try {
       await this.api.acknowledge(alert.id);
-      this.toast.success(tr('Alerta reconocida: el equipo ve que ya la estás atendiendo.'));
+      this.toast.success(tr('Listo: el equipo ve que tú la atiendes.'));
     } catch (err) {
       this._data.set(before);
       this.toast.error(toApiError(err).detail);

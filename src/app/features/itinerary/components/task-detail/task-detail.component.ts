@@ -3,7 +3,7 @@ import { DatePipe } from '@angular/common';
 import { AvatarComponent } from '../../../../shared/atoms/avatar/avatar.component';
 import { BadgeComponent } from '../../../../shared/atoms/badge/badge.component';
 import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
-import { SpotIconComponent } from '../../../../shared/atoms/spot-icon/spot-icon.component';
+import { InkToolComponent } from '../../../../shared/atoms/ink-tool/ink-tool.component';
 import { SelectComponent, SelectOption } from '../../../../shared/atoms/select/select.component';
 import { ButtonComponent } from '../../../../shared/atoms/button/button.component';
 import { TabsComponent } from '../../../../shared/molecules/tabs/tabs.component';
@@ -21,13 +21,13 @@ const EVIDENCE_LABEL: Record<EvidenceKind, string> = { before: tr('Antes'), afte
 @Component({
   selector: 'app-task-detail',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AvatarComponent, BadgeComponent, IconComponent, SpotIconComponent, SelectComponent, ButtonComponent, TabsComponent, DatePipe],
+  imports: [AvatarComponent, BadgeComponent, IconComponent, InkToolComponent, SelectComponent, ButtonComponent, TabsComponent, DatePipe],
   template: `
     @let t = task();
     @let late = isLate(t);
     <header class="border-b border-divider bg-surface px-6 pb-5 pt-6">
       <div class="flex items-start gap-4 pr-10">
-        <app-spot-icon [name]="types[t.type].spot" [size]="56" />
+        <app-ink-tool [name]="types[t.type].drawing" [size]="56" />
         <div class="min-w-0">
           <div class="font-mono text-[11.5px] text-text-secondary">#{{ t.number }} · {{ t.property_code }}</div>
           <h2 class="mt-0.5 font-display text-[22px] font-semibold leading-tight text-primary">{{ types[t.type].label }}</h2>
@@ -37,7 +37,7 @@ const EVIDENCE_LABEL: Record<EvidenceKind, string> = { before: tr('Antes'), afte
       <div class="mt-4 flex flex-wrap items-center gap-2">
         <app-badge [tone]="status[t.status].tone">{{ status[t.status].label }}</app-badge>
         @if (late) {
-          <app-badge tone="warning" icon="clock">{{ tr('Retrasada') }}</app-badge>
+          <app-badge tone="warning" icon="clock">{{ t.status === 'pending' ? tr('Retrasada: debía empezar a las {0}', t.start) : tr('Retrasada: debía terminar a las {0}', t.end) }}</app-badge>
         }
         @if (t.priority === 'high') {
           <app-badge tone="danger">{{ tr('Prioridad alta') }}</app-badge>
@@ -68,7 +68,7 @@ const EVIDENCE_LABEL: Record<EvidenceKind, string> = { before: tr('Antes'), afte
       <app-tabs class="mt-2" [options]="tabs()" [(value)]="tab" [ariaLabel]="tr('Secciones de la tarea')" />
     </div>
 
-    <div class="px-6 py-5">
+    <div class="swap px-6 py-5">
       @switch (tab()) {
         @case ('resumen') {
           <div class="rounded-card border border-border-card bg-surface p-4">
@@ -141,7 +141,7 @@ const EVIDENCE_LABEL: Record<EvidenceKind, string> = { before: tr('Antes'), afte
           @if (t.discrepancy) {
             <div class="mb-4 flex items-start gap-3 rounded-field border border-warning/30 bg-warning-soft px-4 py-3 text-[13px] text-warning">
               <app-icon name="alert-triangle" [size]="17" class="mt-px" />
-              <div><b>{{ tr('Discrepancia de custodia.') }}</b> {{ tr('{0}. Se revisa en Inventario → Discrepancias.', t.discrepancy) }}</div>
+              <div><b>{{ tr('Falta algo por devolver.') }}</b> {{ tr('{0}. Se revisa en Inventario › Diferencias.', t.discrepancy) }}</div>
             </div>
           }
           @if (t.consumption.length) {

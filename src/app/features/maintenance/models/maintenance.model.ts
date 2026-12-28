@@ -1,6 +1,6 @@
 import { BadgeTone } from '../../../shared/atoms/badge/badge.component';
 import { IconName } from '../../../shared/atoms/icon/icon.component';
-import type { DimIconName } from '../../../shared/atoms/dim-icon/dim-icon.component';
+import type { InkToolName } from '../../../shared/atoms/ink-tool/ink-tool.component';
 import { tr } from '../../../core/i18n/i18n';
 
 /**
@@ -306,7 +306,7 @@ export interface Metrics {
 // --- Etiquetas -------------------------------------------------------------------
 
 export const URGENCY_META: Record<Urgency, { label: string; tone: BadgeTone; dot: string }> = {
-  low: { label: tr('Baja'), tone: 'muted', dot: 'var(--color-text-muted)' },
+  low: { label: tr('Baja'), tone: 'muted', dot: 'var(--color-text-secondary)' },
   medium: { label: tr('Media'), tone: 'info', dot: 'var(--color-teal-muted)' },
   high: { label: tr('Alta'), tone: 'warning', dot: 'var(--color-warning)' },
   critical: { label: tr('Crítica'), tone: 'danger', dot: 'var(--color-danger)' },
@@ -329,19 +329,19 @@ export const ASSET_STATUS: Record<AssetStatus, { label: string; tone: BadgeTone;
 };
 
 /** Ícono de línea (filtros, gráficas), objeto con volumen y colores de su mosaico. */
-export const CATEGORY_META: Record<AssetCategory | 'none', { label: string; icon: IconName; dim: DimIconName; bg: string; ink: string }> = {
-  elevator: { label: tr('Elevador'), icon: 'building', dim: 'elevator', bg: '#e2edef', ink: '#2c5c64' },
-  camera: { label: tr('Cámaras'), icon: 'eye', dim: 'camera', bg: '#e8edf0', ink: '#3d5560' },
-  water: { label: tr('Agua y bombas'), icon: 'droplet', dim: 'water', bg: '#dcf0f4', ink: '#22677a' },
-  paint: { label: tr('Pintura'), icon: 'brush', dim: 'paint', bg: '#f8e2d6', ink: '#93421f' },
-  appliance: { label: tr('Electrodoméstico'), icon: 'plug', dim: 'appliance', bg: '#eceeea', ink: '#4e5e5c' },
-  plumbing: { label: tr('Plomería'), icon: 'wrench', dim: 'plumbing', bg: '#e2edef', ink: '#2c5c64' },
-  electrical: { label: tr('Electricidad'), icon: 'bolt', dim: 'electrical', bg: '#fbecd9', ink: '#93561a' },
-  hvac: { label: tr('Aire acondicionado'), icon: 'wind', dim: 'hvac', bg: '#dcf0f4', ink: '#22677a' },
-  hospitality: { label: tr('Hotelería'), icon: 'bed', dim: 'room', bg: '#f4ead0', ink: '#74560f' },
-  furniture: { label: tr('Mobiliario'), icon: 'sofa', dim: 'furniture', bg: '#fbecd9', ink: '#93561a' },
-  other: { label: tr('Otro'), icon: 'maintenance', dim: 'incident', bg: '#f6e1dc', ink: '#892f26' },
-  none: { label: tr('Sin activo'), icon: 'maintenance', dim: 'incident', bg: '#f6e1dc', ink: '#892f26' },
+export const CATEGORY_META: Record<AssetCategory | 'none', { label: string; icon: IconName; drawing: InkToolName }> = {
+  elevator: { label: tr('Elevador'), icon: 'building', drawing: 'elevator' },
+  camera: { label: tr('Cámaras'), icon: 'eye', drawing: 'cctv' },
+  water: { label: tr('Agua y bombas'), icon: 'droplet', drawing: 'drop' },
+  paint: { label: tr('Pintura'), icon: 'brush', drawing: 'roller' },
+  appliance: { label: tr('Electrodoméstico'), icon: 'plug', drawing: 'fridge' },
+  plumbing: { label: tr('Plomería'), icon: 'wrench', drawing: 'tap' },
+  electrical: { label: tr('Electricidad'), icon: 'bolt', drawing: 'bolt' },
+  hvac: { label: tr('Aire acondicionado'), icon: 'wind', drawing: 'ac' },
+  hospitality: { label: tr('Hotelería'), icon: 'bed', drawing: 'bed' },
+  furniture: { label: tr('Mobiliario'), icon: 'sofa', drawing: 'chair' },
+  other: { label: tr('Otro'), icon: 'maintenance', drawing: 'wrench' },
+  none: { label: tr('Sin activo'), icon: 'maintenance', drawing: 'wrench' },
 };
 
 export const CATEGORIES = Object.keys(CATEGORY_META).filter((k) => k !== 'none') as AssetCategory[];
@@ -357,8 +357,8 @@ export const DUE_META: Record<DueState, { label: string; tone: BadgeTone }> = {
 export const ACTIVE_STATUSES: readonly TicketStatus[] = ['open', 'assigned', 'in_progress'];
 
 /** Dónde está: código de la propiedad o nombre del edificio. */
-export function placeOf(t: { property_code: string | null; building_name: string | null }): string {
-  return t.property_code ?? t.building_name ?? tr('Sin ubicación');
+export function placeOf(t: { property_name?: string | null; property_code: string | null; building_name: string | null }): string {
+  return t.property_name ?? t.property_code ?? t.building_name ?? tr('Sin ubicación');
 }
 
 /** Frecuencia en palabras ("cada 30 días", "cada 3 meses"). */

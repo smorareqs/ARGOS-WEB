@@ -10,6 +10,8 @@ import {
   ItemDraft,
   RestockStatus,
   StockChange,
+  Warehouse,
+  unitOf,
 } from '../models/inventory.model';
 import { tr } from '../../../core/i18n/i18n';
 
@@ -78,17 +80,34 @@ export class InventoryStore {
     return this.save('item', () => this.api.createItem(d), tr('Artículo {0} creado.', d.sku.toUpperCase()));
   }
 
+  async createWarehouse(name: string): Promise<boolean> {
+    return this.save('warehouse', () => this.api.createWarehouse(name), tr('Bodega {0} creada.', name));
+  }
+
+  async renameWarehouse(id: string, name: string): Promise<boolean> {
+    return this.save('warehouse', () => this.api.updateWarehouse(id, { name }), tr('Nombre cambiado.'));
+  }
+
+  /** Vacía se quita; con artículos no: primero se trasladan. */
+  async removeWarehouse(w: Warehouse): Promise<boolean> {
+    return this.run(w.id, () => this.api.updateWarehouse(w.id, { is_active: false }), tr('Bodega {0} quitada.', w.name));
+  }
+
+  units(warehouseId: string): number {
+    return (this._data()?.stock ?? []).filter((r) => r.warehouse_id === warehouseId).reduce((a, r) => a + r.qty, 0);
+  }
+
   async changeStock(c: StockChange): Promise<boolean> {
     const verb = c.kind === 'entry' ? tr('Entrada registrada') : c.kind === 'transfer' ? tr('Traslado registrado') : tr('Ajuste registrado');
     return this.save('stock', () => this.api.changeStock(c), `${verb}.`);
   }
 
   async returnCustody(c: Custody): Promise<boolean> {
-    return this.run(`${c.person_id}|${c.item_id}`, () => this.api.returnCustody(c.person_id, c.item_id), tr('{0} {1} de {2} volvieron a bodega.', c.qty, c.unit, c.item_name));
+    return this.run(`${c.person_id}|${c.item_id}`, () => this.api.returnCustody(c.person_id, c.item_id), tr('{0} {1} de {2} volvieron a bodega.', c.qty, unitOf(c.qty, c.unit), c.item_name));
   }
 
   async setDiscrepancy(id: string, status: DiscrepancyStatus, note: string | null): Promise<boolean> {
-    return this.run(id, () => this.api.setDiscrepancy(id, status, note), status === 'closed' ? tr('Discrepancia cerrada.') : tr('Justificación guardada.'));
+    return this.run(id, () => this.api.setDiscrepancy(id, status, note), status === 'closed' ? tr('Diferencia cerrada.') : tr('Justificación guardada.'));
   }
 
   async setRequest(id: string, status: RestockStatus, note: string | null = null): Promise<boolean> {

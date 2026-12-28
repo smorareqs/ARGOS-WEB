@@ -53,7 +53,7 @@ import { tr } from '../../../../core/i18n/i18n';
         </article>
       } @empty {
         <div class="rounded-card border border-border-card bg-surface">
-          <app-empty-state kind="done" [title]="filter() === 'pending' ? tr('Nada esperando acuse') : tr('Sin acciones disciplinarias')" [message]="tr('Cuando registres una, el colaborador recibe un correo y la ve en la app para dar su acuse. Nunca toca la nómina.')" />
+          <app-empty-state kind="done" [title]="filter() === 'pending' ? tr('Nada esperando acuse') : tr('Ninguna falta registrada')" [message]="tr('Cuando registres una, el colaborador recibe un correo y la ve en la app para dar su acuse. Nunca toca la nómina.')" />
         </div>
       }
     </div>

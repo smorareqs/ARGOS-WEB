@@ -9,6 +9,8 @@ import { SessionStore } from '../../../../core/store/session.store';
 import { AvatarComponent } from '../../../../shared/atoms/avatar/avatar.component';
 import { ButtonComponent } from '../../../../shared/atoms/button/button.component';
 import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
+import { DoneMarkComponent } from '../../../../shared/atoms/done-mark/done-mark.component';
+import { InkToolComponent } from '../../../../shared/atoms/ink-tool/ink-tool.component';
 import { InputComponent } from '../../../../shared/atoms/input/input.component';
 import { SpinnerComponent } from '../../../../shared/atoms/spinner/spinner.component';
 import { TenantMarkComponent } from '../../../../shared/atoms/tenant-mark/tenant-mark.component';
@@ -38,6 +40,8 @@ type Tab = 'datos' | 'seguridad' | 'sesiones';
     AvatarComponent,
     ButtonComponent,
     IconComponent,
+    InkToolComponent,
+    DoneMarkComponent,
     InputComponent,
     SpinnerComponent,
     TenantMarkComponent,
@@ -54,13 +58,13 @@ type Tab = 'datos' | 'seguridad' | 'sesiones';
 
       @switch (current()) {
         @case ('datos') {
-          <div class="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
+          <div class="reveal-soft grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
             <form novalidate class="card p-6" (submit)="saveProfile($event)">
               <div class="mb-6 flex items-center gap-4">
                 <app-avatar [initials]="u.iniciales" [name]="u.nombre" [size]="64" />
                 <div class="min-w-0">
                   <div class="font-display text-[20px] font-semibold text-primary">{{ u.nombre }}</div>
-                  <div class="text-[12.5px] text-text-secondary">{{ tr('Tu retrato se genera con tu nombre en toda la plataforma.') }}</div>
+                  <div class="text-[12.5px] text-text-secondary">{{ tr('El retrato sale de tu nombre: si lo cambias, cambia el dibujo.') }}</div>
                 </div>
               </div>
               <div class="grid gap-5 sm:grid-cols-2">
@@ -70,7 +74,7 @@ type Tab = 'datos' | 'seguridad' | 'sesiones';
                 <app-form-field [label]="tr('Teléfono')" for="pf-phone" [optional]="true" [hint]="tr('Lo ve tu equipo para coordinar.')">
                   <app-input type="tel" icon="phone" inputId="pf-phone" autocomplete="tel" placeholder="+502 5555 0000" [value]="phone()" (valueChange)="phone.set($event)" />
                 </app-form-field>
-                <app-form-field [label]="tr('Correo electrónico')" for="pf-email" [hint]="tr('Es tu usuario; para cambiarlo, habla con el administrador.')" class="sm:col-span-2">
+                <app-form-field [label]="tr('Correo electrónico')" for="pf-email" [hint]="tr('Con este correo entras. Si necesitas otro, pide que te inviten con el nuevo.')" class="sm:col-span-2">
                   <app-input type="email" icon="mail" inputId="pf-email" [value]="u.email" [disabled]="true" />
                 </app-form-field>
                 <app-form-field [label]="tr('Idioma')" [hint]="tr('El del panel, tus avisos y tus correos.')" class="sm:col-span-2">
@@ -78,7 +82,11 @@ type Tab = 'datos' | 'seguridad' | 'sesiones';
                 </app-form-field>
               </div>
               <div class="mt-6 flex justify-end">
-                <app-button type="submit" [loading]="savingProfile()" [disabled]="!profileDirty()">{{ tr('Guardar cambios') }}</app-button>
+                @if (profileDirty()) {
+                  <app-button type="submit" class="reveal-soft" variant="primary" [loading]="savingProfile()">{{ tr('Guardar cambios') }}</app-button>
+                } @else {
+                  <p class="flex h-11 items-center gap-2 text-[13px] text-text-secondary"><app-done-mark [size]="18" /> {{ tr('Todo guardado') }}</p>
+                }
               </div>
             </form>
 
@@ -110,7 +118,7 @@ type Tab = 'datos' | 'seguridad' | 'sesiones';
         }
 
         @case ('seguridad') {
-          <div class="grid gap-5 lg:grid-cols-2">
+          <div class="reveal-soft grid gap-5 lg:grid-cols-2">
             <form novalidate class="card p-6" (submit)="changePassword($event)">
               <h2 class="text-[15px] font-bold text-primary">{{ tr('Contraseña') }}</h2>
               <p class="mb-5 mt-1 text-[12.5px] text-text-secondary">{{ tr('Al cambiarla cerramos tus sesiones en otros equipos; esta sigue abierta.') }}</p>
@@ -145,7 +153,7 @@ type Tab = 'datos' | 'seguridad' | 'sesiones';
                   <li class="flex gap-2.5"><app-icon name="check" [size]="16" class="mt-0.5 text-success" /> {{ tr('Funciona con Google Authenticator, Microsoft Authenticator, 1Password o Authy.') }}</li>
                   <li class="flex gap-2.5"><app-icon name="check" [size]="16" class="mt-0.5 text-success" /> {{ tr('Te lo pediremos al iniciar sesión en la web y en la app.') }}</li>
                 </ul>
-                <app-button [loading]="settingUp()" (pressed)="startSetup()">
+                <app-button variant="secondary" [loading]="settingUp()" (pressed)="startSetup()">
                   <app-icon name="shield" [size]="17" /> {{ tr('Activar') }}
                 </app-button>
               }
@@ -209,7 +217,7 @@ type Tab = 'datos' | 'seguridad' | 'sesiones';
         }
 
         @case ('sesiones') {
-          <div class="card overflow-hidden">
+          <div class="reveal-soft card overflow-hidden">
             <div class="flex flex-wrap items-center justify-between gap-3 border-b border-divider px-6 py-4">
               <div>
                 <h2 class="text-[15px] font-bold text-primary">{{ tr('Dónde tienes la sesión abierta') }}</h2>
@@ -224,10 +232,8 @@ type Tab = 'datos' | 'seguridad' | 'sesiones';
             } @else {
               <ul>
                 @for (s of sessions(); track s.id) {
-                  <li class="flex items-center gap-4 border-b border-divider px-6 py-4 last:border-0">
-                    <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-tile bg-background text-primary">
-                      <app-icon [name]="s.platform === 'web' ? 'globe' : 'phone'" [size]="20" />
-                    </span>
+                  <li animate.leave="row-out" class="flex items-center gap-4 border-b border-divider px-6 py-4 last:border-0">
+                    <app-ink-tool [name]="s.platform === 'web' ? 'globe' : 'phone'" [size]="42" />
                     <div class="min-w-0 flex-1">
                       <div class="flex flex-wrap items-center gap-2">
                         <span class="truncate text-[13.5px] font-bold text-primary">{{ deviceName(s) }}</span>
@@ -320,9 +326,9 @@ export class ProfileComponent {
   protected readonly revokingAll = signal(false);
 
   protected readonly tabs = computed<TabOption[]>(() => [
-    { value: 'datos', label: tr('Datos') },
-    { value: 'seguridad', label: tr('Seguridad') },
-    { value: 'sesiones', label: tr('Sesiones'), count: this.sessions().length || null },
+    { value: 'datos', ink: 'badge', label: tr('Datos') },
+    { value: 'seguridad', ink: 'shield', label: tr('Seguridad') },
+    { value: 'sesiones', ink: 'phone', label: tr('Sesiones'), count: this.sessions().length || null },
   ]);
 
   constructor() {

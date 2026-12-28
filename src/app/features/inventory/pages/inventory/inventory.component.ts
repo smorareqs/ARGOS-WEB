@@ -14,15 +14,17 @@ import {
   MovementType,
   RestockRequest,
   StockChange,
+  unitOf,
+  stockDelta,
 } from '../../models/inventory.model';
 import { StockFormComponent } from '../../components/stock-form/stock-form.component';
 import { ItemFormComponent } from '../../components/item-form/item-form.component';
 import { CATEGORY_META, ItemSort, ItemTableComponent } from '../../components/item-table/item-table.component';
 import { ConfirmService } from '../../../../core/services/confirm.service';
-import { CanDirective } from '../../../../core/auth/can.directive';
 import { PageHeaderComponent } from '../../../../shared/molecules/page-header/page-header.component';
 import { DemoDataNoteComponent } from '../../../../shared/molecules/demo-data-note/demo-data-note.component';
 import { TabsComponent } from '../../../../shared/molecules/tabs/tabs.component';
+import { StatStripComponent } from '../../../../shared/molecules/stat-strip/stat-strip.component';
 import { StatTileComponent } from '../../../../shared/molecules/stat-tile/stat-tile.component';
 import { FilterChipsComponent } from '../../../../shared/molecules/filter-chips/filter-chips.component';
 import { EmptyStateComponent } from '../../../../shared/molecules/empty-state/empty-state.component';
@@ -34,7 +36,11 @@ import { InputComponent } from '../../../../shared/atoms/input/input.component';
 import { SelectComponent } from '../../../../shared/atoms/select/select.component';
 import { AvatarComponent } from '../../../../shared/atoms/avatar/avatar.component';
 import { BadgeComponent, BadgeTone } from '../../../../shared/atoms/badge/badge.component';
+import { WarehouseFormComponent } from '../../components/warehouse-form/warehouse-form.component';
+import { ModuleStartComponent, StartStep } from '../../../../shared/molecules/module-start/module-start.component';
+import { PHOTOS } from '../../../../shared/media/photos';
 import { downloadCsv } from '../../../../shared/utils/csv';
+import { plural } from '../../../../shared/utils/plural';
 import { tr } from '../../../../core/i18n/i18n';
 
 type Tab = 'articulos' | 'existencias' | 'movimientos' | 'custodias' | 'discrepancias' | 'reposicion';
@@ -53,11 +59,13 @@ type Tab = 'articulos' | 'existencias' | 'movimientos' | 'custodias' | 'discrepa
     DatePipe,
     StockFormComponent,
     ItemFormComponent,
+    WarehouseFormComponent,
+    ModuleStartComponent,
     ItemTableComponent,
-    CanDirective,
     PageHeaderComponent,
     DemoDataNoteComponent,
     TabsComponent,
+    StatStripComponent,
     StatTileComponent,
     FilterChipsComponent,
     EmptyStateComponent,
@@ -76,11 +84,13 @@ type Tab = 'articulos' | 'existencias' | 'movimientos' | 'custodias' | 'discrepa
     <app-page-header
       [title]="tr('Inventario')"
       [eyebrow]="tr('Operación')"
-      [subtitle]="store.loading() ? tr('Contando existencias…') : tr('{0} artículos en {1}{2} · {3} unidades en manos del equipo', store.items().length, store.warehouses().length, (store.warehouses().length === 1 ? tr(' bodega') : tr(' bodegas')), store.custodyUnits())"
+      [subtitle]="store.loading() ? tr('Contando existencias…') : starting() ? null : tr('{0} artículos en {1}{2} · {3} unidades en manos del equipo', store.items().length, store.warehouses().length, (store.warehouses().length === 1 ? tr(' bodega') : tr(' bodegas')), store.custodyUnits())"
     >
-      <app-button *argosCan="'inventory.manage'" variant="tertiary" (pressed)="set('nuevo', 'articulo')"><app-icon name="plus" [size]="16" /> {{ tr('Nuevo artículo') }}</app-button>
-      <app-button *argosCan="'inventory.manage'" variant="primary" (pressed)="openStock('entry')"><app-icon name="inventory" [size]="17" /> {{ tr('Registrar entrada') }}</app-button>
-      <app-tabs headerTabs [options]="tabs()" [value]="tab()" (valueChange)="set('tab', $event === 'articulos' ? null : $event)" [ariaLabel]="tr('Secciones de inventario')" />
+      @if (!starting() && store.canManage() && store.data()) {
+        <app-button variant="tertiary" (pressed)="openForm('articulo')"><app-icon name="plus" [size]="16" /> {{ tr('Nuevo artículo') }}</app-button>
+        <app-button variant="primary" (pressed)="openStock('entry')"><app-icon name="inventory" [size]="17" /> {{ tr('Registrar entrada') }}</app-button>
+      }
+      <app-tabs headerTabs [class.hidden]="starting()" [options]="tabs()" [value]="tab()" (valueChange)="set('tab', $event === 'articulos' ? null : $event)" [ariaLabel]="tr('Secciones de inventario')" />
     </app-page-header>
     <app-demo-data-note module="inventory" [label]="tr('Inventario')" />
 
@@ -90,13 +100,28 @@ type Tab = 'articulos' | 'existencias' | 'movimientos' | 'custodias' | 'discrepa
           <app-button variant="secondary" (pressed)="store.load()"><app-icon name="refresh" [size]="16" /> {{ tr('Reintentar') }}</app-button>
         </app-empty-state>
       </div>
+    } @else if (starting()) {
+      <app-module-start
+        class="swap"
+        [title]="store.warehouses().length ? tr('Ahora, tu primer artículo') : tr('Sabe qué hay y qué falta')"
+        [hint]="store.warehouses().length ? tr('Ya tienes {0}. Agrega algo que guardes ahí: toallas, jabón, llaves.', store.warehouses()[0].name) : tr('Toallas, jabón y llaves contados. Empieza por decir dónde los guardas.')"
+        [photo]="startPhoto"
+        [steps]="startSteps"
+        [ask]="store.canManage() ? null : tr('Todavía no se ha empezado. Quien administra el inventario puede hacerlo.')"
+      >
+        @if (store.warehouses().length) {
+          <app-button variant="primary" size="lg" (pressed)="openForm('articulo')"><app-icon name="plus" [size]="18" /> {{ tr('Agregar artículo') }}</app-button>
+        } @else {
+          <app-button variant="primary" size="lg" (pressed)="openForm('bodega')"><app-icon name="plus" [size]="18" /> {{ tr('Crear la primera bodega') }}</app-button>
+        }
+      </app-module-start>
     } @else {
-      <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <app-stat-tile class="reveal" style="--i: 1" [label]="tr('Bajo mínimo')" [value]="store.low().length" icon="alert-triangle" tone="warning" [note]="lowNote()" />
-        <app-stat-tile class="reveal" style="--i: 2" [label]="tr('Discrepancias')" [value]="store.openDiscrepancies().length" icon="swap" tone="danger" [note]="tr('Devoluciones incompletas al cerrar una tarea')" />
-        <app-stat-tile class="reveal" style="--i: 3" [label]="tr('Solicitudes')" [value]="store.pendingRequests().length" icon="inventory" tone="gold" [note]="tr('Reposiciones por aprobar o surtir')" />
-        <app-stat-tile class="reveal" style="--i: 4" [label]="tr('En custodia')" [value]="store.custodyUnits()" icon="employees" tone="primary" [note]="tr('{0} personas con artículos', store.custody().length)" />
-      </div>
+      <app-stat-strip class="grid-cols-2 lg:grid-cols-4">
+        <app-stat-tile class="reveal" style="--i: 1" [label]="tr('Bajo mínimo')" [value]="store.low().length" ink="cone" tone="warning" [note]="lowNote()" />
+        <app-stat-tile class="reveal" style="--i: 2" [label]="tr('Diferencias')" [value]="store.openDiscrepancies().length" ink="scale" tone="danger" [note]="tr('Devoluciones que no cuadraron')" />
+        <app-stat-tile class="reveal" style="--i: 3" [label]="tr('Solicitudes')" [value]="store.pendingRequests().length" ink="box" tone="gold" [note]="tr('Reposiciones por aprobar o surtir')" />
+        <app-stat-tile class="reveal" style="--i: 4" [label]="tr('En manos del equipo')" [value]="store.custodyUnits()" ink="people" tone="primary" [note]="plural(store.custody().length, tr('persona con artículos'), tr('personas con artículos'))" />
+      </app-stat-strip>
 
       <div class="mt-6">
         @switch (tab()) {
@@ -111,7 +136,11 @@ type Tab = 'articulos' | 'existencias' | 'movimientos' | 'custodias' | 'discrepa
           @case ('existencias') {
             <div class="mb-4 flex flex-wrap items-center gap-3">
               <app-select class="w-full sm:w-[280px]" [compact]="true" [options]="whOptions()" [value]="warehouse()" (changed)="set('bodega', $event)" [ariaLabel]="tr('Bodega')" />
-              <p class="text-[12.5px] text-text-secondary">{{ tr('Toca una fila para ajustar o trasladar ese artículo.') }}</p>
+              @if (store.canManage()) {
+                <button type="button" class="link-action is-quiet" (click)="openForm('nombre')">{{ tr('Cambiar nombre') }}</button>
+                <button type="button" class="link-action is-quiet" [disabled]="store.busy() === warehouse()" (click)="removeWarehouse()">{{ tr('Quitar') }}</button>
+                <app-button class="sm:ml-auto" variant="secondary" size="sm" (pressed)="openForm('bodega')"><app-icon name="plus" [size]="15" /> {{ tr('Nueva bodega') }}</app-button>
+              }
             </div>
             <app-data-table [columns]="stockCols" [rows]="store.items()" [rowKey]="itemKey" [loading]="store.loading()" (rowClick)="openStock('adjustment', $event.id)">
               <ng-template appCell="name" let-i>
@@ -120,7 +149,7 @@ type Tab = 'articulos' | 'existencias' | 'movimientos' | 'custodias' | 'discrepa
               </ng-template>
               <ng-template appCell="qty" let-i>
                 <span class="tabular font-bold" [class]="isLowHere(i) ? 'text-warning' : 'text-primary'">{{ qtyHere(i) }}</span>
-                <span class="text-text-secondary"> {{ i.unit }}</span>
+                <span class="text-text-secondary"> {{ unitOf(qtyHere(i), i.unit) }}</span>
               </ng-template>
               <ng-template appCell="actions" let-i>
                 @if (store.canManage()) {
@@ -137,11 +166,14 @@ type Tab = 'articulos' | 'existencias' | 'movimientos' | 'custodias' | 'discrepa
               <app-filter-chips [options]="moveChips()" [value]="mtype() ?? 'all'" (valueChange)="set('tipo', $event === 'all' ? null : $event)" [ariaLabel]="tr('Tipo de movimiento')" />
               <app-button variant="tertiary" size="sm" (pressed)="exportMoves()"><app-icon name="arrow-up-right" [size]="15" /> {{ tr('Exportar CSV') }}</app-button>
             </div>
+            @if (!store.loading() && !filteredMoves().length) {
+              <div class="rounded-hero bg-surface"><app-empty-state ink="box" [title]="tr('Todavía no hay movimientos')" [message]="tr('Aquí queda cada entrada, traslado, ajuste y lo que saca el equipo.')" /></div>
+            } @else {
             <app-data-table [columns]="moveCols" [rows]="filteredMoves()" [rowKey]="moveKey" [loading]="store.loading()">
               <ng-template appCell="at" let-m><span class="tabular whitespace-nowrap">{{ m.at | date: 'd MMM · HH:mm' }}</span></ng-template>
               <ng-template appCell="type" let-m><app-badge [tone]="moveTone(m)" size="sm">{{ moveLabel(m) }}</app-badge></ng-template>
               <ng-template appCell="item" let-m><span class="font-bold text-primary">{{ m.item_name }}</span></ng-template>
-              <ng-template appCell="qty" let-m><span class="tabular font-bold" [class]="m.qty < 0 ? 'text-danger' : 'text-success'">{{ m.qty > 0 ? '+' : '' }}{{ m.qty }}</span></ng-template>
+              <ng-template appCell="qty" let-m>@let d = delta(m); <span class="tabular font-bold" [class]="m.type === 'transfer' ? 'text-text-body' : d < 0 ? 'text-danger' : 'text-success'">{{ m.type === 'transfer' ? '' : d > 0 ? '+' : '−' }}{{ abs(d) }}</span></ng-template>
               <ng-template appCell="who" let-m>
                 {{ m.person ?? '—' }}
                 @if (m.task_number) {
@@ -149,10 +181,11 @@ type Tab = 'articulos' | 'existencias' | 'movimientos' | 'custodias' | 'discrepa
                 }
               </ng-template>
             </app-data-table>
+            }
           }
           @case ('custodias') {
             @if (!store.custody().length && !store.loading()) {
-              <div class="rounded-card border border-border-card bg-surface"><app-empty-state kind="done" [title]="tr('Nadie tiene artículos en custodia')" [message]="tr('Cuando alguien saque artículos en la app, aparecen aquí hasta que los devuelva.')" /></div>
+              <div class="rounded-card border border-border-card bg-surface"><app-empty-state kind="done" [title]="tr('Todo está en bodega')" [message]="tr('Cuando alguien saque artículos en la app, aparecen aquí hasta que los devuelva.')" /></div>
             }
             <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
               @for (g of store.custody(); track g.person_id; let i = $index) {
@@ -202,7 +235,7 @@ type Tab = 'articulos' | 'existencias' | 'movimientos' | 'custodias' | 'discrepa
                   }
                 </article>
               } @empty {
-                <div class="rounded-card border border-border-card bg-surface"><app-empty-state kind="done" [title]="tr('Sin discrepancias')" [message]="tr('Todas las devoluciones cuadraron con lo que salió de bodega.')" /></div>
+                <div class="rounded-card border border-border-card bg-surface"><app-empty-state kind="done" [title]="tr('Todo cuadra')" [message]="tr('Todas las devoluciones cuadraron con lo que salió de bodega.')" /></div>
               }
             </div>
           }
@@ -239,19 +272,22 @@ type Tab = 'articulos' | 'existencias' | 'movimientos' | 'custodias' | 'discrepa
                   }
                 </article>
               }
+              @if (!requests().length) {
+                <div class="rounded-hero bg-surface lg:col-span-2"><app-empty-state kind="done" [title]="tr('Nadie ha pedido reposición')" [message]="tr('Cuando alguien pida algo desde la app, lo apruebas aquí.')" /></div>
+              }
             </div>
           }
         }
       </div>
     }
 
-    <app-drawer [open]="!!person()" (openChange)="!$event && set('persona', null)" [label]="tr('Custodia')" [width]="460">
+    <app-drawer [open]="!!person()" (openChange)="!$event && set('persona', null)" [label]="tr('Lo que tiene')" [width]="460">
       @if (person(); as g) {
         <div class="px-6 pb-6 pt-7">
           <div class="flex items-center gap-3.5 pr-10">
             <app-avatar [initials]="g.person_name.slice(0, 1)" [name]="g.person_name" [size]="52" />
             <div>
-              <div class="text-[11px] uppercase tracking-[1.6px] text-secondary">{{ tr('En custodia') }}</div>
+              <div class="text-[13px] font-medium text-text-secondary">{{ tr('Lo que tiene ahora') }}</div>
               <h2 class="font-display text-[24px] font-semibold leading-tight text-primary">{{ g.person_name }}</h2>
             </div>
           </div>
@@ -261,7 +297,7 @@ type Tab = 'articulos' | 'existencias' | 'movimientos' | 'custodias' | 'discrepa
               <li class="flex items-center gap-3 rounded-card border border-border-card bg-surface px-4 py-3">
                 <div class="min-w-0 flex-1">
                   <div class="text-[13.5px] font-bold text-primary">{{ l.item_name }}</div>
-                  <div class="text-[12px] text-text-secondary"><b class="tabular text-primary">{{ l.qty }}</b> {{ tr('{0} · desde {1}', l.unit, (l.since | date: 'd MMM')) }}</div>
+                  <div class="text-[12px] text-text-secondary"><b class="tabular text-primary">{{ l.qty }}</b> {{ tr('{0} · desde {1}', unitOf(l.qty, l.unit), (l.since | date: 'd MMM')) }}</div>
                 </div>
                 @if (store.canReconcile()) {
                   <app-button variant="tertiary" size="sm" [loading]="store.busy() === l.person_id + '|' + l.item_id" (pressed)="returnLine(l)">{{ tr('Registrar devolución') }}</app-button>
@@ -291,7 +327,13 @@ type Tab = 'articulos' | 'existencias' | 'movimientos' | 'custodias' | 'discrepa
 
     <app-drawer [open]="nuevo() === 'articulo'" (openChange)="!$event && set('nuevo', null)" [label]="tr('Nuevo artículo')" [width]="480">
       @if (nuevo() === 'articulo') {
-        <app-item-form [saving]="store.busy() === 'item'" [serverError]="store.saveError()" (submitted)="saveItem($event)" (cancel)="set('nuevo', null)" />
+        <app-item-form [taken]="skus()" [saving]="store.busy() === 'item'" [serverError]="store.saveError()" (submitted)="saveItem($event)" (cancel)="set('nuevo', null)" />
+      }
+    </app-drawer>
+
+    <app-drawer [open]="nuevo() === 'bodega' || nuevo() === 'nombre'" (openChange)="!$event && set('nuevo', null)" [label]="tr('Bodega')" [width]="440">
+      @if (nuevo() === 'bodega' || nuevo() === 'nombre') {
+        <app-warehouse-form [warehouse]="nuevo() === 'nombre' ? currentWarehouse() : null" [first]="!store.warehouses().length" [saving]="store.busy() === 'warehouse'" [serverError]="store.saveError()" (submitted)="saveWarehouse($event)" (cancel)="set('nuevo', null)" />
       }
     </app-drawer>
   `,
@@ -302,6 +344,8 @@ type Tab = 'articulos' | 'existencias' | 'movimientos' | 'custodias' | 'discrepa
 })
 export class InventoryComponent {
   protected readonly tr = tr;
+  protected readonly plural = plural;
+  protected readonly unitOf = unitOf;
   protected readonly store = inject(InventoryStore);
   private readonly router = inject(Router);
   private readonly confirm = inject(ConfirmService);
@@ -319,13 +363,24 @@ export class InventoryComponent {
   protected readonly mtype = computed(() => this.tipo());
 
   protected readonly tabs = computed(() => [
-    { value: 'articulos', label: tr('Artículos'), count: this.store.items().length },
-    { value: 'existencias', label: tr('Existencias') },
-    { value: 'movimientos', label: tr('Movimientos') },
-    { value: 'custodias', label: tr('Custodias'), count: this.store.custody().length },
-    { value: 'discrepancias', label: tr('Discrepancias'), count: this.store.openDiscrepancies().length, attention: true },
-    { value: 'reposicion', label: tr('Reposición'), count: this.store.pendingRequests().length, attention: true },
+    { value: 'articulos', ink: 'towels' as const, label: tr('Artículos'), count: this.store.items().length },
+    { value: 'existencias', ink: 'shelf' as const, label: tr('Existencias') },
+    { value: 'movimientos', ink: 'box' as const, label: tr('Movimientos') },
+    { value: 'custodias', ink: 'people' as const, label: tr('Quién tiene qué'), count: this.store.custody().length },
+    { value: 'discrepancias', ink: 'scale' as const, label: tr('Diferencias'), count: this.store.openDiscrepancies().length, attention: true },
+    { value: 'reposicion', ink: 'clipboard' as const, label: tr('Reposición'), count: this.store.pendingRequests().length, attention: true },
   ]);
+
+  /** Sin bodega o sin artículos: va el arranque, paso a paso, en vez de ceros. */
+  protected readonly starting = computed(() => !!this.store.data() && (!this.store.warehouses().length || !this.store.items().length));
+  protected readonly startPhoto = PHOTOS.brightRoom;
+  protected readonly startSteps: readonly StartStep[] = [
+    { ink: 'shelf', title: tr('Dices dónde se guarda'), text: tr('Una bodega basta. Después agregas las que quieras.') },
+    { ink: 'towels', title: tr('Anotas qué tienes'), text: tr('Toallas, jabón o llaves, con el mínimo que no debe faltar.') },
+    { ink: 'bell', title: tr('Te avisa antes de que falte'), text: tr('El equipo saca y devuelve desde la app, y la cuenta se lleva sola.') },
+  ];
+  protected readonly skus = computed(() => this.store.items().map((i) => i.sku));
+  protected readonly currentWarehouse = computed(() => this.store.warehouses().find((w) => w.id === this.warehouse()) ?? null);
 
   protected readonly lowNote = computed(() => {
     const l = this.store.low();
@@ -384,7 +439,7 @@ export class InventoryComponent {
     { key: 'at', label: tr('Fecha'), sortable: true, value: (m) => m.at },
     { key: 'type', label: tr('Tipo'), priority: 'md' },
     { key: 'item', label: tr('Artículo'), sortable: true, value: (m) => m.item_name },
-    { key: 'qty', label: tr('Cantidad'), align: 'right', sortable: true, value: (m) => m.qty },
+    { key: 'qty', label: tr('Cantidad'), align: 'right', sortable: true, value: (m) => stockDelta(m) },
     { key: 'warehouse', label: tr('Bodega'), priority: 'lg', value: (m) => m.warehouse },
     { key: 'who', label: tr('Quién'), priority: 'md' },
   ];
@@ -414,10 +469,37 @@ export class InventoryComponent {
     if (await this.store.changeStock(c)) this.closeStock();
   }
 
+  protected openForm(which: 'articulo' | 'bodega' | 'nombre'): void {
+    this.store.clearSaveError();
+    this.set('nuevo', which);
+  }
+
+  protected async saveWarehouse(name: string): Promise<void> {
+    const w = this.nuevo() === 'nombre' ? this.currentWarehouse() : null;
+    if (!(await (w ? this.store.renameWarehouse(w.id, name) : this.store.createWarehouse(name)))) return;
+    const added = w ? null : this.store.warehouses().find((x) => x.name === name);
+    void this.router.navigate([], { queryParams: { nuevo: null, ...(added ? { bodega: added.id } : {}) }, queryParamsHandling: 'merge' });
+  }
+
+  protected async removeWarehouse(): Promise<void> {
+    const w = this.currentWarehouse();
+    if (!w) return;
+    const units = this.store.units(w.id);
+    if (units) {
+      const move = await this.confirm.ask({ title: tr('{0} todavía tiene cosas', w.name), message: tr('Hay {0} unidades adentro. Trasládalas a otra bodega y después la quitas.', units), confirmLabel: tr('Trasladar') });
+      if (move) this.openStock('transfer');
+      return;
+    }
+    const ok = await this.confirm.ask({ title: tr('Quitar {0}', w.name), message: tr('Ya no sale para guardar cosas. Sus movimientos se conservan.'), confirmLabel: tr('Quitar'), tone: 'danger' });
+    if (ok && (await this.store.removeWarehouse(w))) this.set('bodega', null);
+  }
+
   protected async saveItem(d: ItemDraft): Promise<void> {
     if (await this.store.createItem(d)) this.set('nuevo', null);
   }
 
+  protected readonly delta = stockDelta;
+  protected readonly abs = Math.abs;
   protected qtyHere(i: Item): number {
     return this.store.qty(i.id, this.warehouse());
   }
@@ -446,7 +528,7 @@ export class InventoryComponent {
   protected async returnLine(l: Custody): Promise<void> {
     const ok = await this.confirm.ask({
       title: tr('Registrar devolución'),
-      message: tr('{0} devuelve {1} {2} de {3} a la bodega principal.', l.person_name, l.qty, l.unit, l.item_name),
+      message: tr('{0} devuelve {1} {2} de {3} a la bodega principal.', l.person_name, l.qty, unitOf(l.qty, l.unit), l.item_name),
       confirmLabel: tr('Registrar devolución'),
     });
     if (ok) await this.store.returnCustody(l);
@@ -454,7 +536,7 @@ export class InventoryComponent {
 
   protected async justify(d: Discrepancy): Promise<void> {
     const reason = await this.confirm.askReason({
-      title: tr('Justificar discrepancia'),
+      title: tr('Explicar la diferencia'),
       message: tr('{0} devolvió {1} de {2} ({3}).', d.person_name, d.returned, d.expected, d.item_name),
       confirmLabel: tr('Guardar justificación'),
       reasons: [tr('Se quedó con el huésped'), tr('Artículo dañado'), tr('Se repuso en la propiedad')],
@@ -464,7 +546,7 @@ export class InventoryComponent {
 
   protected async closeDisc(d: Discrepancy): Promise<void> {
     const ok = await this.confirm.ask({
-      title: tr('Cerrar discrepancia'),
+      title: tr('Cerrar la diferencia'),
       message: tr('Sale de la lista de pendientes. Si falta mercadería, registra antes un ajuste de existencias.'),
       confirmLabel: tr('Cerrar'),
     });
@@ -486,7 +568,7 @@ export class InventoryComponent {
     downloadCsv(
       `movimientos-inventario.csv`,
       [tr('Fecha'), tr('Tipo'), tr('Artículo'), tr('Cantidad'), tr('Bodega'), tr('Persona'), tr('Tarea'), tr('Nota')],
-      this.filteredMoves().map((m) => [m.at, MOVEMENT_LABEL[m.type], m.item_name, m.qty, m.warehouse, m.person, m.task_number, m.note]),
+      this.filteredMoves().map((m) => [m.at, MOVEMENT_LABEL[m.type], m.item_name, stockDelta(m), m.warehouse, m.person, m.task_number, m.note]),
     );
   }
 }

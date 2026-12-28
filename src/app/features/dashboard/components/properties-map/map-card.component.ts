@@ -2,7 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
 import { MapPin, PinStatus } from '../../models/dashboard.model';
 import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
 import { ButtonComponent } from '../../../../shared/atoms/button/button.component';
-import { DimIconComponent } from '../../../../shared/atoms/dim-icon/dim-icon.component';
+import { InkToolComponent } from '../../../../shared/atoms/ink-tool/ink-tool.component';
+import { PLACE_INK } from '../../../../shared/media/place-ink';
 import { PropertyCoverComponent } from '../../../properties/components/property-cover/property-cover.component';
 import { TYPE_LABEL } from '../../../properties/models/property.model';
 import { plural } from '../../../../shared/utils/plural';
@@ -23,7 +24,7 @@ const STATUS: Record<PinStatus, { label: string; color: string }> = {
 @Component({
   selector: 'app-map-card',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IconComponent, ButtonComponent, DimIconComponent, PropertyCoverComponent],
+  imports: [IconComponent, ButtonComponent, InkToolComponent, PropertyCoverComponent],
   template: `
     <div class="card overflow-hidden rounded-card bg-surface">
       @if (single(); as p) {
@@ -35,7 +36,7 @@ const STATUS: Record<PinStatus, { label: string; color: string }> = {
           <button type="button" class="close" [attr.aria-label]="tr('Cerrar')" (click)="closed.emit()"><app-icon name="x" [size]="14" /></button>
         </div>
         <div class="flex items-start gap-3 p-3.5">
-          <app-dim-icon [name]="p.type" [size]="40" class="-ml-1 -mt-0.5" />
+          <app-ink-tool [name]="placeInk[p.type]" [size]="40" class="-ml-1 -mt-0.5" />
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-1.5 text-[11px] text-text-secondary">
               <span class="font-mono font-bold text-teal-muted">{{ p.code }}</span> · {{ typeLabel(p) }}
@@ -54,7 +55,7 @@ const STATUS: Record<PinStatus, { label: string; color: string }> = {
         </div>
       } @else {
         <div class="flex items-center gap-2.5 border-b border-divider px-3.5 py-3">
-          <app-dim-icon name="building" [size]="34" />
+          <app-ink-tool name="building" [size]="34" />
           <div class="min-w-0 flex-1">
             <div class="truncate font-display text-[15.5px] font-semibold text-primary">{{ title() }}</div>
             <div class="text-[11px] text-text-secondary">{{ units() }}</div>
@@ -65,7 +66,7 @@ const STATUS: Record<PinStatus, { label: string; color: string }> = {
           @for (p of pins(); track p.id; let i = $index) {
             <li class="row" [style.--i]="i">
               <button type="button" class="flex w-full items-center gap-2.5 px-3 py-2 text-left" (click)="picked.emit(p)">
-                <app-dim-icon [name]="p.type" [size]="28" [animate]="false" />
+                <app-ink-tool [name]="placeInk[p.type]" [size]="28" />
                 <span class="min-w-0 flex-1">
                   <span class="block truncate text-[12.5px] font-bold text-primary">{{ p.name }}</span>
                   <span class="flex items-center gap-1.5 text-[11px] text-text-secondary">
@@ -96,6 +97,7 @@ const STATUS: Record<PinStatus, { label: string; color: string }> = {
 })
 export class MapCardComponent {
   protected readonly tr = tr;
+  protected readonly placeInk = PLACE_INK;
   readonly pins = input.required<readonly MapPin[]>();
   readonly title = input<string | null>(null);
   readonly closed = output<void>();

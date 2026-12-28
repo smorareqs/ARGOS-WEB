@@ -87,8 +87,8 @@ const FIRST = typeof window !== 'undefined' && window.innerWidth < 640 ? 112 : 1
                 (click)="open.emit(b.r)"
               >
                 <span class="truncate text-[12px] font-bold text-primary">{{ name(b.r) }}</span>
-                @if (b.width > 120) {
-                  <span class="tabular shrink-0 text-[11px] text-text-secondary">{{ tr('{0} n', b.r.nights) }}</span>
+                @if (b.width > 165) {
+                  <span class="tabular shrink-0 text-[11px] text-text-secondary">{{ tr('{0} noches', b.r.nights) }}</span>
                 }
               </button>
               @if (hover() === b.r.id) {

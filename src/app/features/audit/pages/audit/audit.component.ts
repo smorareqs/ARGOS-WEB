@@ -1,8 +1,9 @@
-import { ChangeDetectionStrategy, Component, Injectable, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Injectable, computed, effect, inject, input, linkedSignal, signal, untracked } from '@angular/core';
 import { DatePipe, JsonPipe } from '@angular/common';
 import { Router } from '@angular/router';
 import { AuditApi, AuditRecord, auditPhrase, deviceOf } from '../../../../core/http/audit-api';
 import { toApiError } from '../../../../core/http/api-error';
+import { AuditChange, auditChanges } from '../../models/audit-changes';
 import { initials } from '../../../../core/store/session.store';
 import { PageHeaderComponent } from '../../../../shared/molecules/page-header/page-header.component';
 import { DemoDataNoteComponent } from '../../../../shared/molecules/demo-data-note/demo-data-note.component';
@@ -17,40 +18,32 @@ import { downloadCsv } from '../../../../shared/utils/csv';
 import { dayKey } from '../../../../shared/utils/time';
 import { tr } from '../../../../core/i18n/i18n';
 
-/** Etiqueta de cada entidad en los chips (las que no estén aquí van a "Otros"). */
-const ENTITY_LABEL: Record<string, string> = {
-  property: tr('Propiedades'),
-  building: tr('Edificios'),
-  checklist_template: tr('Checklists'),
-  employee: tr('Fichas laborales'),
-  membership: tr('Colaboradores'),
-  user: tr('Personas'),
-  invitation: tr('Invitaciones'),
-  role: tr('Roles'),
-  tenant: tr('Empresa'),
-  maintenance_ticket: tr('Incidencias'),
-  asset: tr('Activos'),
-  maintenance_plan: tr('Preventivos'),
-  vendor: tr('Proveedores'),
-  alert: tr('Alertas'),
-  reservation: tr('Reservas'),
-  guest: tr('Huéspedes'),
-  booking_channel: tr('Canales'),
-  ical_feed: tr('Calendarios iCal'),
-  payroll_period: tr('Nómina'),
-  payroll_entry: tr('Nómina'),
-  payroll_settings: tr('Nómina'),
-  disciplinary_action: tr('Disciplina'),
-  evaluation: tr('Evaluaciones'),
-  evaluation_template: tr('Evaluaciones'),
-  task: tr('Tareas'),
+/** Chips de la bitácora: qué entidades junta cada uno. Lo que no esté aquí va a "Otros". */
+const KINDS: Record<string, { readonly label: string; readonly entities: readonly string[] }> = {
+  property: { label: tr('Propiedades'), entities: ['property', 'building', 'lock_device'] },
+  checklist_template: { label: tr('Checklists'), entities: ['checklist_template'] },
+  task: { label: tr('Tareas'), entities: ['task'] },
+  reservation: { label: tr('Reservas'), entities: ['reservation', 'booking_channel', 'ical_feed'] },
+  guest: { label: tr('Huéspedes'), entities: ['guest'] },
+  maintenance_ticket: { label: tr('Mantenimiento'), entities: ['maintenance_ticket', 'asset', 'maintenance_plan', 'vendor'] },
+  inventory: { label: tr('Inventario'), entities: ['inventory_item', 'inventory_movement', 'inventory_discrepancy', 'restock_request', 'warehouse'] },
+  shared_area: { label: tr('Áreas y parqueos'), entities: ['shared_area', 'shared_area_booking', 'parking_spot', 'parking_assignment'] },
+  membership: { label: tr('Equipo y roles'), entities: ['membership', 'user', 'invitation', 'role', 'employee'] },
+  shift: { label: tr('Turnos y permisos'), entities: ['shift_template', 'roster', 'attendance_record', 'employee_request'] },
+  payroll_period: { label: tr('Nómina'), entities: ['payroll_period', 'payroll_entry', 'payroll_settings'] },
+  evaluation: { label: tr('Evaluaciones y faltas'), entities: ['evaluation', 'evaluation_template', 'disciplinary_action'] },
+  goal: { label: tr('Metas'), entities: ['goal', 'incentive_award'] },
+  alert: { label: tr('Alertas'), entities: ['alert', 'security_alarm'] },
+  tenant: { label: tr('Empresa y pagos'), entities: ['tenant', 'subscription', 'plan', 'invoice', 'api_key', 'demo_request'] },
 };
+const KIND_OF: Record<string, string> = Object.fromEntries(Object.entries(KINDS).flatMap(([k, v]) => v.entities.map((e) => [e, k])));
 
 /** Fila lista para mostrar: la del backend más su frase y su dispositivo. */
 interface AuditRow extends AuditRecord {
   readonly actor: string;
   readonly summary: string;
   readonly device: string;
+  readonly changes: readonly AuditChange[];
 }
 
 /** Tienda de Bitácora (W-N1): solo lectura, por rango de fechas. */
@@ -78,7 +71,7 @@ export class AuditStore {
       const rows = await this.api.all({ from: new Date(`${from}T00:00:00`).toISOString(), to: end.toISOString() }, max);
       this._truncated.set(rows.length >= max);
       this._items.set(
-        rows.map((r) => ({ ...r, actor: r.actor_name ?? tr('Sistema'), summary: auditPhrase(r), device: deviceOf(r.user_agent) })),
+        rows.map((r) => ({ ...r, actor: r.actor_name ?? tr('Sistema'), summary: auditPhrase(r), device: deviceOf(r.user_agent), changes: auditChanges(r) })),
       );
     } catch (err) {
       this._error.set(toApiError(err).detail);
@@ -90,8 +83,9 @@ export class AuditStore {
 
 /**
  * Screen · Bitácora (W-N1): quién hizo qué, cuándo y desde dónde. Filas
- * agrupadas por día; cada una se expande para ver el antes y el después de
- * los campos que cambiaron. Exporta lo filtrado a CSV. Lee `GET /audit`.
+ * agrupadas por día; cada una se abre para leer qué cambió, campo por campo y
+ * en palabras. La acción interna, la IP y el registro completo quedan en
+ * "Datos técnicos". Exporta lo filtrado a CSV. Lee `GET /audit`.
  */
 @Component({
   selector: 'app-audit-page',
@@ -99,7 +93,7 @@ export class AuditStore {
   imports: [DatePipe, JsonPipe, PageHeaderComponent, DemoDataNoteComponent, FilterChipsComponent, EmptyStateComponent, ButtonComponent, IconComponent, InputComponent, SelectComponent, AvatarComponent],
   providers: [AuditStore],
   template: `
-    <app-page-header [title]="tr('Bitácora')" [eyebrow]="tr('Control')" [subtitle]="tr('Cada cambio y cada consulta de datos sensibles, con quién, cuándo y desde dónde.')">
+    <app-page-header [title]="tr('Bitácora')" [eyebrow]="tr('Control')" [subtitle]="tr('Quién hizo qué y cuándo. Toca una línea para ver qué cambió.')">
       <app-button variant="tertiary" [disabled]="!filtered().length" (pressed)="exportCsv()"><app-icon name="arrow-up-right" [size]="16" /> {{ tr('Exportar CSV') }}</app-button>
     </app-page-header>
     <app-demo-data-note module="audit" [label]="tr('Bitácora')" />
@@ -124,33 +118,45 @@ export class AuditStore {
         <div class="skeleton h-[420px] !rounded-card"></div>
       } @else {
         @for (g of groups(); track g.day) {
-          <h2 class="mb-2 mt-5 text-[11px] font-bold uppercase tracking-[1.2px] text-text-secondary first:mt-0">{{ asDate(g.day) | date: 'EEEE d MMMM' }}</h2>
+          <h2 class="mb-2 mt-6 text-[15px] font-bold text-primary first-letter:uppercase first:mt-0">{{ asDate(g.day) | date: 'EEEE d MMMM' }}</h2>
           <ul class="overflow-hidden rounded-card border border-border-card bg-surface shadow-e1">
-            @for (e of g.items; track e.id) {
-              <li class="border-b border-divider last:border-0">
+            @for (e of g.items; track e.id; let i = $index) {
+              <li class="reveal-soft border-b border-divider last:border-0" [style.--i]="i">
                 <button type="button" class="erow flex w-full items-center gap-3 px-4 py-3 text-left" [attr.aria-expanded]="open() === e.id" (click)="open.set(open() === e.id ? null : e.id)">
                   <span class="tabular w-12 shrink-0 text-[12px] text-text-secondary">{{ e.created_at | date: 'HH:mm' }}</span>
-                  <app-avatar [initials]="ini(e.actor)" [name]="e.actor" [size]="28" />
+                  <app-avatar [initials]="ini(e.actor)" [name]="e.actor" [size]="34" />
                   <span class="min-w-0 flex-1">
-                    <span class="block truncate text-[13px] text-text-body"><b class="text-primary">{{ e.actor }}</b> {{ lower(e.summary) }}</span>
-                    <span class="block truncate font-mono text-[11px] text-text-secondary">{{ e.action }}@if (e.property_code && e.entity !== 'property') { · {{ e.property_code }} }</span>
+                    <span class="line-clamp-2 text-[14px] leading-snug text-text-body"><b class="text-primary">{{ e.actor }}</b> {{ lower(e.summary) }}</span>
+                    @if (e.property_name && e.entity !== 'property') { <span class="block truncate text-[12.5px] text-text-secondary">{{ e.property_name }}</span> }
                   </span>
-                  <span class="hidden shrink-0 text-right text-[11.5px] text-text-secondary md:block">{{ e.device }}<br /><span class="font-mono">{{ e.ip ?? '—' }}</span></span>
                   <app-icon name="chevron-down" [size]="16" class="chev shrink-0 text-text-muted" [class.is-open]="open() === e.id" />
                 </button>
                 @if (open() === e.id) {
-                  <div class="grid grid-cols-1 gap-3 bg-surface-soft px-4 pb-4 pt-1 md:grid-cols-2">
-                    <div>
-                      <div class="mb-1.5 text-[10.5px] font-bold uppercase tracking-[1px] text-text-secondary">{{ tr('Antes') }}</div>
-                      <pre class="code">{{ e.before ? (e.before | json) : tr('Sin datos previos (consulta o alta).') }}</pre>
-                    </div>
-                    <div>
-                      <div class="mb-1.5 text-[10.5px] font-bold uppercase tracking-[1px] text-text-secondary">{{ tr('Después') }}</div>
-                      <pre class="code is-after">{{ e.after ? (e.after | json) : '—' }}</pre>
-                    </div>
-                    <p class="text-[11.5px] text-text-secondary md:col-span-2">
-                      {{ tr('{0} · {1} · IP {2} · {3}', e.actor_role ?? tr('Sin rol en la empresa'), e.device, e.ip ?? '—', (e.created_at | date: 'd MMM y, HH:mm:ss')) }}
-                    </p>
+                  <div class="detail reveal-soft">
+                    @if (e.changes.length) {
+                      <dl>
+                        @for (c of e.changes; track c.label + $index) {
+                          <div class="line">
+                            <dt>{{ c.label }}</dt>
+                            <dd>
+                              @if (e.before && e.after) {
+                                <span class="was">{{ c.before ?? tr('Vacío') }}</span>
+                                <app-icon name="arrow-right" [size]="14" class="shrink-0 text-text-secondary" />
+                              }
+                              <b>{{ (e.after ? c.after : c.before) ?? tr('Vacío') }}</b>
+                            </dd>
+                          </div>
+                        }
+                      </dl>
+                    } @else {
+                      <p class="py-2 text-[13.5px] text-text-body">{{ e.before || e.after ? tr('Este movimiento no cambió datos que se puedan leer aquí.') : tr('Solo se consultó: no cambió ningún dato.') }}</p>
+                    }
+                    <details class="tech">
+                      <summary>{{ tr('Datos técnicos') }}</summary>
+                      <p>{{ tr('{0} · {1} · IP {2} · {3}', e.actor_role ?? tr('Sin rol en la empresa'), e.device, e.ip ?? '—', (e.created_at | date: 'd MMM y, HH:mm:ss')) }} · <span class="font-mono">{{ e.action }}</span></p>
+                      @if (e.before) { <h3>{{ tr('Antes') }}</h3><pre class="code">{{ e.before | json }}</pre> }
+                      @if (e.after) { <h3>{{ tr('Después') }}</h3><pre class="code">{{ e.after | json }}</pre> }
+                    </details>
                   </div>
                 }
               </li>
@@ -159,8 +165,11 @@ export class AuditStore {
         } @empty {
           <div class="rounded-card border border-border-card bg-surface"><app-empty-state kind="search" [title]="tr('Nada en ese rango')" [message]="tr('Amplía las fechas o quita algún filtro.')" /></div>
         }
+        @if (filtered().length > limit()) {
+          <div class="mt-5 text-center"><app-button variant="tertiary" (pressed)="limit.set(limit() + 60)">{{ tr('Ver más') }}</app-button></div>
+        }
         <p class="mt-4 text-center text-[12px] text-text-secondary">
-          {{ tr('{0} de {1} registros{2}. La bitácora no se puede editar ni borrar.', filtered().length, store.items().length, store.truncated() ? tr(' (los más recientes; acorta el rango para ver todo)') : '') }}
+          {{ tr('{0} de {1} registros{2}. La bitácora no se puede editar ni borrar.', shownCount(), filtered().length, store.truncated() ? tr(' (los más recientes; acorta el rango para ver todo)') : '') }}
         </p>
       }
     </div>
@@ -170,8 +179,18 @@ export class AuditStore {
     .erow:hover { background: var(--color-surface-soft); }
     .chev { transition: transform var(--spring-snappy-dur) var(--spring-snappy); }
     .chev.is-open { transform: rotate(180deg); }
-    .code { margin: 0; white-space: pre-wrap; word-break: break-word; border-radius: 8px; border: 1px solid var(--color-border-card); background: #fff; padding: 10px 12px; font-family: var(--font-mono, ui-monospace, monospace); font-size: 11.5px; line-height: 1.55; color: var(--color-text-body); }
-    .code.is-after { border-color: color-mix(in srgb, var(--color-success) 35%, white); background: color-mix(in srgb, var(--color-success) 5%, white); }
+    .detail { padding: 2px 16px 16px 76px; }
+    .line { display: flex; flex-wrap: wrap; gap: 2px 16px; padding: 9px 0; border-top: 1px solid var(--color-divider); font-size: 13.5px; }
+    dt { width: 150px; flex-shrink: 0; color: var(--color-text-secondary); }
+    dd { display: flex; min-width: 0; flex: 1 1 220px; flex-wrap: wrap; align-items: center; gap: 4px 10px; color: var(--color-primary); overflow-wrap: anywhere; }
+    .was { color: var(--color-text-secondary); text-decoration: line-through; }
+    .tech { margin-top: 10px; font-size: 12.5px; color: var(--color-text-secondary); }
+    .tech summary { width: fit-content; cursor: pointer; border-radius: 4px; font-weight: 700; color: var(--color-text-body); }
+    .tech summary:hover { color: var(--color-primary); }
+    .tech p { margin-top: 8px; }
+    .tech h3 { margin: 10px 0 4px; font-weight: 700; }
+    .code { margin: 0; white-space: pre-wrap; word-break: break-word; border-radius: 8px; border: 1px solid var(--color-border-card); background: var(--color-surface-soft); padding: 10px 12px; font-family: var(--font-mono, ui-monospace, monospace); font-size: 11.5px; line-height: 1.55; color: var(--color-text-body); }
+    @media (max-width: 639px) { .detail { padding-left: 16px; } dt { width: 100%; } }
     @media (prefers-reduced-motion: reduce) { .chev { transition: none; } }
   `,
 })
@@ -215,20 +234,24 @@ export class AuditComponent {
 
   protected readonly entityChips = computed(() => {
     const base = this.base();
-    const kinds = [...new Set(base.map((e) => (ENTITY_LABEL[e.entity] ? e.entity : 'other')))];
+    const kinds = [...new Set(base.map((e) => this.kindOf(e)))];
     return [
       { value: 'all', label: tr('Todo'), count: base.length },
       ...kinds
-        .map((k) => ({ value: k, label: ENTITY_LABEL[k] ?? tr('Otros'), count: base.filter((e) => this.kindOf(e) === k).length }))
-        .sort((a, b) => b.count - a.count),
+        .map((k) => ({ value: k, label: KINDS[k]?.label ?? tr('Otros'), count: base.filter((e) => this.kindOf(e) === k).length }))
+        .sort((a, b) => Number(a.value === 'other') - Number(b.value === 'other') || b.count - a.count),
     ];
   });
 
   protected readonly filtered = computed(() => this.base().filter((e) => !this.entidad() || this.kindOf(e) === this.entidad()));
 
+  /** Se pintan de 60 en 60: un mes activo son miles de filas. */
+  protected readonly limit = linkedSignal({ source: () => [this.search(), this.actor(), this.entidad(), this.from(), this.to()], computation: () => 60 });
+  protected readonly shownCount = computed(() => Math.min(this.limit(), this.filtered().length));
+
   protected readonly groups = computed(() => {
     const map = new Map<string, AuditRow[]>();
-    for (const e of this.filtered()) {
+    for (const e of this.filtered().slice(0, this.limit())) {
       const d = new Date(e.created_at);
       const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
       map.set(key, [...(map.get(key) ?? []), e]);
@@ -245,7 +268,7 @@ export class AuditComponent {
   }
 
   private kindOf(e: AuditRecord): string {
-    return ENTITY_LABEL[e.entity] ? e.entity : 'other';
+    return KIND_OF[e.entity] ?? 'other';
   }
 
   protected go(params: Record<string, string | null>): void {

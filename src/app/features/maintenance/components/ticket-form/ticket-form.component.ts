@@ -21,7 +21,7 @@ const URGENCIES: readonly Urgency[] = ['low', 'medium', 'high', 'critical'];
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormSheetComponent, FormFieldComponent, PhotoPickerComponent, InputComponent, SelectComponent],
   template: `
-    <app-form-sheet [eyebrow]="tr('Mantenimiento')" [title]="tr('Reportar incidencia')" [subtitle]="tr('Administración la ve al instante en el tablero y en alertas.')" spot="maintenance"
+    <app-form-sheet [eyebrow]="tr('Mantenimiento')" [title]="tr('Reportar incidencia')" [subtitle]="tr('Administración la ve al instante en el tablero y en alertas.')" ink="wrench"
       [submitLabel]="tr('Reportar')" [saving]="saving()" [error]="uploadError() ?? store.saveError()?.detail ?? null" (submitted)="submit()" (cancel)="cancel.emit()">
       <app-form-field [label]="tr('Qué pasa')" for="tf-title" [required]="true" [error]="tried() && fTitle().trim().length < 3 ? tr('Describe el problema en una línea.') : null">
         <app-input inputId="tf-title" [compact]="true" [maxlength]="160" [placeholder]="tr('Ej.: no hay agua caliente en el baño')" [(value)]="fTitle" />

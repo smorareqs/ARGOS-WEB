@@ -17,6 +17,7 @@ import {
   RestockRequest,
   RestockStatus,
   StockChange,
+  Warehouse,
   StockRow,
 } from '../models/inventory.model';
 
@@ -73,6 +74,22 @@ export class MockInventoryApi extends InventoryApi {
     const item: Item = { id: uid('it'), sku, name: d.name.trim(), category: d.category, unit: d.unit.trim() || 'unidades', min: d.min, total: 0 };
     this.write((s) => ({ ...s, items: [...s.items, item] }));
     return item;
+  }
+
+  async createWarehouse(name: string): Promise<Warehouse> {
+    await latency(400, 700);
+    const w: Warehouse = { id: uid('wh'), name };
+    this.write((s) => ({ ...s, warehouses: [...s.warehouses, w] }));
+    return w;
+  }
+
+  async updateWarehouse(id: string, patch: { name?: string; is_active?: boolean }): Promise<Warehouse> {
+    await latency(300, 500);
+    const w = this.read().warehouses.find((x) => x.id === id);
+    if (!w) throw new ApiError(404, 'La bodega no existe.');
+    const next: Warehouse = { ...w, name: patch.name ?? w.name };
+    this.write((s) => ({ ...s, warehouses: patch.is_active === false ? s.warehouses.filter((x) => x.id !== id) : s.warehouses.map((x) => (x.id === id ? next : x)) }));
+    return next;
   }
 
   async changeStock(c: StockChange): Promise<void> {

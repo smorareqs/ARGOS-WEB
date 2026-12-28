@@ -27,7 +27,7 @@ import { tr } from '../../../../core/i18n/i18n';
           [eyebrow]="tr('Roles y permisos')"
           [title]="title()"
           [subtitle]="rename() ? null : tr('Empieza con los permisos de otro y luego ajusta los que quieras.')"
-          spot="roles"
+          ink="people"
           [submitLabel]="rename() ? tr('Guardar') : tr('Crear rol')"
           [saving]="saving()"
           [error]="error()"

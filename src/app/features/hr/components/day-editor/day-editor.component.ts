@@ -23,7 +23,7 @@ type Pick = { kind: 'shift'; templateId: string | null } | { kind: 'rest' | 'lea
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormFieldComponent, FormSheetComponent, IconComponent],
   template: `
-    <app-form-sheet [eyebrow]="tr('Cuadro de turnos')" [title]="person().full_name" [subtitle]="dateLabel()" spot="roles"
+    <app-form-sheet [eyebrow]="tr('Cuadro de turnos')" [title]="person().full_name" [subtitle]="dateLabel()" ink="people"
       [submitLabel]="tr('Guardar día')" [saving]="saving()" (submitted)="save()" (cancel)="closed.emit()">
       <fieldset>
         <legend class="mb-2 text-[12.5px] font-bold text-primary">{{ tr('Ese día') }}</legend>

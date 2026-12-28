@@ -1,12 +1,14 @@
 <app-demo-data-note module="dashboard" [label]="tr('El inicio')" />
 
 <app-page-header [title]="store.greeting()" [facts]="facts()">
+  @if (store.data() && !starting()) {
   <app-button *argosCan="'maintenance.report'" variant="secondary" (pressed)="go('/mantenimiento', { nueva: '1' })">
     <app-icon name="maintenance" [size]="17" /> {{ tr('Reportar incidencia') }}
   </app-button>
   <app-button *argosCan="'tasks.manage'" variant="primary" (pressed)="go('/itinerario', { nueva: '1' })">
     <app-icon name="plus" [size]="17" /> {{ tr('Nueva tarea') }}
   </app-button>
+  }
 </app-page-header>
 
 @if (store.loading() && !store.data()) {
@@ -31,6 +33,16 @@
 } @else if (store.data(); as d) {
   <!-- Nivel 1: el día y lo que pide acción. Nivel 2: las propiedades.
        Nivel 3 (columna lateral, más chica y sin tarjetas): actividad, mantenimientos y equipo. -->
+  @if (tenant(); as t) {
+    <app-first-steps class="guide" [steps]="d.setup" [company]="t.name" [tenantId]="t.id" />
+  }
+  @if (starting()) {
+    @if (!d.setup.length) {
+      <div class="rounded-hero bg-surface">
+        <app-empty-state ink="house" [title]="tr('Aquí vas a ver tu día')" [message]="tr('Cuando te asignen una propiedad, salen tus tareas y lo que haya pendiente. Pídesela a tu supervisor.')" />
+      </div>
+    }
+  } @else {
   <div class="layout" [class.is-wide]="!hasRail()">
     <div class="main">
       @if (hasSummary()) {
@@ -107,10 +119,10 @@
       </section>
       }
 
-      @if (show().tasks) {
+      @if (show().tasks && d.ranking.length) {
       <section class="side" aria-labelledby="hoy-equipo">
         <div class="side-head">
-          <h2 id="hoy-equipo" class="side-title">{{ tr('Equipo esta semana') }}</h2>
+          <h2 id="hoy-equipo" class="side-title">{{ tr('Equipo hoy') }}</h2>
           <a *argosCan="'users.read'" routerLink="/colaboradores" class="more">{{ tr('Colaboradores') }}</a>
         </div>
         <app-team-ranking [rows]="d.ranking" />
@@ -119,4 +131,5 @@
     </aside>
     }
   </div>
+  }
 }

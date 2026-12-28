@@ -13,7 +13,7 @@ import { tr } from '../../../../core/i18n/i18n';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormSheetComponent, FormFieldComponent, SegmentedComponent],
   template: `
-    <app-form-sheet [eyebrow]="tr('Nómina')" [title]="tr('Nuevo período')" [subtitle]="tr('Queda en borrador. Calcúlalo cuando termine la quincena o el mes.')" spot="payroll"
+    <app-form-sheet [eyebrow]="tr('Nómina')" [title]="tr('Nuevo período')" [subtitle]="tr('Queda en borrador. Calcúlalo cuando termine la quincena o el mes.')" ink="cash"
       [submitLabel]="tr('Crear período')" [saving]="store.busy() === 'period'" [error]="generalError()" (submitted)="save()" (cancel)="cancel.emit()">
       <fieldset>
         <legend class="mb-1.5 text-[12.5px] font-bold text-primary">{{ tr('Tipo') }}</legend>

@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { ItineraryStore } from '../../store/itinerary.store';
-import { QueueTask, STATUS_META, TYPE_META, TaskQueue, progress } from '../../models/task.model';
+import { QueueTask, STATUS_META, TYPE_META, TaskQueue, isLate, progress } from '../../models/task.model';
 import { AvatarComponent } from '../../../../shared/atoms/avatar/avatar.component';
 import { BadgeComponent } from '../../../../shared/atoms/badge/badge.component';
 import { ButtonComponent } from '../../../../shared/atoms/button/button.component';
-import { DimIconComponent } from '../../../../shared/atoms/dim-icon/dim-icon.component';
+import { InkToolComponent } from '../../../../shared/atoms/ink-tool/ink-tool.component';
 import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
 import { SelectComponent } from '../../../../shared/atoms/select/select.component';
 import { LOCALE, tr } from '../../../../core/i18n/i18n';
@@ -26,7 +26,7 @@ const LANES: readonly { key: Lane; label: string; hint: string; color: string; e
 @Component({
   selector: 'app-queue-board',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AvatarComponent, BadgeComponent, ButtonComponent, DimIconComponent, IconComponent, SelectComponent],
+  imports: [AvatarComponent, BadgeComponent, ButtonComponent, InkToolComponent, IconComponent, SelectComponent],
   template: `
     <div class="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
       @for (lane of lanes; track lane.key) {
@@ -45,7 +45,7 @@ const LANES: readonly { key: Lane; label: string; hint: string; color: string; e
                 <button type="button" class="block w-full px-3.5 pb-2.5 pt-3 text-left" (click)="open.emit(t)">
                   <span class="flex items-center gap-2">
                     @if (lane.key === 'ready') { <span class="order tabular" [attr.aria-label]="tr('Turno {0}', (i + 1))">{{ i + 1 }}</span> }
-                    <app-dim-icon [name]="type(t).dim" [size]="22" [animate]="false" />
+                    <app-ink-tool [name]="type(t).drawing" [size]="22" />
                     <span class="min-w-0">
                       <span class="block truncate text-[13.5px] font-bold leading-tight text-primary">{{ t.property_code }} · {{ t.property_name }}</span>
                       <span class="block truncate text-[11.5px] text-text-secondary">{{ t.reservation ? t.reservation.guest_name : type(t).label }}</span>
@@ -58,12 +58,13 @@ const LANES: readonly { key: Lane; label: string; hint: string; color: string; e
                           <span class="tag" [class.is-warn]="overdueOut(r.check_out_time)"><app-icon name="door" [size]="12" />{{ overdueOut(r.check_out_time) ? tr('Debía salir a las ') : tr('Sale a las ') }}{{ r.check_out_time }}</span>
                         }
                       }
-                      @case ('ready') { <span class="tag is-go"><app-icon name="check" [size]="12" />{{ tr('{0} a las {1}', t.reservation ? tr('Salió') : tr('Lista'), time(t.ready_at)) }}</span> }
+                      @case ('ready') { @if (t.reservation || !late) { <span class="tag is-go"><app-icon name="check" [size]="12" />{{ tr('{0} a las {1}', t.reservation ? tr('Salió') : tr('Lista'), time(t.ready_at)) }}</span> } }
                       @case ('in_progress') { <span class="tag"><app-icon name="play" [size]="11" />{{ tr('Desde las {0}', time(t.started_at)) }}</span> }
                       @default { <span class="tag"><app-icon name="check-double" [size]="12" />{{ tr('Terminó a las {0}', time(t.finished_at)) }}</span> }
                     }
+                    @if (lane.key === 'ready' && late && !overdue(t)) { <span class="tag is-bad"><app-icon name="alert-triangle" [size]="12" />{{ tr('Debía empezar a las {0}', t.start) }}</span> }
                     @if (lane.key !== 'done' && t.due_at) {
-                      <span class="tag" [class.is-bad]="late"><app-icon name="clock" [size]="12" />{{ late ? tr('Retrasada · ') : '' }}{{ t.next_arrival ? tr('Llega otro a las {0}', t.next_arrival.check_in_time) : tr('Antes de las {0}', time(t.due_at)) }}</span>
+                      <span class="tag" [class.is-bad]="overdue(t)"><app-icon name="clock" [size]="12" />{{ overdue(t) ? tr('Retrasada · ') : '' }}{{ t.next_arrival ? tr('Llega otro a las {0}', t.next_arrival.check_in_time) : tr('Antes de las {0}', time(t.due_at)) }}</span>
                     }
                   </span>
                   @if (lane.key === 'in_progress') {
@@ -148,8 +149,12 @@ export class QueueBoardComponent {
     const now = new Date();
     return now.getHours() * 60 + now.getMinutes() > h * 60 + m;
   }
-  /** Retraso por plazo (llegada siguiente o fin del día), ya no por ventana. */
+  /** Va tarde si la API la marcó (lo mismo que cuenta Inicio) o si ya pasó su plazo. */
   protected isLate(t: QueueTask): boolean {
+    return isLate(t) || this.overdue(t);
+  }
+  /** Plazo: la llegada siguiente o el fin del día. */
+  protected overdue(t: QueueTask): boolean {
     return t.status !== 'done' && t.status !== 'validated' && !!t.due_at && new Date(t.due_at).getTime() < Date.now();
   }
 }

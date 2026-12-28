@@ -8,5 +8,5 @@ export const Bookings = Question.about('las reservas de áreas según la API', (
 
 export const TheArea = (id: string) =>
   Question.about('el área según la API', async (actor) =>
-    (await CallTheApi.as(actor).get<Area[]>('/shared-areas')).find((a) => a.id === id) ?? null,
+    (await CallTheApi.as(actor).get<Area[]>('/shared-areas', { all: true })).find((a) => a.id === id) ?? null,
   );

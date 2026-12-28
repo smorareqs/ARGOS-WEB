@@ -1,45 +1,48 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { DimIconComponent, DimIconName } from '../../atoms/dim-icon/dim-icon.component';
+import { InkToolComponent, InkToolName } from '../../atoms/ink-tool/ink-tool.component';
 
 export type EmptyKind = 'properties' | 'search' | 'team' | 'error' | 'soon' | 'done';
 
-const DIM: Record<EmptyKind, DimIconName> = {
+const DRAWING: Record<EmptyKind, InkToolName> = {
   properties: 'house',
   search: 'search',
-  team: 'team',
-  error: 'warning',
+  team: 'people',
+  error: 'cone',
   soon: 'calendar',
   done: 'done',
 };
 
 /**
- * Molécula · estado vacío (ux-ui.md §2.4 y §3.1): el objeto del caso con
- * volumen (app-dim-icon) sobre un halo suave, título, una frase y una acción
- * opcional.
+ * Molécula · estado vacío (ux-ui.md §2.4 y §3.1): un dibujo a tinta que se
+ * traza al llegar, título, una frase y el botón que lo resuelve.
+ *
+ * `done` es solo para "no hay nada pendiente". Si todavía no se ha creado nada,
+ * va el objeto del caso en `ink` y siempre un botón (o a quién pedírselo). Para
+ * un módulo entero sin empezar está `app-module-start`.
  */
 @Component({
   selector: 'app-empty-state',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DimIconComponent],
+  imports: [InkToolComponent],
   template: `
-    <div class="reveal mx-auto flex max-w-[380px] flex-col items-center px-6 py-12 text-center">
-      <div class="stage mb-4 grid h-[120px] w-[120px] place-items-center">
-        <app-dim-icon [name]="dim()" [size]="96" />
-      </div>
-      <h3 class="font-display text-[22px] font-semibold leading-tight text-primary">{{ title() }}</h3>
-      <p class="mt-2 text-[13.5px] leading-relaxed text-text-body">{{ message() }}</p>
-      <div class="mt-5 flex flex-wrap justify-center gap-2.5"><ng-content /></div>
+    <div class="mx-auto flex max-w-[420px] flex-col items-center px-6 py-11 text-center">
+      <app-ink-tool class="ink-in" [name]="drawing()" [size]="76" />
+      <h3 class="reveal mt-4 font-display text-[21px] font-semibold leading-tight tracking-[-0.3px] text-primary [text-wrap:balance]" style="--i: 3">{{ title() }}</h3>
+      <p class="reveal mt-1.5 text-[13.5px] leading-relaxed text-text-body [text-wrap:pretty]" style="--i: 4">{{ message() }}</p>
+      <div class="actions reveal mt-5 flex flex-wrap justify-center gap-2.5" style="--i: 6"><ng-content /></div>
     </div>
   `,
   styles: `
     :host { display: block; }
-    .stage { border-radius: 50%; background: radial-gradient(closest-side, rgb(var(--secondary-rgb) / 0.14), rgb(var(--secondary-rgb) / 0.05) 62%, transparent); }
+    .actions:empty { display: none; }
   `,
 })
 export class EmptyStateComponent {
   readonly kind = input<EmptyKind>('soon');
+  /** Dibujo propio del caso; si no, el de `kind`. */
+  readonly ink = input<InkToolName | null>(null);
   readonly title = input.required<string>();
   readonly message = input.required<string>();
 
-  protected readonly dim = computed(() => DIM[this.kind()]);
+  protected readonly drawing = computed(() => this.ink() ?? DRAWING[this.kind()]);
 }

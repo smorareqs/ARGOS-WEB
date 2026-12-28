@@ -9,7 +9,6 @@
 
 @import 'tailwindcss';
 @import './app/shared/tokens/argos-tokens.css';
-@import './app/shared/atoms/dim-icon/dim-icon.css';
 @import './app/shared/atoms/ink-icon/ink-icon.css';
 @import './app/features/landing/landing.css';
 
@@ -275,6 +274,26 @@
     animation-delay: calc(min(var(--i, 0), 8) * var(--stagger));
   }
 
+  /* Contenido que cambia en su sitio (pestaña, filtro, día): lo nuevo sube al llegar. */
+  .swap > * {
+    animation: argos-rise 320ms var(--ease-enter) backwards;
+  }
+
+  /* Fila resuelta (animate.leave): se va de lado y la lista cierra el hueco. */
+  .row-out {
+    interpolate-size: allow-keywords;
+    overflow: hidden;
+    pointer-events: none;
+    animation: argos-row-out 300ms var(--ease-exit) both;
+  }
+
+  /* Barras y niveles que crecen hasta su valor. */
+  .grow-x {
+    transform-origin: left;
+    animation: argos-grow 700ms var(--ease-enter) both;
+    animation-delay: calc(min(var(--i, 0), 8) * var(--stagger));
+  }
+
   /* Error: sacudida breve y precisa (ref. HIG "brevity and precision"). */
   .shake {
     animation: argos-shake 360ms var(--ease-standard);
@@ -353,6 +372,27 @@
 @keyframes argos-fade {
   from {
     opacity: 0;
+  }
+}
+
+@keyframes argos-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes argos-row-out {
+  45% {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+  to {
+    height: 0;
+    margin-block: 0;
+    padding-block: 0;
+    border-width: 0;
+    opacity: 0;
+    transform: translateX(28px);
   }
 }
 

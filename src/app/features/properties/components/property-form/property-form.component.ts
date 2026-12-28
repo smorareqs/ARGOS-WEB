@@ -17,7 +17,8 @@ import {
   parseCoords,
 } from '../../models/property.model';
 import { PropertyCoverComponent } from '../property-cover/property-cover.component';
-import { DimIconComponent } from '../../../../shared/atoms/dim-icon/dim-icon.component';
+import { InkToolComponent } from '../../../../shared/atoms/ink-tool/ink-tool.component';
+import { PLACE_INK } from '../../../../shared/media/place-ink';
 import { tr } from '../../../../core/i18n/i18n';
 
 const CODE_RE = /^[A-Z0-9][A-Z0-9-]{1,31}$/;
@@ -32,7 +33,7 @@ const CODE_RE = /^[A-Z0-9][A-Z0-9-]{1,31}$/;
 @Component({
   selector: 'app-property-form',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [PropertyCoverComponent, DimIconComponent, FormFieldComponent, InputComponent, SelectComponent, ButtonComponent, IconComponent],
+  imports: [PropertyCoverComponent, InkToolComponent, FormFieldComponent, InputComponent, SelectComponent, ButtonComponent, IconComponent],
   template: `
     <form novalidate class="flex min-h-full flex-col" (submit)="submit($event)">
       <div class="px-6 pb-2 pt-7 pr-14">
@@ -91,7 +92,7 @@ const CODE_RE = /^[A-Z0-9][A-Z0-9-]{1,31}$/;
           <div class="grid grid-cols-4 gap-2" role="radiogroup" [attr.aria-label]="tr('Tipo de propiedad')">
             @for (t of types; track t.value) {
               <button type="button" role="radio" class="type-tile group" [class.on]="type() === t.value" [attr.aria-checked]="type() === t.value" (click)="type.set(t.value)">
-                <app-dim-icon [name]="t.value" [size]="42" />
+                <app-ink-tool [name]="placeInk[t.value]" [size]="42" />
                 <span>{{ t.label }}</span>
               </button>
             }
@@ -168,6 +169,7 @@ const CODE_RE = /^[A-Z0-9][A-Z0-9-]{1,31}$/;
 })
 export class PropertyFormComponent {
   protected readonly tr = tr;
+  protected readonly placeInk = PLACE_INK;
   readonly buildings = input.required<readonly Building[]>();
   readonly templates = input<readonly ChecklistTemplate[]>([]);
   /** Propiedad a editar; null = alta. */

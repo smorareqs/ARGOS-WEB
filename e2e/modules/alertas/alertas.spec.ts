@@ -22,24 +22,25 @@ test.describe('Alertas', () => {
       Ensure.that(Severity('Alta'), hasAttribute('aria-checked', 'true')),
       Ensure.that(AlertCard(worn.name), isGone()),
       Click.on(Severity('Todas')),
-      Click.on(TypeCard('Stock bajo')),
-      Ensure.theUrl(/tipo=low_stock/),
-      Ensure.that(Alerts, hasCount(0)),
-      Click.on(TypeCard('Stock bajo')),
+      Click.on(TypeCard('Activos con falla')),
+      Ensure.theUrl(/tipo=asset_failure/),
+      Ensure.that(TypeCard('Activos con falla'), hasAttribute('aria-pressed', 'true')),
       Ensure.that(Alerts, hasCount(2)),
+      // Solo salen los tipos que tienen algo: una fila de ceros no le sirve a nadie.
+      Ensure.that(TypeCard('Poco inventario'), isGone()),
     );
   });
 
-  test('reconocer y resolver quedan guardados con quién lo hizo', async ({ stage }) => {
+  test('decir «yo la atiendo» y resolver quedan guardados con quién lo hizo', async ({ stage }) => {
     const company = await stage.newCompany();
     const { broken } = await twoFailures(stage, company.admin);
     const admin = await stage.signedIn(company.admin);
     await admin.attemptsTo(
       Open.url('/alertas'),
       Click.on(Acknowledge.inside(AlertCard(broken.name))),
-      Ensure.that(Toast, containsText('Alerta reconocida')),
+      Ensure.that(Toast, containsText('el equipo ve que tú la atiendes')),
       Reload.thePage(),
-      Ensure.that(AlertCard(broken.name), containsText(`Reconocida por ${company.admin.name}`)),
+      Ensure.that(AlertCard(broken.name), containsText(`La atiende ${company.admin.name}`)),
       Ensure.that(Acknowledge.inside(AlertCard(broken.name)), isGone()),
       Ensure.eventually(TheAlertStatus(broken.message), (it) => it.toBe('acknowledged')),
       Click.on(Resolve.inside(AlertCard(broken.name))),
@@ -83,7 +84,7 @@ test.describe('Alertas', () => {
     );
   });
 
-  test('quien solo puede verlas no tiene cómo reconocerlas ni resolverlas', async ({ stage }) => {
+  test('quien solo puede verlas no tiene cómo atenderlas ni resolverlas', async ({ stage }) => {
     const sofia = await stage.signedIn(Cast.sofia);
     await sofia.attemptsTo(
       Open.url('/alertas?estado=all'),

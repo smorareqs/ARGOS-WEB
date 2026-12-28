@@ -369,7 +369,7 @@ la derecha), los grupos con anillo por categoría de Mapbox, la tarjeta flotante
 Airbnb, el alta de anfitrión de Airbnb (el tipo de espacio se elige por su ícono) y los tiempos de
 microinteracción de Linear y Stripe (150–300 ms, hundido al presionar).
 
-* **Íconos con volumen** (`app-dim-icon`, 19 objetos): casa, apartamento, habitación, edificio,
+* **Íconos con volumen** (`app-dim-icon`, 19 objetos; retirados el 2026-12-27, ver "Todo el panel, sin ayuda de nadie"): casa, apartamento, habitación, edificio,
   llave (otro), cubeta, despertador, caja de herramientas, maleta, cono, balanza, caja, gafete,
   barras, calendario, sello, candado, alto y lupa. Luz arriba a la izquierda, sombra de contacto y un
   detalle dorado; pintan con degradados globales `#dg-*` (index.html). Cada uno tiene su gesto al
@@ -378,7 +378,7 @@ microinteracción de Linear y Stripe (150–300 ms, hundido al presionar).
   cuadrito pastel" en los 23 indicadores, en las alertas del Inicio y en los estados vacíos; marcan
   el tipo en las tarjetas de propiedad (placa sobre la portada), en la ficha, en el mapa y en el alta
   (cuatro tarjetas con ícono en lugar del segmentado). Los íconos de línea siguen en controles y
-  navegación. Tablero: `.claude/skills/argos-redesign/scripts/dim-icons/board.mjs`.
+  navegación.
 * **Mapa del Inicio con geografía real**: centro y sur de Guatemala proyectados desde coordenadas
   (costa, canal de Chiquimulilla, Atitlán y Amatitlán, ocho volcanes con cara iluminada y en sombra,
   Fuego y Pacaya con humo, curvas de nivel, sombreado de la sierra, seis ríos, CA-1, CA-9, CA-2 y
@@ -802,6 +802,64 @@ según sus permisos, sin depender de nosotros. Las decisiones:
   quiere borrar (lleva a cambiarla).
 * **Entra quien tenga solo "Editar roles y permisos".** Antes Configuración no le aparecía. Cada quien ve solo sus pestañas.
 
+## Todo el panel, sin ayuda de nadie (2026-12-27)
+
+Pedido: "que la web sea a prueba de bobos, la cosa más intuitiva del mundo", con el lenguaje visual aprobado en la landing y
+Configuración, y animación donde faltaba. La regla es una: **quien tiene el permiso lo hace solo, sin preguntarle a nadie**.
+
+### Empezar
+
+* **Inicio guía a una empresa nueva** (`app-first-steps`): propiedad, equipo, lista de limpieza, reservas y logo. Son cinco
+  pasos porque una guía de tres a cinco es la que se termina ([Appcues](https://www.appcues.com/blog/user-onboarding-guide),
+  [Userflow](https://www.userflow.com/blog/the-ultimate-product-onboarding-checklist)). Cada uno abre ya el formulario que lo
+  resuelve. "Ahora no" la deja en una línea. Los pasos los manda la API, solo los que esa persona puede hacer.
+* **Un módulo sin usar no enseña ceros** (`app-module-start`): dice qué se gana, tiene el botón que lo echa a andar y tres
+  dibujos con lo que pasa después. Si a la persona no le toca crearlo, dice a quién pedírselo.
+* **Un vacío lleva una acción** (`app-empty-state` con `ink`): título que dice qué hacer, una frase y un solo botón
+  ([Shopify Polaris](https://polaris.shopify.com/components/layout-and-structure/empty-state)). El de arriba se esconde
+  mientras tanto, para que no haya dos iguales.
+
+### Hacer
+
+* **Lo que la API permitía y la web no**: crear, editar y cerrar áreas comunes; agregar parqueos de una vez ("20" da P-01 a
+  P-20), editarlos y quitarlos; crear, renombrar y quitar bodegas.
+* **Los formularios vienen llenos** con lo más usado. Un área se crea eligiendo qué es; abajo, una frase dice la regla que
+  queda ("Un huésped puede reservar 1 hora entre las 08:00 y las 20:00…"). El código de un artículo sale de su nombre.
+* **Un ajuste de inventario pregunta cuántos contaste**, no la diferencia con signo.
+* **Conectar Airbnb o Booking dice dónde está el enlace**, paso a paso, según el canal elegido.
+* **Quitar se deshace** desde el aviso, y lo que no se puede dice por qué: "Primero libera el vehículo que tiene asignado".
+
+### Leer
+
+* **Nombres antes que códigos**: propiedad, unidad y persona por su nombre; el código, pequeño al lado.
+* **Palabras de la calle**: "Quién tiene qué" (custodias), "Diferencias" (discrepancias), "Yo la atiendo" (reconocer),
+  "Traer reservas ahora" (sincronizar iCal), "Enlace del calendario" (URL de exportación), "Avísame si baja de" (mínimo).
+* **La bitácora cuenta qué cambió** en palabras, antes y después. La IP, el equipo y el JSON quedan en "Datos técnicos".
+* **El mismo dato dice lo mismo en todas partes.** Si una tarea va tarde lo decide la API y se muestra igual en Inicio y en
+  el Itinerario, con la razón: "Debía empezar a las 08:00". "Equipo hoy" cuenta lo de hoy, no la semana.
+* **Sin datos se dice con palabras**: "Hoy no hay tareas" en vez de "0 de 0"; "Nadie tiene ficha laboral en estas fechas",
+  con el botón a Colaboradores, en vez de una nómina vacía.
+* **Un botón de cancelar dice qué cancela** ("Cancelar reserva"). En la pregunta que sigue, el que no hace nada es "Volver":
+  antes salían juntos "Cancelar" y "Cancelar reserva". Si falta el motivo, dice "Elige uno para seguir".
+* **Un solo botón naranja a la vista.** En una lista, el de cada fila va en verde suave.
+* **Pestañas con dibujo** en todas las pantallas con secciones, como en Configuración.
+* **Los íconos 3D se fueron** (`app-dim-icon`): todo lo que representa algo va a tinta.
+
+### Movimiento
+
+Cada una dice algo; con "reducir movimiento" quedan en un fundido. Tiempos: 200 ms lo pequeño, 300 ms los paneles y unos
+33 ms entre elementos ([Cognite Aura](https://docs.cognite.com/aura-design-system/foundations/motion),
+[JM Family](https://webgency.github.io/design-system/foundations/motion)).
+
+| Clase o pieza | Qué cuenta |
+| --- | --- |
+| `.ink-in` | El dibujo se traza al llegar; con `--ink-d` los pasos salen en orden |
+| `.swap > *` | Se cambió de pestaña: entra lo nuevo |
+| `animate.leave="row-out"` | La fila que se atendió o se quitó se va; no desaparece |
+| `.grow-x` | La barra crece hasta su valor |
+| `app-done-mark` | El visto se dibuja cuando algo queda hecho |
+| `app-count-up` | La cifra sube hasta donde está |
+
 ## Varias empresas (2026-12-27)
 
 Un cliente puede tener dos empresas con personal distinto (Garrent y Entre Arenas). Se manejan con una sola cuenta.
@@ -832,8 +890,8 @@ El cliente pidió poder cambiar de idioma. El panel, la landing y el acceso est�
   revisado una persona de lengua francesa.
 * **El inglés suele ser más corto; el francés, más largo.** Las etiquetas de estado se cortan con "…" en vez de
   empujar la ficha. El menú de la landing aparece desde 1280 px, porque en francés no cabía a 1024.
-* **El plano de Parqueos se desliza de lado en el teléfono** (2026-12-23): con seis plazas por fila no cabían la
-  placa ni el estado en ningún idioma.
+* **El plano de Parqueos en el teléfono** parte cada fila en dos o tres plazas por línea (2026-12-27), así la placa se lee
+  entera en los tres idiomas. Antes se deslizaba de lado y la última plaza quedaba cortada.
 
 ## Landing: las cuatro horas (2026-12-26)
 
@@ -883,8 +941,6 @@ principales naranjas como "Nueva reserva" y banderas en los idiomas. Esta es la 
 * **Tipografía de la app:** la web ya usa Plus Jakarta Sans; la app sigue en EB Garamond +
   Verdana. Alinearla es decisión de Persona B.
 * **Fotos propias** para la landing y el login (ver "Fotografía").
-* **Íconos con volumen** (2026-11-23): propuesta aplicada en indicadores, alertas, vacíos y
-  propiedades; falta la confirmación del usuario para pasarla a reglas-visuales.md.
 * **Mapa con teselas reales**: si se quiere calle por calle, Google Maps (permitido por el proyecto)
   con estilo apagado y los mismos marcadores; requiere clave y facturación de Google.
 * **Menú a tinta** (2026-12-06): aplicado porque lo pidió el cliente; falta ver si gusta en la siguiente demo.

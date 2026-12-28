@@ -48,10 +48,11 @@ import { tr } from '../../core/i18n/i18n';
               @if (reason() === other) {
                 <input class="mt-2.5 h-10 w-full rounded-field border border-border-field px-3 text-[13.5px] text-primary" [placeholder]="tr('Escribe el motivo')" [attr.aria-label]="tr('Otro motivo')" [value]="otherText()" (input)="otherText.set($any($event.target).value)" />
               }
+              @if (!finalReason()) { <p class="mt-2.5 text-[12.5px] text-text-secondary">{{ reason() === other ? tr('Escríbelo para seguir.') : tr('Elige uno para seguir.') }}</p> }
             </fieldset>
           }
           <div class="mt-6 flex justify-end gap-2.5">
-            <app-button variant="tertiary" (pressed)="confirm.settle(false)">{{ c.cancelLabel ?? tr('Cancelar') }}</app-button>
+            <app-button variant="tertiary" (pressed)="confirm.settle(false)">{{ c.cancelLabel ?? tr('Volver') }}</app-button>
             <app-button [variant]="c.tone === 'danger' ? 'danger' : 'primary'" [disabled]="!!c.reasons && !finalReason()" (pressed)="confirm.settle(true, finalReason() ?? undefined)">
               {{ c.confirmLabel }}
             </app-button>

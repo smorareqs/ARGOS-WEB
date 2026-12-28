@@ -8,7 +8,6 @@ import { TaskDetailComponent } from '../../components/task-detail/task-detail.co
 import { TaskFormComponent } from '../../components/task-form/task-form.component';
 import { QueueBoardComponent } from '../../components/queue-board/queue-board.component';
 import { ConfirmService } from '../../../../core/services/confirm.service';
-import { CanDirective } from '../../../../core/auth/can.directive';
 import { PageHeaderComponent } from '../../../../shared/molecules/page-header/page-header.component';
 import { DemoDataNoteComponent } from '../../../../shared/molecules/demo-data-note/demo-data-note.component';
 import { SegmentedComponent } from '../../../../shared/molecules/segmented/segmented.component';
@@ -19,6 +18,10 @@ import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
 import { SelectComponent } from '../../../../shared/atoms/select/select.component';
 import { addDays, mondayOf, toDayKey } from '../../../../shared/utils/time';
 import { isOne, tr } from '../../../../core/i18n/i18n';
+import { SessionStore } from '../../../../core/store/session.store';
+import { PHOTOS } from '../../../../shared/media/photos';
+import { NudgeComponent } from '../../../../shared/molecules/nudge/nudge.component';
+import { ModuleStartComponent, StartStep } from '../../../../shared/molecules/module-start/module-start.component';
 
 const WEEKDAYS = [tr('lun'), tr('mar'), tr('mié'), tr('jue'), tr('vie'), tr('sáb'), tr('dom')];
 const MOVE_REASONS = [tr('Cambio de turno'), tr('Huésped salió tarde'), tr('Llegada adelantada'), tr('Balancear carga')];
@@ -36,7 +39,6 @@ const MOVE_REASONS = [tr('Cambio de turno'), tr('Huésped salió tarde'), tr('Ll
     WeekBoardComponent,
     TaskDetailComponent,
     TaskFormComponent,
-    CanDirective,
     PageHeaderComponent,
     DemoDataNoteComponent,
     SegmentedComponent,
@@ -46,6 +48,8 @@ const MOVE_REASONS = [tr('Cambio de turno'), tr('Huésped salió tarde'), tr('Ll
     ButtonComponent,
     IconComponent,
     SelectComponent,
+    ModuleStartComponent,
+    NudgeComponent,
   ],
   providers: [ItineraryStore],
   template: `
@@ -53,17 +57,30 @@ const MOVE_REASONS = [tr('Cambio de turno'), tr('Huésped salió tarde'), tr('Ll
     <app-page-header
       [title]="tr('Itinerario')"
       [eyebrow]="tr('Operación')"
-      [subtitle]="store.loading() ? tr('Cargando el plan de la semana…') : tr('Hoy: {0} de {1} tareas hechas · {2}{3} · {4} por validar', s.done, s.total, s.late, (isOne(s.late) ? tr(' retrasada') : tr(' retrasadas')), s.toValidate)"
+      [subtitle]="store.loading() ? tr('Cargando el plan de la semana…') : starting() ? null : tr('Hoy: {0} de {1} tareas hechas · {2}{3} · {4} por validar', s.done, s.total, s.late, (isOne(s.late) ? tr(' retrasada') : tr(' retrasadas')), s.toValidate)"
     >
-      <app-button *argosCan="'tasks.manage'" variant="tertiary" [loading]="store.busy() === 'generate'" (pressed)="store.generate(monday())">
-        <app-icon name="refresh" [size]="16" /> {{ tr('Generar desde reservas') }}
-      </app-button>
-      <app-button *argosCan="'tasks.manage'" variant="primary" (pressed)="openCreate()"><app-icon name="plus" [size]="17" /> {{ tr('Nueva tarea') }}</app-button>
+      @if (store.canManage() && !starting()) {
+        <app-button variant="tertiary" [loading]="store.busy() === 'generate'" (pressed)="store.generate(monday())">
+          <app-icon name="refresh" [size]="16" /> {{ tr('Generar desde reservas') }}
+        </app-button>
+        <app-button variant="primary" (pressed)="openCreate()"><app-icon name="plus" [size]="17" /> {{ tr('Nueva tarea') }}</app-button>
+      }
     </app-page-header>
     <app-demo-data-note module="itinerary" [label]="tr('Itinerario')" />
 
+    @if (starting()) {
+      <app-module-start
+        [title]="tr('Cada quien sabe qué le toca')"
+        [hint]="tr('Las limpiezas de la semana, por persona y por día. Antes hace falta una propiedad.')"
+        [photo]="startPhoto"
+        [steps]="startSteps"
+        [ask]="canProperties ? null : tr('Todavía no hay propiedades. Pídele a quien administra la empresa que agregue la primera.')"
+      >
+        <app-button variant="primary" size="lg" (pressed)="addProperty()"><app-icon name="plus" [size]="18" /> {{ tr('Agregar propiedad') }}</app-button>
+      </app-module-start>
+    } @else {
     <div class="toolbar reveal sticky top-16 z-20 -mx-2 mt-2 flex flex-wrap items-center gap-3 rounded-card px-2 py-2.5" style="--i: 1">
-      <app-segmented [options]="viewOptions" [value]="view()" (valueChange)="set('vista', $event === 'hoy' ? 'hoy' : null)" [ariaLabel]="tr('Vista')" />
+      <app-segmented [options]="viewOptions" [value]="view()" (valueChange)="setView($event)" [ariaLabel]="tr('Vista')" />
       @if (view() === 'semana') {
         <div class="flex items-center gap-1 rounded-field border border-border-card bg-surface p-1">
           <button type="button" class="nav-btn" [attr.aria-label]="tr('Semana anterior')" (click)="shiftWeek(-1)"><app-icon name="chevron-left" [size]="17" /></button>
@@ -93,6 +110,12 @@ const MOVE_REASONS = [tr('Cambio de turno'), tr('Huésped salió tarde'), tr('Ll
       } @else if (store.loading()) {
         <div class="skeleton h-[520px] w-full !rounded-card"></div>
       } @else if (view() === 'semana') {
+        @if (!weekTasks().length && store.canManage()) {
+          <app-nudge class="mb-4" ink="broom" [title]="tr('No hay tareas esta semana')" [text]="tr('Programa una, o deja que ARGOS cree la limpieza de cada salida.')">
+            <app-button variant="primary" (pressed)="openCreate()">{{ tr('Programar una tarea') }}</app-button>
+            <app-button variant="tertiary" [loading]="store.busy() === 'generate'" (pressed)="store.generate(monday())">{{ tr('Generar desde reservas') }}</app-button>
+          </app-nudge>
+        }
         <app-week-board
           class="reveal"
           style="--i: 2"
@@ -106,6 +129,7 @@ const MOVE_REASONS = [tr('Cambio de turno'), tr('Huésped salió tarde'), tr('Ll
           (open)="openTask($event)"
           (dropped)="onDrop($event)"
         />
+        @if (weekTasks().length) {
         <div class="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-[12px] text-text-secondary">
           @for (k of legend; track k) {
             <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-[3px]" [style.background]="status[k].color"></span>{{ status[k].label }}</span>
@@ -115,6 +139,7 @@ const MOVE_REASONS = [tr('Cambio de turno'), tr('Huésped salió tarde'), tr('Ll
             <span class="ml-auto hidden items-center gap-1.5 lg:flex"><app-icon name="swap" [size]="14" /> {{ tr('Arrastra un bloque pendiente a otra fila o día para reasignar o reprogramar.') }}</span>
           }
         </div>
+        }
       } @else {
         @if (queueView(); as q) {
           <app-queue-board class="reveal" style="--i: 2" [queue]="q" (open)="openTask($event)" (out)="store.checkOut($event)" (ready)="store.markReady($event)" (assign)="store.quickAssign($event.task, $event.person)" />
@@ -124,6 +149,7 @@ const MOVE_REASONS = [tr('Cambio de turno'), tr('Huésped salió tarde'), tr('Ll
         }
       }
     </div>
+    }
 
     <app-drawer [open]="!!selected()" (openChange)="!$event && set('tarea', null)" [label]="tr('Ficha de tarea')" [width]="520">
       @if (selected(); as t) {
@@ -173,6 +199,15 @@ export class ItineraryComponent {
   protected readonly tr = tr;
   protected readonly isOne = isOne;
   protected readonly store = inject(ItineraryStore);
+  /** Sin propiedades no hay nada que limpiar: va el arranque. */
+  protected readonly starting = computed(() => !this.store.loading() && !this.store.error() && !this.store.properties().length && !this.store.tasks().length);
+  protected readonly canProperties = inject(SessionStore).can('properties.manage');
+  protected readonly startPhoto = PHOTOS.cleaning;
+  protected readonly startSteps: readonly StartStep[] = [
+    { ink: 'house', title: tr('Agregas tu propiedad'), text: tr('Con un código y un nombre basta para empezar.') },
+    { ink: 'broom', title: tr('Programas la limpieza'), text: tr('Eliges a la persona, el día y la hora. Le llega a su teléfono.') },
+    { ink: 'stamp', title: tr('La revisas y la apruebas'), text: tr('Con sus fotos y su lista. Si algo falta, la devuelves.') },
+  ];
   private readonly router = inject(Router);
   private readonly confirm = inject(ConfirmService);
 
@@ -203,7 +238,9 @@ export class ItineraryComponent {
     ...this.store.types().map((t: TaskType) => ({ value: t, label: TYPE_META[t].label })),
   ]);
 
-  protected readonly view = computed(() => (this.vista() === 'hoy' ? 'hoy' : 'semana'));
+  /** En un teléfono la semana no cabe: abre en Hoy, y la semana queda a un toque. */
+  private readonly home = window.innerWidth < 640 ? 'hoy' : 'semana';
+  protected readonly view = computed(() => (this.vista() === 'hoy' || this.vista() === 'semana' ? this.vista()! : this.home));
   protected readonly by = computed<'person' | 'property'>(() => (this.por() === 'propiedad' ? 'property' : 'person'));
   protected readonly monday = computed(() => {
     const raw = this.semana();
@@ -315,6 +352,10 @@ export class ItineraryComponent {
     else if (t.date < toDayKey(this.monday()) || t.date > toDayKey(this.sunday())) this.set('semana', t.date);
   }
 
+  protected setView(v: string): void {
+    this.set('vista', v === this.home ? null : v);
+  }
+
   protected set(key: string, value: string | null): void {
     void this.router.navigate([], { queryParams: { [key]: value }, queryParamsHandling: 'merge', replaceUrl: key !== 'tarea' && key !== 'nueva' });
   }
@@ -326,6 +367,10 @@ export class ItineraryComponent {
 
   protected openTask(t: Task): void {
     this.set('tarea', t.id);
+  }
+
+  protected addProperty(): void {
+    void this.router.navigate(['/propiedades'], { queryParams: { crear: '1' } });
   }
 
   protected openCreate(): void {

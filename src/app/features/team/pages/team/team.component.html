@@ -8,9 +8,11 @@
       : tr('{0} con acceso · {1}{2}{3}', s.active, s.pending, (s.pending === 1 ? tr(' invitación pendiente') : tr(' invitaciones pendientes')), (s.suspended ? tr(' · {0} sin acceso', s.suspended) : ''))
   "
 >
-  <app-button *argosCan="'users.manage'" variant="primary" (pressed)="openInvite()">
-    <app-icon name="user-plus" [size]="17" /> {{ tr('Invitar') }}
-  </app-button>
+  @if (store.members().length > 1 || store.invitations().length) {
+    <app-button *argosCan="'users.manage'" variant="primary" (pressed)="openInvite()">
+      <app-icon name="user-plus" [size]="17" /> {{ tr('Invitar') }}
+    </app-button>
+  }
 </app-page-header>
 <app-demo-data-note module="team" [label]="tr('Colaboradores')" />
 
@@ -29,6 +31,10 @@
           <div class="skeleton h-[124px] min-w-[150px] flex-1 !rounded-card"></div>
         }
       </div>
+    } @else if (alone()) {
+      <app-module-start [title]="tr('Suma a tu equipo')" [hint]="tr('Limpieza, mantenimiento y recepción trabajan desde su teléfono, cada quien con su cuenta.')" [photo]="startPhoto" [steps]="startSteps">
+        <app-button *argosCan="'users.manage'" variant="primary" size="lg" (pressed)="openInvite()"><app-icon name="user-plus" [size]="18" /> {{ tr('Invitar a alguien') }}</app-button>
+      </app-module-start>
     } @else {
       <app-role-strip [roles]="store.roles()" [counts]="store.roleCounts()" [value]="roleFilter()" (valueChange)="setParam('rol', $event === 'all' ? null : $event)" />
     }
@@ -69,7 +75,7 @@
             </div>
           </ng-template>
           <ng-template appCell="role" let-m><span class="text-[12.5px] text-text-body">{{ m.role_name }}</span></ng-template>
-          <ng-template appCell="props" let-m><span class="tabular font-bold text-primary">{{ m.properties_count || '—' }}</span></ng-template>
+          <ng-template appCell="props" let-m>@if (seesAll(m)) { <span class="text-text-body">{{ tr('Todas##propiedades') }}</span> } @else if (m.properties_count) { <span class="tabular font-bold text-primary">{{ m.properties_count }}</span> } @else { <span class="font-bold text-warning-text">{{ tr('Ninguna##propiedad') }}</span> }</ng-template>
           <ng-template appCell="seen" let-m>{{ m.last_seen_at | relativeDate: 'time' : tr('Nunca') }}</ng-template>
           <ng-template appCell="status" let-m>
             <app-badge [tone]="m.status === 'active' ? 'success' : 'danger'" [icon]="m.status === 'active' ? 'check-circle' : 'ban'" size="sm">

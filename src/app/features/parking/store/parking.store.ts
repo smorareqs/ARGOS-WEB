@@ -3,8 +3,8 @@ import { ToastService } from '../../../core/services/toast.service';
 import { SessionStore } from '../../../core/store/session.store';
 import { ApiError, toApiError } from '../../../core/http/api-error';
 import { dayKey } from '../../../shared/utils/time';
-import { AssignableStay, AssignmentDraft, ParkingApi, ParkingAssignment, ParkingSpace } from '../services/parking-api.service';
-import { tr } from '../../../core/i18n/i18n';
+import { AssignableStay, AssignmentDraft, ParkingApi, ParkingAssignment, ParkingSpace, SpacePatch, SpacesDraft } from '../services/parking-api.service';
+import { isOne, tr } from '../../../core/i18n/i18n';
 
 /** Tienda de Parqueos (W-I1). Vive con la pantalla. */
 @Injectable()
@@ -88,11 +88,68 @@ export class ParkingStore {
     }
   }
 
+  async createSpaces(d: SpacesDraft): Promise<readonly ParkingSpace[] | null> {
+    return this.save('spaces', async () => {
+      const added = await this.api.createSpaces(d);
+      this._spaces.update((l) => [...l, ...added]);
+      this.toast.success(isOne(added.length) ? tr('{0} agregado.', added[0].code) : tr('{0} espacios agregados.', added.length));
+      return added;
+    });
+  }
+
+  async updateSpace(s: ParkingSpace, patch: SpacePatch): Promise<boolean> {
+    const saved = await this.save('space', async () => {
+      const next = await this.api.updateSpace(s.id, patch);
+      this._spaces.update((l) => l.map((x) => (x.id === s.id ? next : x)));
+      this.toast.success(tr('{0} actualizado.', next.code));
+      return next;
+    });
+    return !!saved;
+  }
+
+  /** Quitarlo no borra su historial y se puede deshacer. */
+  async removeSpace(s: ParkingSpace): Promise<boolean> {
+    this._busy.set(s.id);
+    try {
+      await this.api.updateSpace(s.id, { active: false });
+      this._spaces.update((l) => l.filter((x) => x.id !== s.id));
+      this.toast.success(tr('{0} quitado del plano.', s.code), { label: tr('Deshacer'), run: () => void this.restoreSpace(s) });
+      return true;
+    } catch (err) {
+      this.toast.error(toApiError(err).detail);
+      return false;
+    } finally {
+      this._busy.set(null);
+    }
+  }
+
+  private async restoreSpace(s: ParkingSpace): Promise<void> {
+    try {
+      const back = await this.api.updateSpace(s.id, { active: true });
+      this._spaces.update((l) => [...l, back]);
+    } catch (err) {
+      this.toast.error(toApiError(err).detail);
+    }
+  }
+
+  private async save<T>(key: string, fn: () => Promise<T>): Promise<T | null> {
+    this._busy.set(key);
+    this._saveError.set(null);
+    try {
+      return await fn();
+    } catch (err) {
+      this._saveError.set(toApiError(err));
+      return null;
+    } finally {
+      this._busy.set(null);
+    }
+  }
+
   async toggleBlocked(s: ParkingSpace): Promise<void> {
     this._busy.set(s.id);
     try {
-      await this.api.setBlocked(s.id, !s.blocked);
-      this._spaces.update((l) => l.map((x) => (x.id === s.id ? { ...x, blocked: !s.blocked } : x)));
+      const saved = await this.api.updateSpace(s.id, { blocked: !s.blocked });
+      this._spaces.update((l) => l.map((x) => (x.id === s.id ? saved : x)));
       this.toast.success(s.blocked ? tr('{0} disponible otra vez.', s.code) : tr('{0} bloqueado.', s.code));
     } catch (err) {
       this.toast.error(toApiError(err).detail);

@@ -55,7 +55,7 @@ export class CellDefDirective {
                 [attr.aria-sort]="sort().key === c.key ? (sort().dir === 1 ? 'ascending' : 'descending') : null"
               >
                 @if (c.sortable) {
-                  <button type="button" class="group inline-flex items-center gap-1 rounded-xs uppercase hover:text-primary" (click)="toggleSort(c.key)">
+                  <button type="button" class="group inline-flex items-center gap-1 rounded-xs align-middle uppercase hover:text-primary" [class.flex-row-reverse]="c.align === 'right'" (click)="toggleSort(c.key)">
                     {{ c.label }}
                     <app-icon
                       name="chevron-down"
